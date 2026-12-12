@@ -1,0 +1,122 @@
+import { NotFoundError } from '@/domain/errors'
+import { newId, nowIso } from '@/domain/ids'
+import { type ShipInput, type ShipPatch, shipInputSchema, shipPatchSchema } from '@/domain/schemas'
+import type { Ship, ShipRow } from '@/domain/types'
+import { type Executor, asText, asTextOrNull, buildUpdate, validateWith, withTransaction } from './_shared'
+
+export type { ShipInput, ShipPatch } from '@/domain/schemas'
+
+const SELECT = 'SELECT id, name, imo, call_sign, flag, ship_type, mmsi, created_at, updated_at FROM ship'
+
+export function rowToShip(row: ShipRow): Ship {
+  return {
+    id: row.id,
+    name: asText(row.name),
+    imo: asTextOrNull(row.imo),
+    callSign: asTextOrNull(row.call_sign),
+    flag: asTextOrNull(row.flag),
+    shipType: asTextOrNull(row.ship_type),
+    mmsi: asTextOrNull(row.mmsi),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }
+}
+
+export function shipToRow(ship: Ship): ShipRow {
+  return {
+    id: ship.id,
+    name: ship.name,
+    imo: ship.imo,
+    call_sign: ship.callSign,
+    flag: ship.flag,
+    ship_type: ship.shipType,
+    mmsi: ship.mmsi,
+    created_at: ship.createdAt,
+    updated_at: ship.updatedAt,
+  }
+}
+
+export async function listShips(db: Executor): Promise<Ship[]> {
+  const rows = await db.query<ShipRow>(`${SELECT} ORDER BY name COLLATE NOCASE ASC, created_at ASC`)
+  return rows.map(rowToShip)
+}
+
+export async function getShip(db: Executor, id: string): Promise<Ship | null> {
+  const rows = await db.query<ShipRow>(`${SELECT} WHERE id = ?`, [id])
+  const row = rows[0]
+  return row ? rowToShip(row) : null
+}
+
+export async function requireShip(db: Executor, id: string): Promise<Ship> {
+  const ship = await getShip(db, id)
+  if (!ship) throw new NotFoundError('ship', id)
+  return ship
+}
+
+export async function findShipByImo(db: Executor, imo: string): Promise<Ship | null> {
+  const rows = await db.query<ShipRow>(`${SELECT} WHERE imo = ? ORDER BY created_at ASC LIMIT 1`, [imo])
+  const row = rows[0]
+  return row ? rowToShip(row) : null
+}
+
+export async function createShip(db: Executor, input: ShipInput): Promise<Ship> {
+  const data = validateWith(shipInputSchema, input, 'ship')
+  const now = nowIso()
+  const ship: Ship = {
+    id: newId(),
+    name: data.name,
+    imo: data.imo ?? null,
+    callSign: data.callSign ?? null,
+    flag: data.flag ?? null,
+    shipType: data.shipType ?? null,
+    mmsi: data.mmsi ?? null,
+    createdAt: now,
+    updatedAt: now,
+  }
+  await db.run(
+    'INSERT INTO ship (id, name, imo, call_sign, flag, ship_type, mmsi, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    [ship.id, ship.name, ship.imo, ship.callSign, ship.flag, ship.shipType, ship.mmsi, ship.createdAt, ship.updatedAt],
+  )
+  return ship
+}
+
+/** Partial patch: `undefined` leaves a field unchanged, `null` clears it. Throws `NotFoundError`. */
+export async function updateShip(db: Executor, id: string, patch: ShipPatch): Promise<Ship> {
+  const data = validateWith(shipPatchSchema, patch, 'ship')
+  const update = buildUpdate({
+    table: 'ship',
+    set: {
+      name: data.name,
+      imo: data.imo,
+      call_sign: data.callSign,
+      flag: data.flag,
+      ship_type: data.shipType,
+      mmsi: data.mmsi,
+      updated_at: nowIso(),
+    },
+    whereValue: id,
+  })
+  if (!update) return requireShip(db, id)
+  const result = await db.run(update.sql, update.params)
+  if (result.changes === 0) throw new NotFoundError('ship', id)
+  return requireShip(db, id)
+}
+
+/** Deletes the ship; its assignments and their watch schedules cascade (foreign keys on). */
+export async function deleteShip(db: Executor, id: string): Promise<boolean> {
+  return withTransaction(db, async (tx) => {
+    const result = await tx.run('DELETE FROM ship WHERE id = ?', [id])
+    await tx.run('DELETE FROM attachment WHERE owner_table = ? AND owner_id = ?', ['ship', id])
+    return result.changes > 0
+  })
+}
+
+export const shipsRepo = {
+  list: listShips,
+  get: getShip,
+  require: requireShip,
+  findByImo: findShipByImo,
+  create: createShip,
+  update: updateShip,
+  delete: deleteShip,
+}

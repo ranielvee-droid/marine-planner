@@ -25,6 +25,7 @@
     "day": "Araw",
     "dark": "Madilim",
     "nightRed": "Pulang gabi",
+    "night": "Pulang gabi",
     "auto": "Awtomatiko",
     "themeToggleLabel": "Lumipat sa temang {{next}}"
   },

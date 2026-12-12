@@ -1,0 +1,7 @@
+{
+  "phone-portrait": [412, 915],
+  "phone-landscape": [915, 412],
+  "tablet-portrait": [1232, 1973],
+  "tablet-landscape": [1973, 1232],
+  "tablet-medium-portrait": [800, 1280]
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Seafarer Assistant brand colours for the native shell (launch window, system bars).
+  Keep in sync with scripts/make-icons.mjs BRAND and src/design/tokens.css.
+  The in-app themes (Day / Dark / Night-red) are handled by the web layer; the native
+  window is always navy so there is never a white flash before the WebView paints.
+-->
+<resources>
+    <color name="brand_navy">#0B1220</color>
+    <color name="brand_teal">#2BC4D6</color>
+    <color name="brand_text">#E8EEF7</color>
+
+    <color name="window_background">@color/brand_navy</color>
+    <color name="splash_background">@color/brand_navy</color>
+    <color name="status_bar">@color/brand_navy</color>
+    <color name="navigation_bar">@color/brand_navy</color>
+
+    <!-- Override the defaults shipped inside the Capacitor library. -->
+    <color name="colorPrimary">@color/brand_navy</color>
+    <color name="colorPrimaryDark">@color/brand_navy</color>
+    <color name="colorAccent">@color/brand_teal</color>
+</resources>

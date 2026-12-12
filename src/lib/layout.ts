@@ -8,7 +8,7 @@ export type WindowClass = 'compact' | 'medium' | 'expanded' | 'large'
 export const WINDOW_CLASSES: readonly WindowClass[] = ['compact', 'medium', 'expanded', 'large']
 
 export function getWindowClass(widthPx: number): WindowClass {
-  if (!Number.isFinite(widthPx)) return 'compact'
+  if (Number.isNaN(widthPx)) return 'compact'
   if (widthPx >= BREAKPOINTS.large) return 'large'
   if (widthPx >= BREAKPOINTS.expanded) return 'expanded'
   if (widthPx >= BREAKPOINTS.medium) return 'medium'

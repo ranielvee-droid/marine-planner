@@ -15,11 +15,11 @@ export type IsoDateTime = string
 /** Calendar date as `YYYY-MM-DD`. */
 export type Ymd = string
 
-export type Theme = 'day' | 'dark' | 'night' | 'auto'
-export const THEMES: readonly Theme[] = ['day', 'dark', 'night', 'auto']
+export const THEMES = ['day', 'dark', 'night', 'auto'] as const
+export type Theme = (typeof THEMES)[number]
 
-export type Language = 'en' | 'fil'
-export const LANGUAGES: readonly Language[] = ['en', 'fil']
+export const LANGUAGES = ['en', 'fil'] as const
+export type Language = (typeof LANGUAGES)[number]
 
 export interface Timestamps {
   createdAt: IsoDateTime
@@ -109,8 +109,8 @@ export interface ShipAssignmentRow {
 // watch_schedule
 // ---------------------------------------------------------------------------
 
-export type WatchPattern = '4-8' | '8-12' | '12-4' | 'custom' | 'none'
-export const WATCH_PATTERNS: readonly WatchPattern[] = ['4-8', '8-12', '12-4', 'custom', 'none']
+export const WATCH_PATTERNS = ['4-8', '8-12', '12-4', 'custom', 'none'] as const
+export type WatchPattern = (typeof WATCH_PATTERNS)[number]
 
 /** A watch block in minutes from midnight; `endMin` is exclusive and at most 1440. */
 export interface WatchBlock {
@@ -154,8 +154,8 @@ export interface AppSettingRow {
 // error_log
 // ---------------------------------------------------------------------------
 
-export type ErrorLevel = 'error' | 'warn' | 'info'
-export const ERROR_LEVELS: readonly ErrorLevel[] = ['error', 'warn', 'info']
+export const ERROR_LEVELS = ['error', 'warn', 'info'] as const
+export type ErrorLevel = (typeof ERROR_LEVELS)[number]
 
 export interface ErrorLogEntry {
   id: number
@@ -181,8 +181,8 @@ export interface ErrorLogRow {
 // backup_log
 // ---------------------------------------------------------------------------
 
-export type BackupKind = 'auto' | 'manual' | 'pre-restore' | 'restore'
-export const BACKUP_KINDS: readonly BackupKind[] = ['auto', 'manual', 'pre-restore', 'restore']
+export const BACKUP_KINDS = ['auto', 'manual', 'pre-restore', 'restore'] as const
+export type BackupKind = (typeof BACKUP_KINDS)[number]
 
 export interface BackupLogEntry {
   id: string

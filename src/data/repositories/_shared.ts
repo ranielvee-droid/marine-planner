@@ -1,0 +1,94 @@
+/**
+ * Helpers shared by the repositories. Repositories are plain async functions whose first
+ * parameter is an `Executor`: a `Database`, or the `Transaction` handed out by
+ * `db.transaction()`, so any repository call can take part in a caller's transaction.
+ */
+import type { z } from 'zod'
+import { type Database, type SqlParam, type Transaction } from '@/data/db/Database'
+import { type TableName, isIdentifier, isTableName } from '@/data/db/tables'
+import { ValidationError } from '@/domain/errors'
+import { formatZodIssues } from '@/domain/schemas'
+
+export type Executor = Transaction
+
+export function isDatabase(db: Executor): db is Database {
+  return typeof (db as Partial<Database>).transaction === 'function'
+}
+
+/** Runs `fn` in a new transaction, or inline when `db` already is one. */
+export async function withTransaction<T>(db: Executor, fn: (tx: Transaction) => Promise<T>): Promise<T> {
+  if (isDatabase(db)) return db.transaction(fn)
+  return fn(db)
+}
+
+export function validateWith<S extends z.ZodType>(schema: S, value: unknown, what: string): z.output<S> {
+  const result = schema.safeParse(value)
+  if (!result.success) throw new ValidationError(`Invalid ${what}`, formatZodIssues(result.error))
+  return result.data
+}
+
+export const boolToInt = (value: boolean): number => (value ? 1 : 0)
+
+export function intToBool(value: unknown): boolean {
+  return value === 1 || value === true || value === '1'
+}
+
+export function asText(value: unknown, fallback = ''): string {
+  return typeof value === 'string' ? value : value === null || value === undefined ? fallback : String(value)
+}
+
+export function asTextOrNull(value: unknown): string | null {
+  if (value === null || value === undefined) return null
+  return typeof value === 'string' ? value : String(value)
+}
+
+export function asIntOrNull(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return Math.trunc(value)
+  if (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) return Math.trunc(Number(value))
+  return null
+}
+
+/** Clamp a page size to something SQLite and the UI are happy with. */
+export function clampLimit(limit: number | undefined, fallback: number, max = 1000): number {
+  if (limit === undefined || !Number.isFinite(limit)) return fallback
+  return Math.min(max, Math.max(1, Math.trunc(limit)))
+}
+
+export interface UpdateSpec {
+  table: TableName
+  /** Column → value; `undefined` entries are skipped ("not provided"). Keys must be identifiers. */
+  set: Record<string, SqlParam | undefined>
+  whereColumn?: string
+  whereValue: SqlParam
+}
+
+export interface UpdateStatement {
+  sql: string
+  params: SqlParam[]
+  /** Columns actually written (excluding `touch` columns passed in `set`). */
+  columns: string[]
+}
+
+/**
+ * Builds `UPDATE <table> SET a = ?, b = ? WHERE id = ?` from a column map. Table and column
+ * names are checked against the whitelist / identifier pattern; values are always bound.
+ * Returns `null` when nothing but timestamps would be written.
+ */
+export function buildUpdate(spec: UpdateSpec, touchColumns: readonly string[] = ['updated_at']): UpdateStatement | null {
+  if (!isTableName(spec.table)) throw new RangeError(`Unknown table "${String(spec.table)}"`)
+  const whereColumn = spec.whereColumn ?? 'id'
+  if (!isIdentifier(whereColumn)) throw new RangeError(`Invalid column "${whereColumn}"`)
+  const assignments: string[] = []
+  const params: SqlParam[] = []
+  const columns: string[] = []
+  for (const [column, value] of Object.entries(spec.set)) {
+    if (value === undefined) continue
+    if (!isIdentifier(column)) throw new RangeError(`Invalid column "${column}"`)
+    assignments.push(`${column} = ?`)
+    params.push(value)
+    if (!touchColumns.includes(column)) columns.push(column)
+  }
+  if (columns.length === 0) return null
+  params.push(spec.whereValue)
+  return { sql: `UPDATE ${spec.table} SET ${assignments.join(', ')} WHERE ${whereColumn} = ?`, params, columns }
+}

@@ -1,0 +1,71 @@
+/**
+ * Schema migrations (docs/architecture.md §4.2). `PRAGMA user_version` holds the schema version.
+ * `migrate(db)` applies every migration with `version > current`, in order, each in its own
+ * transaction together with the `user_version` bump, so a failure leaves the version unchanged.
+ */
+import { AppError, DatabaseError } from '@/domain/errors'
+import { type Database, isValidUserVersion } from '../Database'
+import { initialMigration } from './001_initial'
+import type { Migration } from './Migration'
+
+export type { Migration } from './Migration'
+export { SCHEMA_V1_SQL, initialMigration } from './001_initial'
+
+/** Append-only registry. New phases add `002_…` here. */
+export const MIGRATIONS: readonly Migration[] = [initialMigration]
+
+export const LATEST_SCHEMA_VERSION: number = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 0
+
+export interface MigrateResult {
+  from: number
+  to: number
+  /** `"<version>_<name>"` for each migration applied in this run. */
+  applied: string[]
+}
+
+/** Versions must be consecutive integers starting at 1. */
+export function validateMigrations(migrations: readonly Migration[]): void {
+  migrations.forEach((m, index) => {
+    if (!isValidUserVersion(m.version) || m.version !== index + 1) {
+      throw new DatabaseError(`Migration "${m.name}" has version ${String(m.version)}; expected ${index + 1}`)
+    }
+    if (!m.name || typeof m.up !== 'function') {
+      throw new DatabaseError(`Migration ${m.version} needs a name and an up() function`)
+    }
+  })
+}
+
+export async function migrate(db: Database, migrations: readonly Migration[] = MIGRATIONS): Promise<MigrateResult> {
+  validateMigrations(migrations)
+  const from = await db.getUserVersion()
+  const latest = migrations[migrations.length - 1]?.version ?? 0
+  if (from > latest) {
+    throw new AppError('unsupported', `Database schema version ${from} is newer than this app supports (${latest})`, {
+      current: from,
+      supported: latest,
+    })
+  }
+  const applied: string[] = []
+  for (const migration of migrations) {
+    if (migration.version <= from) continue
+    try {
+      await db.transaction(async (tx) => {
+        await migration.up(tx)
+        // Inside the transaction so a failure rolls the version back with the schema change.
+        await tx.exec(`PRAGMA user_version = ${migration.version}`)
+      })
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      throw new DatabaseError(`Migration ${migration.version} (${migration.name}) failed: ${message}`, err, {
+        version: migration.version,
+        name: migration.name,
+      })
+    }
+    const now = await db.getUserVersion()
+    if (now !== migration.version) {
+      throw new DatabaseError(`Migration ${migration.version} (${migration.name}) did not persist user_version (found ${now})`)
+    }
+    applied.push(`${migration.version}_${migration.name}`)
+  }
+  return { from, to: await db.getUserVersion(), applied }
+}

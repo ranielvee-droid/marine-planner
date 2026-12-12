@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The native window is navy in system dark mode too; the in-app theme is chosen by the user. -->
+<resources>
+    <color name="window_background">@color/brand_navy</color>
+    <color name="splash_background">@color/brand_navy</color>
+    <color name="status_bar">@color/brand_navy</color>
+    <color name="navigation_bar">@color/brand_navy</color>
+</resources>

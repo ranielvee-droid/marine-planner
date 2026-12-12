@@ -1,0 +1,219 @@
+/**
+ * Zod schemas (docs/architecture.md §1: "Schemas in src/domain/schemas.ts; used for backup
+ * import and forms").
+ *
+ * - `*InputSchema` / `*PatchSchema`: storage-level validation applied by the repositories.
+ *   They are permissive about content (drafts may be half-typed) and strict about shape.
+ * - `*FormSchema`: stricter rules for finished forms (required names, valid IMO/MMSI).
+ * - `*RowSchema` / `rowSchemas`: rows exactly as stored, for backup `data.json` validation.
+ */
+import { z } from 'zod'
+import { BACKUP_KINDS, ERROR_LEVELS, WATCH_PATTERNS } from './types'
+import { isValidYmd } from './ymd'
+
+/** Human-readable zod issues: `path: message`. */
+export function formatZodIssues(error: z.ZodError): string[] {
+  return error.issues.map((issue) => `${issue.path.map(String).join('.') || '(root)'}: ${issue.message}`)
+}
+
+// ---------------------------------------------------------------------------
+// primitives
+// ---------------------------------------------------------------------------
+
+export const ISO_DATETIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/
+
+export const isoDateTimeSchema = z.string().regex(ISO_DATETIME_PATTERN, 'Expected an ISO 8601 date-time')
+export const ymdSchema = z.string().refine((v) => isValidYmd(v), 'Expected a calendar date as YYYY-MM-DD')
+export const idSchema = z.string().min(1).max(64)
+
+const optionalText = (max: number) => z.string().max(max).nullable().optional()
+
+/** IMO ship identification number: seven digits, the last being a weighted check digit. */
+export function isValidImo(value: string): boolean {
+  if (!/^\d{7}$/.test(value)) return false
+  let sum = 0
+  for (let i = 0; i < 6; i++) sum += Number(value.charAt(i)) * (7 - i)
+  return sum % 10 === Number(value.charAt(6))
+}
+
+export const imoSchema = z
+  .string()
+  .regex(/^\d{7}$/, 'An IMO number has 7 digits')
+  .refine(isValidImo, 'IMO check digit does not match')
+export const mmsiSchema = z.string().regex(/^\d{9}$/, 'An MMSI has 9 digits')
+export const callSignSchema = z.string().regex(/^[A-Za-z0-9]{2,8}$/, 'A call sign has 2 to 8 letters or digits')
+
+/** Accepts a valid value, an empty string or null: form fields that may be left blank. */
+const blankOr = <T extends z.ZodType>(schema: T) => z.union([schema, z.literal(''), z.null()]).optional()
+
+// ---------------------------------------------------------------------------
+// person
+// ---------------------------------------------------------------------------
+
+export const personInputSchema = z.object({
+  fullName: z.string().max(200).optional(),
+  rank: z.string().max(100).optional(),
+})
+export type PersonInput = z.infer<typeof personInputSchema>
+
+// ---------------------------------------------------------------------------
+// ship
+// ---------------------------------------------------------------------------
+
+export const shipInputSchema = z.object({
+  name: z.string().max(200),
+  imo: optionalText(20),
+  callSign: optionalText(20),
+  flag: optionalText(100),
+  shipType: optionalText(100),
+  mmsi: optionalText(20),
+})
+export type ShipInput = z.infer<typeof shipInputSchema>
+export const shipPatchSchema = shipInputSchema.partial()
+export type ShipPatch = z.infer<typeof shipPatchSchema>
+
+export const shipFormSchema = z.object({
+  name: z.string().trim().min(1, 'Ship name is required').max(200),
+  imo: blankOr(imoSchema),
+  callSign: blankOr(callSignSchema),
+  flag: optionalText(100),
+  shipType: optionalText(100),
+  mmsi: blankOr(mmsiSchema),
+})
+
+// ---------------------------------------------------------------------------
+// ship_assignment
+// ---------------------------------------------------------------------------
+
+export const assignmentInputSchema = z.object({
+  personId: idSchema,
+  shipId: idSchema,
+  rank: z.string().max(100).optional(),
+  signOnDate: ymdSchema.nullable().optional(),
+  contractMonths: z.number().int().min(0).max(60).nullable().optional(),
+  plannedSignOffDate: ymdSchema.nullable().optional(),
+  signOffDate: ymdSchema.nullable().optional(),
+  isCurrent: z.boolean().optional(),
+  notes: z.string().max(4000).nullable().optional(),
+})
+export type AssignmentInput = z.infer<typeof assignmentInputSchema>
+export const assignmentPatchSchema = assignmentInputSchema.partial()
+export type AssignmentPatch = z.infer<typeof assignmentPatchSchema>
+
+// ---------------------------------------------------------------------------
+// watch_schedule
+// ---------------------------------------------------------------------------
+
+export const watchPatternSchema = z.enum(WATCH_PATTERNS)
+
+export const watchBlockSchema = z
+  .object({
+    startMin: z.number().int().min(0).max(1440),
+    endMin: z.number().int().min(0).max(1440),
+  })
+  .refine((b) => b.endMin > b.startMin, { message: 'A watch block must end after it starts' })
+
+export const watchBlocksSchema = z
+  .array(watchBlockSchema)
+  .max(8)
+  .superRefine((blocks, ctx) => {
+    const sorted = [...blocks].sort((a, b) => a.startMin - b.startMin)
+    for (let i = 1; i < sorted.length; i++) {
+      const prev = sorted[i - 1]
+      const cur = sorted[i]
+      if (prev && cur && cur.startMin < prev.endMin) {
+        ctx.addIssue({ code: 'custom', message: 'Watch blocks must not overlap' })
+        return
+      }
+    }
+  })
+
+export const watchScheduleInputSchema = z.object({
+  assignmentId: idSchema,
+  pattern: watchPatternSchema,
+  blocks: watchBlocksSchema.optional(),
+})
+export type WatchScheduleInput = z.infer<typeof watchScheduleInputSchema>
+
+// ---------------------------------------------------------------------------
+// rows as stored (backup data.json)
+// ---------------------------------------------------------------------------
+
+const timestampsRow = { created_at: z.string(), updated_at: z.string() }
+const flag01 = z.number().int().min(0).max(1)
+
+export const personRowSchema = z.object({ id: idSchema, full_name: z.string(), rank: z.string(), ...timestampsRow })
+export const shipRowSchema = z.object({
+  id: idSchema,
+  name: z.string(),
+  imo: z.string().nullable(),
+  call_sign: z.string().nullable(),
+  flag: z.string().nullable(),
+  ship_type: z.string().nullable(),
+  mmsi: z.string().nullable(),
+  ...timestampsRow,
+})
+export const shipAssignmentRowSchema = z.object({
+  id: idSchema,
+  person_id: idSchema,
+  ship_id: idSchema,
+  rank: z.string(),
+  sign_on_date: z.string().nullable(),
+  contract_months: z.number().int().nullable(),
+  planned_sign_off_date: z.string().nullable(),
+  sign_off_date: z.string().nullable(),
+  is_current: flag01,
+  notes: z.string().nullable(),
+  ...timestampsRow,
+})
+export const watchScheduleRowSchema = z.object({
+  id: idSchema,
+  assignment_id: idSchema,
+  pattern: z.string(),
+  blocks_json: z.string(),
+  ...timestampsRow,
+})
+export const appSettingRowSchema = z.object({ key: z.string().min(1), value_json: z.string(), updated_at: z.string() })
+export const errorLogRowSchema = z.object({
+  id: z.number().int(),
+  at: z.string(),
+  level: z.enum(ERROR_LEVELS),
+  source: z.string().nullable(),
+  message: z.string(),
+  stack: z.string().nullable(),
+  context_json: z.string().nullable(),
+})
+export const backupLogRowSchema = z.object({
+  id: idSchema,
+  at: z.string(),
+  kind: z.enum(BACKUP_KINDS),
+  file_name: z.string().nullable(),
+  size_bytes: z.number().int().nullable(),
+  encrypted: flag01,
+  ok: flag01,
+  message: z.string().nullable(),
+})
+export const attachmentRowSchema = z.object({
+  id: idSchema,
+  owner_table: z.string().min(1),
+  owner_id: idSchema,
+  kind: z.string(),
+  file_name: z.string(),
+  mime: z.string(),
+  size_bytes: z.number().int().nullable(),
+  sha256: z.string().nullable(),
+  created_at: z.string(),
+})
+
+/** Row schemas by table name, in foreign-key insertion order (parents before children). */
+export const rowSchemas = {
+  person: personRowSchema,
+  ship: shipRowSchema,
+  ship_assignment: shipAssignmentRowSchema,
+  watch_schedule: watchScheduleRowSchema,
+  app_setting: appSettingRowSchema,
+  attachment: attachmentRowSchema,
+  error_log: errorLogRowSchema,
+  backup_log: backupLogRowSchema,
+} as const
+export type RowSchemaTable = keyof typeof rowSchemas

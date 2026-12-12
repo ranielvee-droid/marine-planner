@@ -29,6 +29,7 @@
     "day": "Day",
     "dark": "Dark",
     "nightRed": "Night red",
+    "night": "Night red",
     "auto": "Auto",
     "themeToggleLabel": "Switch to {{next}} theme"
   },
