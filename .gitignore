@@ -7,3 +7,30 @@
 # Python bytecode from the UI UX Pro Max search scripts
 __pycache__/
 *.pyc
+
+# Node / build
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+coverage/
+test-results/
+playwright-report/
+.playwright/
+
+# Capacitor Android build outputs (the project itself is tracked)
+android/.gradle/
+android/build/
+android/app/build/
+android/app/release/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+android/.idea/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# OS
+.DS_Store
+Thumbs.db
