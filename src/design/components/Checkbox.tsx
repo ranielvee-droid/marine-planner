@@ -18,7 +18,7 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
 
 /**
  * Checklist row: the whole >= 56 dp row toggles. 24 box, radius 4, 2 dp border-strong;
- * checked = accent fill + on-accent Check (Night: #FF0000 box, black check). No strikethrough.
+ * checked = accent fill + on-accent Check (Night: a bright red box with a black check). No strikethrough.
  */
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
   { label, description, meta, checked, indeterminate = false, onChange, error, disabled, id, className, ...rest },

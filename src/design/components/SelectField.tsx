@@ -4,7 +4,8 @@ import { haptics } from '@/data/platform/haptics'
 
 import { cn } from '../cn'
 import { Check, ChevronDown, ICON_SIZES, ICON_STROKE } from '../icons'
-import { FieldFrame, fieldBoxClass } from './Field'
+import { FieldFrame } from './Field'
+import { fieldBoxClass } from './styles'
 import { Sheet } from './Sheet'
 
 export interface SelectOption<V extends string = string> {

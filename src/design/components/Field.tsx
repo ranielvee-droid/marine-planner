@@ -54,16 +54,3 @@ export function FieldFrame({ id, label, hint, error, required, labelAside, hintI
     </div>
   )
 }
-
-/** The 56 dp box: 2 dp border-strong, accent on focus, overdue border on error. */
-export function fieldBoxClass(opts: { error?: boolean; disabled?: boolean }): string {
-  return cn(
-    'flex h-14 min-h-14 w-full items-center gap-2 rounded-field border-2 px-4 transition-colors duration-(--duration-1) ease-out',
-    opts.disabled
-      ? 'border-border bg-disabled-bg text-disabled-fg'
-      : opts.error
-        ? 'border-status-overdue-border bg-surface text-text'
-        : 'border-border-strong bg-surface text-text focus-within:border-accent',
-    'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring',
-  )
-}

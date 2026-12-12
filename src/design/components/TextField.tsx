@@ -2,7 +2,8 @@ import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'rea
 
 import { cn } from '../cn'
 import { ICON_SIZES, ICON_STROKE, X } from '../icons'
-import { FieldFrame, fieldBoxClass } from './Field'
+import { FieldFrame } from './Field'
+import { fieldBoxClass } from './styles'
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'prefix'> {
   label: ReactNode

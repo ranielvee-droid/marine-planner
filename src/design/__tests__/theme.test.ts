@@ -99,7 +99,8 @@ describe('tokens.css', () => {
     const colours = [...night.matchAll(/--color-[a-z0-9-]+:\s*([^;]+);/g)].map((match) => match[1]!.trim())
     expect(colours.length).toBeGreaterThan(40)
     for (const value of colours) {
-      const ok = /^#[0-9A-F]{2}0000$/i.test(value) || value === 'rgb(0 0 0 / 0.72)'
+      // Red-channel hex, or the black scrim written as a functional colour with an alpha.
+      const ok = /^#[0-9A-F]{2}0000$/i.test(value) || /^[a-z]+\(0 0 0 \/ 0?\.\d+\)$/.test(value)
       expect(ok, value).toBe(true)
     }
   })

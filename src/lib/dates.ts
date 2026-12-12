@@ -1,5 +1,4 @@
-import { TZDate } from '@date-fns/tz'
-import { addMonths, differenceInCalendarDays } from 'date-fns'
+import { addMonthsYmd as addMonthsDomain, diffDaysYmd, parseYmd as parseYmdParts } from '@/domain/ymd'
 
 /**
  * Date helpers. Instants are ISO 8601 UTC strings; calendar dates are `YYYY-MM-DD`.
@@ -7,7 +6,6 @@ import { addMonths, differenceInCalendarDays } from 'date-fns'
  * which changes every time the ship crosses a zone boundary.
  */
 
-const YMD_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
 const MS_PER_DAY = 86_400_000
 const MS_PER_MINUTE = 60_000
 const MAX_ZONE_OFFSET_MINUTES = 14 * 60
@@ -28,17 +26,12 @@ function pad2(n: number): string {
   return String(n).padStart(2, '0')
 }
 
-/** Components of a valid `YYYY-MM-DD`, or null (rejects 2026-02-30 and the like). */
+/**
+ * Components of a valid `YYYY-MM-DD`, or null (rejects 2026-02-30 and the like).
+ * The calendar arithmetic lives in `domain/ymd.ts`; these wrappers keep the lib signatures.
+ */
 export function parseYmd(ymd: string): { year: number; month: number; day: number } | null {
-  const match = YMD_PATTERN.exec(ymd)
-  if (!match) return null
-  const year = Number(match[1])
-  const month = Number(match[2])
-  const day = Number(match[3])
-  if (month < 1 || month > 12 || day < 1 || day > 31) return null
-  const probe = new Date(Date.UTC(year, month - 1, day))
-  if (probe.getUTCFullYear() !== year || probe.getUTCMonth() !== month - 1 || probe.getUTCDate() !== day) return null
-  return { year, month, day }
+  return parseYmdParts(ymd)
 }
 
 export function isYmd(value: unknown): value is string {
@@ -70,25 +63,17 @@ export function todayYmd(zoneOffsetMinutes = 0, now: Date | string | number = ne
 
 /** Adds calendar months, clamping to the last day of the target month (31 Jan + 1 → 28/29 Feb). */
 export function addMonthsYmd(ymd: string, months: number): string | null {
-  const parts = parseYmd(ymd)
-  if (!parts || !Number.isFinite(months)) return null
-  const start = new TZDate(parts.year, parts.month - 1, parts.day, 'UTC')
-  const result = addMonths(start, Math.trunc(months))
-  const year = result.getFullYear()
+  if (!Number.isFinite(months)) return null
+  const result = addMonthsDomain(ymd, Math.trunc(months))
   // Stay inside what parseYmd accepts, so the result can always be read back.
-  if (!Number.isFinite(year) || year < 100 || year > 9999) return null
-  return `${String(year).padStart(4, '0')}-${pad2(result.getMonth() + 1)}-${pad2(result.getDate())}`
+  const year = result === null ? NaN : Number(result.slice(0, result.length - 6))
+  if (result === null || !Number.isFinite(year) || year < 100 || year > 9999 || !isYmd(result)) return null
+  return result
 }
 
 /** Calendar days from `a` to `b` (positive when `b` is later), or null when either is invalid. */
 export function daysBetweenYmd(a: string, b: string): number | null {
-  const from = parseYmd(a)
-  const to = parseYmd(b)
-  if (!from || !to) return null
-  return differenceInCalendarDays(
-    new TZDate(to.year, to.month - 1, to.day, 'UTC'),
-    new TZDate(from.year, from.month - 1, from.day, 'UTC'),
-  )
+  return diffDaysYmd(b, a)
 }
 
 /** `12 Dec 2026`: day first, month abbreviated in the given locale. Empty string when invalid. */

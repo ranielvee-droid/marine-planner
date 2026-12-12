@@ -43,7 +43,7 @@ src/
     autosave/              [backup module] useAutosave, drafts
     backup/                [backup module] format, export, import, crypto, storage, scheduler
     security/              [security module] pin, lock store, biometric, dbEncryption
-    platform/              [integrator] capacitor.ts (isNative, platform), haptics.ts, files.ts, notifications.ts, errorReporting.ts
+    platform/              [integrator] initPlatform.ts (boot step 2a), capacitor.ts (isNative, platform, appVersion, deviceInfo), haptics.ts, files.ts, notifications.ts, errorReporting.ts
   features/
     onboarding/            [onboarding module]
     dashboard/             [home module]
@@ -56,7 +56,7 @@ src/
     dev/                   [ui-kit module] /dev/kit component gallery (all states, all themes) used for screenshots and reviews
   i18n/                    index.ts + locales/en/*.json + locales/fil/*.json (one file per feature)
   lib/                     layout.ts (window classes), dates.ts, format.ts, text.ts
-  test/                    setup.ts, utils.tsx (renderWithProviders, makeTestDb)
+  test/                    setup.ts, utils.ts (makeTestDb, seedPerson/Ship/Assignment, TEST_TODAY); renderWithProviders is added by the shell module once providers exist
 e2e/                       Playwright specs
 scripts/                   screenshots.mjs, offline-check.mjs, make-icons.mjs
 android/                   Capacitor Android project (generated, then configured)
@@ -70,12 +70,12 @@ Ownership rule for parallel work: a module edits only its own directories plus i
 
 1. `main.tsx` imports `design/fonts.css`, `design/tokens.css`, `app/app.css`; reads `localStorage['sa.theme']` (a mirror of the setting) and sets `document.documentElement.dataset.theme` before rendering, so there is no flash.
 2. `<App/>` renders `<BootGate/>`: a token-coloured splash (no spinner for the first 300 ms) while `boot()` runs:
-   a. `initPlatform()`: on web, define the `jeep-sqlite` custom element (`import { defineCustomElements } from 'jeep-sqlite/loader'`), append `<jeep-sqlite>` to `document.body`, `await customElements.whenDefined('jeep-sqlite')`, then `sqlite.initWebStore()`.
-   b. `openDatabase()` → runs migrations → `Database`.
-   c. Load settings (`settingsRepo.getAll()`), init i18n with the saved language, apply theme from settings (overrides the mirror).
-   d. Security: if an app PIN exists → `lockStore.lock('app')`.
+   a. `const { backend } = await initPlatform()` (`@/data/platform/initPlatform`): on web it defines the `jeep-sqlite` custom element (loaded on demand from `jeep-sqlite/loader`), appends one `<jeep-sqlite autoSave="false">`, waits for it and calls `CapacitorSQLite.initWebStore()`. Idempotent, never throws. If the web store cannot start it reports the error and returns `backend: 'sqljs'`.
+   b. `openDatabase({ backend })` (`@/data/db/open`) → `PRAGMA foreign_keys = ON` → `migrate()` → `Database`. With `backend: 'sqljs'` the web build uses the sql.js fallback (image in IndexedDB) instead of a half-started jeep-sqlite. Then `setErrorSink(db)` and `installGlobalErrorHandlers()` (§10).
+   c. Load settings (`settingsRepo.getAll(db)` = `getAllSettings(db)`; never throws, invalid values are repaired or defaulted), `await initI18n(settings.language)`, apply theme from settings (overrides the mirror). `localStorage['sa.theme']` holds the **bare** theme name (`night`, not `"night"`); `src/design/theme.ts` owns the key (`THEME_STORAGE_KEY`).
+   d. Security: `if (await hasPin()) lockStore.getState().lockAll(computeScopesToLock(settings.security))`.
    e. Decide start route: no `person` row → `/onboarding`; else `/`.
-   f. Start background services: autosave flush on `visibilitychange`/`pagehide`; backup scheduler check (daily auto backup, keep 7, reminder); error reporting hooks (`window.onerror`, `unhandledrejection` → `errorLogRepo`).
+   f. Start background services: autosave flush on `visibilitychange`/`pagehide` (built into `useAutosave`); `createBackupService(db).runScheduler()` (daily auto backup, keep 7, reminder; toast when `autoBackup === 'failed'`, Dashboard card when `showReminder`).
 3. Capacitor `App` listeners: `appStateChange` (lock after timeout, scheduler re-check), `backButton` (router back; at a root tab, minimize app).
 
 ## 4. Database
@@ -89,7 +89,7 @@ export interface Database {
   exec(sql: string): Promise<void>                                  // multiple statements, DDL
   run(sql: string, params?: SqlParam[]): Promise<RunResult>         // single write
   query<T = Record<string, unknown>>(sql: string, params?: SqlParam[]): Promise<T[]>
-  transaction<T>(fn: (tx: Transaction) => Promise<T>): Promise<T>  // nested calls not allowed
+  transaction<T>(fn: (tx: Transaction) => Promise<T>): Promise<T>  // inside fn use only tx
   getUserVersion(): Promise<number>
   setUserVersion(v: number): Promise<void>
   close(): Promise<void>
@@ -97,6 +97,8 @@ export interface Database {
 export type SqlParam = string | number | null | Uint8Array
 export type Transaction = Pick<Database, 'run' | 'query' | 'exec'>
 ```
+
+Concurrency (as built): each connection runs one operation at a time, in call order (FIFO `OperationLock`, `src/data/db/opLock.ts`). While a `transaction(fn)` is open, other callers' `run`/`query`/`exec`/`transaction` wait for it; they never join or fail because of it. Inside `fn` use only the `tx` argument: a call through `db` from inside `fn` waits on itself and fails after `lockTimeoutMs` (default 10 s) with a `DatabaseError` saying "use the tx argument". A failing `COMMIT` is wrapped as `DatabaseError` and rolled back. `reportError()` inside a transaction is written after it ends.
 
 Rules: positional `?` params only; ISO strings for dates; INTEGER 0/1 for booleans; JSON in TEXT columns named `*_json`; `id TEXT PRIMARY KEY` using `crypto.randomUUID()` from `domain/ids.ts`; every row has `created_at`, `updated_at`.
 
@@ -174,7 +176,7 @@ CREATE INDEX idx_attachment_owner ON attachment(owner_table, owner_id);
 
 ### 4.4 Repositories (`src/data/repositories/`)
 
-Plain async functions over `Database` (or a small class per table), typed with `domain/types.ts`. Naming: `list*`, `get*`, `create*`, `update*` (partial patch + `updated_at`), `delete*`. `settingsRepo` stores JSON by key with typed accessors from `domain/settings.ts` (`SETTINGS` defaults; `getSetting(key)`, `setSetting(key, value)`).
+Plain async functions whose first parameter is a `Database` or a `Transaction` (`Executor`), typed with `domain/types.ts`, returning camelCase objects; re-exported from `@/data/repositories` and grouped as `personsRepo`, `shipsRepo`, `assignmentsRepo`, `watchSchedulesRepo`, `settingsRepo`, `errorLogRepo`, `backupLogRepo`, `attachmentsRepo`. No SQL outside `src/data/`. Naming: `list*`, `get*`, `create*`, `update*` (partial patch + `updated_at`), `delete*`. `settingsRepo` stores JSON by key with typed accessors from `domain/settings.ts` (`SETTINGS` defaults are the only place defaults live; `getAllSettings(db)`, `getSetting(db, key)`, `setSetting(db, key, value)` (zod-validated, throws `ValidationError`), `setManySettings`, `patchSetting`, `resetSetting`, `ensureDeviceSetting`). Deleting a person, ship or contract runs in one transaction and also removes the attachment metadata of rows the foreign keys cascade away. Attachment ids must match `[A-Za-z0-9_-]{1,64}` (they are file names).
 
 Settings keys (all JSON): `theme` ('day'|'dark'|'night'|'auto'), `language` ('en'|'fil'), `units` ({ distance:'nm', depth:'m', speed:'kn', temperature:'C', pressure:'hPa' }), `time` ({ display:'utc'|'zone', zoneOffsetMinutes:number, use24h:true }), `alerts` ({ monthsBefore:[6,3,1], onDay:true }), `backup` ({ autoDaily:true, keep:7, reminderDays:7, lastAutoAt?:string, lastReminderAt?:string }), `security` ({ appLock:false, meLock:false, biometric:false, autoLockMinutes:5, dbEncrypted:false }), `onboarding` ({ completedAt?:string, draft?:object }), `device` ({ id:string, name:string, role:'main'|'secondary' }).
 
@@ -195,7 +197,7 @@ export function expiryStatus(expires: string | null, today: string, windows: { m
 
 ## 7. Autosave (`src/data/autosave/`)
 
-`useAutosave<T>({ value, save, delay = 400 })` debounces per field, reports `status: 'idle'|'saving'|'saved'|'error'`, flushes on blur, unmount, `visibilitychange` (hidden) and `pagehide`; `AutosaveIndicator` shows the status with an icon and text ("Saved", "Saving…", "Not saved – retry"). Multi-step flows persist drafts with `drafts.ts` into `app_setting` (`onboarding.draft`).
+`useAutosave<T>({ value, save, delay = 400, equals? })` → `{ status, error, flush, retry }`; debounces per field, reports `status: 'idle'|'saving'|'saved'|'error'`, flushes on blur, unmount, `visibilitychange` (hidden) and `pagehide`; `AutosaveIndicator` shows the status with an icon and text ("Saved", "Saving…", "Not saved – retry"). Multi-step flows persist drafts with `drafts.ts` (`saveDraft(db, key, obj)`, `loadDraft(db, key, schema?)`, `clearDraft(db, key)`) into `app_setting` rows named `draft.<key>`; onboarding uses the key `onboarding` (row `draft.onboarding`), not the typed `onboarding` setting. Drafts are included in backups.
 
 ## 8. Backup and restore (`src/data/backup/`)
 
@@ -206,27 +208,30 @@ File: `<app>-backup-YYYYMMDD-HHmmss.seabak`. Container = ZIP (fflate) with:
 
 Encryption (optional password): the whole ZIP is encrypted with AES-256-GCM; key from PBKDF2-SHA-256 (600 000 iterations, 16-byte salt); file layout `"SEABAK1" | salt(16) | iv(12) | ciphertext`. Unencrypted files start with the ZIP magic `PK`.
 
-Export: `createBackup({ kind, password? })` → bytes + manifest; `storeBackup()` writes to `Directory.Documents/SeafarerAssistant/Backups/` on Android (visible in the Files app for copying to USB-C) and to IndexedDB + optional download on web; keeps the newest 7 (per `backup.keep`); logs to `backup_log`. Share via `@capacitor/share`.
+Service (as built): `createBackupService(db, deps?)` from `@/data/backup` → `backupNow({ password? })`, `listBackups()`, `readBackup(name)`, `deleteBackup(name)`, `share(name)`, `download(name)`, `importFromFile()` (`null` = cancelled), `inspect(bytes, password?)`, `restoreFrom(bytes, { password, fileName? })`, `runScheduler()`, `acknowledgeReminder()`. Errors are `BackupError` with a stable `code` (`not-a-backup | password-required | wrong-password | corrupt | integrity | newer-schema | invalid-row | restore-failed | storage | invalid-name`) that the UI maps to i18n text; `inspect` reports integrity `problems` as stable codes too. Passwords are NFC-normalised before PBKDF2.
 
-Restore: `inspectBackup(bytes, password?)` → manifest + preview (person name, ships, counts, created date, app/schema versions, integrity OK?) **without touching data**; `restoreBackup()` first writes a `pre-restore` backup, then in one transaction deletes all rows from the included tables and inserts the backup rows by **column intersection** (unknown columns ignored, missing columns take defaults), then re-runs `migrate()`, then reloads settings/theme/i18n. Backups from a newer `schemaVersion` than the app are refused with a clear message. Attachments are written to the attachment store.
+Export: `createBackup(db, { kind, password? })` → bytes + manifest; the `BackupStore` (`createBackupStore()`) writes to `Directory.Documents/SeafarerAssistant/Backups/` on Android (visible in the Files app for copying to USB-C) and to IndexedDB + optional download on web; keeps the newest 7 (per `backup.keep`); logs to `backup_log`. Share via `@capacitor/share`.
+
+Restore: `inspectBackup(bytes, password?)` → manifest + preview (person name, ships, counts, created date, app/schema versions, integrity OK?) **without touching data**; `restoreBackup()` first writes a `pre-restore` backup, then in one transaction deletes all rows from the included tables and inserts the backup rows by **column intersection** (unknown columns ignored, missing columns take defaults), then re-runs `migrate()`; the caller then reloads settings/theme/i18n (simplest: `location.reload()`). The `device` and `security` settings are device-local (`DEVICE_LOCAL_SETTING_KEYS`): this phone's rows are kept and the backup's are ignored, because the PIN, biometrics and database encryption state never travel in a backup. `BackupError('restore-failed')` with `details.restored === true` means the data was replaced but the follow-up `migrate()` failed (the pre-restore backup is the way back). Backups from a newer `schemaVersion` than the app are refused with a clear message. Attachments are written to the attachment store.
 
 Scheduler: on boot and on resume, if `backup.autoDaily` and `lastAutoAt` older than 24 h → create an `auto` backup silently (toast on failure). If `lastReminderAt` older than `reminderDays` → show a non-blocking reminder card on the Dashboard ("Copy a backup to a USB-C drive or laptop").
 
 ## 9. Security (`src/data/security/`, `src/features/lock/`)
 
-- PIN: 4–8 digits; stored as `PBKDF2-SHA-256(pin, salt, 310 000)` hex + salt in `@capacitor/preferences` under `sa.pin`; never in the DB or backups. `setPin`, `verifyPin`, `clearPin`; 5 failed attempts → 30 s cool-down (in-memory).
-- Lock scopes: `app` (whole app) and `me` (Me section). `lockStore` (zustand): `{ locked: Set<Scope>, lock(scope), unlock(scope) }`; `AppShell` renders `<LockScreen scope="app"/>` over everything when `app` is locked; routes under `/me` render `<LockScreen scope="me"/>` when `me` is locked. Auto-lock after `security.autoLockMinutes` in background (App `appStateChange`).
-- Biometric: `checkBiometry()` on mount and on resume; if `isAvailable` and `security.biometric`, the lock screen offers "Use fingerprint" (`authenticate({ reason, allowDeviceCredential: false, androidTitle, androidBiometryStrength: 'weak' })`). PIN always remains as fallback.
+- PIN: 4–8 digits (`isValidPin`); stored as JSON `{ v: 1, saltB64, hashB64, iterations }` = `PBKDF2-SHA-256(pin, salt, 310 000)` in **base64** in `@capacitor/preferences` under `sa.pin`; never in the DB or backups. `hasPin`, `setPin`, `verifyPin`, `clearPin` (they reject if Preferences fails; the lock screen catches and shows `errors.generic`). A corrupt record or one above `PIN_MAX_ITERATIONS` reads as no PIN (fails open). `createAttemptGuard()`: 5 failed attempts → 30 s cool-down (in memory, capped when the clock goes backwards).
+- Lock scopes: `app` (whole app) and `me` (Me section). `lockStore` / `useLockStore` (zustand): `{ locked: Record<'app'|'me', boolean>, lock(scope), unlock(scope), lockAll(scopes) }` with `selectLocked(scope)`; `computeScopesToLock(settings.security)` and `shouldLockAfterBackground(hiddenAt, now, minutes)` in `autoLock.ts`; `AppShell` renders `<LockScreen scope="app"/>` over everything when `app` is locked; routes under `/me` render `<LockScreen scope="me"/>` when `me` is locked. Auto-lock after `security.autoLockMinutes` in background (App `appStateChange`).
+- Biometric: `getBiometricAvailability()` on mount and on resume; if available and `security.biometric`, the lock screen offers "Use fingerprint" via `authenticateBiometric({ reason, title, subtitle, cancelTitle })` → `{ ok: true } | { ok: false, code, message, cancelled }` (never throws; map `code` to i18n, never show `message`). Device credentials are not offered; the app PIN always remains the fallback.
+- Database encryption (`dbEncryption.ts`): Android only and not verified on a device; keep the settings toggle hidden while `DB_ENCRYPTION_VERIFIED_ON_DEVICE` is `false`.
 - Masking: `maskSensitive(value, visible = 4)` in `lib/format.ts` for bank details (Phase 2 uses it).
 
 ## 10. Error logging (`src/data/platform/errorReporting.ts`)
 
-`reportError(err, context)` writes to `error_log` (max 500 rows, oldest pruned) and `console.error`. Installed on `window.onerror`, `unhandledrejection`, and React `ErrorBoundary`. Settings → "Error log" lists entries with copy-to-clipboard and clear. Nothing is ever sent anywhere.
+`reportError(err, context)` / `reportWarning` / `reportInfo` write to `error_log` (max 500 rows, oldest pruned) and the console. Reports made before `setErrorSink(db)` are queued (newest 100). `installGlobalErrorHandlers()` hooks `window.onerror` and `unhandledrejection`; the React `ErrorBoundary` calls `reportError(err, { source: 'react' })`. Values under secret-looking context keys (`password`, `pin`, `secret`, `token`, `salt`, `iv`, …) are stored as `[redacted]`; identical reports within 1 s are dropped. Caught errors in app code go through these functions, never bare `console.*` (the only exception is the database save path itself, which cannot report into the database it failed to save). Settings → "Error log" lists entries with copy-to-clipboard and clear. Nothing is ever sent anywhere.
 
 ## 11. i18n rules
 
 - All UI text via `t('feature.key')`. No literal UI strings in components (tests may grep for `>[A-Z][a-z]+ ` to catch leaks).
-- Keys live in `src/i18n/locales/en/<feature>.json` (one flat or shallow-nested object per feature; file name = feature). Filipino files mirror a subset; fallback is `en`.
+- Keys live in `src/i18n/locales/en/<feature>.json` (one flat or shallow-nested object per feature; file name = feature = namespace; write the keys directly, not wrapped in the feature name). Each feature file is also mirrored into the default `common` namespace under its file name, so both `useT('settings')` + `t('title')` and `t('settings.title')` work; `common`'s own top-level keys are never overwritten. Nothing to register: files are found with `import.meta.glob`. Filipino files mirror a subset; fallback is `en`. `initI18n(language)` is idempotent and safe to call concurrently; `changeLanguage(code)` returns the applied code.
 - Numerals (bearings, times, positions, counts in readouts) use the numeral class `font-numeral tabular-nums`.
 
 ## 12. Definition of done for any screen (Phase 1)
@@ -238,3 +243,11 @@ Scheduler: on boot and on resume, if `backup.autoDaily` and `lastAutoAt` older t
 5. Compact (phone portrait/landscape) and expanded (tablet) layouts verified.
 6. Strings in i18n files; dates/numbers formatted through `lib/dates.ts` / `lib/format.ts`.
 7. Unit tests for logic; no network calls; `npm run typecheck` and `npm test` pass.
+
+## 13. Shared helpers (as built)
+
+- One clock and id source: `nowIso()` and `newId()` from `@/domain/ids` (`@/lib/dates` re-exports the same `nowIso`). Do not call `new Date().toISOString()` or `crypto.randomUUID()` directly.
+- Calendar arithmetic lives in `@/domain/ymd` (`parseYmd`, `isValidYmd`, `addDaysYmd`, `addMonthsYmd`, `diffDaysYmd(a, b)` = a − b). `@/lib/dates` wraps it for the UI (`daysBetweenYmd(a, b)` = b − a, `formatYmd(ymd, locale)` for display, `formatIsoTime`, zone offsets).
+- "Today": `todayYmd(zoneOffsetMinutes)` from `@/lib/dates` gives the date at a UTC offset (pass the `time` setting's offset for ship's date, 0 for UTC); `todayYmd(now, zone)` from `@/domain/ymd` gives the device-local or UTC date. Status chips should use one rule app-wide (see the open owner question in `docs/integration-notes/core-summary.md`).
+- Bytes and base64: `@/data/platform/files` (`toBytes`, `toBase64`, `fromBase64`). Platform facts: `@/data/platform/capacitor`.
+- Display formatting: `@/lib/format` (numerals, positions, bearings, `maskSensitive`), `@/lib/text` (IMO/MMSI/call-sign normalisation, `slugify`), `@/lib/layout` (`useWindowClass`, `panelsFor`).

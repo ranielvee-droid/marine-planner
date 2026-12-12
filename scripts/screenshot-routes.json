@@ -1,6 +1,6 @@
 {
   "routes": [
     { "path": "/", "name": "home" },
-    { "path": "/dev/kit", "name": "kit" }
+    { "path": "/dev/kit", "name": "kit", "waitFor": "main h2" }
   ]
 }

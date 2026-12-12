@@ -16,7 +16,7 @@ export interface ToggleProps {
 
 /**
  * Switch row: the whole >= 56 dp row is the target (role=switch). Space and Enter toggle.
- * The thumb is a small accent shape (Night: #FF0000 thumb on a framed track).
+ * The thumb is a small accent shape (Night: a bright red thumb on a framed track).
  */
 export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle({ checked, onChange, label, description, disabled = false, className, id }, ref) {
   const autoId = useId()
