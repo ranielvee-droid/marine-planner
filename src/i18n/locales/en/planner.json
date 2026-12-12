@@ -1,0 +1,16 @@
+{
+  "title": "Planner",
+  "empty": {
+    "title": "Your planner starts here",
+    "body": "Watch duties, maintenance and inspections will be planned here, each with a due date and a status."
+  },
+  "upcoming": {
+    "heading": "Coming in later phases",
+    "description": "What this tab will hold.",
+    "laterPhase": "Later phase",
+    "watch": { "title": "Watch calendar and rest hours", "supporting": "Your watch pattern, hours of rest and work" },
+    "duties": { "title": "Duties and tasks", "supporting": "Daily and weekly jobs of the Third Officer" },
+    "maintenance": { "title": "Maintenance", "supporting": "Planned jobs for LSA and FFA equipment" },
+    "inspections": { "title": "Inspections and drills", "supporting": "Weekly and monthly checks with a dated record" }
+  }
+}

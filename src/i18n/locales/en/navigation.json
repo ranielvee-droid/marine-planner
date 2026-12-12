@@ -1,0 +1,18 @@
+{
+  "title": "Navigation",
+  "intro": "Calculators that show every working step, so each result can be checked by hand.",
+  "toolsHeading": "Tools",
+  "laterPhase": "Later phase",
+  "tools": {
+    "compassError": { "title": "Compass error", "supporting": "Gyro and magnetic error from an azimuth or amplitude" },
+    "celestial": { "title": "Celestial position lines", "supporting": "Sight reduction and plotting of the line" },
+    "cpa": { "title": "CPA and TCPA", "supporting": "Closest approach from two bearings and ranges" },
+    "ukc": { "title": "Under-keel clearance", "supporting": "Charted depth, tide, squat and draft" },
+    "tides": { "title": "Tides", "supporting": "Height of tide at a time between two turns" },
+    "passage": { "title": "Passage figures", "supporting": "Distance, speed, time and ETA" }
+  },
+  "empty": {
+    "title": "Tools arrive in a later phase",
+    "body": "Each tool will show its working steps beside the result, with the cross-check note."
+  }
+}

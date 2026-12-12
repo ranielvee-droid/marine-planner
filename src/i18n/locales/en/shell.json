@@ -1,0 +1,51 @@
+{
+  "nav": {
+    "label": "Main",
+    "settings": "Settings",
+    "back": "Back",
+    "quickAdd": "Quick add"
+  },
+  "titles": {
+    "home": "Home",
+    "planner": "Planner",
+    "navigation": "Navigation",
+    "ship": "Ship",
+    "me": "Me",
+    "settings": "Settings",
+    "backup": "Backup and restore",
+    "onboarding": "Welcome aboard",
+    "lock": "Locked"
+  },
+  "offline": "Works offline",
+  "placeholder": {
+    "title": "This area is being built",
+    "body": "{{area}} arrives with the next update. Your data is safe on this device.",
+    "goHome": "Go to Home"
+  },
+  "loadingScreen": "Loading screen",
+  "boot": {
+    "starting": "Starting…",
+    "errorTitle": "The app could not start",
+    "errorBody": "The local database did not open. Your data has not been changed. Try again, or export the error log to show it to support.",
+    "retry": "Retry",
+    "exportLog": "Export error log",
+    "exported": "Error log saved",
+    "storageFallback": "Browser storage is limited here. Data is kept in a simpler local store on this device.",
+    "backupFailed": "Automatic backup failed. Open Backup to try again.",
+    "nightOn": "Night theme on. Lower screen brightness to protect night vision."
+  },
+  "crash": {
+    "title": "This screen stopped working",
+    "body": "The problem was written to the error log. Your saved data is not affected.",
+    "reload": "Reload app",
+    "home": "Go to Home"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This address does not exist in the app.",
+    "home": "Go to Home"
+  },
+  "lock": {
+    "placeholder": "Unlocking…"
+  }
+}
