@@ -1,0 +1,5 @@
+/* Bundled fonts (DESIGN.md, Typography). No remote fonts: the packages ship the woff2 files.
+   Families: "Atkinson Hyperlegible Next Variable" (UI) and "Atkinson Hyperlegible Mono Variable"
+   (figures). The stacks are the --font-ui / --font-numeral tokens in tokens.css. */
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+@import "@fontsource-variable/atkinson-hyperlegible-mono/wght.css";

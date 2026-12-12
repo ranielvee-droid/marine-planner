@@ -115,9 +115,12 @@ export function useAutosave<T>({ value, save, delay = DEFAULT_AUTOSAVE_DELAY, eq
     if (pending && equalsRef.current(pending.value, value)) return
     if (!pending && !inFlightRef.current && equalsRef.current(value, savedRef.current)) return
     if (equalsRef.current(value, savedRef.current) && !inFlightRef.current) {
-      // Edited and changed back before the save ran: nothing to do.
+      // Edited and changed back before the save ran (or after a failed save): nothing is
+      // unsaved any more, so an earlier error no longer applies.
       pendingRef.current = null
       clearTimer()
+      setError(undefined)
+      setStatus((prev) => (prev === 'error' ? 'saved' : prev))
       return
     }
     pendingRef.current = { value }

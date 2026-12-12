@@ -1,0 +1,84 @@
+import { forwardRef, useId, type KeyboardEvent, type ReactNode } from 'react'
+
+import { haptics } from '@/data/platform/haptics'
+
+import { cn } from '../cn'
+
+export interface ToggleProps {
+  checked: boolean
+  onChange: (checked: boolean) => void
+  label: ReactNode
+  description?: ReactNode
+  disabled?: boolean
+  className?: string
+  id?: string
+}
+
+/**
+ * Switch row: the whole >= 56 dp row is the target (role=switch). Space and Enter toggle.
+ * The thumb is a small accent shape (Night: #FF0000 thumb on a framed track).
+ */
+export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle({ checked, onChange, label, description, disabled = false, className, id }, ref) {
+  const autoId = useId()
+  const baseId = id ?? `tg-${autoId}`
+  const flip = (): void => {
+    if (disabled) return
+    void haptics.selection()
+    onChange(!checked)
+  }
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault()
+      flip()
+    }
+  }
+  return (
+    <div
+      ref={ref}
+      id={baseId}
+      role="switch"
+      aria-checked={checked}
+      aria-disabled={disabled || undefined}
+      aria-labelledby={`${baseId}-label`}
+      aria-describedby={description ? `${baseId}-desc` : undefined}
+      tabIndex={disabled ? -1 : 0}
+      onClick={flip}
+      onKeyDown={onKeyDown}
+      className={cn(
+        'flex min-h-14 w-full items-center gap-4 rounded-button px-3 py-2 transition-colors duration-(--duration-1) ease-out select-none',
+        disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:bg-state-hover active:bg-state-pressed',
+        className,
+      )}
+    >
+      <span className="min-w-0 flex-1">
+        <span id={`${baseId}-label`} className={cn('block text-body-lg', disabled ? 'text-disabled-fg' : 'text-text')}>
+          {label}
+        </span>
+        {description ? (
+          <span id={`${baseId}-desc`} className={cn('block text-label', disabled ? 'text-disabled-fg' : 'text-text-muted')}>
+            {description}
+          </span>
+        ) : null}
+      </span>
+      <span
+        aria-hidden
+        className={cn(
+          'relative inline-flex h-8 w-13 shrink-0 items-center rounded-pill border-2 transition-colors duration-(--duration-1)',
+          disabled
+            ? 'border-border bg-disabled-bg'
+            : checked
+              ? 'border-accent bg-accent night:bg-accent-muted'
+              : 'border-border-strong bg-bg-sunken',
+        )}
+      >
+        <span
+          className={cn(
+            'absolute top-1/2 size-5 -translate-y-1/2 rounded-pill transition-[left,background-color] duration-(--duration-1) ease-out',
+            checked ? 'left-[calc(100%-1.5rem)]' : 'left-1',
+            disabled ? 'bg-disabled-fg' : checked ? 'bg-on-accent night:bg-accent' : 'bg-border-strong',
+          )}
+        />
+      </span>
+    </div>
+  )
+})

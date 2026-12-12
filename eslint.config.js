@@ -22,6 +22,19 @@ export default tseslint.config(
     },
   },
   {
+    // Node scripts (screenshots, offline-check, icons, Android checks): plain JS rules.
+    files: ['scripts/**/*.{js,mjs}', '*.{js,mjs}'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: { ...globals.node },
+    },
+    rules: {
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' }],
+    },
+  },
+  {
     files: ['scripts/**/*.{js,mjs,ts}', 'e2e/**/*.ts', 'playwright.config.ts', 'vite.config.ts'],
     rules: { 'no-restricted-globals': 'off', 'no-restricted-syntax': 'off' },
   },

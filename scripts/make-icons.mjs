@@ -55,7 +55,7 @@ const MARK = {
 }
 
 /** SVG fragment of the mark in its 100-unit space. `mono` = single colour (for notification icon). */
-function markGroup({ ring, ticks, needleNorth, needleSouth, pivot, pivotFill }) {
+function markGroup({ ring, ticks, needleNorth, needleSouth, pivot: _pivot, pivotFill }) {
   return [
     `<circle cx="50" cy="50" r="${MARK.ring.r}" fill="none" stroke="${ring}" stroke-width="${MARK.ring.stroke}"/>`,
     `<path d="${MARK.ticks}" stroke="${ticks}" stroke-width="${MARK.ring.stroke}" stroke-linecap="round" fill="none"/>`,

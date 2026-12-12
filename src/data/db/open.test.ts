@@ -1,10 +1,18 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { LATEST_SCHEMA_VERSION } from './migrations'
 import { defaultWasmLocateFile, openDatabase, openTestDatabase, shouldUseCapacitor } from './open'
 import { deleteSqlJsImage } from './sqljsIdb'
+import { loadNodeWasmBinary, loadSqlJs } from './sqljs'
 import type { Database } from './Database'
 
 const open: Database[] = []
+
+// sql.js is initialised once per process and the first caller's options win. Load it from the
+// node_modules wasm up front so the tests do not depend on their order (the browser fallback
+// would otherwise try to read /assets/sql-wasm.wasm from disk).
+beforeAll(async () => {
+  await loadSqlJs({ wasmBinary: await loadNodeWasmBinary() })
+})
 
 afterEach(async () => {
   for (const db of open.splice(0)) await db.close().catch(() => undefined)
@@ -29,7 +37,7 @@ describe('openDatabase (browser fallback)', () => {
 
   it('uses sql.js when neither native nor jeep-sqlite is available and persists the image to IndexedDB', async () => {
     expect(shouldUseCapacitor()).toBe(false)
-    // The module was already initialised with the wasm bytes by openTestDatabase above (one wasm per process).
+    // sql.js was initialised with the wasm bytes in beforeAll (one wasm per process).
     const first = await openDatabase()
     expect(first.kind).toBe('sqljs')
     await first.run("INSERT INTO person (id, full_name, rank, created_at, updated_at) VALUES ('p1', 'Persisted', '', 't', 't')")

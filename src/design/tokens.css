@@ -1,0 +1,463 @@
+/* src/design/tokens.css: Seafarer Assistant design tokens.
+   Transcribed from DESIGN.md "CSS implementation" (edit both together). This is the ONLY file in
+   src/ allowed to contain literal colours (hex, rgb, oklch).
+
+   Load order (main.tsx):  import '@/design/fonts.css'; import '@/design/tokens.css'; import '@/app/app.css'
+   This file brings Tailwind in, so other stylesheets must NOT `@import "tailwindcss"` again; a
+   stylesheet that needs the tokens for @apply uses `@reference "../design/tokens.css";`. */
+
+@import "tailwindcss";
+
+
+@custom-variant day (&:where([data-theme="day"], [data-theme="day"] *));
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant night (&:where([data-theme="night"], [data-theme="night"] *));
+
+@theme static {
+  /* Remove Tailwind's default palettes and scales: only the tokens below exist. */
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+  --breakpoint-*: initial;
+
+  /* Semantic colours. Defaults = Dark (the default identity); every theme block below redefines all of them. */
+  --color-bg: #07192F; /* navy-900 */
+  --color-bg-sunken: #010F24; /* navy-950 */
+  --color-surface: #0F2138; /* navy-850 */
+  --color-surface-raised: #182B42; /* navy-800 */
+  --color-surface-overlay: #22354D; /* navy-750 */
+  --color-surface-inverse: #EAF1F8; /* slate-100 */
+  --color-border: #2D415A; /* navy-700 */
+  --color-border-strong: #95A0AB; /* slate-400 */
+  --color-divider: #2D415A; /* navy-700 */
+  --color-text: #F7FAFE; /* slate-50 */
+  --color-text-muted: #C6CFD8; /* slate-300 */
+  --color-text-faint: #95A0AB; /* slate-400 */
+  --color-text-inverse: #010F24; /* navy-950 */
+  --color-numeral-fg: #FFFFFF; /* white */
+  --color-accent: #56D3D7; /* teal-300 */
+  --color-accent-pressed: #46C6CA; /* teal-400 */
+  --color-on-accent: #010F24; /* navy-950 */
+  --color-accent-muted: #023537; /* teal-900 */
+  --color-accent-muted-pressed: #043D40; /* teal-850 */
+  --color-accent-text: #5ED8DC; /* teal-200 */
+  --color-action-bg: #56D3D7; /* teal-300 */
+  --color-action-fg: #010F24; /* navy-950 */
+  --color-action-border: #56D3D7; /* teal-300 */
+  --color-action-pressed: #46C6CA; /* teal-400 */
+  --color-inverse-action: #005355; /* teal-800 */
+  --color-focus-ring: #56D3D7; /* teal-300 */
+  --color-selection: #023537; /* teal-900 */
+  --color-selection-edge: transparent;
+  --color-state-hover: #223248; /* derived: text 8 % on surface */
+  --color-state-pressed: #2B3B50; /* derived: text 12 % on surface */
+  --color-scrim: rgb(2 8 20 / 0.64);
+  --color-status-ok-fg: #75D78D; /* green-300 */
+  --color-status-ok-bg: #0C2E16; /* green-900 */
+  --color-status-ok-border: #75D78D; /* green-300 */
+  --color-status-ok-solid: #09672E; /* green-700 */
+  --color-status-ok-on-solid: #FFFFFF; /* white */
+  --color-status-due-fg: #FCB442; /* amber-300 */
+  --color-status-due-bg: #352206; /* amber-900 */
+  --color-status-due-border: #FCB442; /* amber-300 */
+  --color-status-due-solid: #EBA002; /* amber-400 */
+  --color-status-due-on-solid: #030F1D; /* slate-950 */
+  --color-status-overdue-fg: #FF8A82; /* red-300 */
+  --color-status-overdue-bg: #3D110F; /* red-900 */
+  --color-status-overdue-border: #FF8A82; /* red-300 */
+  --color-status-overdue-solid: #A50C1C; /* red-700 */
+  --color-status-overdue-on-solid: #FFFFFF; /* white */
+  --color-status-info-fg: #D9E3F4; /* steel-100 */
+  --color-status-info-bg: #324A72; /* steel-800 */
+  --color-status-info-border: #D9E3F4; /* steel-100 */
+  --color-status-info-solid: #3E4C61; /* steel-700 */
+  --color-status-info-on-solid: #FFFFFF; /* white */
+  --color-disabled-fg: #77818C; /* slate-500 */
+  --color-disabled-bg: #182B42; /* navy-800 */
+
+  /* Type */
+  --font-ui: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-numeral: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
+  --default-font-family: var(--font-ui);
+  --default-mono-font-family: var(--font-numeral);
+
+  --font-weight-body: 400;
+  --font-weight-strong: 600;
+  --font-weight-figure: 500;
+  --font-weight-figure-display: 700;
+
+  --text-caption: 0.75rem;     --text-caption--line-height: 1rem;      --text-caption--letter-spacing: 0.02em;
+  --text-label: 0.875rem;      --text-label--line-height: 1.25rem;     --text-label--letter-spacing: 0.01em;
+  --text-body: 1rem;           --text-body--line-height: 1.5rem;
+  --text-body-lg: 1.125rem;    --text-body-lg--line-height: 1.625rem;
+  --text-title: 1.3125rem;     --text-title--line-height: 1.75rem;     --text-title--letter-spacing: -0.005em;
+  --text-headline: 1.5rem;     --text-headline--line-height: 2rem;     --text-headline--letter-spacing: -0.01em;
+  --text-display: 1.75rem;     --text-display--line-height: 2.25rem;   --text-display--letter-spacing: -0.01em;
+  --text-numeral-m: 1.5rem;    --text-numeral-m--line-height: 1.75rem;
+  --text-numeral-l: 2.25rem;   --text-numeral-l--line-height: 2.5rem;
+  --text-numeral-xl: 3.5rem;   --text-numeral-xl--line-height: 3.75rem;
+
+  /* Space: 4 dp base. p-4 = 16px; --space-N always equals Tailwind step N. */
+  --spacing: 4px;
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-16: 64px;
+
+  /* Shape */
+  --radius-checkbox: 4px;
+  --radius-skeleton: 4px;
+  --radius-chip: 8px;
+  --radius-field: 8px;
+  --radius-snackbar: 8px;
+  --radius-card: 12px;
+  --radius-button: 12px;
+  --radius-key: 12px;
+  --radius-segmented: 12px;
+  --radius-fab: 16px;
+  --radius-sheet: 20px;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --duration-1: 120ms;      /* state: press, toggle, chip swap, focus */
+  --duration-2: 180ms;      /* feedback: snackbar in, check draw, selection pill */
+  --duration-3: 240ms;      /* panels: sheet up, list -> detail, number tick */
+  --duration-exit-1: 80ms;
+  --duration-exit-2: 120ms;
+  --duration-exit-3: 160ms;
+  --duration-fade: 120ms;   /* the only duration left under reduced motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+
+  /* Window size classes (dp = CSS px in the WebView) -> variants medium:, expanded:, wide: */
+  --breakpoint-medium: 37.5rem;   /* 600 */
+  --breakpoint-expanded: 52.5rem; /* 840 */
+  --breakpoint-wide: 75rem;       /* 1200 = 80 + 360 + 360 + 400, three panels fit */
+}
+
+/* Shadows are theme-dependent, so they live outside @theme: use shadow-(--shadow-1) or box-shadow: var(--shadow-1). */
+
+/* No data-theme yet (first paint before main.tsx runs): the Dark identity, matching @theme static. */
+:root {
+  color-scheme: dark;
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+}
+
+[data-theme="day"] {
+  color-scheme: light;
+  --color-bg: #EAF1F8; /* slate-100 */
+  --color-bg-sunken: #D1DAE5; /* slate-200 */
+  --color-surface: #FFFFFF; /* white */
+  --color-surface-raised: #FFFFFF; /* white */
+  --color-surface-overlay: #FFFFFF; /* white */
+  --color-surface-inverse: #07192F; /* navy-900 */
+  --color-border: #D1DAE5; /* slate-200 */
+  --color-border-strong: #606A74; /* slate-600 */
+  --color-divider: #D1DAE5; /* slate-200 */
+  --color-text: #030F1D; /* slate-950 */
+  --color-text-muted: #3F4852; /* slate-700 */
+  --color-text-faint: #606A74; /* slate-600 */
+  --color-text-inverse: #FFFFFF; /* white */
+  --color-numeral-fg: #030F1D; /* slate-950 */
+  --color-accent: #0C6164; /* teal-700 */
+  --color-accent-pressed: #005355; /* teal-800 */
+  --color-on-accent: #FFFFFF; /* white */
+  --color-accent-muted: #D5FCFD; /* teal-50 */
+  --color-accent-muted-pressed: #B0F7F9; /* teal-100 */
+  --color-accent-text: #005355; /* teal-800 */
+  --color-action-bg: #0C6164; /* teal-700 */
+  --color-action-fg: #FFFFFF; /* white */
+  --color-action-border: #0C6164; /* teal-700 */
+  --color-action-pressed: #005355; /* teal-800 */
+  --color-inverse-action: #56D3D7; /* teal-300 */
+  --color-focus-ring: #0C6164; /* teal-700 */
+  --color-selection: #B0F7F9; /* teal-100 */
+  --color-selection-edge: transparent;
+  --color-state-hover: #EBECED; /* derived: text 8 % on surface */
+  --color-state-pressed: #E1E2E4; /* derived: text 12 % on surface */
+  --color-scrim: rgb(10 19 36 / 0.48);
+  --color-status-ok-fg: #035A27; /* green-800 */
+  --color-status-ok-bg: #DBFCE0; /* green-50 */
+  --color-status-ok-border: #035A27; /* green-800 */
+  --color-status-ok-solid: #09672E; /* green-700 */
+  --color-status-ok-on-solid: #FFFFFF; /* white */
+  --color-status-due-fg: #614006; /* amber-800 */
+  --color-status-due-bg: #FEEDD7; /* amber-50 */
+  --color-status-due-border: #614006; /* amber-800 */
+  --color-status-due-solid: #EBA002; /* amber-400 */
+  --color-status-due-on-solid: #030F1D; /* slate-950 */
+  --color-status-overdue-fg: #8E0816; /* red-800 */
+  --color-status-overdue-bg: #FFEBE9; /* red-50 */
+  --color-status-overdue-border: #8E0816; /* red-800 */
+  --color-status-overdue-solid: #A50C1C; /* red-700 */
+  --color-status-overdue-on-solid: #FFFFFF; /* white */
+  --color-status-info-fg: #3E4C61; /* steel-700 */
+  --color-status-info-bg: #E7ECF4; /* steel-50 */
+  --color-status-info-border: #3E4C61; /* steel-700 */
+  --color-status-info-solid: #3E4C61; /* steel-700 */
+  --color-status-info-on-solid: #FFFFFF; /* white */
+  --color-disabled-fg: #606A74; /* slate-600 */
+  --color-disabled-bg: #D1DAE5; /* slate-200 */
+  --font-weight-body: 500;
+  --font-weight-strong: 700;
+  --font-weight-figure: 600;
+  --font-weight-figure-display: 700;
+  --shadow-1: 0 1px 2px rgb(3 15 29 / 0.08), 0 2px 8px rgb(3 15 29 / 0.08);
+  --shadow-2: 0 4px 16px rgb(3 15 29 / 0.14);
+  --shadow-3: 0 12px 32px rgb(3 15 29 / 0.22);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #07192F; /* navy-900 */
+  --color-bg-sunken: #010F24; /* navy-950 */
+  --color-surface: #0F2138; /* navy-850 */
+  --color-surface-raised: #182B42; /* navy-800 */
+  --color-surface-overlay: #22354D; /* navy-750 */
+  --color-surface-inverse: #EAF1F8; /* slate-100 */
+  --color-border: #2D415A; /* navy-700 */
+  --color-border-strong: #95A0AB; /* slate-400 */
+  --color-divider: #2D415A; /* navy-700 */
+  --color-text: #F7FAFE; /* slate-50 */
+  --color-text-muted: #C6CFD8; /* slate-300 */
+  --color-text-faint: #95A0AB; /* slate-400 */
+  --color-text-inverse: #010F24; /* navy-950 */
+  --color-numeral-fg: #FFFFFF; /* white */
+  --color-accent: #56D3D7; /* teal-300 */
+  --color-accent-pressed: #46C6CA; /* teal-400 */
+  --color-on-accent: #010F24; /* navy-950 */
+  --color-accent-muted: #023537; /* teal-900 */
+  --color-accent-muted-pressed: #043D40; /* teal-850 */
+  --color-accent-text: #5ED8DC; /* teal-200 */
+  --color-action-bg: #56D3D7; /* teal-300 */
+  --color-action-fg: #010F24; /* navy-950 */
+  --color-action-border: #56D3D7; /* teal-300 */
+  --color-action-pressed: #46C6CA; /* teal-400 */
+  --color-inverse-action: #005355; /* teal-800 */
+  --color-focus-ring: #56D3D7; /* teal-300 */
+  --color-selection: #023537; /* teal-900 */
+  --color-selection-edge: transparent;
+  --color-state-hover: #223248; /* derived: text 8 % on surface */
+  --color-state-pressed: #2B3B50; /* derived: text 12 % on surface */
+  --color-scrim: rgb(2 8 20 / 0.64);
+  --color-status-ok-fg: #75D78D; /* green-300 */
+  --color-status-ok-bg: #0C2E16; /* green-900 */
+  --color-status-ok-border: #75D78D; /* green-300 */
+  --color-status-ok-solid: #09672E; /* green-700 */
+  --color-status-ok-on-solid: #FFFFFF; /* white */
+  --color-status-due-fg: #FCB442; /* amber-300 */
+  --color-status-due-bg: #352206; /* amber-900 */
+  --color-status-due-border: #FCB442; /* amber-300 */
+  --color-status-due-solid: #EBA002; /* amber-400 */
+  --color-status-due-on-solid: #030F1D; /* slate-950 */
+  --color-status-overdue-fg: #FF8A82; /* red-300 */
+  --color-status-overdue-bg: #3D110F; /* red-900 */
+  --color-status-overdue-border: #FF8A82; /* red-300 */
+  --color-status-overdue-solid: #A50C1C; /* red-700 */
+  --color-status-overdue-on-solid: #FFFFFF; /* white */
+  --color-status-info-fg: #D9E3F4; /* steel-100 */
+  --color-status-info-bg: #324A72; /* steel-800 */
+  --color-status-info-border: #D9E3F4; /* steel-100 */
+  --color-status-info-solid: #3E4C61; /* steel-700 */
+  --color-status-info-on-solid: #FFFFFF; /* white */
+  --color-disabled-fg: #77818C; /* slate-500 */
+  --color-disabled-bg: #182B42; /* navy-800 */
+  --font-weight-body: 400;
+  --font-weight-strong: 600;
+  --font-weight-figure: 500;
+  --font-weight-figure-display: 700;
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+}
+
+[data-theme="night"] {
+  color-scheme: dark;
+  --color-bg: #000000; /* black */
+  --color-bg-sunken: #000000; /* black */
+  --color-surface: #0A0000; /* night-900 */
+  --color-surface-raised: #120000; /* night-850 */
+  --color-surface-overlay: #120000; /* night-850 */
+  --color-surface-inverse: #1A0000; /* night-800 */
+  --color-border: #5C0000; /* night-600 */
+  --color-border-strong: #C00000; /* night-400 */
+  --color-divider: #5C0000; /* night-600 */
+  --color-text: #F40000; /* night-150 */
+  --color-text-muted: #F00000; /* night-200 */
+  --color-text-faint: #D00000; /* night-300 */
+  --color-text-inverse: #FF0000; /* night-100 */
+  --color-numeral-fg: #FF0000; /* night-100 */
+  --color-accent: #FF0000; /* night-100 */
+  --color-accent-pressed: #F00000; /* night-200 */
+  --color-on-accent: #000000; /* black */
+  --color-accent-muted: #1A0000; /* night-800 */
+  --color-accent-muted-pressed: #330000; /* night-700 */
+  --color-accent-text: #FF0000; /* night-100 */
+  --color-action-bg: #1A0000; /* night-800 */
+  --color-action-fg: #FF0000; /* night-100 */
+  --color-action-border: #FF0000; /* night-100 */
+  --color-action-pressed: #330000; /* night-700 */
+  --color-inverse-action: #FF0000; /* night-100 */
+  --color-focus-ring: #FF0000; /* night-100 */
+  --color-selection: #1A0000; /* night-800 */
+  --color-selection-edge: #FF0000; /* night-100 */
+  --color-state-hover: #120000; /* night-850 */
+  --color-state-pressed: #1A0000; /* night-800 */
+  --color-scrim: rgb(0 0 0 / 0.72);
+  --color-status-ok-fg: #F00000; /* night-200 */
+  --color-status-ok-bg: #0A0000; /* night-900 */
+  --color-status-ok-border: #C00000; /* night-400 */
+  --color-status-ok-solid: #1A0000; /* night-800 */
+  --color-status-ok-on-solid: #FF0000; /* night-100 */
+  --color-status-due-fg: #FF0000; /* night-100 */
+  --color-status-due-bg: #1A0000; /* night-800 */
+  --color-status-due-border: #F00000; /* night-200 */
+  --color-status-due-solid: #330000; /* night-700 */
+  --color-status-due-on-solid: #FF0000; /* night-100 */
+  --color-status-overdue-fg: #FF0000; /* night-100 */
+  --color-status-overdue-bg: #1A0000; /* night-800 */
+  --color-status-overdue-border: #FF0000; /* night-100 */
+  --color-status-overdue-solid: #FF0000; /* night-100 */
+  --color-status-overdue-on-solid: #000000; /* black */
+  --color-status-info-fg: #FF0000; /* night-100 */
+  --color-status-info-bg: #330000; /* night-700 */
+  --color-status-info-border: #330000; /* night-700 */
+  --color-status-info-solid: #330000; /* night-700 */
+  --color-status-info-on-solid: #FF0000; /* night-100 */
+  --color-disabled-fg: #8E0000; /* night-500 */
+  --color-disabled-bg: #0A0000; /* night-900 */
+  --font-weight-body: 500;
+  --font-weight-strong: 700;
+  --font-weight-figure: 600;
+  --font-weight-figure-display: 700;
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-1: 0ms; --duration-2: 0ms; --duration-3: 0ms;
+    --duration-exit-1: 0ms; --duration-exit-2: 0ms; --duration-exit-3: 0ms;
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    font-weight: var(--font-weight-body);
+    font-variant-numeric: tabular-nums slashed-zero lining-nums;
+    accent-color: var(--color-accent);
+    caret-color: var(--color-accent);
+    scrollbar-color: var(--color-border-strong) transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection { background-color: var(--color-selection); color: var(--color-text); }
+  :focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+  .numeral { font-family: var(--font-numeral); font-weight: var(--font-weight-figure); font-style: normal; }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Additions for the UI kit (not colours; everything below resolves to the tokens above).
+   --------------------------------------------------------------------------------------------- */
+
+/* Figures: bearings, times, positions, counts. Mono face, tabular, slashed zero, never italic. */
+@utility numerals {
+  font-family: var(--font-numeral);
+  font-weight: var(--font-weight-figure);
+  font-style: normal;
+  font-variant-numeric: tabular-nums slashed-zero lining-nums;
+  font-feature-settings: "tnum", "zero", "lnum";
+}
+
+/* Touch target floor: 48 x 48 dp. Neighbours keep >= 8 dp apart (gap-2). */
+@utility touch-target {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+/* Safe areas (viewport-fit=cover, Capacitor edge-to-edge). */
+@utility pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+@utility pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+@utility pl-safe { padding-left: env(safe-area-inset-left, 0px); }
+@utility pr-safe { padding-right: env(safe-area-inset-right, 0px); }
+@utility px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+@utility mb-safe { margin-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Visually hidden but read by screen readers (Tailwind's sr-only works too; this is the explicit name). */
+@utility visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Night rule 3: photos and scans in Night render through a red-only multiply. */
+@utility night-media {
+  background-color: var(--color-accent);
+  & > img,
+  & > canvas,
+  & > video {
+    filter: grayscale(1) brightness(0.55);
+    mix-blend-mode: multiply;
+  }
+}
+
+/* Skeleton pulse: opacity 1 -> 0.6 over 1.2 s; static under reduced motion. */
+@keyframes sa-skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+@utility skeleton-pulse {
+  animation: sa-skeleton-pulse 1.2s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Busy glyph rotation (LoaderCircle). Under reduced motion it stays still; the label carries meaning. */
+@keyframes sa-spin {
+  to { transform: rotate(360deg); }
+}
+@utility spin-busy {
+  animation: sa-spin 0.9s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Indeterminate progress segment. */
+@keyframes sa-indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+@utility progress-indeterminate {
+  animation: sa-indeterminate 1.2s var(--ease-out) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@layer base {
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    touch-action: manipulation;
+  }
+  h1, h2, h3, h4 { text-wrap: balance; }
+}

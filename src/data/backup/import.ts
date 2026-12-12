@@ -86,10 +86,16 @@ async function openContainer(bytes: Uint8Array, password: string | undefined, cr
     zipBytes = await decryptBytes(bytes, password, crypto)
   }
   try {
-    return { zip: unzipSync(zipBytes), encrypted: type === 'encrypted' }
+    // Decompress only the entries a backup can contain; anything else is never inflated.
+    return { zip: unzipSync(zipBytes, { filter: (file) => isBackupEntry(file.name) }), encrypted: type === 'encrypted' }
   } catch (err) {
     throw new BackupError('corrupt', 'The backup file is damaged and cannot be opened', {}, err)
   }
+}
+
+function isBackupEntry(name: string): boolean {
+  if (name === MANIFEST_ENTRY || name === DATA_ENTRY) return true
+  return name.startsWith(ATTACHMENTS_PREFIX) && SAFE_ID_PATTERN.test(name.slice(ATTACHMENTS_PREFIX.length))
 }
 
 function parseJsonEntry(entry: Uint8Array): { ok: true; value: unknown } | { ok: false; error: string } {
@@ -288,13 +294,20 @@ export function prepareInsert(table: TableName, columns: readonly ColumnInfo[], 
   return { sql: `INSERT INTO ${table} (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`, params }
 }
 
+/** Settings that describe this installation, not the user's data (see `RestoreOptions`). */
+export const DEVICE_LOCAL_SETTING_KEYS: readonly string[] = ['device', 'security']
+
 export interface RestoreOptions extends CryptoOptions {
   password?: string
   /** Called after the file is verified and before anything is deleted (e.g. a pre-restore backup). */
   beforeReplace?: () => Promise<void>
   /** Writes an attachment file from the backup into the attachment store (after commit). */
   writeAttachment?: (id: string, bytes: Uint8Array) => Promise<void>
-  /** `app_setting` keys that stay as they are on this device (default: `device`). */
+  /**
+   * `app_setting` keys that belong to this device and never come from a backup (default:
+   * `device` and `security` — the PIN, biometrics and database encryption are per device).
+   * The local row is kept; when there is none, the backup's row is dropped so defaults apply.
+   */
   preserveSettingKeys?: readonly string[]
   /** Receives attachment write failures (the database restore has already committed). */
   onWarning?: (message: string, err: unknown) => void
@@ -320,7 +333,7 @@ export async function restoreBackup(db: Database, bytes: Uint8Array, options: Re
 
   await options.beforeReplace?.()
 
-  const preserve = options.preserveSettingKeys ?? ['device']
+  const preserve = options.preserveSettingKeys ?? DEVICE_LOCAL_SETTING_KEYS
   try {
     await db.transaction(async (tx) => {
       const columns = new Map<TableName, ColumnInfo[]>()
@@ -337,8 +350,9 @@ export async function restoreBackup(db: Database, bytes: Uint8Array, options: Re
       }
       for (const table of BACKUP_DELETE_ORDER) await tx.run(`DELETE FROM ${table}`)
       for (const insert of inserts) await tx.run(insert.sql, insert.params)
+      for (const key of preserve) await tx.run('DELETE FROM app_setting WHERE key = ?', [key])
       for (const row of kept) {
-        await tx.run('INSERT OR REPLACE INTO app_setting (key, value_json, updated_at) VALUES (?, ?, ?)', [row.key, row.value_json, row.updated_at])
+        await tx.run('INSERT INTO app_setting (key, value_json, updated_at) VALUES (?, ?, ?)', [row.key, row.value_json, row.updated_at])
       }
     })
   } catch (err) {
@@ -347,10 +361,18 @@ export async function restoreBackup(db: Database, bytes: Uint8Array, options: Re
     throw new BackupError('restore-failed', `Restore failed and was rolled back: ${message}`, {}, err)
   }
 
-  await migrate(db)
+  try {
+    await migrate(db)
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    throw new BackupError('restore-failed', `The backup was restored but upgrading it to this app version failed: ${message}`, { restored: true }, err)
+  }
 
   if (options.writeAttachment) {
+    // Only files that belong to a restored attachment row.
+    const ids = new Set((tables.attachment ?? []).map((row) => row.id).filter((id): id is string => typeof id === 'string'))
     for (const [id, content] of opened.attachments) {
+      if (!ids.has(id)) continue
       try {
         await options.writeAttachment(id, content)
       } catch (err) {

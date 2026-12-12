@@ -93,7 +93,7 @@ const pad = (n: number, width = 2): string => String(n).padStart(width, '0')
 export function backupFileName(date: Date | string = new Date()): string {
   const d = typeof date === 'string' ? new Date(date) : date
   if (Number.isNaN(d.getTime())) throw new RangeError('backupFileName: invalid date')
-  const ymd = `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`
+  const ymd = `${pad(d.getUTCFullYear(), 4)}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`
   const hms = `${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}`
   return `${BACKUP_FILE_PREFIX}${ymd}-${hms}${BACKUP_EXTENSION}`
 }
@@ -140,11 +140,23 @@ export function assertSafeFileName(name: string): string {
   return name
 }
 
-/** Newest first: by the time in the name, then by name. */
+/** The `-N` collision suffix of a backup name (1 when there is none, so `-2` sorts after it). */
+function collisionIndex(name: string): number {
+  const m = FILE_NAME_PATTERN.exec(name)
+  return m?.[7] ? Number(m[7]) : 1
+}
+
+/**
+ * Newest first: by the time in the name, then by the collision suffix numerically
+ * (`…-10` is newer than `…-2`, which is newer than the plain name), then by name.
+ */
 export function compareBackupNamesNewestFirst(a: string, b: string): number {
   const da = parseBackupFileDate(a) ?? ''
   const db = parseBackupFileDate(b) ?? ''
   if (da !== db) return da < db ? 1 : -1
+  const ia = collisionIndex(a)
+  const ib = collisionIndex(b)
+  if (ia !== ib) return ib - ia
   return a < b ? 1 : a > b ? -1 : 0
 }
 

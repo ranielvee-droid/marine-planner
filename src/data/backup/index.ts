@@ -13,7 +13,7 @@ import { reportWarning } from '@/data/platform/errorReporting'
 import { nowIso as defaultNowIso } from '@/domain/ids'
 import type { BackupKind } from '@/domain/types'
 import { type AttachmentRef, type CreatedBackup, createBackup } from './export'
-import { BACKUP_EXTENSION, type Manifest, uniqueBackupFileName } from './format'
+import { BACKUP_EXTENSION, type Manifest, detectContainer, uniqueBackupFileName } from './format'
 import { type InspectResult, inspectBackup, restoreBackup } from './import'
 import { type SchedulerResult, type SchedulerSettingsRepo, acknowledgeReminder, runBackupScheduler } from './scheduler'
 import { type BackupStore, type SavedBackup, type ShareOptions, createBackupStore, downloadBackup, shareBackup } from './storage'
@@ -100,7 +100,10 @@ export function createBackupService(db: Database, deps: BackupServiceDeps = {}):
     try {
       backup = await build(kind, options.password)
       const saved = await saveUnique(backup)
-      await addBackupLog(db, { kind, at: clock().toISOString(), fileName: saved.fileName, sizeBytes: saved.sizeBytes, encrypted: backup.encrypted })
+      // The file is saved; a failing log write must not report the backup as failed.
+      await addBackupLog(db, { kind, at: clock().toISOString(), fileName: saved.fileName, sizeBytes: saved.sizeBytes, encrypted: backup.encrypted }).catch((err: unknown) =>
+        reportWarning(err, { source: 'backup.log' }),
+      )
       let pruned: string[] = []
       if (kind !== 'pre-restore') {
         try {
@@ -128,7 +131,13 @@ export function createBackupService(db: Database, deps: BackupServiceDeps = {}):
         writeAttachment: deps.writeAttachment,
         onWarning: (message, err) => reportWarning(err, { source: 'backup.restore', message }),
       })
-      await addBackupLog(db, { kind: 'restore', at: clock().toISOString(), fileName: options.fileName ?? null, sizeBytes: bytes.length, encrypted: false })
+      await addBackupLog(db, {
+        kind: 'restore',
+        at: clock().toISOString(),
+        fileName: options.fileName ?? null,
+        sizeBytes: bytes.length,
+        encrypted: detectContainer(bytes) === 'encrypted',
+      }).catch((err: unknown) => reportWarning(err, { source: 'backup.log' }))
       return manifest
     } catch (err) {
       await addBackupLog(db, { kind: 'restore', at: clock().toISOString(), fileName: options.fileName ?? null, ok: false, message: messageOf(err) }).catch(() => undefined)

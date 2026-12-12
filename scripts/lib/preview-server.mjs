@@ -76,6 +76,7 @@ export async function startPreview(opts = {}) {
 
 /** True once vite's startup banner names `port` (colour codes stripped). Exported for tests. */
 export function announcesPort(output, port) {
+  // eslint-disable-next-line no-control-regex -- stripping ANSI colour codes is the point
   const plain = String(output).replace(/\u001b\[[0-9;]*m/g, '')
   return new RegExp(`(localhost|127\\.0\\.0\\.1|\\[::1\\]):${port}(?!\\d)`).test(plain)
 }

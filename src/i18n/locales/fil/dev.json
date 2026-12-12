@@ -1,0 +1,21 @@
+{
+  "kit": {
+    "title": "Kit ng mga bahagi",
+    "intro": "Lahat ng bahagi ng UI kit sa bawat estado, para sa pagsusuri ng disenyo at mga screenshot. Halimbawang datos lamang ang barko at tripulante sa ibaba.",
+    "sampleData": "Halimbawang datos",
+    "toolbar": {
+      "label": "Mga kontrol ng gallery",
+      "theme": "Tema",
+      "window": "Uri ng window"
+    },
+    "notices": {
+      "infoTitle": "Gumagana nang offline",
+      "info": "Nananatili ang lahat sa device na ito. Walang ipinapadala kahit saan."
+    },
+    "empty": {
+      "title": "Wala pang sertipiko",
+      "body": "Idagdag ang iyong COC at babantayan ng app ang pag-expire nito.",
+      "action": "Magdagdag ng sertipiko"
+    }
+  }
+}

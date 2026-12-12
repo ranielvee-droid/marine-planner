@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* global document -- used inside functions that Playwright runs in the page */
 /**
  * Screenshot every route × viewport × theme of the built app into docs/screenshots/<set>/.
  *

@@ -55,7 +55,7 @@ export interface CreatedBackup {
 
 /** JSON-safe cell: BLOBs become `{ "$b64": … }`; everything else is a JSON primitive. */
 export function encodeCell(value: unknown): unknown {
-  if (value instanceof Uint8Array) return { $b64: toBase64(value) }
+  if (ArrayBuffer.isView(value)) return { $b64: toBase64(new Uint8Array(value.buffer, value.byteOffset, value.byteLength)) }
   if (typeof value === 'bigint') return Number(value)
   return value === undefined ? null : value
 }

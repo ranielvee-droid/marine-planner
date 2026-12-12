@@ -9,7 +9,8 @@ export type Bytes = Uint8Array<ArrayBuffer>
 
 /** Copies when needed so the result is backed by a plain, exactly-sized ArrayBuffer. */
 export function toBytes(data: Uint8Array | ArrayBuffer): Bytes {
-  if (data instanceof ArrayBuffer) return new Uint8Array(data)
+  // ArrayBuffer.isView instead of instanceof: test environments mix realms (jsdom vs Node).
+  if (!ArrayBuffer.isView(data)) return new Uint8Array(data)
   const copy = new Uint8Array(data.byteLength)
   copy.set(data)
   return copy

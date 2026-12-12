@@ -24,7 +24,9 @@ function randomBytes(n: number): Bytes {
 }
 
 async function deriveKey(password: string, salt: Bytes, iterations: number): Promise<CryptoKey> {
-  const material = await subtle().importKey('raw', toBytes(new TextEncoder().encode(password)), 'PBKDF2', false, ['deriveKey'])
+  // NFC: the same password typed on two keyboards (composed vs decomposed accents) gives one key.
+  const encoded = toBytes(new TextEncoder().encode(password.normalize('NFC')))
+  const material = await subtle().importKey('raw', encoded, 'PBKDF2', false, ['deriveKey'])
   return subtle().deriveKey(
     { name: 'PBKDF2', hash: 'SHA-256', salt, iterations },
     material,

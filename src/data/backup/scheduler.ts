@@ -76,6 +76,8 @@ export interface SchedulerResult {
   /** Files removed by pruning. */
   pruned: string[]
   pruneError?: unknown
+  /** The backup was saved but its backup_log row could not be written. */
+  logError?: unknown
   showReminder: boolean
 }
 
@@ -109,8 +111,14 @@ async function runPass(deps: SchedulerDeps): Promise<SchedulerResult> {
     const existing = await store.list().catch(() => [])
     fileName = uniqueBackupFileName(backup.fileName, existing.map((b) => b.fileName))
     const saved = await store.save(fileName, backup.bytes)
-    await log({ kind: 'auto', at: now, fileName: saved.fileName, sizeBytes: saved.sizeBytes, encrypted: backup.encrypted, ok: true })
+    // The file is safe on disk: record that first, so a failing log write cannot make every
+    // later boot create another backup.
     await settingsRepo.patch(db, 'backup', { lastAutoAt: now })
+    try {
+      await log({ kind: 'auto', at: now, fileName: saved.fileName, sizeBytes: saved.sizeBytes, encrypted: backup.encrypted, ok: true })
+    } catch (err) {
+      result.logError = err
+    }
     result.autoBackup = 'created'
     result.fileName = saved.fileName
   } catch (err) {

@@ -11,7 +11,8 @@ if (!globalThis.crypto?.subtle) {
   }
 }
 
-if (!window.matchMedia) {
+// Guard: suites marked `// @vitest-environment node` have no window.
+if (typeof window !== 'undefined' && !window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({
       matches: false,

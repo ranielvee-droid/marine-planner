@@ -1,5 +1,6 @@
 {
   "routes": [
-    { "path": "/", "name": "home" }
+    { "path": "/", "name": "home" },
+    { "path": "/dev/kit", "name": "kit" }
   ]
 }
