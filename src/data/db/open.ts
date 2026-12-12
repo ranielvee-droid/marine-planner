@@ -21,6 +21,12 @@ export interface OpenDatabaseOptions {
   mode?: EncryptionMode
   /** sql.js fallback only: where `sql-wasm.wasm` is served from. */
   wasmLocateFile?: (file: string) => string
+  /**
+   * `auto` (default): Capacitor when native or when the jeep-sqlite element is defined, else
+   * sql.js. `sqljs`: always the sql.js fallback on the web (pass `initPlatform()`'s `backend`
+   * here, so a jeep-sqlite that failed to start is not used). Ignored on native.
+   */
+  backend?: 'auto' | 'sqljs'
 }
 
 export function shouldUseCapacitor(): boolean {
@@ -49,7 +55,7 @@ export async function prepareDatabase<T extends Database>(db: T): Promise<T> {
 
 export async function openDatabase(options: OpenDatabaseOptions = {}): Promise<Database> {
   const name = options.name ?? DEFAULT_DB_NAME
-  if (shouldUseCapacitor()) {
+  if (Capacitor.isNativePlatform() || (options.backend !== 'sqljs' && shouldUseCapacitor())) {
     const db = await openCapacitorDatabase({ name, encrypted: options.encrypted, mode: options.mode })
     return prepareDatabase(db)
   }
