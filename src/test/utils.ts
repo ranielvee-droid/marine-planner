@@ -15,6 +15,15 @@ import { type AssignmentInput, createAssignment } from '@/data/repositories/assi
 import { type PersonInput, createPerson } from '@/data/repositories/persons'
 import { type ShipInput, createShip } from '@/data/repositories/ships'
 import type { Person, Ship, ShipAssignment } from '@/domain/types'
+import { createElement, type ReactElement } from 'react'
+import { render, type RenderResult } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
+import { AppProviders } from '@/app/providers'
+import { repos as appRepos } from '@/app/repos'
+import type { Database } from '@/data/db/Database'
+import { getAllSettings } from '@/data/repositories/settings'
+import type { Settings } from '@/domain/settings'
+import { initI18n } from '@/i18n'
 
 /** A fixed "today" for status and planner tests. */
 export const TEST_TODAY = '2026-12-12'
@@ -56,4 +65,42 @@ export async function seedAssignment(db: Executor, overrides: Partial<Assignment
     isCurrent: true,
     ...overrides,
   })
+}
+
+// ---------------------------------------------------------------------------------------------
+// renderWithProviders (added by the app shell)
+// ---------------------------------------------------------------------------------------------
+
+
+export interface RenderWithProvidersOptions {
+  /** Database to use; default a fresh `makeTestDb()` (closed by the caller via the returned `db`). */
+  db?: Database
+  /** Settings handed to SettingsProvider; default `getAllSettings(db)`. */
+  settings?: Settings
+  /** Initial URL of the in-memory router. Default `/`. */
+  route?: string
+  /** Extra routes next to the one rendering `ui` (which matches every path not listed here). */
+  routes?: RouteObject[]
+  language?: string
+}
+
+export interface RenderWithProvidersResult extends RenderResult {
+  db: Database
+  router: ReturnType<typeof createMemoryRouter>
+}
+
+/**
+ * Renders `ui` inside the app providers (i18next, DbProvider, SettingsProvider) and a memory
+ * router, the same stack the app uses. Async because i18n and the test database initialise first.
+ *
+ *   const { db, getByRole } = await renderWithProviders(<MyScreen />, { route: '/ship' })
+ *   afterEach(() => { cleanup() })   // Vitest has no globals: clean up explicitly
+ */
+export async function renderWithProviders(ui: ReactElement, options: RenderWithProvidersOptions = {}): Promise<RenderWithProvidersResult> {
+  await initI18n(options.language ?? 'en')
+  const db = options.db ?? (await makeTestDb())
+  const settings = options.settings ?? (await getAllSettings(db))
+  const router = createMemoryRouter([...(options.routes ?? []), { path: '*', element: ui }], { initialEntries: [options.route ?? '/'] })
+  const result = render(createElement(AppProviders, { db, settings, repos: appRepos, children: createElement(RouterProvider, { router }) }))
+  return { ...result, db, router }
 }

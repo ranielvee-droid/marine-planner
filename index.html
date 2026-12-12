@@ -4,13 +4,30 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#0B1220" />
+    <!-- Overwritten at runtime from the --color-bg token of the painted theme (src/design/theme.ts). -->
+    <meta name="theme-color" content="#07192F" />
     <meta name="description" content="Offline assistant for a ship's Third Officer." />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <title>Seafarer Assistant</title>
+    <script>
+      // Night rule 10: paint the stored theme before the first frame. localStorage 'sa.theme'
+      // holds the bare name (day | dark | night | auto); auto follows the system between Day
+      // and Dark only, never Night.
+      (function () {
+        var theme = 'dark'
+        try {
+          var stored = (localStorage.getItem('sa.theme') || '').replace(/^"|"$/g, '')
+          if (stored === 'day' || stored === 'dark' || stored === 'night') theme = stored
+          else theme = !window.matchMedia || window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'day'
+        } catch (e) {}
+        var root = document.documentElement
+        root.setAttribute('data-theme', theme)
+        root.style.colorScheme = theme === 'day' ? 'light' : 'dark'
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

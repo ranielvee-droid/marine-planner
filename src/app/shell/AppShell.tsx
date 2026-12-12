@@ -30,19 +30,23 @@ export function AppShell() {
   const handle = useRouteHandle()
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const [scrolled, setScrolled] = useState(false)
+  // Scroll state belongs to one screen: a new path starts with a flat app bar.
+  const [scrollState, setScrollState] = useState({ path: pathname, scrolled: false })
+  const scrolled = scrollState.path === pathname && scrollState.scrolled
   const mainRef = useRef<HTMLElement>(null)
 
-  // A new screen starts at the top with a flat app bar.
+  // A new screen starts at the top.
   useEffect(() => {
     mainRef.current?.scrollTo?.({ top: 0 })
-    setScrolled(false)
   }, [pathname])
 
-  const onScroll = useCallback((event: UIEvent<HTMLElement>) => {
-    const next = event.currentTarget.scrollTop > 0
-    setScrolled((prev) => (prev === next ? prev : next))
-  }, [])
+  const onScroll = useCallback(
+    (event: UIEvent<HTMLElement>) => {
+      const next = event.currentTarget.scrollTop > 0
+      setScrollState((prev) => (prev.path === pathname && prev.scrolled === next ? prev : { path: pathname, scrolled: next }))
+    },
+    [pathname],
+  )
 
   const onBack = useCallback(() => {
     const idx = readHistoryIndex()

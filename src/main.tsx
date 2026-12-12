@@ -1,9 +1,26 @@
+import '@/design/fonts.css'
+import '@/design/tokens.css'
+import '@/app/app.css'
+
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
-// Placeholder entry; the app shell replaces this during Phase 1 implementation.
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <main style={{ padding: 24, fontFamily: 'system-ui' }}>Seafarer Assistant</main>
-  </StrictMode>,
-)
+import { initTheme, readInitialTheme } from '@/design/theme'
+import { initI18n } from '@/i18n'
+
+import { App } from './app/App'
+
+// Paint the mirrored theme before React renders (index.html already did it before first paint;
+// this also sets color-scheme and theme-color from the tokens and primes the theme store).
+initTheme(readInitialTheme()) // readInitialTheme() + applyTheme() via the theme store
+
+// The splash and the boot error screen need words before the stored language is known.
+void initI18n(typeof navigator === 'undefined' ? undefined : navigator.language).finally(() => {
+  const root = document.getElementById('root')
+  if (!root) return
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+})
