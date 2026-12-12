@@ -1,4 +1,7 @@
 import { Preferences } from '@capacitor/preferences'
+import { type Bytes, fromBase64 as decodeBase64, toBase64 } from '@/data/platform/files'
+
+export { toBase64 }
 
 /** Preferences key. The PIN hash never goes into the database or into backups. */
 export const PIN_STORAGE_KEY = 'sa.pin'
@@ -14,8 +17,6 @@ export const PIN_MAX_ITERATIONS = 5_000_000
 const PIN_SALT_BYTES = 16
 const PIN_HASH_BITS = 256
 const PIN_PATTERN = /^[0-9]{4,8}$/
-
-type Bytes = Uint8Array<ArrayBuffer>
 
 /** Stored shape (JSON). `v` allows a future migration of the hashing scheme. */
 export interface PinRecord {
@@ -57,18 +58,10 @@ export function isValidPin(pin: unknown): pin is string {
   return typeof pin === 'string' && PIN_PATTERN.test(pin)
 }
 
-export function toBase64(bytes: Uint8Array): string {
-  let binary = ''
-  for (const byte of bytes) binary += String.fromCharCode(byte)
-  return btoa(binary)
-}
-
+/** Base64 decode that returns null instead of throwing (a corrupt record reads as "no PIN"). */
 export function fromBase64(text: string): Bytes | null {
   try {
-    const binary = atob(text)
-    const out = new Uint8Array(binary.length)
-    for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i)
-    return out
+    return decodeBase64(text)
   } catch {
     return null
   }

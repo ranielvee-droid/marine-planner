@@ -2,6 +2,7 @@ import { App } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { Device, type DeviceInfo } from '@capacitor/device'
 import { Preferences } from '@capacitor/preferences'
+import { newId } from '@/domain/ids'
 
 /** Platforms the shell can run on. Anything unknown is treated as `web`. */
 export type Platform = 'android' | 'ios' | 'web'
@@ -75,16 +76,6 @@ export interface DeviceSummary {
   isVirtual: boolean
 }
 
-function randomUuid(): string {
-  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
-  // RFC 4122 v4 layout from 16 random bytes, for WebViews without randomUUID.
-  const bytes = crypto.getRandomValues(new Uint8Array(16))
-  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x40
-  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
-}
-
 let pendingDeviceId: Promise<string> | null = null
 
 /**
@@ -105,7 +96,7 @@ async function readOrCreateDeviceId(): Promise<string> {
   } catch {
     // Storage unavailable: fall through and hand out a fresh id for this session.
   }
-  const fresh = randomUuid()
+  const fresh = newId()
   try {
     await Preferences.set({ key: DEVICE_ID_KEY, value: fresh })
   } catch {

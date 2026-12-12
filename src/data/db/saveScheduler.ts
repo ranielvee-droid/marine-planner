@@ -37,6 +37,8 @@ export class SaveScheduler {
     this.save = options.save
     this.debounceMs = options.debounceMs ?? 300
     this.canSave = options.canSave ?? (() => true)
+    // Deliberately console, not errorReporting: the error_log write would schedule another
+    // save, so a persistently failing store would report itself in a loop.
     this.onError = options.onError ?? ((err) => console.error('[SaveScheduler] save failed', err))
     const hasWindow = typeof window !== 'undefined' && typeof document !== 'undefined'
     this.lifecycleBound = options.bindLifecycle ?? hasWindow

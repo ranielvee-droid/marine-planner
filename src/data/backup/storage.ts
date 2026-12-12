@@ -6,6 +6,7 @@
 import { Capacitor } from '@capacitor/core'
 import { Directory, Filesystem } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
+import { nowIso } from '@/domain/ids'
 import { type Bytes, ensureDir, readResultToBytes, toBase64, toBytes } from '@/data/platform/files'
 import { BackupError, MIME_TYPE, assertSafeFileName, compareBackupNamesNewestFirst, isBackupFileName, parseBackupFileDate } from './format'
 
@@ -76,7 +77,7 @@ export class AndroidBackupStore implements BackupStore {
       await ensureDir(this.dir, this.directory, this.fs)
       // No encoding: the plugin treats the string as base64 and writes binary data.
       const result = await this.fs.writeFile({ path, directory: this.directory, data: toBase64(bytes), recursive: true })
-      return { fileName, sizeBytes: bytes.length, createdAt: parseBackupFileDate(fileName) ?? new Date().toISOString(), uri: result.uri }
+      return { fileName, sizeBytes: bytes.length, createdAt: parseBackupFileDate(fileName) ?? nowIso(), uri: result.uri }
     } catch (err) {
       throw storageError('save', fileName, err)
     }
@@ -190,7 +191,7 @@ export class WebBackupStore implements BackupStore {
 
   async save(fileName: string, bytes: Uint8Array): Promise<SavedBackup> {
     assertSafeFileName(fileName)
-    const savedAt = new Date().toISOString()
+    const savedAt = nowIso()
     const record: WebRecord = { fileName, bytes: toBytes(bytes).buffer, sizeBytes: bytes.length, savedAt }
     try {
       await this.withStore('readwrite', (store) => store.put(record))
@@ -243,7 +244,7 @@ export class MemoryBackupStore implements BackupStore {
   async save(fileName: string, bytes: Uint8Array): Promise<SavedBackup> {
     assertSafeFileName(fileName)
     this.files.set(fileName, toBytes(bytes))
-    return { fileName, sizeBytes: bytes.length, createdAt: parseBackupFileDate(fileName) ?? new Date().toISOString() }
+    return { fileName, sizeBytes: bytes.length, createdAt: parseBackupFileDate(fileName) ?? nowIso() }
   }
 
   async list(): Promise<SavedBackup[]> {

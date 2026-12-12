@@ -141,9 +141,9 @@
 /* No data-theme yet (first paint before main.tsx runs): the Dark identity, matching @theme static. */
 :root {
   color-scheme: dark;
-  --shadow-1: none;
-  --shadow-2: none;
-  --shadow-3: none;
+  --shadow-1: 0 0 #0000; /* "no shadow" that still composes with Tailwind rings (a bare `none` voids the whole box-shadow list) */
+  --shadow-2: 0 0 #0000;
+  --shadow-3: 0 0 #0000;
 }
 
 [data-theme="day"] {
@@ -269,9 +269,9 @@
   --font-weight-strong: 600;
   --font-weight-figure: 500;
   --font-weight-figure-display: 700;
-  --shadow-1: none;
-  --shadow-2: none;
-  --shadow-3: none;
+  --shadow-1: 0 0 #0000; /* "no shadow" that still composes with Tailwind rings (a bare `none` voids the whole box-shadow list) */
+  --shadow-2: 0 0 #0000;
+  --shadow-3: 0 0 #0000;
 }
 
 [data-theme="night"] {
@@ -333,9 +333,9 @@
   --font-weight-strong: 700;
   --font-weight-figure: 600;
   --font-weight-figure-display: 700;
-  --shadow-1: none;
-  --shadow-2: none;
-  --shadow-3: none;
+  --shadow-1: 0 0 #0000; /* "no shadow" that still composes with Tailwind rings (a bare `none` voids the whole box-shadow list) */
+  --shadow-2: 0 0 #0000;
+  --shadow-3: 0 0 #0000;
 }
 
 @media (prefers-reduced-motion: reduce) {

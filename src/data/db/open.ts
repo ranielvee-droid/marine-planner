@@ -6,8 +6,9 @@
  * Then `PRAGMA foreign_keys = ON` and `migrate()`.
  */
 import { Capacitor } from '@capacitor/core'
-import { reportError } from '@/data/platform/errorReporting'
+import { reportError, reportWarning } from '@/data/platform/errorReporting'
 import { DatabaseError } from '@/domain/errors'
+import { nowIso } from '@/domain/ids'
 import { DEFAULT_DB_NAME, type Database } from './Database'
 import { type EncryptionMode, openCapacitorDatabase } from './capacitor'
 import { migrate } from './migrations'
@@ -54,7 +55,7 @@ export async function openDatabase(options: OpenDatabaseOptions = {}): Promise<D
   }
   // Emergency fallback: in-memory sql.js; the image is written to IndexedDB after each write.
   const image = await loadSqlJsImage(name).catch((err: unknown) => {
-    console.warn('[openDatabase] could not read the stored sql.js image', err)
+    reportWarning(err, { source: 'db.open', step: 'load-sqljs-image' })
     return null
   })
   const locateFile = options.wasmLocateFile ?? defaultWasmLocateFile
@@ -67,7 +68,7 @@ export async function openDatabase(options: OpenDatabaseOptions = {}): Promise<D
   // A damaged image would otherwise stop the app from starting. Keep it aside (never
   // overwrite it) and start with an empty database; the user can restore a backup.
   const damaged = image ?? new Uint8Array(0)
-  const asideName = `${name}.unreadable-${new Date().toISOString()}`
+  const asideName = `${name}.unreadable-${nowIso()}`
   await opened?.close().catch(() => undefined)
   await saveSqlJsImage(asideName, damaged)
   reportError(new DatabaseError('The stored browser database could not be read; started empty'), {

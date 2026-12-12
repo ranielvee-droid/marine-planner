@@ -47,7 +47,7 @@ export function ReadoutsSection() {
           emptyText={t('kit.readouts.notSet')}
           rows={[
             ...keys.map((key) => ({ id: key, label: t(`kit.readouts.particulars.${key}`), value: t(`kit.readouts.values.${key}`), numeric: numeric.has(key) })),
-            { id: 'empty', label: t('kit.fields.callSign'), value: '' },
+            { id: 'built', label: t('kit.readouts.particulars.built'), value: '' },
           ]}
         />
       </Specimen>

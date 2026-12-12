@@ -320,7 +320,8 @@
         "flag": "Flag",
         "type": "Type",
         "mmsi": "MMSI",
-        "grt": "Gross tonnage"
+        "grt": "Gross tonnage",
+        "built": "Year built"
       },
       "values": {
         "name": "MV Coral Meridian",

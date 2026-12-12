@@ -653,7 +653,7 @@ The base unit is 4 dp. Tailwind's `--spacing` is 4px, so `p-4` is 16 px, and `--
 
 Depth is tonal first. Shadows exist only in Day, where white cards sit on `bg` #EAF1F8 under glare.
 
-**Shadow vocabulary** (`--shadow-N`, set to `none` in Dark and Night; use `shadow-(--shadow-1)`):
+**Shadow vocabulary** (`--shadow-N`, a transparent `0 0 #0000` in Dark and Night (corrected from `none` during the UI-kit build: a bare `none` inside a composed box-shadow list voids the whole declaration, which removed Tailwind focus and selection rings on shadowed elements); use `shadow-(--shadow-1)`):
 
 | Token | Day value | Use |
 |---|---|---|
@@ -1104,9 +1104,9 @@ Naming scheme:
   --font-weight-strong: 600;
   --font-weight-figure: 500;
   --font-weight-figure-display: 700;
-  --shadow-1: none;
-  --shadow-2: none;
-  --shadow-3: none;
+  --shadow-1: 0 0 #0000; /* "no shadow" that still composes with Tailwind rings (a bare `none` voids the whole box-shadow list) */
+  --shadow-2: 0 0 #0000;
+  --shadow-3: 0 0 #0000;
 }
 
 [data-theme="night"] {
@@ -1168,9 +1168,9 @@ Naming scheme:
   --font-weight-strong: 700;
   --font-weight-figure: 600;
   --font-weight-figure-display: 700;
-  --shadow-1: none;
-  --shadow-2: none;
-  --shadow-3: none;
+  --shadow-1: 0 0 #0000; /* "no shadow" that still composes with Tailwind rings (a bare `none` voids the whole box-shadow list) */
+  --shadow-2: 0 0 #0000;
+  --shadow-3: 0 0 #0000;
 }
 
 @media (prefers-reduced-motion: reduce) {

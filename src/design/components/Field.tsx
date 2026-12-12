@@ -38,7 +38,7 @@ export function FieldFrame({ id, label, hint, error, required, labelAside, hintI
             </span>
           ) : null}
         </LabelTag>
-        {labelAside ? <div className="shrink-0">{labelAside}</div> : null}
+        {labelAside ? <div className="flex h-5 shrink-0 items-center">{labelAside}</div> : null}
       </div>
       {children}
       {error ? (

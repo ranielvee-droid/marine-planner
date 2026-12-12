@@ -21,9 +21,8 @@ export interface FormatIsoTimeOptions {
   zoneOffsetMinutes?: number
 }
 
-export function nowIso(): string {
-  return new Date().toISOString()
-}
+/** One clock helper for the whole app: re-exported from `domain/ids` so lib users need one import. */
+export { nowIso } from '@/domain/ids'
 
 function pad2(n: number): string {
   return String(n).padStart(2, '0')
