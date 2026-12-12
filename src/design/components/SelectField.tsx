@@ -49,6 +49,9 @@ function SelectFieldInner<V extends string>(
   const [open, setOpen] = useState(false)
   const selected = options.find((option) => option.value === value) ?? null
   const groupRef = useRef<HTMLDivElement>(null)
+  // Focus lands on the chosen option (or the first) when the sheet opens, not on the close button.
+  const initialRef = useRef<HTMLButtonElement>(null)
+  const tabStop = Math.max(0, options.findIndex((option) => option.value === value))
 
   const choose = (next: V): void => {
     if (next !== value) void haptics.selection()
@@ -103,16 +106,18 @@ function SelectFieldInner<V extends string>(
           <ChevronDown aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-muted" />
         </button>
       </FieldFrame>
-      <Sheet open={open} onClose={() => setOpen(false)} title={sheetTitle ?? label}>
+      <Sheet open={open} onClose={() => setOpen(false)} title={sheetTitle ?? label} initialFocusRef={initialRef}>
         <div ref={groupRef} role="radiogroup" aria-label={sheetTitle ?? label} onKeyDown={onGroupKey} className="-mx-2 flex flex-col gap-1 pb-2">
-          {options.map((option) => {
+          {options.map((option, index) => {
             const isSelected = option.value === value
             return (
               <button
                 key={option.value}
+                ref={index === tabStop ? initialRef : undefined}
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
+                tabIndex={index === tabStop ? 0 : -1}
                 onClick={() => choose(option.value)}
                 className={cn(
                   'flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-button px-3 py-2 text-left transition-colors duration-(--duration-1)',

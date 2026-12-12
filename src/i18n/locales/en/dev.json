@@ -117,8 +117,11 @@
         "caption": "Caption 12",
         "numeralM": "Numeral M 24",
         "numeralL": "Numeral L 36",
-        "numeralXl": "Numeral XL 56"
-      }
+        "numeralXl": "Numeral XL 56",
+        "sectionHeader": "Section header"
+      },
+      "sectionTitle": "Ship certificates",
+      "sectionDescription": "Sorted by expiry, soonest first."
     },
     "actions": {
       "saveCertificate": "Save certificate",
@@ -140,7 +143,8 @@
       "edit": "Edit",
       "filter": "Filter overdue only",
       "useFingerprint": "Use fingerprint",
-      "clearField": "Clear"
+      "clearField": "Clear",
+      "viewAll": "View all"
     },
     "status": {
       "ok": "OK",

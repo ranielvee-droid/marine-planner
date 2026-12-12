@@ -26,14 +26,25 @@ const VARIANTS: Record<ButtonVariant, string> = {
   secondary: 'bg-transparent text-text border-border-strong hover:bg-state-hover active:bg-state-pressed',
   tonal: 'bg-accent-muted text-accent-text border-transparent active:bg-accent-muted-pressed',
   ghost: 'bg-transparent text-accent-text border-transparent hover:bg-state-hover active:bg-state-pressed',
+  // Night rule 7: large bright fills are reserved for the overdue placard, so in Night a destructive
+  // button renders like the filled action (a red frame on #1A0000); Trash2 and its verb identify it.
   danger:
-    'bg-status-overdue-solid text-status-overdue-on-solid border-status-overdue-solid ring-1 ring-status-overdue-border active:ring-2',
+    'bg-status-overdue-solid text-status-overdue-on-solid border-status-overdue-solid ring-1 ring-status-overdue-border active:ring-2 night:bg-action-bg night:text-action-fg night:border-action-border night:ring-0 night:active:bg-action-pressed',
 }
 
+/** Min height, not a fixed height: a long label (or 1.3x font scale) wraps instead of truncating (DESIGN.md §8). */
 const SIZES: Record<ButtonSize, string> = {
-  md: 'h-12 min-h-12 px-5 text-body',
-  lg: 'h-14 min-h-14 px-6 text-body-lg',
+  md: 'min-h-12 py-2 text-body',
+  lg: 'min-h-14 py-2 text-body-lg',
 }
+
+const PADDING: Record<ButtonSize, string> = { md: 'px-5', lg: 'px-6' }
+
+/**
+ * Loading without a leading icon: the spinner (20) + gap (8) = 28 px is taken out of the side padding,
+ * so the label stays visible and the button keeps its exact width (md 20+20 -> 6+6+28, lg 24+24 -> 10+10+28).
+ */
+const LOADING_NO_ICON_PADDING: Record<ButtonSize, string> = { md: 'px-1.5', lg: 'px-2.5' }
 
 /** Filled and destructive buttons confirm with a light impact (state grammar). */
 const HAPTIC_VARIANTS: ReadonlySet<ButtonVariant> = new Set(['primary', 'danger'])
@@ -73,9 +84,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-variant={variant}
       onClick={handleClick}
       className={cn(
-        'relative inline-flex min-w-22 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-button border-2 font-strong select-none',
+        'relative inline-flex max-w-full min-w-22 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-button border-2 text-center font-strong select-none',
         transition,
         SIZES[size],
+        loading && !Leading ? LOADING_NO_ICON_PADDING[size] : PADDING[size],
         inactive ? cn(disabledLook, 'ring-0') : VARIANTS[variant],
         loading && 'cursor-progress',
         fullWidth && 'w-full',
@@ -85,14 +97,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     >
       {Leading ? (
         loading ? (
-          <span className="inline-flex size-6 items-center justify-center">{spinner}</span>
+          <span className="inline-flex size-6 shrink-0 items-center justify-center">{spinner}</span>
         ) : (
           <Leading aria-hidden size={iconSize} strokeWidth={ICON_STROKE} className="shrink-0" />
         )
+      ) : loading ? (
+        spinner
       ) : null}
-      {/* Without a leading icon the label keeps its box (and the button its width); the spinner sits on top. */}
-      <span className={cn('truncate', loading && !Leading && 'text-transparent')}>{children}</span>
-      {loading && !Leading ? <span className="absolute inset-0 flex items-center justify-center">{spinner}</span> : null}
+      {/* The label always stays visible (DESIGN.md §7 loading); long labels wrap, never truncate. */}
+      <span className="min-w-0 break-words">{children}</span>
       {Trailing ? <Trailing aria-hidden size={iconSize} strokeWidth={ICON_STROKE} className="shrink-0" /> : null}
     </button>
   )

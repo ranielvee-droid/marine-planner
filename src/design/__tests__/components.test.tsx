@@ -123,8 +123,13 @@ describe('Button', () => {
     expect(button).toBeDisabled()
     expect(button).toHaveAttribute('aria-busy', 'true')
     expect(button).toHaveTextContent('Write backup')
-    // Same box classes: only the colour of the label changes, so the width cannot change.
-    expect(button.className.replace(/\s*cursor-progress/, '')).toBe(idle)
+    // The label stays visible (DESIGN.md §7 loading) and the spinner's 28 px comes out of the side padding.
+    const label = within(button).getByText('Write backup')
+    expect(label.className).not.toMatch(/transparent|sr-only|invisible/)
+    expect(idle).toContain('px-5')
+    expect(button).toHaveClass('px-1.5')
+    expect(button).not.toHaveClass('px-5')
+    expect(button.querySelector('.spin-busy')).not.toBeNull()
     fireEvent.click(button)
     expect(onClick).not.toHaveBeenCalled()
   })
@@ -143,8 +148,10 @@ describe('Button', () => {
         <Button size="lg">B</Button>
       </>,
     )
-    expect(screen.getByRole('button', { name: 'A' })).toHaveClass('h-12')
-    expect(screen.getByRole('button', { name: 'B' })).toHaveClass('h-14')
+    // Minimum heights, so a long label or a 1.3x font scale wraps instead of truncating.
+    expect(screen.getByRole('button', { name: 'A' })).toHaveClass('min-h-12')
+    expect(screen.getByRole('button', { name: 'B' })).toHaveClass('min-h-14')
+    expect(screen.getByRole('button', { name: 'A' }).innerHTML).not.toMatch(/truncate/)
   })
 })
 

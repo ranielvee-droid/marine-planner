@@ -31,3 +31,22 @@ export function GallerySection({ id, title, children, columns = 2 }: { id: strin
     </section>
   )
 }
+
+const DATE_OR_TIME = /(\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?)/
+
+/** Sample text with its ISO dates kept on one line: a figure never breaks at its hyphens (DESIGN.md §8). */
+export function NoBreakDates({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(DATE_OR_TIME).map((part, index) =>
+        index % 2 === 1 ? (
+          <span key={index} className="whitespace-nowrap">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  )
+}

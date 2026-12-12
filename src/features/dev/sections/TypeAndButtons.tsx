@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { Button, IconButton, Numeral } from '@/design/components'
+import { Button, IconButton, Numeral, SectionHeader } from '@/design/components'
 import { EllipsisVertical, ListChecks, Pencil, Plus, Save, Search, Trash2, Upload } from '@/design/icons'
 
 import { GallerySection, Specimen } from '../Specimen'
@@ -18,6 +18,18 @@ export function TypographySection() {
     { role: 'numeralM', node: <Numeral size="m" value="041.5" unit="°" /> },
     { role: 'numeralL', node: <Numeral size="l" value="06:42" /> },
     { role: 'numeralXl', node: <Numeral size="xl" value="1.2°" qualifier="HIGH" /> },
+    {
+      role: 'sectionHeader',
+      node: (
+        <SectionHeader
+          as="h3"
+          className="mt-0"
+          title={t('kit.type.sectionTitle')}
+          description={t('kit.type.sectionDescription')}
+          action={<Button variant="ghost">{t('kit.actions.viewAll')}</Button>}
+        />
+      ),
+    },
   ]
   return (
     <GallerySection id="typography" title={t('kit.sections.typography')} columns={1}>

@@ -73,6 +73,15 @@ export function Modal({
     useOverlayStore.getState().push({ id: overlayId, close: () => onCloseRef.current() })
     const { overflow } = document.body.style
     document.body.style.overflow = 'hidden'
+    // Everything behind the modal leaves the tab order and the accessibility tree (aria-modal alone is
+    // not honoured by every screen reader). Only siblings this modal made inert are restored.
+    const host = panelRef.current?.closest('body > *') ?? null
+    const madeInert: Element[] = []
+    for (const sibling of Array.from(document.body.children)) {
+      if (sibling === host || sibling.hasAttribute('inert') || sibling.tagName === 'SCRIPT') continue
+      sibling.setAttribute('inert', '')
+      madeInert.push(sibling)
+    }
     const frame = requestAnimationFrame(() => {
       const panel = panelRef.current
       if (!panel) return
@@ -81,6 +90,7 @@ export function Modal({
     })
     return () => {
       cancelAnimationFrame(frame)
+      for (const sibling of madeInert) sibling.removeAttribute('inert')
       useOverlayStore.getState().remove(overlayId)
       document.body.style.overflow = overflow
       if (opener && opener.isConnected) opener.focus()
@@ -96,22 +106,24 @@ export function Modal({
     if (event.key !== 'Tab') return
     const panel = panelRef.current
     if (!panel) return
+    // Move focus ourselves so the trap also holds when focus sits on a roving item (tabindex=-1)
+    // or on the panel itself: the next/previous real tab stop in DOM order, wrapping at the ends.
+    // stopPropagation: a sheet opened from a dialog is a React child of it, so the outer trap must not run too.
+    event.preventDefault()
+    event.stopPropagation()
     const items = focusableIn(panel)
     if (items.length === 0) {
-      event.preventDefault()
       panel.focus()
       return
     }
-    const first = items[0]!
-    const last = items[items.length - 1]!
     const active = document.activeElement
-    if (event.shiftKey && (active === first || active === panel)) {
-      event.preventDefault()
-      last.focus()
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault()
-      first.focus()
-    }
+    const inside = active instanceof HTMLElement && active !== panel && panel.contains(active)
+    const follows = (item: HTMLElement): boolean => Boolean(active && active.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING)
+    let target: HTMLElement | undefined
+    if (!inside) target = event.shiftKey ? items[items.length - 1] : items[0]
+    else if (event.shiftKey) target = [...items].reverse().find((item) => item !== active && !follows(item)) ?? items[items.length - 1]
+    else target = items.find((item) => item !== active && follows(item)) ?? items[0]
+    target?.focus()
   }
 
   if (typeof document === 'undefined') return null

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { AutosaveIndicator, ListGroup, ListItem, NumberField, Numeral, StatusChip, TextField } from '@/design/components'
 import { Anchor, BookOpen, FileText, HardDrive, IdCard, Languages, Radio } from '@/design/icons'
 
-import { GallerySection, Specimen } from '../Specimen'
+import { GallerySection, NoBreakDates, Specimen } from '../Specimen'
 import { useStatusLabels } from './useStatusLabels'
 
 export function ListsSection() {
@@ -18,7 +18,7 @@ export function ListsSection() {
           <ListItem
             leadingIcon={IdCard}
             title={t('kit.list.passport')}
-            supporting={t('kit.list.passportMeta')}
+            supporting={<NoBreakDates text={t('kit.list.passportMeta')} />}
             trailing={<StatusChip kind="ok" label={labels.ok} />}
             onSelect={() => setSelected('passport')}
             selected={selected === 'passport'}
@@ -26,7 +26,7 @@ export function ListsSection() {
           <ListItem
             leadingIcon={BookOpen}
             title={t('kit.list.sirb')}
-            supporting={t('kit.list.sirbMeta')}
+            supporting={<NoBreakDates text={t('kit.list.sirbMeta')} />}
             trailing={<StatusChip kind="due" label={t('kit.status.dueIn', { count: 23 })} />}
             onSelect={() => setSelected('sirb')}
             selected={selected === 'sirb'}
@@ -34,7 +34,7 @@ export function ListsSection() {
           <ListItem
             leadingIcon={FileText}
             title={t('kit.list.peme')}
-            supporting={t('kit.list.pemeMeta')}
+            supporting={<NoBreakDates text={t('kit.list.pemeMeta')} />}
             trailing={<StatusChip kind="overdue" tone="solid" label={labels.overdue} />}
             onSelect={() => setSelected('peme')}
             selected={selected === 'peme'}
@@ -45,7 +45,7 @@ export function ListsSection() {
       </Specimen>
       <Specimen label={t('kit.states.plain')} stretch>
         <ListGroup variant="plain" label={t('kit.list.settingsLabel')}>
-          <ListItem leadingIcon={HardDrive} title={t('kit.list.backup')} supporting={t('kit.list.backupMeta')} chevron onSelect={() => undefined} />
+          <ListItem leadingIcon={HardDrive} title={t('kit.list.backup')} supporting={<NoBreakDates text={t('kit.list.backupMeta')} />} chevron onSelect={() => undefined} />
           <ListItem leadingIcon={Languages} title={t('kit.list.language')} trailing={<span className="text-body text-text-muted">{t('kit.list.languageMeta')}</span>} chevron onSelect={() => undefined} />
           <ListItem leadingIcon={Anchor} title={t('kit.readouts.countdownLabel')} trailing={<Numeral size="m" value="110" unit="d" />} />
         </ListGroup>

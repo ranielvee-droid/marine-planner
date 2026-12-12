@@ -3,6 +3,7 @@ import { forwardRef, useId, type KeyboardEvent, type ReactNode } from 'react'
 import { haptics } from '@/data/platform/haptics'
 
 import { cn } from '../cn'
+import { Check } from '../icons'
 
 export interface ToggleProps {
   checked: boolean
@@ -73,11 +74,14 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle({ 
       >
         <span
           className={cn(
-            'absolute top-1/2 size-5 -translate-y-1/2 rounded-pill transition-[left,background-color] duration-(--duration-1) ease-out',
+            'absolute top-1/2 inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-pill transition-[left,background-color] duration-(--duration-1) ease-out',
             checked ? 'left-[calc(100%-1.5rem)]' : 'left-1',
-            disabled ? 'bg-disabled-fg' : checked ? 'bg-on-accent night:bg-accent' : 'bg-border-strong',
+            disabled ? 'bg-disabled-fg text-disabled-bg' : checked ? 'bg-on-accent text-accent night:bg-accent night:text-on-accent' : 'bg-border-strong',
           )}
-        />
+        >
+          {/* On is told by position AND a glyph, not by brightness alone (Night has only one hue). */}
+          {checked ? <Check data-testid="toggle-on-glyph" size={14} strokeWidth={3} /> : null}
+        </span>
       </span>
     </div>
   )

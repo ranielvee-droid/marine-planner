@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, CardBody, CardDescription, CardFooter, CardHeader, CardTitle, StatusChip, StatusDot, type StatusKind } from '@/design/components'
 import { Pencil } from '@/design/icons'
 
-import { GallerySection, Specimen } from '../Specimen'
+import { GallerySection, NoBreakDates, Specimen } from '../Specimen'
 import { useStatusLabels } from './useStatusLabels'
 
 const KINDS: readonly StatusKind[] = ['ok', 'due', 'overdue', 'info', 'neutral']
@@ -50,7 +50,7 @@ export function CardsSection() {
           <CardHeader trailing={<StatusChip kind="due" label={labels.due} />}>
             <CardTitle>{t('kit.cards.cocTitle')}</CardTitle>
           </CardHeader>
-          <CardBody>{t('kit.cards.cocBody')}</CardBody>
+          <CardBody><NoBreakDates text={t('kit.cards.cocBody')} /></CardBody>
           <CardFooter>
             <Button variant="ghost" leadingIcon={Pencil}>
               {t('kit.actions.edit')}
@@ -63,7 +63,7 @@ export function CardsSection() {
           <CardHeader trailing={<StatusChip kind="overdue" tone="solid" label={labels.overdue} />}>
             <CardTitle>{t('kit.cards.lsaTitle')}</CardTitle>
           </CardHeader>
-          <CardDescription>{t('kit.cards.lsaBody')}</CardDescription>
+          <CardDescription><NoBreakDates text={t('kit.cards.lsaBody')} /></CardDescription>
         </Card>
       </Specimen>
       <Specimen label={t('kit.states.elevation2')} stretch>
@@ -71,7 +71,7 @@ export function CardsSection() {
           <CardHeader trailing={<StatusChip kind="ok" label={labels.ok} />}>
             <CardTitle>{t('kit.cards.contractTitle')}</CardTitle>
           </CardHeader>
-          <CardDescription>{t('kit.cards.contractBody')}</CardDescription>
+          <CardDescription><NoBreakDates text={t('kit.cards.contractBody')} /></CardDescription>
         </Card>
       </Specimen>
       <Specimen label={`${t('kit.states.interactive')} / ${t('kit.states.selected')}`} stretch>
@@ -81,7 +81,7 @@ export function CardsSection() {
         </Card>
         <Card interactive selected onClick={() => undefined}>
           <CardTitle>{t('kit.cards.cocTitle')}</CardTitle>
-          <CardDescription>{t('kit.cards.cocBody')}</CardDescription>
+          <CardDescription><NoBreakDates text={t('kit.cards.cocBody')} /></CardDescription>
         </Card>
       </Specimen>
     </GallerySection>

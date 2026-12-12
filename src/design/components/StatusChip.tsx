@@ -19,10 +19,11 @@ export interface StatusChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, '
   tone?: 'tint' | 'solid'
 }
 
+/** Min heights (24 / 32 / 48): in a very narrow slot the word wraps to a second line, it is never cut. */
 const SIZE: Record<NonNullable<StatusChipProps['size']>, string> = {
-  sm: 'h-6 gap-1 px-2 text-caption',
-  md: 'h-8 gap-1.5 px-2.5 text-label',
-  lg: 'h-12 gap-2 px-4 text-body',
+  sm: 'min-h-6 gap-1 px-2 py-0.5 text-caption',
+  md: 'min-h-8 gap-1.5 px-2.5 py-1 text-label',
+  lg: 'min-h-12 gap-2 px-4 py-2 text-body',
 }
 
 const ICON: Record<NonNullable<StatusChipProps['size']>, number> = { sm: 16, md: ICON_SIZES.sm, lg: ICON_SIZES.md }
@@ -41,7 +42,7 @@ export const StatusChip = forwardRef<HTMLSpanElement, StatusChipProps>(function 
       ref={ref}
       data-status={kind}
       className={cn(
-        'inline-flex max-w-full shrink-0 items-center rounded-chip border font-strong whitespace-nowrap',
+        'inline-flex max-w-full shrink-0 items-center rounded-chip border font-strong',
         SIZE[size],
         tone === 'solid' ? statusSolid[kind] : statusTint[kind],
         className,
@@ -49,7 +50,7 @@ export const StatusChip = forwardRef<HTMLSpanElement, StatusChipProps>(function 
       {...rest}
     >
       <Icon aria-hidden data-testid="status-icon" size={ICON[size]} strokeWidth={ICON_STROKE} className="shrink-0" />
-      <span className="truncate">{label}</span>
+      <span className="min-w-0 break-words">{label}</span>
     </span>
   )
 })

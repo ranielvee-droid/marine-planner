@@ -39,8 +39,12 @@ export function Segmented<V extends string>({ options, value, onChange, label, i
     }
     if (focusIndex !== undefined) refs.current[focusIndex]?.focus()
   }
+  const checkedIndex = options.findIndex((option) => option.value === value)
+  // One tab stop: the checked segment, or the first one when nothing (or an unknown value) is checked.
+  const tabStop = checkedIndex >= 0 ? checkedIndex : 0
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    const index = options.findIndex((option) => option.value === value)
+    if (disabled) return
+    const index = checkedIndex
     const last = options.length - 1
     let next: number | null = null
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = index >= last ? 0 : index + 1
@@ -79,7 +83,7 @@ export function Segmented<V extends string>({ options, value, onChange, label, i
             aria-checked={checked}
             aria-label={iconOnly ? option.label : undefined}
             title={iconOnly ? option.label : undefined}
-            tabIndex={checked ? 0 : -1}
+            tabIndex={index === tabStop ? 0 : -1}
             disabled={disabled}
             onClick={() => select(option.value)}
             className={cn(

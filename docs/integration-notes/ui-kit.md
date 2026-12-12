@@ -25,9 +25,16 @@ and DESIGN.md disagreed, DESIGN.md won; those cases are listed under "Deviations
    safe-area inset. Set it on the shell so the snackbar sits 16 dp above the bottom bar on phone, e.g.
    `style={{ '--toast-offset': windowClass === 'compact' ? '96px' : '16px' }}`. Raise toasts anywhere with
    `toast({ message, kind: 'success' | 'info' | 'error', action? })` or `useToastStore`. Errors never auto-dismiss; others after 5 s.
+   Only one viewport renders at a time (the first mounted owns the queue, later ones stay empty until it unmounts), so the
+   `/dev/kit` gallery's own `<ToastViewport />` does not double up with the shell's. The viewport sits at `z-45`, under
+   dialogs and sheets (`z-50`); the auto-dismiss timer pauses while the snackbar has focus or a pointer over it.
 4. **Android Back**: dialogs and sheets register in `useOverlayStore`. The Back handler should call `closeTopOverlay()` first
-   and only navigate when it returns `false` (DESIGN.md §9).
-5. **Router**: add `routes` from `src/features/dev/routes.tsx` (`/dev/kit`). The gallery needs i18n initialised (it uses the
+   and only navigate when it returns `false` (DESIGN.md §9). While a dialog or sheet is open, every other child of `<body>`
+   (including `#root`) gets the `inert` attribute and gets it back on close, so the shell must not rely on focusing page
+   elements while a modal is open.
+5. **Router**: add `routes` from `src/features/dev/routes.tsx` (`/dev/kit`). The route is lazy (`lazy` returns the
+   `Component`), so the gallery is a separate chunk; it carries its own `HydrateFallback` (a plain `bg-bg` page) so a first
+   load straight onto `/dev/kit` logs no React Router warning. The gallery needs i18n initialised (it uses the
    `dev` and `common` namespaces) and renders full-page without the shell chrome (it has its own sticky toolbar); render it
    outside `AppShell` or inside the content area, either works. It is safe to ship (no data access); gate it behind a
    setting later if wanted. `scripts/screenshot-routes.json` now lists `{ "path": "/dev/kit", "name": "kit", "waitFor": "main h2" }`.
@@ -141,6 +148,19 @@ Also: `@/design/theme` (`THEMES`, `Theme`, `ThemePreference`, `applyTheme`, `res
 
 All 75 checked pairs pass WCAG AA (4.5 text, 3 non-text); the numbers match DESIGN.md section 4. A Playwright pass over
 `/dev/kit` in Night found no computed colour with G or B above 0.
+
+## 6a. Review pass (adversarial reviewer)
+
+Fixed: loading buttons without an icon hid their label (now the spinner's 28 px comes out of the side padding, so the label
+stays and the width is unchanged); the destructive button was a large bright #FF0000 slab in Night (now the action frame,
+Night rule 7); buttons and status chips truncated their words (now min heights and wrapping); Segmented lost its tab stop
+for an unknown value; the modal focus trap let Tab escape from a roving radio (SelectField) and the outer dialog's trap
+also ran for a nested sheet; the page behind a modal stayed in the tab order (now `inert`); SelectField focused the close
+button instead of the chosen option and every option was a tab stop; the switch told on/off in Night by brightness only
+(now a `Check` in the thumb); toast errors sat inside the polite region (now separate polite and assertive regions), two
+viewports would double a toast, the timer ran while the Undo button had focus, and the toast painted above an open modal;
+the gallery route was eager (now lazy), the gallery could not show toasts standalone, `SectionHeader` was missing from it,
+and sample dates broke at their hyphens on phones. Tests: `src/design/__tests__/review.test.tsx`.
 
 ## 7. Requests (files outside this module)
 

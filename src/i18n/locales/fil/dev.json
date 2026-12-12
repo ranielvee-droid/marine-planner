@@ -16,6 +16,9 @@
       "title": "Wala pang sertipiko",
       "body": "Idagdag ang iyong COC at babantayan ng app ang pag-expire nito.",
       "action": "Magdagdag ng sertipiko"
+    },
+    "actions": {
+      "viewAll": "Tingnan lahat"
     }
   }
 }

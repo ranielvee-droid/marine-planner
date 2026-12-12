@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ThemeSwitcher } from '@/design/components'
+import { ThemeSwitcher, ToastViewport } from '@/design/components'
 import { useWindowClass } from '@/lib/layout'
 
 import { ButtonsSection, IconButtonsSection, TypographySection } from './sections/TypeAndButtons'
@@ -100,6 +100,8 @@ export function KitGallery() {
         <ReadoutsSection />
         <EmptyAndPinSection />
       </main>
+      {/* The gallery works standalone; when the shell already mounts a viewport this one stays empty. */}
+      <ToastViewport />
     </div>
   )
 }
