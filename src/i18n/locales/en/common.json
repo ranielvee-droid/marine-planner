@@ -1,0 +1,84 @@
+{
+  "app": {
+    "name": "Seafarer Assistant",
+    "tagline": "Your watch, your ship, your papers. All in one place, no signal needed."
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "skip": "Skip",
+    "retry": "Retry",
+    "delete": "Delete",
+    "close": "Close",
+    "continue": "Continue",
+    "edit": "Edit",
+    "add": "Add",
+    "copy": "Copy",
+    "share": "Share"
+  },
+  "status": {
+    "ok": "OK",
+    "dueSoon": "Due soon",
+    "overdue": "Overdue",
+    "info": "Info"
+  },
+  "theme": {
+    "day": "Day",
+    "dark": "Dark",
+    "nightRed": "Night red",
+    "auto": "Auto",
+    "themeToggleLabel": "Switch to {{next}} theme"
+  },
+  "nav": {
+    "home": "Home",
+    "planner": "Planner",
+    "navigation": "Navigation",
+    "ship": "Ship",
+    "me": "Me"
+  },
+  "offline": {
+    "badge": "Works offline"
+  },
+  "disclaimer": {
+    "crossCheck": "Cross-check only. Doesn't replace official methods, publications or ECDIS."
+  },
+  "autosave": {
+    "saving": "Saving…",
+    "saved": "Saved",
+    "notSaved": "Not saved",
+    "retry": "Retry"
+  },
+  "errors": {
+    "generic": "Something went wrong. Your data is safe; try again."
+  },
+  "units": {
+    "distance": "Distance",
+    "depth": "Depth",
+    "speed": "Speed",
+    "temperature": "Temperature",
+    "pressure": "Pressure",
+    "nm": "nm",
+    "m": "m",
+    "kn": "kn",
+    "celsius": "°C",
+    "hPa": "hPa",
+    "degrees": "°",
+    "minutes": "′"
+  },
+  "time": {
+    "utc": "UTC",
+    "shipTime": "Ship time"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "fil": "Filipino"
+  },
+  "yes": "Yes",
+  "no": "No",
+  "loading": "Loading…",
+  "emptyGeneric": "Nothing recorded yet."
+}

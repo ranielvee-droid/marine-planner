@@ -1,0 +1,59 @@
+{
+  "actions": {
+    "save": "I-save",
+    "cancel": "Kanselahin",
+    "back": "Bumalik",
+    "next": "Susunod",
+    "done": "Tapos",
+    "skip": "Laktawan",
+    "retry": "Subukan muli",
+    "delete": "Burahin",
+    "close": "Isara",
+    "continue": "Magpatuloy",
+    "edit": "I-edit",
+    "add": "Idagdag",
+    "copy": "Kopyahin",
+    "share": "Ibahagi"
+  },
+  "status": {
+    "ok": "OK",
+    "dueSoon": "Malapit na",
+    "overdue": "Lampas na",
+    "info": "Impormasyon"
+  },
+  "theme": {
+    "day": "Araw",
+    "dark": "Madilim",
+    "nightRed": "Pulang gabi",
+    "auto": "Awtomatiko",
+    "themeToggleLabel": "Lumipat sa temang {{next}}"
+  },
+  "nav": {
+    "home": "Home",
+    "planner": "Planner",
+    "navigation": "Nabigasyon",
+    "ship": "Barko",
+    "me": "Ako"
+  },
+  "offline": {
+    "badge": "Gumagana offline"
+  },
+  "autosave": {
+    "saving": "Sine-save…",
+    "saved": "Na-save",
+    "notSaved": "Hindi na-save",
+    "retry": "Subukan muli"
+  },
+  "time": {
+    "utc": "UTC",
+    "shipTime": "Oras sa barko"
+  },
+  "language": {
+    "label": "Wika",
+    "en": "English",
+    "fil": "Filipino"
+  },
+  "yes": "Oo",
+  "no": "Hindi",
+  "loading": "Naglo-load…"
+}
