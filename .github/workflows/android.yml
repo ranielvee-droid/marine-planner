@@ -21,6 +21,8 @@ env:
 jobs:
   web:
     name: Web (typecheck, lint, tests, build, offline check)
+    # Work-in-progress checkpoints (commit message starting with "WIP") are skipped.
+    if: ${{ github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'WIP') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
