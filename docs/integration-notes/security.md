@@ -59,6 +59,11 @@ Resources are gathered with `import.meta.glob('./locales/*/*.json', { eager: tru
 **folder = language, file name = namespace**. A feature adds `src/i18n/locales/en/<feature>.json`
 (and optionally `fil/<feature>.json`) and uses `useTranslation('<feature>')` or
 `useT('<feature>')`; nothing else to register. `fil` falls back to `en` per key.
+To also honour architecture.md §11 (`t('feature.key')` against the default namespace), every
+feature file is mirrored into `common` under its file name (`settings.json` → `common.settings.*`),
+unless `common` already owns that top-level key (it is never overwritten). So a feature file
+should contain its keys directly (`{ "title": … }`), not wrapped in its own name.
+`initI18n` is safe to call concurrently (boot and a provider): callers share one init.
 
 `common.json` contains: `app.*`, `actions.*`, `status.*`, `theme.{day,dark,nightRed,night,auto,themeToggleLabel}`,
 `nav.*`, `offline.badge`, `disclaimer.crossCheck`, `autosave.*`, `errors.generic`, `units.*`,
@@ -140,9 +145,16 @@ persisted under Preferences `sa.deviceId` on web — suitable as the default for
 - `lib/format.ts`: formatters return `''` for non-finite input (bearings return `---`), so the UI
   decides the placeholder.
 
-## 4. Known typecheck noise outside this module
+## 4. Review notes (adversarial pass)
 
-At the time of writing `npm run typecheck` fails only in `src/data/platform/errorReporting.ts`
-(integrator file): it imports `@/data/repositories/errorLog`, which the data module has not
-written yet. Everything in this module's paths typechecks, lints and tests clean
-(14 files, 137 tests).
+- PIN records with `iterations` above `PIN_MAX_ITERATIONS` (5 000 000) are treated as corrupt, so a
+  tampered record cannot freeze the lock screen in a multi-hour PBKDF2 derivation.
+- A corrupt or unreadable `sa.pin` record reads as "no PIN" (`hasPin()` false), i.e. the lock fails
+  open rather than locking the user out forever. Anyone able to write Preferences could delete the
+  record anyway; the PIN is a shoulder-surfing guard, not protection against a rooted device.
+- The attempt guard caps the remaining cool-down at `cooldownMs` when the clock goes backwards.
+- `deviceInfo()` de-duplicates concurrent first-launch calls so only one web device id is minted.
+- `verifyPin`/`setPin` still reject if Preferences itself fails (storage error); the lock screen
+  should catch and show `errors.generic`.
+
+At the time of this review `npm run typecheck` passes for the whole repo.

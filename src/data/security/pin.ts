@@ -5,6 +5,11 @@ export const PIN_STORAGE_KEY = 'sa.pin'
 export const PIN_MIN_LENGTH = 4
 export const PIN_MAX_LENGTH = 8
 export const PIN_PBKDF2_ITERATIONS = 310_000
+/**
+ * Upper bound accepted from a stored record. A tampered or corrupted record with an
+ * absurd count (say 10^12) would otherwise keep the lock screen deriving for hours.
+ */
+export const PIN_MAX_ITERATIONS = 5_000_000
 
 const PIN_SALT_BYTES = 16
 const PIN_HASH_BITS = 256
@@ -93,7 +98,14 @@ export function parsePinRecord(raw: string | null): PinRecord | null {
     const record = value as Record<string, unknown>
     if (record.v !== 1) return null
     if (typeof record.saltB64 !== 'string' || typeof record.hashB64 !== 'string') return null
-    if (typeof record.iterations !== 'number' || !Number.isInteger(record.iterations) || record.iterations < 1) return null
+    if (
+      typeof record.iterations !== 'number' ||
+      !Number.isInteger(record.iterations) ||
+      record.iterations < 1 ||
+      record.iterations > PIN_MAX_ITERATIONS
+    ) {
+      return null
+    }
     return { v: 1, saltB64: record.saltB64, hashB64: record.hashB64, iterations: record.iterations }
   } catch {
     return null

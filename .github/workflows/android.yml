@@ -44,6 +44,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Script tests (icons, screenshots, offline and Android checks)
+        run: npm run test:scripts
+
       - name: Build web bundle
         run: npm run build
 
@@ -111,10 +114,12 @@ jobs:
       # the four values from environment variables in android/app/build.gradle.
       #
       # - name: Prepare release signing (optional)
-      #   if: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      #   # `secrets` cannot be used directly in `if:`; test the env value inside the script.
+      #   if: ${{ github.ref == 'refs/heads/main' }}
       #   env:
       #     ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       #   run: |
+      #     if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then echo "No keystore secret; skipping"; exit 0; fi
       #     echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/release.jks
       #     echo "ANDROID_KEYSTORE_PATH=$PWD/android/app/release.jks" >> "$GITHUB_ENV"
       #

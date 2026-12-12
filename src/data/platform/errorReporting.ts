@@ -35,6 +35,22 @@ let lastKey = ''
 let lastAt = 0
 let uninstall: (() => void) | null = null
 
+/** Context keys whose values are never stored or printed (PINs, passwords, keys, secrets). */
+const SENSITIVE_KEY = /(pass(word|phrase|code)|secret|token|credential|private|^pin(?:[A-Z_]|$)|^iv$|^salt$|keyMaterial|keyBytes|apiKey|encryptionKey)/i
+export const REDACTED = '[redacted]'
+
+/** Replaces the values of secret-looking keys, at any depth (arrays and objects). */
+export function redactSensitive(value: unknown, depth = 0): unknown {
+  if (depth > 8 || value === null || typeof value !== 'object') return value
+  if (Array.isArray(value)) return value.map((v) => redactSensitive(v, depth + 1))
+  if (value instanceof Error || value instanceof Date || ArrayBuffer.isView(value) || value instanceof ArrayBuffer) return value
+  const out: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    out[k] = SENSITIVE_KEY.test(k) ? REDACTED : redactSensitive(v, depth + 1)
+  }
+  return out
+}
+
 export function normalizeError(err: unknown): NormalizedError {
   if (err instanceof Error) {
     return { name: err.name || 'Error', message: err.message || err.name || 'Error', stack: err.stack ?? null }
@@ -42,7 +58,7 @@ export function normalizeError(err: unknown): NormalizedError {
   if (typeof err === 'string') return { name: 'Error', message: err, stack: null }
   if (err !== null && typeof err === 'object') {
     const o = err as Record<string, unknown>
-    const message = typeof o.message === 'string' && o.message ? o.message : safeJsonStringify(err, { maxLength: 500 })
+    const message = typeof o.message === 'string' && o.message ? o.message : safeJsonStringify(redactSensitive(err), { maxLength: 500 })
     return {
       name: typeof o.name === 'string' && o.name ? o.name : 'Error',
       message,
@@ -83,12 +99,13 @@ function enqueueWrite(entry: ErrorLogInput): void {
 
 export function report(level: ErrorLevel, err: unknown, context: ReportContext = {}): void {
   try {
-    const { source, level: _level, ...extra } = context
+    const { source, level: _level, ...rawExtra } = context
+    const extra = redactSensitive(rawExtra) as Record<string, unknown>
     const normalized = normalizeError(err)
     const consoleFn = level === 'error' ? console.error : level === 'warn' ? console.warn : console.info
     consoleFn(`[${level}] ${source ?? 'app'}: ${normalized.message}`)
 
-    const key = `${level}|${source ?? ''}|${normalized.message}`
+    const key = `${level}|${source ?? ''}|${normalized.message}|${safeJsonStringify(extra, { maxLength: 500 })}`
     const now = Date.now()
     if (key === lastKey && now - lastAt < BURST_WINDOW_MS) {
       lastAt = now

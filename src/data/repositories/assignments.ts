@@ -20,7 +20,7 @@ export type { AssignmentInput, AssignmentPatch } from '@/domain/schemas'
 const SELECT =
   'SELECT id, person_id, ship_id, rank, sign_on_date, contract_months, planned_sign_off_date, sign_off_date, is_current, notes, created_at, updated_at FROM ship_assignment'
 /** Current contract first, then newest sign-on; undated contracts last. */
-const ORDER = 'ORDER BY is_current DESC, (sign_on_date IS NULL) ASC, sign_on_date DESC, created_at DESC'
+const ORDER = 'ORDER BY is_current DESC, (sign_on_date IS NULL) ASC, sign_on_date DESC, created_at DESC, rowid DESC'
 
 export function rowToAssignment(row: ShipAssignmentRow): ShipAssignment {
   return {
@@ -170,7 +170,9 @@ export async function updateAssignment(db: Executor, id: string, patch: Assignme
     }
     const now = nowIso()
     const nextPersonId = data.personId ?? current.personId
-    if (data.isCurrent === true) await clearCurrentIn(tx, nextPersonId, id, now)
+    const willBeCurrent = data.isCurrent ?? current.isCurrent
+    // One current contract per person, also when a current contract moves to another person.
+    if (willBeCurrent && (data.isCurrent === true || nextPersonId !== current.personId)) await clearCurrentIn(tx, nextPersonId, id, now)
     const update = buildUpdate({
       table: 'ship_assignment',
       set: {
@@ -210,6 +212,10 @@ export async function clearCurrentAssignment(db: Executor, personId: string): Pr
 
 export async function deleteAssignment(db: Executor, id: string): Promise<boolean> {
   return withTransaction(db, async (tx) => {
+    await tx.run(
+      "DELETE FROM attachment WHERE owner_table = 'watch_schedule' AND owner_id IN (SELECT id FROM watch_schedule WHERE assignment_id = ?)",
+      [id],
+    )
     const result = await tx.run('DELETE FROM ship_assignment WHERE id = ?', [id])
     await tx.run('DELETE FROM attachment WHERE owner_table = ? AND owner_id = ?', ['ship_assignment', id])
     return result.changes > 0

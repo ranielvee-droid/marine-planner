@@ -127,3 +127,61 @@ describe('generateEncryptionSecret', () => {
     expect(generateEncryptionSecret(4).length).toBeGreaterThanOrEqual(22)
   })
 })
+
+describe('dbEncryption (adversarial)', () => {
+  it('produces distinct, URL-safe secrets of at least the minimum length', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 50; i++) {
+      const secret = generateEncryptionSecret()
+      expect(secret).toMatch(/^[A-Za-z0-9_-]{43}$/)
+      seen.add(secret)
+    }
+    expect(seen.size).toBe(50)
+    expect(generateEncryptionSecret(1).length).toBeGreaterThanOrEqual(16)
+  })
+
+  it('rejects a short secret without touching the plugin', async () => {
+    const plugin = fakePlugin()
+    const api = createDbEncryption({ isSupported: () => true, plugin: () => plugin })
+    expect(await api.setEncryptionSecret('')).toMatchObject({ ok: false, code: 'invalid-secret' })
+    expect(await api.changeEncryptionSecret(SECRET, '')).toMatchObject({ ok: false, code: 'invalid-secret' })
+    expect(plugin.setEncryptionSecret).not.toHaveBeenCalled()
+    expect(plugin.changeEncryptionSecret).not.toHaveBeenCalled()
+  })
+
+  it('reports a wrong old secret as an error result, never a throw', async () => {
+    const plugin = fakePlugin()
+    plugin.changeEncryptionSecret.mockRejectedValue('changeEncryptionSecret: wrong passphrase')
+    const api = createDbEncryption({ isSupported: () => true, plugin: () => plugin })
+    expect(await api.changeEncryptionSecret(SECRET, OTHER)).toEqual({
+      ok: false,
+      code: 'error',
+      message: 'changeEncryptionSecret: wrong passphrase',
+    })
+  })
+
+  it('treats a non-boolean plugin result as false', async () => {
+    const plugin = fakePlugin()
+    plugin.isSecretStored.mockResolvedValue({ result: 'yes' })
+    plugin.isDatabaseEncrypted.mockResolvedValue({})
+    const api = createDbEncryption({ isSupported: () => true, plugin: () => plugin })
+    expect(await api.isSecretStored()).toBe(false)
+    expect(await api.isDatabaseEncrypted('seafarer')).toBe(false)
+  })
+
+  it('stays unsupported and silent when the plugin accessor itself throws', async () => {
+    const api = createDbEncryption({
+      isSupported: () => true,
+      plugin: () => {
+        throw new Error('not registered')
+      },
+    })
+    expect(await api.isSecretStored()).toBe(false)
+    expect(await api.setEncryptionSecret(SECRET)).toEqual({ ok: false, code: 'error', message: 'not registered' })
+  })
+
+  it('stays hidden until verified on a device', () => {
+    expect(DB_ENCRYPTION_VERIFIED_ON_DEVICE).toBe(false)
+    expect(CapacitorSQLite).toBeDefined()
+  })
+})

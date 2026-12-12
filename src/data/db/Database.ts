@@ -23,7 +23,12 @@ export interface Database {
   /** Single write. */
   run(sql: string, params?: SqlParam[]): Promise<RunResult>
   query<T = Record<string, unknown>>(sql: string, params?: SqlParam[]): Promise<T[]>
-  /** BEGIN … COMMIT/ROLLBACK around `fn`. Nested calls are rejected with a clear error. */
+  /**
+   * BEGIN … COMMIT/ROLLBACK around `fn`. Every call on one connection is serialised: other
+   * callers' run/query/exec/transaction wait until this transaction ends (they never join it).
+   * Inside `fn` use only `tx`; a call through the database itself (a nested transaction) waits
+   * for the transaction it is inside and fails with a clear DatabaseError after the lock timeout.
+   */
   transaction<T>(fn: (tx: Transaction) => Promise<T>): Promise<T>
   getUserVersion(): Promise<number>
   setUserVersion(v: number): Promise<void>

@@ -14,6 +14,7 @@ import {
   isInsertStatement,
   isValidUserVersion,
 } from './Database'
+import { OperationLock } from './opLock'
 import { SaveScheduler } from './saveScheduler'
 
 type SqlJsStatic = initSqlJs.SqlJsStatic
@@ -37,6 +38,8 @@ export interface SqlJsDatabaseOptions extends SqlJsLoadOptions {
   /** An existing database image to open; omit for an empty database. */
   data?: Uint8Array | null
   persist?: SqlJsPersistOptions
+  /** How long a call waits for another caller's transaction before failing (default 10 s). */
+  lockTimeoutMs?: number
 }
 
 /** Served path of the wasm copied to `public/assets/` (the browser fallback). */
@@ -108,9 +111,11 @@ export class SqlJsDatabase implements Database {
   private txActive = false
   private readonly saver: SaveScheduler | null
   private readonly tx: Transaction
+  private readonly lock: OperationLock
 
-  constructor(db: SqlJsDb, persist?: SqlJsPersistOptions) {
+  constructor(db: SqlJsDb, persist?: SqlJsPersistOptions, options: { lockTimeoutMs?: number } = {}) {
     this.db = db
+    this.lock = new OperationLock(options.lockTimeoutMs)
     this.saver = persist
       ? new SaveScheduler({
           save: async () => {
@@ -121,10 +126,11 @@ export class SqlJsDatabase implements Database {
           onError: persist.onError,
         })
       : null
+    // Statements inside a transaction bypass the lock (the transaction holds it).
     this.tx = {
-      run: (sql, params) => this.run(sql, params),
-      query: (sql, params) => this.query(sql, params),
-      exec: (sql) => this.exec(sql),
+      run: async (sql, params) => this.runNow(sql, params),
+      query: async (sql, params) => this.queryNow(sql, params),
+      exec: async (sql) => this.execNow(sql),
     }
   }
 
@@ -138,6 +144,18 @@ export class SqlJsDatabase implements Database {
   }
 
   async exec(sql: string): Promise<void> {
+    return this.lock.run(async () => this.execNow(sql), 'exec()')
+  }
+
+  async run(sql: string, params: SqlParam[] = []): Promise<RunResult> {
+    return this.lock.run(async () => this.runNow(sql, params), 'run()')
+  }
+
+  async query<T = Record<string, unknown>>(sql: string, params: SqlParam[] = []): Promise<T[]> {
+    return this.lock.run(async () => this.queryNow<T>(sql, params), 'query()')
+  }
+
+  private execNow(sql: string): void {
     const db = this.handle
     try {
       db.exec(sql)
@@ -147,7 +165,7 @@ export class SqlJsDatabase implements Database {
     this.markWritten()
   }
 
-  async run(sql: string, params: SqlParam[] = []): Promise<RunResult> {
+  private runNow(sql: string, params: SqlParam[] = []): RunResult {
     const db = this.handle
     try {
       db.run(sql, params)
@@ -162,7 +180,7 @@ export class SqlJsDatabase implements Database {
     }
   }
 
-  async query<T = Record<string, unknown>>(sql: string, params: SqlParam[] = []): Promise<T[]> {
+  private queryNow<T>(sql: string, params: SqlParam[] = []): T[] {
     const db = this.handle
     let stmt: initSqlJs.Statement | null = null
     try {
@@ -178,35 +196,42 @@ export class SqlJsDatabase implements Database {
     }
   }
 
+  /**
+   * Runs `fn` inside BEGIN … COMMIT (ROLLBACK when it throws). Calls from other callers wait
+   * until it ends. Inside `fn`, use only `tx`: a call through the database itself would wait
+   * for this transaction and fails after the lock timeout.
+   */
   async transaction<T>(fn: (tx: Transaction) => Promise<T>): Promise<T> {
-    if (this.txActive) {
-      throw new DatabaseError(
-        'transaction(): a transaction is already active on this connection; nested or concurrent transactions are not supported — run them one after another',
-      )
-    }
-    const db = this.handle
-    this.txActive = true
-    try {
-      db.exec('BEGIN')
-    } catch (err) {
-      this.txActive = false
-      throw wrap(err, 'BEGIN')
-    }
-    try {
-      const result = await fn(this.tx)
-      db.exec('COMMIT')
-      return result
-    } catch (err) {
+    return this.lock.run(async () => {
+      if (this.txActive) throw new DatabaseError('transaction(): a transaction is already active on this connection')
+      const db = this.handle
+      this.txActive = true
       try {
-        db.exec('ROLLBACK')
-      } catch {
-        // SQLite may already have rolled back (e.g. after a constraint failure); nothing to do.
+        db.exec('BEGIN')
+      } catch (err) {
+        this.txActive = false
+        throw wrap(err, 'BEGIN')
       }
-      throw err
-    } finally {
-      this.txActive = false
-      this.markWritten()
-    }
+      try {
+        const result = await fn(this.tx)
+        try {
+          db.exec('COMMIT')
+        } catch (err) {
+          throw wrap(err, 'COMMIT')
+        }
+        return result
+      } catch (err) {
+        try {
+          db.exec('ROLLBACK')
+        } catch {
+          // SQLite may already have rolled back (e.g. after a constraint failure); nothing to do.
+        }
+        throw err
+      } finally {
+        this.txActive = false
+        this.markWritten()
+      }
+    }, 'transaction()')
   }
 
   async getUserVersion(): Promise<number> {
@@ -241,17 +266,20 @@ export class SqlJsDatabase implements Database {
     await this.saver?.flush()
   }
 
+  /** Waits for running operations, saves (fallback mode) and closes. Idempotent. */
   async close(): Promise<void> {
-    if (!this.db) return
-    await this.saver?.flush()
-    this.saver?.dispose()
-    this.db.close()
-    this.db = null
+    await this.lock.run(async () => {
+      if (!this.db) return
+      await this.saver?.flush()
+      this.saver?.dispose()
+      this.db.close()
+      this.db = null
+    }, 'close()')
   }
 }
 
 export async function createSqlJsDatabase(options: SqlJsDatabaseOptions = {}): Promise<SqlJsDatabase> {
   const SQL = await loadSqlJs({ wasmBinary: options.wasmBinary, locateFile: options.locateFile })
   const db = new SQL.Database(options.data ?? null)
-  return new SqlJsDatabase(db, options.persist)
+  return new SqlJsDatabase(db, options.persist, { lockTimeoutMs: options.lockTimeoutMs })
 }

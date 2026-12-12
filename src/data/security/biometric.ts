@@ -76,6 +76,12 @@ export function kindFromBiometryTypes(primary: BiometryType, all: readonly Biome
   return only ?? 'unknown'
 }
 
+function codeOf(error: unknown): string | null {
+  if (typeof error !== 'object' || error === null || !('code' in error)) return null
+  const { code } = error as { code: unknown }
+  return typeof code === 'string' && code.length > 0 ? code : null
+}
+
 function messageOf(error: unknown): string {
   if (error instanceof Error) return error.message
   return typeof error === 'string' ? error : 'Unknown error'
@@ -127,6 +133,8 @@ export async function authenticateBiometric(options: AuthenticateBiometricOption
       const code = error.code || 'unknown'
       return { ok: false, code, message: error.message, cancelled: CANCEL_CODES.has(code) }
     }
-    return { ok: false, code: 'unknown', message: messageOf(error), cancelled: false }
+    // A bridge error whose code is not a BiometryErrorType still carries a useful code.
+    const code = codeOf(error) ?? 'unknown'
+    return { ok: false, code, message: messageOf(error), cancelled: CANCEL_CODES.has(code) }
   }
 }

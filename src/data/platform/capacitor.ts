@@ -85,7 +85,20 @@ function randomUuid(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 
-async function persistedDeviceId(): Promise<string> {
+let pendingDeviceId: Promise<string> | null = null
+
+/**
+ * Concurrent first-launch callers (boot + backup manifest) share one read/generate/write,
+ * so they cannot each mint a different id and persist only the last one.
+ */
+function persistedDeviceId(): Promise<string> {
+  pendingDeviceId ??= readOrCreateDeviceId().finally(() => {
+    pendingDeviceId = null
+  })
+  return pendingDeviceId
+}
+
+async function readOrCreateDeviceId(): Promise<string> {
   try {
     const stored = await Preferences.get({ key: DEVICE_ID_KEY })
     if (stored.value && stored.value.length > 0) return stored.value

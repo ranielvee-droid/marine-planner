@@ -79,6 +79,32 @@ export function versionProblems(gradle, pkgVersion) {
   return []
 }
 
+/**
+ * The notification small icon is drawn by the system UI as an alpha mask: only white or
+ * transparent colours, and no theme-attribute tint (it is inflated outside the app theme).
+ */
+export function notificationIconProblems(xml) {
+  const problems = []
+  const colours = xml.match(/#[0-9A-Fa-f]{3,8}\b/g) ?? []
+  const allowed = new Set(['#00000000', '#FFFFFFFF', '#FFFFFF', '#FFF', '#0000'])
+  if (colours.some((c) => !allowed.has(c.toUpperCase()))) problems.push('drawable/ic_stat_notify.xml must be white-on-transparent only (Android uses it as an alpha mask)')
+  if (/android:(?:fillColor|strokeColor|tint)\s*=\s*"[?@]/.test(xml)) problems.push('drawable/ic_stat_notify.xml must not reference theme attributes or colour resources (the system UI inflates it outside the app theme)')
+  if (!/<vector\b/.test(xml)) problems.push('drawable/ic_stat_notify.xml must be a vector drawable')
+  return problems
+}
+
+/** docs/architecture.md §1 fixes minSdk 26 and compile/target SDK 36. */
+export const SDK = { min: 26, compile: 36, target: 36 }
+export function minSdkProblems(variablesGradle) {
+  const problems = []
+  for (const [key, want] of [['minSdkVersion', SDK.min], ['compileSdkVersion', SDK.compile], ['targetSdkVersion', SDK.target]]) {
+    const m = variablesGradle.match(new RegExp(`\\b${key}\\s*=\\s*(\\d+)`))
+    if (!m) problems.push(`variables.gradle: ${key} not found`)
+    else if (Number(m[1]) !== want) problems.push(`variables.gradle: ${key} is ${m[1]}, architecture contract says ${want}`)
+  }
+  return problems
+}
+
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)
@@ -99,8 +125,9 @@ export function run() {
   else problems.push('AndroidManifest.xml missing')
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
   problems.push(...versionProblems(readFileSync(join(ROOT, 'android', 'app', 'build.gradle'), 'utf8'), pkg.version))
-  const stat = readFileSync(join(RES, 'drawable', 'ic_stat_notify.xml'), 'utf8')
-  if (/#[0-9A-Fa-f]{6,8}/.test(stat.replace(/#00000000|#FFFFFFFF/g, ''))) problems.push('drawable/ic_stat_notify.xml must be white-on-transparent only (Android uses it as an alpha mask)')
+  const statPath = join(RES, 'drawable', 'ic_stat_notify.xml')
+  if (existsSync(statPath)) problems.push(...notificationIconProblems(readFileSync(statPath, 'utf8')))
+  problems.push(...minSdkProblems(readFileSync(join(ROOT, 'android', 'variables.gradle'), 'utf8')))
   return problems
 }
 

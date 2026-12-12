@@ -24,8 +24,8 @@ describe('SaveScheduler', () => {
   })
 
   it('flush() saves immediately and waits for the save to finish', async () => {
-    let resolveSave: (() => void) | null = null
-    const save = vi.fn(() => new Promise<void>((r) => { resolveSave = r }))
+    const resolvers: Array<() => void> = []
+    const save = vi.fn(() => new Promise<void>((r) => { resolvers.push(r) }))
     const s = new SaveScheduler({ save, debounceMs: 300, bindLifecycle: false })
     s.schedule()
     const flushed = s.flush()
@@ -34,7 +34,7 @@ describe('SaveScheduler', () => {
     void flushed.then(() => { done = true })
     await Promise.resolve()
     expect(done).toBe(false)
-    resolveSave?.()
+    resolvers[0]?.()
     await flushed
     expect(done).toBe(true)
     s.dispose()

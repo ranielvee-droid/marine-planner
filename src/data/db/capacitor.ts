@@ -27,6 +27,7 @@ import {
   isInsertStatement,
   isValidUserVersion,
 } from './Database'
+import { OperationLock } from './opLock'
 import { SaveScheduler } from './saveScheduler'
 
 /** Plugin connection modes ("decryption" and "wrongsecret" exist too; not used here). */
@@ -60,6 +61,8 @@ export interface CapacitorDatabaseDeps {
   platform?: string
   saveDebounceMs?: number
   onSaveError?: (err: unknown) => void
+  /** How long a call waits for another caller's transaction before failing (default 10 s). */
+  lockTimeoutMs?: number
 }
 
 let sharedSqlite: SQLiteConnection | null = null
@@ -83,9 +86,16 @@ function wrap(err: unknown, sql: string): DatabaseError {
   return new DatabaseError(`${describe(err)} [sql: ${snippet}]`, err, { sql: snippet })
 }
 
-/** The plugin takes `any[]`; our params are already plain SQLite values. */
-function toValues(params: SqlParam[]): SqlParam[] {
-  return params
+/** A value as sent over the plugin bridge (JSON): BLOBs travel as arrays of byte values. */
+export type BridgeValue = string | number | null | number[]
+
+/**
+ * The bridge serialises arguments as JSON, where a `Uint8Array` would become an index-keyed
+ * object. BLOBs are therefore sent as plain byte arrays (sql.js under jeep-sqlite binds arrays
+ * as BLOBs too). Verify on device before storing BLOBs; Phase 1 stores none.
+ */
+export function toValues(params: SqlParam[]): BridgeValue[] {
+  return params.map((p) => (p instanceof Uint8Array ? Array.from(p) : p))
 }
 
 export class CapacitorDatabase implements Database {
@@ -95,6 +105,7 @@ export class CapacitorDatabase implements Database {
   private readonly sqlite: SqliteLike
   private readonly saver: SaveScheduler | null
   private readonly tx: Transaction
+  private readonly lock: OperationLock
   private txActive = false
   private closed = false
 
@@ -102,6 +113,7 @@ export class CapacitorDatabase implements Database {
     this.conn = deps.connection
     this.sqlite = deps.sqlite
     this.name = deps.name
+    this.lock = new OperationLock(deps.lockTimeoutMs)
     const platform = deps.platform ?? Capacitor.getPlatform()
     this.saver =
       platform === 'web'
@@ -112,10 +124,11 @@ export class CapacitorDatabase implements Database {
             onError: deps.onSaveError ?? ((err) => console.error('[CapacitorDatabase] saveToStore failed', err)),
           })
         : null
+    // Statements inside a transaction bypass the lock (the transaction holds it).
     this.tx = {
-      run: (sql, params) => this.run(sql, params),
-      query: (sql, params) => this.query(sql, params),
-      exec: (sql) => this.exec(sql),
+      run: (sql, params) => this.runNow(sql, params),
+      query: (sql, params) => this.queryNow(sql, params),
+      exec: (sql) => this.execNow(sql),
     }
   }
 
@@ -129,6 +142,18 @@ export class CapacitorDatabase implements Database {
 
   /** Multiple statements / DDL / PRAGMA. Never wrapped by the plugin (PRAGMAs need that). */
   async exec(sql: string): Promise<void> {
+    return this.lock.run(() => this.execNow(sql), 'exec()')
+  }
+
+  async run(sql: string, params: SqlParam[] = []): Promise<RunResult> {
+    return this.lock.run(() => this.runNow(sql, params), 'run()')
+  }
+
+  async query<T = Record<string, unknown>>(sql: string, params: SqlParam[] = []): Promise<T[]> {
+    return this.lock.run(() => this.queryNow<T>(sql, params), 'query()')
+  }
+
+  private async execNow(sql: string): Promise<void> {
     this.assertOpen()
     try {
       await this.conn.execute(sql, false)
@@ -138,7 +163,7 @@ export class CapacitorDatabase implements Database {
     this.markWritten()
   }
 
-  async run(sql: string, params: SqlParam[] = []): Promise<RunResult> {
+  private async runNow(sql: string, params: SqlParam[] = []): Promise<RunResult> {
     this.assertOpen()
     try {
       const res = await this.conn.run(sql, toValues(params), !this.txActive)
@@ -152,7 +177,7 @@ export class CapacitorDatabase implements Database {
     }
   }
 
-  async query<T = Record<string, unknown>>(sql: string, params: SqlParam[] = []): Promise<T[]> {
+  private async queryNow<T>(sql: string, params: SqlParam[] = []): Promise<T[]> {
     this.assertOpen()
     try {
       const res = await this.conn.query(sql, toValues(params))
@@ -162,35 +187,42 @@ export class CapacitorDatabase implements Database {
     }
   }
 
+  /**
+   * begin/commit (rollback when `fn` throws). Calls from other callers wait until it ends.
+   * Inside `fn`, use only `tx`: a call through the database itself would wait for this
+   * transaction and fails after the lock timeout.
+   */
   async transaction<T>(fn: (tx: Transaction) => Promise<T>): Promise<T> {
-    this.assertOpen()
-    if (this.txActive) {
-      throw new DatabaseError(
-        'transaction(): a transaction is already active on this connection; nested or concurrent transactions are not supported — run them one after another',
-      )
-    }
-    this.txActive = true
-    try {
-      await this.conn.beginTransaction()
-    } catch (err) {
-      this.txActive = false
-      throw wrap(err, 'BEGIN')
-    }
-    try {
-      const result = await fn(this.tx)
-      await this.conn.commitTransaction()
-      return result
-    } catch (err) {
+    return this.lock.run(async () => {
+      this.assertOpen()
+      if (this.txActive) throw new DatabaseError('transaction(): a transaction is already active on this connection')
+      this.txActive = true
       try {
-        await this.conn.rollbackTransaction()
-      } catch (rollbackErr) {
-        console.error('[CapacitorDatabase] rollback failed', rollbackErr)
+        await this.conn.beginTransaction()
+      } catch (err) {
+        this.txActive = false
+        throw wrap(err, 'BEGIN')
       }
-      throw err
-    } finally {
-      this.txActive = false
-      this.markWritten()
-    }
+      try {
+        const result = await fn(this.tx)
+        try {
+          await this.conn.commitTransaction()
+        } catch (err) {
+          throw wrap(err, 'COMMIT')
+        }
+        return result
+      } catch (err) {
+        try {
+          await this.conn.rollbackTransaction()
+        } catch (rollbackErr) {
+          console.error('[CapacitorDatabase] rollback failed', rollbackErr)
+        }
+        throw err
+      } finally {
+        this.txActive = false
+        this.markWritten()
+      }
+    }, 'transaction()')
   }
 
   async getUserVersion(): Promise<number> {
@@ -211,12 +243,15 @@ export class CapacitorDatabase implements Database {
     await this.saver?.flush()
   }
 
+  /** Waits for running operations, saves (web) and closes the plugin connection. Idempotent. */
   async close(): Promise<void> {
-    if (this.closed) return
-    await this.saver?.flush()
-    this.closed = true
-    this.saver?.dispose()
-    await this.sqlite.closeConnection(this.name, false)
+    await this.lock.run(async () => {
+      if (this.closed) return
+      await this.saver?.flush()
+      this.closed = true
+      this.saver?.dispose()
+      await this.sqlite.closeConnection(this.name, false)
+    }, 'close()')
   }
 }
 

@@ -17,6 +17,7 @@ vi.mock('@capacitor/preferences', () => ({
 import {
   InvalidPinError,
   type KeyValueStore,
+  PIN_MAX_ITERATIONS,
   PIN_PBKDF2_ITERATIONS,
   PIN_STORAGE_KEY,
   clearPin,
@@ -202,5 +203,85 @@ describe('default store backed by @capacitor/preferences', () => {
     await clearPin()
     expect(memory.has('sa.pin')).toBe(false)
     expect(await hasPin()).toBe(false)
+  })
+})
+
+describe('PIN store (adversarial)', () => {
+  it('refuses a record with an absurd iteration count instead of deriving for hours', async () => {
+    const store = memoryStore()
+    store.map.set(PIN_STORAGE_KEY, JSON.stringify({ v: 1, saltB64: 'AAAAAAAAAAAAAAAAAAAAAA==', hashB64: 'AA==', iterations: 1e12 }))
+    const pins = createPinStore(store)
+    const started = Date.now()
+    expect(await pins.verifyPin('1234')).toBe(false)
+    expect(Date.now() - started).toBeLessThan(1000)
+    expect(parsePinRecord(JSON.stringify({ v: 1, saltB64: 'AA==', hashB64: 'AA==', iterations: PIN_MAX_ITERATIONS }))).not.toBeNull()
+    expect(parsePinRecord(JSON.stringify({ v: 1, saltB64: 'AA==', hashB64: 'AA==', iterations: PIN_MAX_ITERATIONS + 1 }))).toBeNull()
+  })
+
+  it('rejects non-ASCII digits, signs, decimals and padding', async () => {
+    for (const bad of ['１２３４', '١٢٣٤', '+1234', '-1234', '12.34', '1234\n', '1 234', '1e10', '0x1234']) {
+      expect(isValidPin(bad), bad).toBe(false)
+    }
+    const store = memoryStore()
+    const pins = createPinStore(store, { iterations: 1000 })
+    await expect(pins.setPin('１２３４')).rejects.toBeInstanceOf(InvalidPinError)
+    expect(store.map.size).toBe(0)
+  })
+
+  it('a PIN that is a prefix or extension of the real one is rejected', async () => {
+    const pins = createPinStore(memoryStore(), { iterations: 1000 })
+    await pins.setPin('123456')
+    expect(await pins.verifyPin('12345')).toBe(false)
+    expect(await pins.verifyPin('1234567')).toBe(false)
+    expect(await pins.verifyPin('123456')).toBe(true)
+  })
+
+  it('leading zeros are significant', async () => {
+    const pins = createPinStore(memoryStore(), { iterations: 1000 })
+    await pins.setPin('0000')
+    expect(await pins.verifyPin('0000')).toBe(true)
+    expect(await pins.verifyPin('00000')).toBe(false)
+  })
+
+  it('two rapid setPin calls leave exactly one valid record (last write wins)', async () => {
+    const store = memoryStore()
+    const pins = createPinStore(store, { iterations: 1000 })
+    await Promise.all([pins.setPin('1111'), pins.setPin('2222')])
+    const results = await Promise.all([pins.verifyPin('1111'), pins.verifyPin('2222')])
+    expect(results.filter(Boolean)).toHaveLength(1)
+    expect(parsePinRecord(store.map.get(PIN_STORAGE_KEY) ?? null)).not.toBeNull()
+  })
+
+  it('never stores the PIN itself, only salt and hash', async () => {
+    const store = memoryStore()
+    await createPinStore(store, { iterations: 1000 }).setPin('86420135')
+    const raw = store.map.get(PIN_STORAGE_KEY) ?? ''
+    expect(raw).not.toContain('86420135')
+    expect(Object.keys(JSON.parse(raw) as object).sort()).toEqual(['hashB64', 'iterations', 'saltB64', 'v'])
+  })
+
+  it('a truncated hash never verifies', async () => {
+    const store = memoryStore()
+    const pins = createPinStore(store, { iterations: 1000 })
+    await pins.setPin('1234')
+    const record = parsePinRecord(store.map.get(PIN_STORAGE_KEY) ?? null)!
+    const full = fromBase64(record.hashB64)!
+    store.map.set(PIN_STORAGE_KEY, JSON.stringify({ ...record, hashB64: toBase64(full.slice(0, 16)) }))
+    expect(await pins.verifyPin('1234')).toBe(false)
+    store.map.set(PIN_STORAGE_KEY, JSON.stringify({ ...record, hashB64: '' }))
+    expect(await pins.verifyPin('1234')).toBe(false)
+  })
+
+  it('JSON that is an array, a number or null is not a record', () => {
+    expect(parsePinRecord('[]')).toBeNull()
+    expect(parsePinRecord('42')).toBeNull()
+    expect(parsePinRecord('null')).toBeNull()
+    expect(parsePinRecord('{')).toBeNull()
+  })
+
+  it('propagates storage failures to the caller instead of reporting "no PIN" silently on set', async () => {
+    const store = memoryStore()
+    store.set = () => Promise.reject(new Error('disk full'))
+    await expect(createPinStore(store, { iterations: 1000 }).setPin('1234')).rejects.toThrow('disk full')
   })
 })

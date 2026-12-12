@@ -78,3 +78,42 @@ describe('slugify', () => {
     expect(slugify('***')).toBe('')
   })
 })
+
+describe('text (adversarial)', () => {
+  it('accepts several real-format IMO numbers whose check digit holds', () => {
+    for (const imo of ['9074729', '9176187', '9321483', 'IMO 9321483']) expect(isValidImo(imo), imo).toBe(true)
+  })
+
+  it('rejects every wrong check digit for a valid stem', () => {
+    for (let d = 0; d <= 9; d++) {
+      const candidate = `907472${d}`
+      expect(isValidImo(candidate), candidate).toBe(d === 9)
+    }
+  })
+
+  it('rejects transposed digits, non-ASCII digits and junk', () => {
+    for (const bad of ['9704729', '９０７４７２９', '907472', '90747290', 'IMO', '', '0000000', 'IMO 907-4729', '9074729x']) {
+      expect(isValidImo(bad), bad).toBe(false)
+    }
+    expect(normalizeImo('IMO-9074729')).toBe('9074729')
+    expect(normalizeImo('IMOIMO 9074729')).toBeNull()
+  })
+
+  it('MMSI accepts exactly nine ASCII digits', () => {
+    expect(isValidMmsi(' 548123456 ')).toBe(true)
+    for (const bad of ['54812345', '5481234567', '548 123 456', '５４８１２３４５６', '', '54812345a']) {
+      expect(isValidMmsi(bad), bad).toBe(false)
+    }
+  })
+
+  it('call signs lose inner whitespace and become upper case', () => {
+    expect(normalizeCallSign(' 9v\t ab 1 ')).toBe('9VAB1')
+    expect(normalizeCallSign('')).toBe('')
+  })
+
+  it('slugify strips diacritics, emoji and leaves no edge dashes', () => {
+    expect(slugify('  Señor Pilotó — Ñ  ')).toBe('senor-piloto-n')
+    expect(slugify('😀😀')).toBe('')
+    expect(slugify('A--B__C')).toBe('a-b-c')
+  })
+})

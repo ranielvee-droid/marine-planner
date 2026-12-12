@@ -2,7 +2,7 @@ import { NotFoundError } from '@/domain/errors'
 import { newId, nowIso } from '@/domain/ids'
 import { type PersonInput, personInputSchema } from '@/domain/schemas'
 import type { Person, PersonRow } from '@/domain/types'
-import { type Executor, asText, buildUpdate, validateWith } from './_shared'
+import { type Executor, asText, buildUpdate, deleteAttachmentsOfAssignments, validateWith, withTransaction } from './_shared'
 
 export type { PersonInput } from '@/domain/schemas'
 
@@ -29,7 +29,7 @@ export function personToRow(person: Person): PersonRow {
 }
 
 export async function listPersons(db: Executor): Promise<Person[]> {
-  const rows = await db.query<PersonRow>(`${SELECT} ORDER BY created_at ASC, id ASC`)
+  const rows = await db.query<PersonRow>(`${SELECT} ORDER BY created_at ASC, rowid ASC`)
   return rows.map(rowToPerson)
 }
 
@@ -47,7 +47,7 @@ export async function requirePerson(db: Executor, id: string): Promise<Person> {
 
 /** The app's user: the oldest person row (boot routes to onboarding when there is none). */
 export async function getFirstPerson(db: Executor): Promise<Person | null> {
-  const rows = await db.query<PersonRow>(`${SELECT} ORDER BY created_at ASC, id ASC LIMIT 1`)
+  const rows = await db.query<PersonRow>(`${SELECT} ORDER BY created_at ASC, rowid ASC LIMIT 1`)
   const row = rows[0]
   return row ? rowToPerson(row) : null
 }
@@ -76,11 +76,14 @@ export async function updatePerson(db: Executor, id: string, patch: PersonInput)
   return requirePerson(db, id)
 }
 
-/** Deletes the person and, by cascade, their assignments and watch schedules. */
+/** Deletes the person and, by cascade, their assignments and watch schedules (with their attachment metadata). */
 export async function deletePerson(db: Executor, id: string): Promise<boolean> {
-  const result = await db.run('DELETE FROM person WHERE id = ?', [id])
-  await db.run('DELETE FROM attachment WHERE owner_table = ? AND owner_id = ?', ['person', id])
-  return result.changes > 0
+  return withTransaction(db, async (tx) => {
+    await deleteAttachmentsOfAssignments(tx, 'person_id', id)
+    const result = await tx.run('DELETE FROM person WHERE id = ?', [id])
+    await tx.run('DELETE FROM attachment WHERE owner_table = ? AND owner_id = ?', ['person', id])
+    return result.changes > 0
+  })
 }
 
 export const personsRepo = {

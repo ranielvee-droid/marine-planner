@@ -125,3 +125,40 @@ describe('scheduleBackupReminder on native', () => {
     await expect(cancelBackupReminder()).resolves.toBeUndefined()
   })
 })
+
+describe('adversarial', () => {
+  beforeEach(() => vi.mocked(isNative).mockReturnValue(true))
+
+  it('does not schedule at exactly now, or for an empty or garbage time', async () => {
+    expect(await scheduleBackupReminder(new Date(NOW).toISOString(), content, now)).toBeNull()
+    expect(await scheduleBackupReminder('', content, now)).toBeNull()
+    expect(await scheduleBackupReminder('tomorrow', content, now)).toBeNull()
+    expect(LocalNotifications.schedule).not.toHaveBeenCalled()
+  })
+
+  it('treats prompt-with-rationale as askable, and a refusal as denied', async () => {
+    vi.mocked(LocalNotifications.checkPermissions).mockResolvedValue({ display: 'prompt-with-rationale' })
+    vi.mocked(LocalNotifications.requestPermissions).mockResolvedValue({ display: 'denied' })
+    expect(await ensureNotificationPermission()).toBe('denied')
+    expect(await scheduleBackupReminder('2026-12-13T09:00:00.000Z', content, now)).toBeNull()
+  })
+
+  it('reports unavailable when the permission request itself rejects', async () => {
+    vi.mocked(LocalNotifications.checkPermissions).mockResolvedValue({ display: 'prompt' })
+    vi.mocked(LocalNotifications.requestPermissions).mockRejectedValue(new Error('no activity'))
+    expect(await ensureNotificationPermission()).toBe('unavailable')
+  })
+
+  it('still schedules when cancelling the previous reminder fails', async () => {
+    vi.mocked(LocalNotifications.cancel).mockRejectedValue(new Error('nothing pending'))
+    expect(await scheduleBackupReminder('2026-12-13T09:00:00.000Z', content, now)).toBe(BACKUP_REMINDER_ID)
+    expect(LocalNotifications.schedule).toHaveBeenCalledWith({
+      notifications: [expect.objectContaining({ id: BACKUP_REMINDER_ID, smallIcon: NOTIFICATION_SMALL_ICON, isExactNotification: false })],
+    })
+  })
+
+  it('returns null, not a throw, when scheduling fails', async () => {
+    vi.mocked(LocalNotifications.schedule).mockRejectedValue(new Error('exact alarm denied'))
+    expect(await scheduleBackupReminder('2026-12-13T09:00:00.000Z', content, now)).toBeNull()
+  })
+})

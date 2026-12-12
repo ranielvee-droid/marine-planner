@@ -10,7 +10,9 @@ interface Call {
 
 function fakeConnection(overrides: Partial<ConnectionLike> = {}) {
   const calls: Call[] = []
-  const record = (method: string, ...args: unknown[]) => calls.push({ method, args })
+  const record = (method: string, ...args: unknown[]): void => {
+    calls.push({ method, args })
+  }
   const changes = (n: number, lastId?: number): capSQLiteChanges => ({ changes: { changes: n, lastId } })
   const conn: ConnectionLike = {
     open: vi.fn(async () => record('open')),
@@ -117,17 +119,80 @@ describe('CapacitorDatabase', () => {
     expect(db.inTransaction).toBe(false)
   })
 
-  it('rejects nested transactions and surfaces plugin errors as DatabaseError', async () => {
+  it('fails nested transactions after the lock timeout and surfaces plugin errors as DatabaseError', async () => {
     const { conn } = fakeConnection({
       query: vi.fn(async () => {
         throw 'query: no such table: nope' // the plugin often rejects with plain strings
       }),
     })
-    const db = new CapacitorDatabase({ connection: conn, sqlite: fakeSqlite(), name: 'seafarer', platform: 'android' })
+    const db = new CapacitorDatabase({ connection: conn, sqlite: fakeSqlite(), name: 'seafarer', platform: 'android', lockTimeoutMs: 100 })
     await db.transaction(async () => {
-      await expect(db.transaction(async () => undefined)).rejects.toThrow(/already active/)
+      const nested = expect(db.transaction(async () => undefined)).rejects.toThrow(/use the tx argument/)
+      await vi.advanceTimersByTimeAsync(100)
+      await nested
     })
     await expect(db.query('SELECT * FROM nope')).rejects.toMatchObject({ name: 'DatabaseError', message: expect.stringContaining('no such table') })
+  })
+
+  it('queues a concurrent write until the open transaction ends, then runs it with transaction=true', async () => {
+    const { conn, calls } = fakeConnection()
+    const db = new CapacitorDatabase({ connection: conn, sqlite: fakeSqlite(), name: 'seafarer', platform: 'android' })
+    let release!: () => void
+    const gate = new Promise<void>((r) => {
+      release = r
+    })
+    const tx = db.transaction(async (t) => {
+      await t.run('INSERT INTO ship (id) VALUES (?)', ['in-tx'])
+      await gate
+    })
+    const outside = db.run('INSERT INTO ship (id) VALUES (?)', ['outside'])
+    await vi.advanceTimersByTimeAsync(5)
+    expect(calls.map((c) => c.method)).toEqual(['beginTransaction', 'run'])
+    release()
+    await tx
+    await outside
+    expect(calls.map((c) => c.method)).toEqual(['beginTransaction', 'run', 'commitTransaction', 'run'])
+    expect(calls[3]?.args).toEqual(['INSERT INTO ship (id) VALUES (?)', ['outside'], true])
+  })
+
+  it('rolls back and reports a DatabaseError when commit fails', async () => {
+    const { conn, calls } = fakeConnection({
+      commitTransaction: vi.fn(async () => {
+        throw new Error('disk I/O error')
+      }),
+    })
+    const db = new CapacitorDatabase({ connection: conn, sqlite: fakeSqlite(), name: 'seafarer', platform: 'android' })
+    await expect(db.transaction(async (t) => t.run('DELETE FROM ship'))).rejects.toMatchObject({
+      name: 'DatabaseError',
+      message: expect.stringContaining('disk I/O error'),
+    })
+    expect(calls.map((c) => c.method)).toContain('rollbackTransaction')
+    expect(db.inTransaction).toBe(false)
+  })
+
+  it('does not start a transaction when begin fails, and stays usable', async () => {
+    const { conn } = fakeConnection({
+      beginTransaction: vi.fn(async () => {
+        throw new Error('database is locked')
+      }),
+    })
+    const db = new CapacitorDatabase({ connection: conn, sqlite: fakeSqlite(), name: 'seafarer', platform: 'android' })
+    const fn = vi.fn(async () => 1)
+    await expect(db.transaction(fn)).rejects.toThrow(/database is locked/)
+    expect(fn).not.toHaveBeenCalled()
+    expect(db.inTransaction).toBe(false)
+    await expect(db.run('UPDATE ship SET name = ?', ['x'])).resolves.toEqual({ changes: 1 })
+  })
+
+  it('maps missing plugin fields (no values, no changes) to empty results', async () => {
+    const { conn } = fakeConnection({
+      query: vi.fn(async () => ({}) as DBSQLiteValues),
+      run: vi.fn(async () => ({}) as capSQLiteChanges),
+    })
+    const db = new CapacitorDatabase({ connection: conn, sqlite: fakeSqlite(), name: 'seafarer', platform: 'android' })
+    expect(await db.query('SELECT 1')).toEqual([])
+    expect(await db.run('INSERT INTO ship (id) VALUES (?)', ['z'])).toEqual({ changes: 0 })
+    expect(await db.getUserVersion()).toBe(0)
   })
 
   it('on web, debounces saveToStore after writes and flushes on close', async () => {
@@ -203,5 +268,13 @@ describe('openCapacitorDatabase', () => {
     expect(sqlite.createConnection).toHaveBeenCalledWith('seafarer', true, 'secret', 1, false)
     await openCapacitorDatabase({ encrypted: true, mode: 'encryption' }, { sqlite, platform: 'android' })
     expect(sqlite.createConnection).toHaveBeenLastCalledWith('seafarer', true, 'encryption', 1, false)
+  })
+})
+
+describe('toValues', () => {
+  it('sends BLOBs as plain byte arrays and leaves other values alone', async () => {
+    const { toValues } = await import('./capacitor')
+    expect(toValues(['a', 1, null, new Uint8Array([0, 255])])).toEqual(['a', 1, null, [0, 255]])
+    expect(JSON.parse(JSON.stringify(toValues([new Uint8Array([7])])))).toEqual([[7]])
   })
 })

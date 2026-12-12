@@ -12,6 +12,7 @@ import {
   i18n,
   initI18n,
   isSupportedLanguage,
+  mirrorFeatureNamespaces,
   namespaces,
   normalizeLanguage,
   resources,
@@ -154,5 +155,56 @@ describe('useT', () => {
     const { result } = renderHook(() => useT())
     expect(result.current('actions.share')).toBe('Share')
     expect(result.current('nav.me')).toBe('Me')
+  })
+})
+
+describe('i18n (adversarial)', () => {
+  it('mirrors feature namespaces into common so t("feature.key") works, without overwriting common keys', () => {
+    const mirrored = mirrorFeatureNamespaces({
+      en: { common: { app: { name: 'A' }, nav: { home: 'Home' } }, settings: { title: 'Settings' }, nav: { home: 'CLOBBER' } },
+      fil: { settings: { title: 'Mga Setting' } },
+    })
+    expect(mirrored.en?.common).toEqual({ app: { name: 'A' }, nav: { home: 'Home' }, settings: { title: 'Settings' } })
+    expect(mirrored.en?.settings).toEqual({ title: 'Settings' })
+    expect(mirrored.fil?.common).toEqual({ settings: { title: 'Mga Setting' } })
+  })
+
+  it('does not mutate its input', () => {
+    const input = { en: { common: { a: '1' }, x: { b: '2' } } }
+    mirrorFeatureNamespaces(input)
+    expect(input).toEqual({ en: { common: { a: '1' }, x: { b: '2' } } })
+  })
+
+  it('concurrent initI18n calls settle on the last requested language', async () => {
+    await Promise.all([initI18n('fil'), initI18n('en')])
+    expect(i18n.isInitialized).toBe(true)
+    expect(['en', 'fil']).toContain(i18n.language)
+    await initI18n('en')
+    expect(i18n.language).toBe('en')
+  })
+
+  it('normalises hostile language codes to English', () => {
+    expect(normalizeLanguage('  FIL  ')).toBe('fil')
+    expect(normalizeLanguage('__proto__')).toBe('en')
+    expect(normalizeLanguage('-')).toBe('en')
+    expect(normalizeLanguage('fil-PH-x-ship')).toBe('fil')
+  })
+
+  it('every English string is a non-empty string and no value is left untranslated as a key path', () => {
+    for (const key of flattenKeys(en as Record<string, unknown>)) {
+      const value = i18n.t(key, { lng: 'en' })
+      expect(typeof value, key).toBe('string')
+      expect(value.trim().length, key).toBeGreaterThan(0)
+      expect(value, key).not.toBe(key)
+    }
+  })
+
+  it('every Filipino interpolation keeps the same placeholders as English', () => {
+    const placeholders = (s: string) => (s.match(/\{\{\s*\w+\s*\}\}/g) ?? []).sort()
+    for (const key of flattenKeys(fil as Record<string, unknown>)) {
+      const filValue = String(i18n.getResource('fil', 'common', key))
+      const enValue = String(i18n.getResource('en', 'common', key))
+      expect(placeholders(filValue), key).toEqual(placeholders(enValue))
+    }
   })
 })

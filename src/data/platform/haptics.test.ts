@@ -75,3 +75,22 @@ describe('haptics on native', () => {
     expect(Haptics.impact).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('haptics (adversarial)', () => {
+  it('swallows a plugin that throws synchronously', async () => {
+    vi.mocked(isNative).mockReturnValue(true)
+    vi.mocked(Haptics.impact).mockImplementation(() => {
+      throw new Error('no vibrator')
+    })
+    await expect(tap()).resolves.toBeUndefined()
+  })
+
+  it('re-enabling after disabling fires again', async () => {
+    vi.mocked(isNative).mockReturnValue(true)
+    setHapticsEnabled(false)
+    await success()
+    setHapticsEnabled(true)
+    await success()
+    expect(Haptics.notification).toHaveBeenCalledTimes(1)
+  })
+})

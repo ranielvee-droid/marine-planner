@@ -12,29 +12,61 @@
  *   docs/screenshots/<set>/<name>--<viewport>--<theme>.png  at deviceScaleFactor 2
  *   docs/screenshots/<set>/index.html                       contact sheet, inline CSS only
  *
- * The theme is applied before the app loads (localStorage 'sa.theme' and <html data-theme>),
+ * The theme is applied before the app loads (localStorage 'sa.theme' = the bare name, e.g. night,
+ * not JSON-quoted; and <html data-theme>),
  * exactly like src/main.tsx does, so there is no flash and no UI interaction is needed.
  * Non-local network requests are blocked and counted; any attempt fails the run.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { spawn } from 'node:child_process'
+import { startPreview, isLocalRequest } from './lib/preview-server.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const THEMES = ['day', 'dark', 'night']
 
-/** Parse `--flag value` pairs (and bare `--flag`) from argv. Exported for tests. */
+export const FLAGS = ['set', 'routes', 'theme', 'viewport', 'port']
+
+/** Parse `--flag value`, `--flag=value` (and bare `--flag`) from argv. Exported for tests. */
 export function parseArgs(argv) {
   const out = {}
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (!a.startsWith('--')) continue
+    const eq = a.indexOf('=')
+    if (eq > 2) { out[a.slice(2, eq)] = a.slice(eq + 1); continue }
     const key = a.slice(2)
     const next = argv[i + 1]
     if (next !== undefined && !next.startsWith('--')) { out[key] = next; i++ } else out[key] = true
   }
   return out
+}
+
+/** Every flag takes a value; a bare or unknown flag is a mistake worth stopping for. */
+export function validateOptions(opts) {
+  for (const [key, value] of Object.entries(opts)) {
+    if (!FLAGS.includes(key)) throw new Error(`unknown flag --${key} (known: ${FLAGS.map((f) => `--${f}`).join(', ')})`)
+    if (typeof value !== 'string' || value === '') throw new Error(`--${key} needs a value`)
+  }
+  if (opts.set !== undefined) assertSafeName(opts.set, '--set')
+  if (opts.port !== undefined) {
+    const port = Number(opts.port)
+    if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error(`--port must be an integer 1–65535, got "${opts.port}"`)
+  }
+  return opts
+}
+
+/** Names become file and folder names: keep them to a portable slug (no "/", "..", spaces). */
+export function assertSafeName(name, what) {
+  if (typeof name !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,63}$/i.test(name) || name.includes('..')) {
+    throw new Error(`${what} "${name}" must be 1–64 characters of letters, digits, ".", "_" or "-" (no path separators)`)
+  }
+  return name
+}
+
+/** Split a comma list, trimming blanks, e.g. "day, night" → ["day","night"]. */
+export function splitList(value) {
+  return String(value).split(',').map((v) => v.trim()).filter(Boolean)
 }
 
 /** Normalise a routes file into [{ path, name, waitFor }]; strings are allowed as shorthand. */
@@ -44,8 +76,13 @@ export function normaliseRoutes(json) {
   return list.map((r) => {
     const route = typeof r === 'string' ? { path: r } : r
     if (typeof route.path !== 'string' || !route.path.startsWith('/')) throw new Error(`route path must start with "/": ${JSON.stringify(r)}`)
-    const name = route.name ?? (route.path === '/' ? 'home' : route.path.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-').replace(/-+$/g, '').toLowerCase())
+    if (route.waitFor !== undefined && (typeof route.waitFor !== 'string' || route.waitFor.trim() === '')) throw new Error(`route "${route.path}": waitFor must be a non-empty CSS selector`)
+    const derived = route.path === '/' ? 'home' : route.path.replace(/^\/+/, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase()
+    const name = assertSafeName(route.name ?? (derived || 'route'), `route name for "${route.path}"`)
     return { path: route.path, name, waitFor: route.waitFor }
+  }).map((route, i, all) => {
+    if (all.findIndex((r) => r.name === route.name) !== i) throw new Error(`duplicate route name "${route.name}" (screenshots would overwrite each other); set "name" explicitly`)
+    return route
   })
 }
 
@@ -54,6 +91,7 @@ export function normaliseViewports(json) {
   const entries = Object.entries(json ?? {})
   if (entries.length === 0) throw new Error('viewports file must contain at least one viewport')
   return entries.map(([name, v]) => {
+    assertSafeName(name, 'viewport name')
     const [width, height] = Array.isArray(v) ? v : [v?.width, v?.height]
     if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0) throw new Error(`viewport "${name}" needs [width, height] integers`)
     return { name, width, height }
@@ -110,56 +148,66 @@ ${rows}
 `
 }
 
-async function waitForServer(base, tries = 60) {
-  for (let i = 0; i < tries; i++) {
-    try { const r = await fetch(base); if (r.ok) return } catch { /* not up yet */ }
-    await new Promise((r) => setTimeout(r, 500))
+/** Apply --theme / --viewport filters; unknown names are errors, not silent no-ops. */
+export function selectRuns({ opts, viewportsAll }) {
+  const themes = typeof opts.theme === 'string' ? splitList(opts.theme) : THEMES
+  if (themes.length === 0) throw new Error('--theme is empty')
+  for (const t of themes) if (!THEMES.includes(t)) throw new Error(`unknown theme "${t}" (expected ${THEMES.join('|')})`)
+  let viewports = viewportsAll
+  if (typeof opts.viewport === 'string') {
+    const wanted = splitList(opts.viewport)
+    const unknown = wanted.filter((w) => !viewportsAll.some((v) => v.name === w))
+    if (unknown.length || wanted.length === 0) throw new Error(`unknown viewport "${unknown.join(',') || opts.viewport}" (known: ${viewportsAll.map((v) => v.name).join(', ')})`)
+    viewports = viewportsAll.filter((v) => wanted.includes(v.name))
   }
-  throw new Error(`preview server at ${base} did not start`)
+  return { themes: [...new Set(themes)], viewports }
+}
+
+/**
+ * Runs in the page before any app script (Playwright addInitScript): the theme mirror the app
+ * reads at boot (docs/architecture.md §3: localStorage 'sa.theme' holds the bare theme name)
+ * and data-theme on <html>, re-applied at DOMContentLoaded in case the document was replaced.
+ */
+export function themeInitScript(t) {
+  try { localStorage.setItem('sa.theme', t) } catch { /* storage unavailable */ }
+  const apply = () => { if (document.documentElement) document.documentElement.dataset.theme = t }
+  apply()
+  document.addEventListener('DOMContentLoaded', apply)
 }
 
 async function main() {
-  const opts = parseArgs(process.argv.slice(2))
+  const opts = validateOptions(parseArgs(process.argv.slice(2)))
   const set = typeof opts.set === 'string' ? opts.set : 'phase1'
   const routesFile = typeof opts.routes === 'string' ? opts.routes : join(ROOT, 'scripts', 'screenshot-routes.json')
   const port = Number(opts.port) || 4173
-  const base = `http://localhost:${port}`
   const outDir = join(ROOT, 'docs', 'screenshots', set)
 
   const routesAll = normaliseRoutes(JSON.parse(readFileSync(routesFile, 'utf8')))
   const viewportsAll = normaliseViewports(JSON.parse(readFileSync(join(ROOT, 'scripts', 'viewports.json'), 'utf8')))
-  const themes = typeof opts.theme === 'string' ? opts.theme.split(',') : THEMES
-  for (const t of themes) if (!THEMES.includes(t)) throw new Error(`unknown theme "${t}" (expected ${THEMES.join('|')})`)
-  const viewports = typeof opts.viewport === 'string' ? viewportsAll.filter((v) => opts.viewport.split(',').includes(v.name)) : viewportsAll
-  if (viewports.length === 0) throw new Error(`no viewport matches "${opts.viewport}" (known: ${viewportsAll.map((v) => v.name).join(', ')})`)
+  const { themes, viewports } = selectRuns({ opts, viewportsAll })
   const routes = routesAll
 
   if (!existsSync(join(ROOT, 'dist', 'index.html'))) throw new Error('dist/ not found. Run "npm run build" first.')
   mkdirSync(outDir, { recursive: true })
 
-  const server = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort'], { cwd: ROOT, stdio: 'ignore' })
   const { chromium } = await import('playwright')
+  const server = await startPreview({ port, root: ROOT })
+  const { base } = server
   let browser
   const shots = []
   const blocked = new Set()
   try {
-    await waitForServer(base)
     browser = await chromium.launch()
     for (const theme of themes) {
       const context = await browser.newContext({ deviceScaleFactor: 2, isMobile: true, hasTouch: true, viewport: { width: 412, height: 915 }, reducedMotion: 'reduce', locale: 'en-GB', timezoneId: 'UTC' })
       await context.route('**/*', (route) => {
         const url = route.request().url()
-        if (url.startsWith(base) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue()
+        if (isLocalRequest(url, base)) return route.continue()
         blocked.add(url)
         return route.abort('internetdisconnected')
       })
       // Same contract as src/main.tsx: the theme mirror in localStorage and data-theme on <html>.
-      await context.addInitScript((t) => {
-        try { localStorage.setItem('sa.theme', JSON.stringify(t)) } catch { /* storage unavailable */ }
-        const apply = () => { if (document.documentElement) document.documentElement.dataset.theme = t }
-        apply()
-        document.addEventListener('DOMContentLoaded', apply)
-      }, theme)
+      await context.addInitScript(themeInitScript, theme)
       const page = await context.newPage()
       const pageErrors = []
       page.on('pageerror', (e) => pageErrors.push(String(e)))
@@ -180,7 +228,7 @@ async function main() {
     }
   } finally {
     if (browser) await browser.close()
-    server.kill()
+    server.stop()
   }
 
   writeFileSync(join(outDir, 'index.html'), contactSheetHtml({ set, routes, viewports, themes, shots }))

@@ -44,3 +44,32 @@ describe('computeScopesToLock', () => {
     expect(computeScopesToLock(settings)).toEqual(['app'])
   })
 })
+
+describe('autoLock (adversarial)', () => {
+  const hidden = '2026-12-12T10:00:00.000Z'
+
+  it('locks exactly at the boundary, not one millisecond before', () => {
+    expect(shouldLockAfterBackground(hidden, '2026-12-12T10:04:59.999Z', 5)).toBe(false)
+    expect(shouldLockAfterBackground(hidden, '2026-12-12T10:05:00.000Z', 5)).toBe(true)
+  })
+
+  it('fails safe on garbage, NaN and Infinity', () => {
+    expect(shouldLockAfterBackground('not a date', '2026-12-12T10:00:00.000Z', 5)).toBe(true)
+    expect(shouldLockAfterBackground(hidden, 'garbage', 5)).toBe(true)
+    expect(shouldLockAfterBackground(hidden, hidden, Number.NaN)).toBe(true)
+    expect(shouldLockAfterBackground(hidden, hidden, Number.POSITIVE_INFINITY)).toBe(true)
+  })
+
+  it('locks when the clock went backwards while hidden', () => {
+    expect(shouldLockAfterBackground(hidden, '2026-12-12T09:00:00.000Z', 60)).toBe(true)
+  })
+
+  it('works across zone-offset ISO strings (same instant)', () => {
+    expect(shouldLockAfterBackground('2026-12-12T18:00:00+08:00', '2026-12-12T10:04:00Z', 5)).toBe(false)
+  })
+
+  it('maps no scopes when neither lock is on', () => {
+    expect(computeScopesToLock({ appLock: false, meLock: false })).toEqual([])
+    expect(computeScopesToLock({ appLock: true, meLock: true })).toEqual(['app', 'me'])
+  })
+})

@@ -48,10 +48,30 @@ export function buildResources(modules: LocaleModules): Resource {
   return resources
 }
 
+/**
+ * architecture.md §11 writes keys as `t('feature.key')` against the default namespace,
+ * while each feature file is also its own namespace (`useT('feature')`). Both work:
+ * every non-default namespace is mirrored into the default one under its file name,
+ * unless the default namespace already owns that top-level key (it is never overwritten).
+ * Returns a new object; the input is not mutated. Exported for tests.
+ */
+export function mirrorFeatureNamespaces(input: Resource, defaultNs: string = DEFAULT_NAMESPACE): Resource {
+  const output: Resource = {}
+  for (const [language, bundle] of Object.entries(input)) {
+    const base: ResourceTree = { ...((bundle[defaultNs] as ResourceTree | undefined) ?? {}) }
+    for (const [namespace, tree] of Object.entries(bundle)) {
+      if (namespace === defaultNs || Object.hasOwn(base, namespace)) continue
+      base[namespace] = tree
+    }
+    output[language] = { ...bundle, [defaultNs]: base }
+  }
+  return output
+}
+
 // One JSON per feature per language; everything is bundled, nothing is fetched.
 const localeModules = import.meta.glob<{ default: ResourceTree }>('./locales/*/*.json', { eager: true })
 
-export const resources: Resource = buildResources(localeModules)
+export const resources: Resource = mirrorFeatureNamespaces(buildResources(localeModules))
 
 export const namespaces: readonly string[] = Object.keys(resources[DEFAULT_LANGUAGE] ?? {})
 
@@ -62,13 +82,18 @@ export const i18n: I18n = i18next
  * Initialises i18next with the saved language. Idempotent: a second call only
  * switches the language. Missing Filipino keys fall back to English.
  */
+let initialising: Promise<unknown> | null = null
+
 export async function initI18n(language?: string | null): Promise<I18n> {
   const lng = normalizeLanguage(language)
+  // A second caller racing the first (boot + a provider) waits for the same init
+  // instead of registering the React binding and initialising twice.
+  if (initialising) await initialising
   if (i18n.isInitialized) {
     if (i18n.language !== lng) await i18n.changeLanguage(lng)
     return i18n
   }
-  await i18n.use(initReactI18next).init({
+  initialising = i18n.use(initReactI18next).init({
     lng,
     fallbackLng: DEFAULT_LANGUAGE,
     supportedLngs: [...LANGUAGE_CODES],
@@ -79,6 +104,11 @@ export async function initI18n(language?: string | null): Promise<I18n> {
     returnNull: false,
     returnEmptyString: false,
   })
+  try {
+    await initialising
+  } finally {
+    initialising = null
+  }
   return i18n
 }
 

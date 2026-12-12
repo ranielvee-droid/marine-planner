@@ -37,14 +37,27 @@ function awaitTransaction(tx: IDBTransaction): Promise<void> {
   })
 }
 
+/**
+ * Structured clone may hand back typed arrays from another realm (e.g. fake-indexeddb under
+ * jsdom), so `instanceof` is not reliable here; check the tag instead.
+ */
+function toBytes(value: unknown): Uint8Array | null {
+  const tag = Object.prototype.toString.call(value)
+  if (tag === '[object Uint8Array]') {
+    if (value instanceof Uint8Array) return value
+    const v = value as ArrayBufferView
+    return new Uint8Array(v.buffer, v.byteOffset, v.byteLength).slice()
+  }
+  if (tag === '[object ArrayBuffer]') return new Uint8Array(value as ArrayBuffer).slice()
+  return null
+}
+
 export async function loadSqlJsImage(name: string): Promise<Uint8Array | null> {
   if (!hasIndexedDb()) return null
   const db = await openStore()
   try {
     const value: unknown = await awaitRequest(db.transaction(STORE, 'readonly').objectStore(STORE).get(name))
-    if (value instanceof Uint8Array) return value
-    if (value instanceof ArrayBuffer) return new Uint8Array(value)
-    return null
+    return toBytes(value)
   } finally {
     db.close()
   }

@@ -5,7 +5,8 @@ describe('IMO numbers', () => {
   it('validates the check digit', () => {
     expect(isValidImo('9074729')).toBe(true)
     expect(isValidImo('9074720')).toBe(false)
-    expect(isValidImo('1234567')).toBe(false)
+    expect(isValidImo('1234567')).toBe(true) // 1·7+2·6+3·5+4·4+5·3+6·2 = 77 → 7
+    expect(isValidImo('1234568')).toBe(false)
     expect(isValidImo('907472')).toBe(false)
     expect(isValidImo('IMO9074729')).toBe(false)
   })

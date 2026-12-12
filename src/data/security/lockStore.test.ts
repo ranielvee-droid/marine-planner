@@ -55,3 +55,33 @@ describe('lockStore transitions', () => {
     expect(result.current).toBe(false)
   })
 })
+
+describe('lockStore (adversarial)', () => {
+  it('lockAll with an empty list or duplicates does not notify subscribers needlessly', () => {
+    const listener = vi.fn()
+    const unsubscribe = lockStore.subscribe(listener)
+    lockStore.getState().lockAll([])
+    expect(listener).not.toHaveBeenCalled()
+    lockStore.getState().lockAll(['me', 'me'])
+    expect(listener).toHaveBeenCalledTimes(1)
+    lockStore.getState().lockAll(['me'])
+    lockStore.getState().unlock('app')
+    expect(listener).toHaveBeenCalledTimes(1)
+    unsubscribe()
+  })
+
+  it('never mutates a previous state snapshot', () => {
+    const before = lockStore.getState().locked
+    lockStore.getState().lock('app')
+    expect(before).toEqual({ app: false, me: false })
+    const locked = lockStore.getState().locked
+    lockStore.getState().unlockAll()
+    expect(locked).toEqual({ app: true, me: false })
+  })
+
+  it('unlocking app does not unlock me', () => {
+    lockStore.getState().lockAll(['app', 'me'])
+    lockStore.getState().unlock('app')
+    expect(lockStore.getState().locked).toEqual({ app: false, me: true })
+  })
+})

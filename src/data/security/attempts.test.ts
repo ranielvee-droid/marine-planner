@@ -83,3 +83,48 @@ describe('createAttemptGuard', () => {
     expect(guard.remainingMs()).toBeGreaterThan(59_000)
   })
 })
+
+describe('createAttemptGuard (adversarial)', () => {
+  it('a clock that jumps backwards never stretches the cool-down beyond its length', () => {
+    let t = 1_000_000
+    const guard = createAttemptGuard({ now: () => t })
+    for (let i = 0; i < 5; i++) guard.recordFailure()
+    expect(guard.canTry()).toBe(false)
+    t -= 3_600_000 // device clock set back one hour
+    expect(guard.remainingMs()).toBeLessThanOrEqual(30_000)
+    t += 30_000
+    expect(guard.canTry()).toBe(true)
+  })
+
+  it('a clock that jumps forward ends the cool-down (no lockout)', () => {
+    let t = 0
+    const guard = createAttemptGuard({ now: () => t })
+    for (let i = 0; i < 5; i++) guard.recordFailure()
+    t += 86_400_000
+    expect(guard.canTry()).toBe(true)
+    expect(guard.state()).toMatchObject({ failures: 0, attemptsLeft: 5, locked: false })
+  })
+
+  it('locks again after a further full set of failures once the cool-down ended', () => {
+    let t = 0
+    const guard = createAttemptGuard({ now: () => t })
+    for (let i = 0; i < 5; i++) guard.recordFailure()
+    t = 30_000
+    for (let i = 0; i < 4; i++) expect(guard.recordFailure().locked).toBe(false)
+    expect(guard.recordFailure()).toMatchObject({ locked: true, remainingMs: 30_000, attemptsLeft: 0 })
+  })
+
+  it('a zero cool-down never blocks', () => {
+    const guard = createAttemptGuard({ cooldownMs: 0, now: () => 5 })
+    for (let i = 0; i < 10; i++) guard.recordFailure()
+    expect(guard.canTry()).toBe(true)
+  })
+
+  it('two guards are independent', () => {
+    const a = createAttemptGuard({ now: () => 0 })
+    const b = createAttemptGuard({ now: () => 0 })
+    for (let i = 0; i < 5; i++) a.recordFailure()
+    expect(a.canTry()).toBe(false)
+    expect(b.canTry()).toBe(true)
+  })
+})

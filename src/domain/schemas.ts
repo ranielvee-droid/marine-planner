@@ -193,8 +193,11 @@ export const backupLogRowSchema = z.object({
   ok: flag01,
   message: z.string().nullable(),
 })
+/** Attachment ids name the stored file (`attachments/<id>`): no dots, slashes or other path syntax. */
+export const safeFileIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, 'Expected 1–64 letters, digits, "-" or "_"')
+
 export const attachmentRowSchema = z.object({
-  id: idSchema,
+  id: safeFileIdSchema,
   owner_table: z.string().min(1),
   owner_id: idSchema,
   kind: z.string(),

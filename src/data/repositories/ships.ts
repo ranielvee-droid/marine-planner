@@ -2,7 +2,7 @@ import { NotFoundError } from '@/domain/errors'
 import { newId, nowIso } from '@/domain/ids'
 import { type ShipInput, type ShipPatch, shipInputSchema, shipPatchSchema } from '@/domain/schemas'
 import type { Ship, ShipRow } from '@/domain/types'
-import { type Executor, asText, asTextOrNull, buildUpdate, validateWith, withTransaction } from './_shared'
+import { type Executor, asText, asTextOrNull, buildUpdate, deleteAttachmentsOfAssignments, validateWith, withTransaction } from './_shared'
 
 export type { ShipInput, ShipPatch } from '@/domain/schemas'
 
@@ -36,9 +36,13 @@ export function shipToRow(ship: Ship): ShipRow {
   }
 }
 
+/** SQLite's NOCASE only folds ASCII, so names are ordered here (accents and case ignored). */
+const nameCollator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true })
+
 export async function listShips(db: Executor): Promise<Ship[]> {
-  const rows = await db.query<ShipRow>(`${SELECT} ORDER BY name COLLATE NOCASE ASC, created_at ASC`)
-  return rows.map(rowToShip)
+  const rows = await db.query<ShipRow>(`${SELECT} ORDER BY created_at ASC, rowid ASC`)
+  // Array.prototype.sort is stable, so equal names keep creation order.
+  return rows.map(rowToShip).sort((a, b) => nameCollator.compare(a.name, b.name))
 }
 
 export async function getShip(db: Executor, id: string): Promise<Ship | null> {
@@ -105,6 +109,7 @@ export async function updateShip(db: Executor, id: string, patch: ShipPatch): Pr
 /** Deletes the ship; its assignments and their watch schedules cascade (foreign keys on). */
 export async function deleteShip(db: Executor, id: string): Promise<boolean> {
   return withTransaction(db, async (tx) => {
+    await deleteAttachmentsOfAssignments(tx, 'ship_id', id)
     const result = await tx.run('DELETE FROM ship WHERE id = ?', [id])
     await tx.run('DELETE FROM attachment WHERE owner_table = ? AND owner_id = ?', ['ship', id])
     return result.changes > 0

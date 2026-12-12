@@ -160,3 +160,33 @@ describe('deviceInfo', () => {
     expect(info.deviceId).toMatch(UUID_PATTERN)
   })
 })
+
+describe('deviceInfo (adversarial)', () => {
+  it('concurrent first-launch calls agree on one persisted id', async () => {
+    const [a, b, c] = await Promise.all([deviceInfo(), deviceInfo(), deviceInfo()])
+    expect(a.deviceId).toBe(b.deviceId)
+    expect(b.deviceId).toBe(c.deviceId)
+    expect(memory.get(DEVICE_ID_KEY)).toBe(a.deviceId)
+    expect(Preferences.set).toHaveBeenCalledTimes(1)
+  })
+
+  it('an empty stored id is replaced by a fresh UUID', async () => {
+    memory.set(DEVICE_ID_KEY, '')
+    const info = await deviceInfo()
+    expect(info.deviceId).toMatch(UUID_PATTERN)
+  })
+
+  it('still returns an id when Preferences is unavailable', async () => {
+    vi.mocked(Preferences.get).mockRejectedValueOnce(new Error('no storage'))
+    vi.mocked(Preferences.set).mockRejectedValueOnce(new Error('no storage'))
+    expect((await deviceInfo()).deviceId).toMatch(UUID_PATTERN)
+  })
+
+  it('treats a native platform with an unknown name as web for platform() but native for isNative()', () => {
+    vi.mocked(Capacitor.getPlatform).mockReturnValue('electron')
+    vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true)
+    expect(platform()).toBe('web')
+    expect(isAndroid()).toBe(false)
+    expect(isNative()).toBe(true)
+  })
+})

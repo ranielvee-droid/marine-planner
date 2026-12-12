@@ -113,3 +113,20 @@ describe('useWindowClass', () => {
     expect(result.current).toBe('large')
   })
 })
+
+describe('layout (adversarial)', () => {
+  it('classifies negative, zero, fractional and infinite widths', () => {
+    expect(getWindowClass(-1)).toBe('compact')
+    expect(getWindowClass(0)).toBe('compact')
+    expect(getWindowClass(599.99)).toBe('compact')
+    expect(getWindowClass(1199.5)).toBe('expanded')
+    expect(getWindowClass(Number.POSITIVE_INFINITY)).toBe('large')
+    expect(getWindowClass(Number.NaN)).toBe('compact')
+  })
+
+  it('maps every class to a panel count', () => {
+    expect(['compact', 'medium', 'expanded', 'large'].map((c) => panelsFor(c as Parameters<typeof panelsFor>[0]))).toEqual([1, 2, 3, 3])
+    expect(BREAKPOINTS).toEqual({ medium: 600, expanded: 840, large: 1200 })
+    expect(WINDOW_CLASS_QUERIES.medium).toBe('(min-width: 600px)')
+  })
+})

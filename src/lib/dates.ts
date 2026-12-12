@@ -75,7 +75,10 @@ export function addMonthsYmd(ymd: string, months: number): string | null {
   if (!parts || !Number.isFinite(months)) return null
   const start = new TZDate(parts.year, parts.month - 1, parts.day, 'UTC')
   const result = addMonths(start, Math.trunc(months))
-  return `${result.getFullYear()}-${pad2(result.getMonth() + 1)}-${pad2(result.getDate())}`
+  const year = result.getFullYear()
+  // Stay inside what parseYmd accepts, so the result can always be read back.
+  if (!Number.isFinite(year) || year < 100 || year > 9999) return null
+  return `${String(year).padStart(4, '0')}-${pad2(result.getMonth() + 1)}-${pad2(result.getDate())}`
 }
 
 /** Calendar days from `a` to `b` (positive when `b` is later), or null when either is invalid. */
@@ -120,10 +123,11 @@ export function formatZoneOffset(minutes: number): string {
   return `UTC${sign}${pad2(Math.floor(abs / 60))}:${pad2(abs % 60)}`
 }
 
-const ZONE_PATTERN = /^(?:UTC|GMT)?\s*([+-])\s*(\d{1,2})(?::?(\d{2}))?$/i
+const ZONE_PATTERN = /^(?:UTC|GMT)?\s*([+\-\u2212])\s*(\d{1,2})(?::?(\d{2}))?$/i
 
 /**
  * Parses `UTC+8`, `+08:00`, `-3:30`, `+0530`, `Z`, `UTC`, `GMT-10` to minutes east of UTC.
+ * The typographic minus (U+2212, common in copied text) counts as `-`.
  * Returns null for anything else or beyond ±14:00.
  */
 export function parseZoneOffset(text: string): number | null {
@@ -132,7 +136,7 @@ export function parseZoneOffset(text: string): number | null {
   if (/^(Z|UTC|GMT)$/i.test(trimmed)) return 0
   const match = ZONE_PATTERN.exec(trimmed)
   if (!match) return null
-  const sign = match[1] === '-' ? -1 : 1
+  const sign = match[1] === '+' ? 1 : -1
   const hours = Number(match[2])
   const minutes = match[3] === undefined ? 0 : Number(match[3])
   if (minutes > 59) return null

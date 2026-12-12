@@ -18,6 +18,8 @@ export interface AttachmentInput {
 
 export const DEFAULT_MIME = 'application/octet-stream'
 const SHA256_PATTERN = /^[0-9a-f]{64}$/i
+/** Ids that are safe as file names: no dots, slashes or other path syntax. */
+export const SAFE_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/
 
 export function rowToAttachment(row: AttachmentRow): Attachment {
   return {
@@ -49,6 +51,8 @@ export function attachmentToRow(a: Attachment): AttachmentRow {
 
 function validateInput(input: AttachmentInput): Attachment {
   const issues: string[] = []
+  // The id names the stored file (`attachments/<id>`), so it must be path-safe.
+  if (input.id !== undefined && !SAFE_ID_PATTERN.test(input.id)) issues.push('id: 1–64 letters, digits, "-" or "_"')
   if (!isIdentifier(input.ownerTable)) issues.push('ownerTable: must be a table name')
   if (typeof input.ownerId !== 'string' || input.ownerId.length === 0) issues.push('ownerId: required')
   if (typeof input.kind !== 'string' || input.kind.length === 0 || input.kind.length > 50) issues.push('kind: 1–50 characters')

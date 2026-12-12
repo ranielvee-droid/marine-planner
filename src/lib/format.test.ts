@@ -118,3 +118,72 @@ describe('clamp', () => {
     expect(clamp(Number.NaN, 0, 10)).toBe(0)
   })
 })
+
+describe('format (adversarial)', () => {
+  it('masks without splitting surrogate pairs and handles odd visible counts', () => {
+    expect(maskSensitive('ab😀cd😀', 2)).toBe('•••• d😀')
+    expect(maskSensitive('1234 5678 9012', 4)).toBe('•••• 9012')
+    expect(maskSensitive('12345', Number.NaN)).toBe('••••')
+    expect(maskSensitive('12345', -3)).toBe('••••')
+    expect(maskSensitive('12345', 2.9)).toBe('•••• 45')
+    expect(maskSensitive('   ')).toBe('')
+    expect(maskSensitive('1234')).toBe('••••')
+  })
+
+  it('never reveals more than `visible` characters', () => {
+    const secret = 'DE89370400440532013000'
+    const masked = maskSensitive(secret)
+    expect(masked).toBe('•••• 3000')
+    expect(masked).not.toContain('8937')
+  })
+
+  it('does not throw for silly decimal counts', () => {
+    expect(formatNumeral(1.5, 500)).toBe('1.5000000000')
+    expect(formatNumeral(1.5, -2)).toBe('2')
+    expect(formatNumeral(1.5, Number.NaN)).toBe('2')
+    expect(formatLatitude(14.5, 500)).toBe('14°30.0000000000′N')
+    expect(formatLatitude(14.5, -1)).toBe('14°30′N')
+  })
+
+  it('a tiny negative that rounds to zero is N/E, not S/W', () => {
+    expect(formatLatitude(-0.0000001)).toBe('00°00.000′N')
+    expect(formatLongitude(-0.0000001)).toBe('000°00.000′E')
+    expect(formatLatitude(-0)).toBe('00°00.000′N')
+    expect(formatLatitude(-0.001)).toBe('00°00.060′S')
+  })
+
+  it('carries 59.9996′ into the next degree in both hemispheres', () => {
+    expect(formatLatitude(-(14 + 59.9996 / 60))).toBe('15°00.000′S')
+    expect(formatLongitude(-(120 + 59.9999 / 60))).toBe('121°00.000′W')
+    expect(formatLatitude(89.9999999)).toBe('90°00.000′N')
+    expect(formatLongitude(179.9999999)).toBe('180°00.000′E')
+  })
+
+  it('wraps and clamps out-of-range positions', () => {
+    expect(formatLatitude(95)).toBe('90°00.000′N')
+    expect(formatLatitude(-123)).toBe('90°00.000′S')
+    expect(formatLongitude(540)).toBe('180°00.000′E')
+    expect(formatLongitude(-190)).toBe('170°00.000′E')
+    expect(formatLongitude(190)).toBe('170°00.000′W')
+    expect(formatPosition(Number.NaN, 1)).toBe('')
+  })
+
+  it('pads bearings at the wrap and for large negative values', () => {
+    expect(padBearing(359.4)).toBe('359')
+    expect(padBearing(359.5)).toBe('000')
+    expect(padBearing(-0.4)).toBe('000')
+    expect(padBearing(-721)).toBe('359')
+    expect(padBearing(Number.POSITIVE_INFINITY)).toBe('---')
+  })
+
+  it('clamp handles inverted and NaN input deterministically', () => {
+    expect(clamp(Number.NaN, 0, 10)).toBe(0)
+    expect(clamp(Number.NEGATIVE_INFINITY, 0, 10)).toBe(0)
+    expect(clamp(5, 0, 0)).toBe(0)
+  })
+
+  it('distance never prints -0.0', () => {
+    expect(formatDistanceNm(-0.01)).toBe('0.0 nm')
+    expect(formatDistanceNm(Number.NaN)).toBe('')
+  })
+})

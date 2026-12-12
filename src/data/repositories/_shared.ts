@@ -92,3 +92,19 @@ export function buildUpdate(spec: UpdateSpec, touchColumns: readonly string[] = 
   params.push(spec.whereValue)
   return { sql: `UPDATE ${spec.table} SET ${assignments.join(', ')} WHERE ${whereColumn} = ?`, params, columns }
 }
+
+/**
+ * Deletes attachment metadata owned by the given contracts and by their watch schedules. Run it
+ * before deleting a person or ship: foreign keys cascade to those rows but not to `attachment`
+ * (which references owners by table name), so their metadata would otherwise be orphaned.
+ */
+export async function deleteAttachmentsOfAssignments(tx: Executor, where: 'person_id' | 'ship_id', ownerId: string): Promise<void> {
+  await tx.run(
+    `DELETE FROM attachment WHERE owner_table = 'watch_schedule' AND owner_id IN (
+       SELECT w.id FROM watch_schedule w JOIN ship_assignment a ON a.id = w.assignment_id WHERE a.${where} = ?)`,
+    [ownerId],
+  )
+  await tx.run(`DELETE FROM attachment WHERE owner_table = 'ship_assignment' AND owner_id IN (SELECT id FROM ship_assignment WHERE ${where} = ?)`, [
+    ownerId,
+  ])
+}

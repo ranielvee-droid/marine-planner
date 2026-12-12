@@ -130,3 +130,42 @@ describe('kindFromBiometryTypes', () => {
     expect(kindFromBiometryTypes(BiometryType.fingerprintAuthentication, [BiometryType.fingerprintAuthentication, BiometryType.touchId])).toBe('fingerprint')
   })
 })
+
+describe('adversarial', () => {
+  beforeEach(() => vi.mocked(isNative).mockReturnValue(true))
+
+  it('keeps the code of a bridge error that is not a BiometryError', async () => {
+    vi.mocked(BiometricAuth.authenticate).mockRejectedValue(Object.assign(new Error('plugin gone'), { code: 'UNAVAILABLE' }))
+    expect(await authenticateBiometric({ reason: 'Unlock' })).toEqual({
+      ok: false,
+      code: 'UNAVAILABLE',
+      message: 'plugin gone',
+      cancelled: false,
+    })
+  })
+
+  it('treats a raw userCancel code from the bridge as a cancel', async () => {
+    vi.mocked(BiometricAuth.authenticate).mockRejectedValue({ code: 'userCancel', message: 'x' })
+    expect(await authenticateBiometric({ reason: 'Unlock' })).toMatchObject({ ok: false, code: 'userCancel', cancelled: true })
+  })
+
+  it('never throws when checkBiometry rejects with a non-Error value', async () => {
+    vi.mocked(BiometricAuth.checkBiometry).mockRejectedValue(undefined)
+    expect(await getBiometricAvailability()).toMatchObject({ available: false, code: 'error' })
+  })
+
+  it('reports multiple kinds when fingerprint and face are both enrolled', () => {
+    expect(
+      kindFromBiometryTypes(BiometryType.fingerprintAuthentication, [
+        BiometryType.fingerprintAuthentication,
+        BiometryType.faceAuthentication,
+      ]),
+    ).toBe('multiple')
+  })
+
+  it('never offers the device credential (the app PIN is the fallback)', async () => {
+    vi.mocked(BiometricAuth.authenticate).mockResolvedValue(undefined)
+    await authenticateBiometric({ reason: 'Unlock', title: 'T' })
+    expect(BiometricAuth.authenticate).toHaveBeenCalledWith(expect.objectContaining({ allowDeviceCredential: false, androidTitle: 'T' }))
+  })
+})

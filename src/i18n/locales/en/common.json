@@ -53,7 +53,7 @@
     "retry": "Retry"
   },
   "errors": {
-    "generic": "Something went wrong. Your data is safe; try again."
+    "generic": "Something went wrong. Try again."
   },
   "units": {
     "distance": "Distance",

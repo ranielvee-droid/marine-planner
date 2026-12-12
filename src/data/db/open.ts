@@ -6,6 +6,8 @@
  * Then `PRAGMA foreign_keys = ON` and `migrate()`.
  */
 import { Capacitor } from '@capacitor/core'
+import { reportError } from '@/data/platform/errorReporting'
+import { DatabaseError } from '@/domain/errors'
 import { DEFAULT_DB_NAME, type Database } from './Database'
 import { type EncryptionMode, openCapacitorDatabase } from './capacitor'
 import { migrate } from './migrations'
@@ -55,12 +57,35 @@ export async function openDatabase(options: OpenDatabaseOptions = {}): Promise<D
     console.warn('[openDatabase] could not read the stored sql.js image', err)
     return null
   })
-  const db = await createSqlJsDatabase({
-    locateFile: options.wasmLocateFile ?? defaultWasmLocateFile,
-    data: image ?? undefined,
-    persist: { save: (bytes) => saveSqlJsImage(name, bytes) },
+  const locateFile = options.wasmLocateFile ?? defaultWasmLocateFile
+  const persist = { save: (bytes: Uint8Array) => saveSqlJsImage(name, bytes) }
+  const opened: SqlJsDatabase | null = await createSqlJsDatabase({ locateFile, data: image ?? undefined, persist }).catch((err: unknown) => {
+    if (!image) throw err
+    return null
   })
-  return prepareDatabase(db)
+  if (opened && (!image || (await isReadable(opened)))) return prepareDatabase(opened)
+  // A damaged image would otherwise stop the app from starting. Keep it aside (never
+  // overwrite it) and start with an empty database; the user can restore a backup.
+  const damaged = image ?? new Uint8Array(0)
+  const asideName = `${name}.unreadable-${new Date().toISOString()}`
+  await opened?.close().catch(() => undefined)
+  await saveSqlJsImage(asideName, damaged)
+  reportError(new DatabaseError('The stored browser database could not be read; started empty'), {
+    source: 'db.open',
+    keptAs: asideName,
+    sizeBytes: damaged.byteLength,
+  })
+  return prepareDatabase(await createSqlJsDatabase({ locateFile, persist }))
+}
+
+/** False when the bytes are not a readable SQLite database (truncated, tampered, random). */
+async function isReadable(db: Database): Promise<boolean> {
+  try {
+    await db.query('SELECT COUNT(*) AS n FROM sqlite_master')
+    return true
+  } catch {
+    return false
+  }
 }
 
 /** In-memory sql.js database with foreign keys on and the latest schema, for tests. */

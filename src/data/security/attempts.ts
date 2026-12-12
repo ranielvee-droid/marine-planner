@@ -39,9 +39,15 @@ export function createAttemptGuard(options: AttemptGuardOptions = {}): AttemptGu
   let lockedUntil: number | null = null
 
   function expireIfDue(): void {
-    if (lockedUntil !== null && now() >= lockedUntil) {
+    if (lockedUntil === null) return
+    const current = now()
+    if (current >= lockedUntil) {
       lockedUntil = null
       failures = 0
+    } else if (lockedUntil - current > cooldownMs) {
+      // The clock went backwards (manual change, zone fix, GPS time sync). Never let
+      // that stretch the cool-down beyond its nominal length and lock the user out.
+      lockedUntil = current + cooldownMs
     }
   }
 
