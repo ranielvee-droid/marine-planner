@@ -1,0 +1,9 @@
+# Impeccable engine binaries and hook cache (fetched per platform, never tracked)
+.claude/skills/impeccable/scripts/bin/
+.impeccable/hook.cache.json
+.impeccable/config.local.json
+.impeccable/live/cache/
+
+# Python bytecode from the UI UX Pro Max search scripts
+__pycache__/
+*.pyc
