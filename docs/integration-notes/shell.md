@@ -151,3 +151,38 @@ is removed from the URL after boot.
 - E2E: `e2e/smoke.spec.ts` — boots to `/onboarding` with no person, theme cycles day → dark → night and survives
   a reload, bottom tabs < 600 / rail ≥ 600, tab navigation; every test asserts zero console errors and zero
   non-localhost requests. Run: `npx playwright test --trace off --project=phone-portrait --project=tablet-landscape`.
+- Review pass (adversarial): `src/app/review.test.tsx` (instant theme cut, the `index.html` first-paint script
+  incl. `theme-color`, auto-lock after a settings change made while running, Back under the app lock, toast
+  offsets, soft-keyboard detection, initial URL in browser and hash routing, shell contrast pairs computed from
+  `tokens.css`, i18n completeness of `shell:` keys and fil ⊆ en, route-error heading level),
+  `src/app/services.test.ts` (scheduler starts once onboarding creates the person; lock follows a security
+  change made after boot), one AppShell IME test, and an e2e Night test (instant cut + DOM red-only walk).
+
+## 10. Review fixes (shell review pass)
+
+- **Theme switches are an instant cut.** Every component with `transition-colors` used to cross-fade into the
+  new theme (measured: the app bar faded navy → black over ~100 ms on entering Night, i.e. blue light on a dark
+  bridge). `src/app/instantThemeSwitch.ts` wraps `useThemeStore.setState().setTheme` once at start-up
+  (`main.tsx`): it sets `data-theme-switching` on `<html>` *before* `applyTheme()` forces the style update, and
+  clears it two frames later; `app.css` turns all transitions off under that attribute. Anything that changes
+  the theme through the store (toggle, `ThemeSwitcher`, `useSettings().setSetting('theme')`) gets the cut.
+- **`index.html`** also sets `<meta name="theme-color">` to the theme's `--color-bg` before first paint, so a
+  Night launch no longer starts with a navy browser/status bar (the values mirror `tokens.css`; a unit test
+  compares them).
+- **Auto-lock reads the security setting at resume time**, not the boot copy: turning the app lock on in
+  Settings now takes effect on the next return from the background without a restart.
+- **Backup scheduler after onboarding:** it re-checks for a person on each resume, so it starts in the same
+  session onboarding finishes (it used to wait for the next launch).
+- **Android Back while the app lock is up** leaves the app; it no longer navigates underneath the lock screen.
+- **Phone bottom bar hides while the IME is open** (DESIGN.md §8), via `useSoftKeyboardOpen()`
+  (`src/app/shell/useSoftKeyboardOpen.ts`): a focused text field (not `inputmode="none"`) plus a window at least
+  120 px shorter than its tallest height at that width. The FAB hides with it.
+- **Quick add FAB** sits 16 above the bar (`bottom: 80 + inset`, was 96) and, when a route shows it on a phone,
+  the snackbar offset becomes 152 px so the snackbar clears the FAB (`toastOffsetFor`, `shell/toastOffset.ts`).
+- **Day rail labels** use `text` (13.64:1 on `bg-sunken`): `text-muted` (6.58) and `accent-text` (6.28) miss
+  Day's 7:1 floor for essential text. Selection stays visible through the pill, the accent icon and
+  `aria-current`. Deviation from DESIGN.md's "accent-text label" for the selected rail item, Day only.
+- **Initial URL in hash routing** (`file:` origins) redirects inside the hash (`#/onboarding`) instead of
+  rewriting the document path (`src/app/initialUrl.ts`).
+- **Boot notices** (storage fallback) are shown once per boot even under StrictMode's double effects.
+- **Route error screen inside the shell** uses an `h2` (the app bar owns the page's `h1`).

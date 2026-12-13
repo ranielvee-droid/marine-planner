@@ -17,7 +17,7 @@ export function opensSoftKeyboard(element: Element | null): boolean {
   if (element.getAttribute('inputmode') === 'none') return false
   if (element instanceof HTMLTextAreaElement) return !element.readOnly && !element.disabled
   if (element instanceof HTMLInputElement) return !NON_TEXT_INPUTS.has(element.type) && !element.readOnly && !element.disabled
-  return element.isContentEditable
+  return element.isContentEditable === true
 }
 
 export function isKeyboardOpen(focusedEditable: boolean, tallest: number, current: number, minPx: number = KEYBOARD_MIN_PX): boolean {

@@ -101,3 +101,40 @@ test('tabs navigate to the Planner and Navigation landings', async ({ page }) =>
   await expect(page.getByTestId('nav-disclaimer')).toBeVisible()
   expectClean(w)
 })
+
+test('entering Night is an instant cut and paints only red light', async ({ page }) => {
+  const w = await watch(page)
+  await setTheme(page, 'dark')
+  await page.goto('/navigation?seed=demo')
+  await expect(page.getByTestId('app-shell')).toBeVisible()
+  // Dark -> Night (one tap); sample the next frames right after the tap: no cross-fade.
+  // e2e is type-checked without the DOM lib, so the in-page code is passed as a string.
+  const frames = await page.evaluate<string[]>(`(async () => {
+    const bar = document.querySelector('[data-testid="top-bar"]')
+    document.querySelector('button[aria-label^="Switch to"]').click()
+    const out = []
+    for (let i = 0; i < 4; i++) {
+      await new Promise((r) => requestAnimationFrame(r))
+      out.push(bar ? getComputedStyle(bar).backgroundColor : '')
+    }
+    return out
+  })()`)
+  expect(frames).toEqual(['rgb(0, 0, 0)', 'rgb(0, 0, 0)', 'rgb(0, 0, 0)', 'rgb(0, 0, 0)'])
+  // Night rule 1: every computed colour on screen has G = B = 0.
+  const leaks = await page.evaluate<string[]>(`(() => {
+    const bad = []
+    for (const el of Array.from(document.querySelectorAll('body *'))) {
+      const cs = getComputedStyle(el)
+      for (const prop of ['color', 'backgroundColor', 'borderTopColor', 'outlineColor', 'fill', 'stroke']) {
+        const m = /rgba?\\(([^)]+)\\)/.exec(cs[prop])
+        if (!m) continue
+        const [, g, b, a = 1] = m[1].split(/[\\s,/]+/).filter(Boolean).map(Number)
+        if (a > 0 && (g > 0 || b > 0)) bad.push(el.tagName + ' ' + prop + ' ' + cs[prop])
+      }
+    }
+    return bad
+  })()`)
+  expect(leaks).toEqual([])
+  expect(await page.locator('meta[name="theme-color"]').getAttribute('content')).toMatch(/^#0{3}(0{3})?$|^rgb\(0, 0, 0\)$/i)
+  expectClean(w)
+})

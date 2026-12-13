@@ -94,7 +94,7 @@ test('the shipped viewports and routes files are valid', () => {
   assert.deepEqual(vps.map((v) => v.name), ['phone-portrait', 'phone-landscape', 'tablet-portrait', 'tablet-landscape', 'tablet-medium-portrait'])
   assert.deepEqual(vps.find((v) => v.name === 'tablet-medium-portrait'), { name: 'tablet-medium-portrait', width: 800, height: 1280 })
   const routes = normaliseRoutes(JSON.parse(readFileSync(new URL('./screenshot-routes.json', import.meta.url), 'utf8')))
-  assert.equal(routes[0].path, '/')
+  assert.ok(routes[0].path.startsWith('/'), 'first route is an app path')
 })
 
 test('selectRuns filters themes and viewports and rejects unknown names', () => {

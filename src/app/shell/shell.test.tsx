@@ -77,6 +77,34 @@ describe('AppShell', () => {
   })
 })
 
+describe('AppShell and the soft keyboard', () => {
+  it('hides the phone bottom bar while a text field is focused and the window shrank (IME open)', async () => {
+    windowClass = 'compact'
+    const tall = window.innerHeight
+    const { db } = await renderWithProviders(
+      <>
+        <input aria-label="probe" />
+        <AppShell />
+      </>,
+    )
+    expect(screen.getByTestId('bottom-nav')).toBeInTheDocument()
+    const input = screen.getByLabelText('probe')
+    act(() => input.focus())
+    expect(screen.getByTestId('bottom-nav')).toBeInTheDocument() // a hardware keyboard: no shrink, bar stays
+    act(() => {
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: tall - 300 })
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(screen.queryByTestId('bottom-nav')).toBeNull()
+    act(() => {
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: tall })
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(screen.getByTestId('bottom-nav')).toBeInTheDocument()
+    await db.close()
+  })
+})
+
 describe('route handles and nav items', () => {
   it('merges handles with the deepest route winning per field', () => {
     expect(mergeHandles([{ titleKey: 'a', showBack: false }, undefined, { titleKey: 'b', fab: true }])).toEqual({ titleKey: 'b', showBack: false, fab: true })

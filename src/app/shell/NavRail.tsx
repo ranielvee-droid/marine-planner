@@ -28,7 +28,7 @@ function RailLink({ to, icon: Icon, label, active, end }: { to: string; icon: Lu
         <Icon aria-hidden size={ICON_SIZES.lg} strokeWidth={ICON_STROKE} />
       </span>
       {/* Day: the rail column is bg-sunken, where text-muted (6.58:1) and accent-text (6.28:1) miss
-          Day's 7:1 floor for essential text under glare; the label takes text (14.9:1). Selection
+          Day's 7:1 floor for essential text under glare; the label takes text (13.6:1). Selection
           stays visible through the accent-muted pill, the accent icon and aria-current. */}
       <span className="max-w-full text-center text-caption font-strong day:text-text">{label}</span>
     </NavLink>
