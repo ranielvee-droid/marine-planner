@@ -5,7 +5,8 @@ import { useWindowClass } from '@/lib/layout'
 
 import { cn } from '../cn'
 import { Check, ICON_SIZES, ICON_STROKE, type LucideIcon } from '../icons'
-import { useChangeCount, useChangedSinceMount, useRichMotion } from '../motionTier'
+import { useChangedSinceMount, useRichMotion } from '../motionTier'
+import { RollingFigures } from './RollingFigures'
 
 export interface FilterPillProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   label: string
@@ -28,13 +29,11 @@ export const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(functio
   ref,
 ) {
   const Glyph = selected ? Check : icon
-  // Rich tier: the Check draws when the pill is chosen (the leading glyph pops back when it is not),
-  // and a changed count rolls in. Never on the first render.
+  // Rich tier: the Check draws when the pill is chosen (the leading glyph crossfades back when it is
+  // not), and a changed count rolls digit by digit. Never on the first render.
   const rich = useRichMotion()
   const toggled = useChangedSinceMount(selected)
-  const glyphMotion = rich && toggled ? (selected ? 'motion-check-draw' : 'motion-pop') : null
-  const counts = useChangeCount(count)
-  const tick = rich && counts > 0
+  const glyphMotion = rich && toggled ? (selected ? 'motion-check-draw' : 'motion-swap') : null
   return (
     <button ref={ref} type={type} className={cn('group/pill flex min-h-12 cursor-pointer items-center', className)} {...rest}>
       <span
@@ -50,8 +49,8 @@ export const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(functio
         {typeof count === 'number' ? (
           <>
             {' '}
-            <span key={tick ? counts : undefined} className={tick ? 'numerals motion-tick' : 'numerals'} data-testid="pill-count">
-              {count}
+            <span className="numerals" data-testid="pill-count">
+              <RollingFigures text={String(count)} />
             </span>
           </>
         ) : null}

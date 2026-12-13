@@ -124,3 +124,28 @@ Where an item conflicts with a hard owner requirement, the requirement wins and 
 18. **Cognitive load:** at most one decision per sheet, filters folded into a sheet, about 7 items per visible group.
 19. **Default effect:** safe defaults. Alerts are on. Backups are on, keeping 7. Masking is on for exports. Intervals are pre-filled and marked "verify".
 20. **Peak-end:** the peak and the end of a flow feel good. Finishing a task (backup, export, checklist saved, onboarding done) ends with a clear success state, which is a success check on tablet, and the next step.
+
+## F. 20 Principles of UX & Animation (owner, 13 Dec 2026)
+
+Rich motion is tablet-only, as in section A. The UX laws apply everywhere.
+
+1. **Squash and stretch.** Only the 0.97 press scale and the 1.02 lift (A1, A18). No elastic or bouncy deformation, because this is an instrument.
+2. **Anticipation.** No wind-up before actions; it would delay the user. The only allowed form is the instant press state that comes before release.
+3. **Staging the focus.** When a sheet or dialog opens, the scrim dims everything else and focus moves into it. When a detail opens on tablet, focus moves to its heading. One thing changes at a time.
+4. **Pose to pose.** Animate between clear states only: rest → pressed → done. No idle or looping animation.
+5. **Follow-through.** A success check finishes its stroke after the button text settles: a stagger of about 60 ms, inside the 240 ms budget.
+6. **Slow in and slow out.** Use the easing tokens (A10, A13). Nothing moves linearly except the progress fill.
+7. **Moving in arcs.** Not applicable (A17).
+8. **Secondary action.** Haptics accompany the motion (press tick, success, error). The icon swaps while the label swaps. Never decorative extras.
+9. **Snappy timing.** 120, 180 and 240 ms only (A5).
+10. **Exaggerated feedback.** Feedback is clear but not exaggerated: the error shake is at most 6 px, the success check is a single stroke, and status words carry the meaning.
+11. **Solid drawing in 3D.** The soft-surface light source is the same everywhere: top-left, two-layer shadows (docs/design/soft-surface.md). No 3D tilt.
+12. **Overall appeal.** One calm, coherent instrument panel. The slop rules in section D apply.
+13. **Fitts's law.** Primary actions are large and near the thumb on phone (bottom footers, the FAB) or near the content on tablet. Destructive actions are small and far from primaries (C5).
+14. **Bigger hit areas.** 48 dp minimum, with invisible padding for small icons (A9, B2).
+15. **Hick's law.** Few choices per view: filters folded into a sheet, about 3 options before "More", one primary.
+16. **Miller's law.** Chunk information: numbers grouped (32,000), document numbers masked to the last 4, about 7 items per group, long checklists split into sections.
+17. **Doherty threshold.** Respond within 400 ms. Show the press state instantly. Show a skeleton when work takes over 150 ms, and progress when it takes over 1 s (exports, backups). Use optimistic UI for autosave.
+18. **Postel's law.** Be liberal in what you accept: typed dates in many formats, spaces or dashes in numbers, any capitalisation, pasted IMO numbers with the "IMO" prefix. Be strict and consistent in what you show.
+19. **Jakob's law.** Follow Android conventions users already know: Back behaviour, the bottom nav, the system share sheet, the system file picker, the FAB, swipe to dismiss sheets, pull-down only where it is native.
+20. **Frequency of use.** Daily tasks (what's due, mark done, run the weekly check, back up) take one or two taps from Home. Rare tasks (change type, export the register, survey overrides) sit deeper.

@@ -35,6 +35,11 @@ export interface SegmentedProps<V extends string = string> {
    * 2 dp `selection-edge`) with an `accent-text` glyph and label. Segments keep their own icon.
    */
   appearance?: 'default' | 'track'
+  /**
+   * Rich tier (tablets): the Check draws when a segment is chosen (default true). The theme control
+   * passes false: the theme switch is frequent UI and an instant cut, never animated (craft rules A7).
+   */
+  animate?: boolean
 }
 
 /**
@@ -54,6 +59,7 @@ export function Segmented<V extends string>({
   disabled = false,
   className,
   appearance = 'default',
+  animate = true,
 }: SegmentedProps<V>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const groupRef = useRef<HTMLDivElement | null>(null)
@@ -183,7 +189,7 @@ export function Segmented<V extends string>({
             >
               {Leading ? <Leading aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className={cn('shrink-0', !checked && !disabled && 'text-text-muted')} /> : null}
               <span className={cn('min-w-0 flex-1 text-body-lg break-words', checked && 'font-strong')}>{option.label}</span>
-              <CheckMark shown={checked && !disabled} aria-hidden data-testid="segmented-check" size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
+              <CheckMark shown={checked && !disabled} still={!animate} aria-hidden data-testid="segmented-check" size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
             </button>
           )
         }
@@ -223,8 +229,8 @@ export function Segmented<V extends string>({
                     ),
             )}
           >
-            {/* Rich tier: the Check draws when a text segment is chosen; glyphs that stay (icon-only, track) pop. */}
-            {Icon ? <SwapIcon icon={Icon} popWhen={checked && !disabled} aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" /> : null}
+            {/* Rich tier: the Check draws when a text segment is chosen (not on the theme control). */}
+            {Icon ? <SwapIcon icon={Icon} still={!animate} aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" /> : null}
             {iconOnly ? null : <span className="min-w-0 break-words">{option.label}</span>}
           </button>
         )

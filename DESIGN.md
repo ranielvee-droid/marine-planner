@@ -983,6 +983,7 @@ Naming scheme:
   --duration-fade: 120ms;   /* the only duration left under reduced motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* things that move on screen (craft rules A10) */
 
   /* Window size classes (dp = CSS px in the WebView) -> variants medium:, expanded:, wide: */
   --breakpoint-medium: 37.5rem;   /* 600 */

@@ -438,7 +438,8 @@ export const lsaDueFormSchema = lsaDuePatchSchema
   })
 
 export const markDoneInputSchema = z.object({
-  date: ymdSchema,
+  /** Default: today's ship date (one tap; edit the log entry afterwards with `updateServiceLogEntry`). */
+  date: ymdSchema.optional(),
   by: optionalText(200),
   note: optionalText(2000),
   /** Fixed-date dues: the new expiry date. */
@@ -447,6 +448,17 @@ export const markDoneInputSchema = z.object({
   today: ymdSchema.optional(),
 })
 export type MarkDoneInput = z.infer<typeof markDoneInputSchema>
+
+export const serviceLogPatchSchema = z
+  .object({
+    doneDate: ymdSchema,
+    doneBy: z.string().max(200).nullable(),
+    note: z.string().max(2000).nullable(),
+    /** Fixed-date dues, latest entry only: corrects the new expiry date. */
+    newExpiryDate: ymdSchema,
+  })
+  .partial()
+export type ServiceLogPatch = z.infer<typeof serviceLogPatchSchema>
 
 // lsa_item -----------------------------------------------------------------
 
@@ -531,6 +543,28 @@ export const checklistRecordInputSchema = z.object({
   items: z.array(checklistRecordItemInputSchema).min(1).max(200),
 })
 export type ChecklistRecordInput = z.infer<typeof checklistRecordInputSchema>
+
+/** A started, unsaved checklist (`domain/checklistRun.ts` `ChecklistDraft`), as stored in a draft. */
+export const checklistDraftSchema = z.object({
+  templateId: idSchema,
+  performedDate: ymdSchema.optional(),
+  performedTime: hhmmSchema.nullable().optional(),
+  performedBy: z.string().max(200).optional(),
+  notes: z.string().max(4000).nullable().optional(),
+  answers: z
+    .array(
+      z.object({
+        templateItemId: idSchema.nullable(),
+        text: z.string().max(500),
+        result: checklistResultSchema.nullable(),
+        note: z.string().max(2000).nullable().optional(),
+        lsaItemId: idSchema.nullable().optional(),
+        defectDescription: z.string().max(2000).optional(),
+      }),
+    )
+    .max(200),
+  startedAt: isoDateTimeSchema,
+})
 
 // defect -----------------------------------------------------------------------
 

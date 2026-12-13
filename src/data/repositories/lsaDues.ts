@@ -11,13 +11,27 @@
  */
 import { NotFoundError, ValidationError } from '@/domain/errors'
 import { newId, nowIso } from '@/domain/ids'
-import { type LsaDueDraft, type LsaDueInput, type LsaDuePatch, type MarkDoneInput, lsaDueDraftSchema, lsaDueInputSchema, lsaDuePatchSchema, markDoneInputSchema } from '@/domain/schemas'
+import {
+  type LsaDueDraft,
+  type LsaDueInput,
+  type LsaDuePatch,
+  type MarkDoneInput,
+  type ServiceLogPatch,
+  lsaDueDraftSchema,
+  lsaDueInputSchema,
+  lsaDuePatchSchema,
+  markDoneInputSchema,
+  serviceLogPatchSchema,
+} from '@/domain/schemas'
 import { getDueKindInfo, getLsaPreset } from '@/domain/shipPresets'
-import { markDone } from '@/domain/shipDue'
+import { markDone, nextDueDate } from '@/domain/shipDue'
+import { compareYmd } from '@/domain/ymd'
+import { todayYmd } from '@/lib/dates'
+import { getSetting } from './settings'
 import { LSA_DUE_KINDS, LSA_DUE_MODES, type LsaDue, type LsaDueKind, type LsaDueMode, type LsaDueRow, type LsaServiceLog, type LsaServiceLogRow } from '@/domain/types'
 import { type Executor, asIntOrNull, asText, asTextOrNull, buildUpdate, clampLimit, insertRow, oneOf, validateWith, withTransaction } from './_shared'
 
-export type { LsaDueDraft, LsaDueInput, LsaDuePatch, MarkDoneInput } from '@/domain/schemas'
+export type { LsaDueDraft, LsaDueInput, LsaDuePatch, MarkDoneInput, ServiceLogPatch } from '@/domain/schemas'
 
 const DUE_COLUMNS =
   'id, ship_id, item_id, kind, custom_label, mode, interval_months, last_done_date, expiry_date, override_next_due, position, notes, created_at, updated_at'
@@ -210,16 +224,30 @@ export interface MarkDoneResult {
   log: LsaServiceLog
 }
 
+/** Today's ship date from the `time` setting (`now` injectable for tests). */
+export async function shipToday(db: Executor, now: () => Date = () => new Date()): Promise<string> {
+  const time = await getSetting(db, 'time')
+  return todayYmd(time.zoneOffsetMinutes, now())
+}
+
+export interface MarkDoneOptions {
+  /** Clock for the default date (tests). */
+  now?: () => Date
+}
+
 /**
- * "Mark done": in one transaction, moves last-done to `date` (interval mode) or stores the new
- * expiry (expiry mode, `newExpiryDate` required), clears a hand-set next due, and writes the
- * service-log entry (`dueDateBefore` → `nextDueAfter`). Throws `NotFoundError` / `ValidationError`.
+ * "Mark done" in one call: in one transaction, moves last-done to `date` (default: today's ship
+ * date) in interval mode, or stores the new expiry (expiry mode, `newExpiryDate` required), clears
+ * a hand-set next due, and writes the service-log entry (`dueDateBefore` → `nextDueAfter`). A date
+ * after today is refused. Correct it afterwards with `updateServiceLogEntry`.
+ * Throws `NotFoundError` / `ValidationError`.
  */
-export async function markLsaDueDone(db: Executor, dueId: string, input: MarkDoneInput): Promise<MarkDoneResult> {
+export async function markLsaDueDone(db: Executor, dueId: string, input: MarkDoneInput = {}, options: MarkDoneOptions = {}): Promise<MarkDoneResult> {
   const data = validateWith(markDoneInputSchema, input, 'mark done')
   return withTransaction(db, async (tx) => {
     const due = await requireLsaDue(tx, dueId)
-    const { patch, log } = markDone(due, data.date, { newExpiryDate: data.newExpiryDate ?? null, today: data.today })
+    const today = data.today ?? (await shipToday(tx, options.now))
+    const { patch, log } = markDone(due, data.date ?? today, { newExpiryDate: data.newExpiryDate ?? null, today })
     const now = nowIso()
     await tx.run('UPDATE lsa_due SET last_done_date = COALESCE(?, last_done_date), expiry_date = COALESCE(?, expiry_date), override_next_due = NULL, updated_at = ? WHERE id = ?', [
       patch.lastDoneDate ?? null,
@@ -275,6 +303,45 @@ export async function listServiceLog(db: Executor, query: ServiceLogQuery): Prom
   return rows.map(rowToServiceLog)
 }
 
+/**
+ * Corrects a "Mark done" afterwards (date, who, note). When it is the due's latest entry, the due
+ * follows: interval mode moves last-done to the corrected date; expiry mode takes `newExpiryDate`.
+ * Throws `NotFoundError` / `ValidationError`.
+ */
+export async function updateServiceLogEntry(db: Executor, id: string, patch: ServiceLogPatch): Promise<MarkDoneResult> {
+  const data = validateWith(serviceLogPatchSchema, patch, 'service log entry')
+  return withTransaction(db, async (tx) => {
+    const rows = await tx.query<LsaServiceLogRow>(`SELECT ${LOG_COLUMNS} FROM lsa_service_log WHERE id = ?`, [id])
+    if (!rows[0]) throw new NotFoundError('lsa_service_log', id)
+    const entry = rowToServiceLog(rows[0])
+    const due = await requireLsaDue(tx, entry.dueId)
+    const latest = (await listServiceLog(tx, { dueId: due.id, limit: 1 }))[0]
+    const isLatest = latest?.id === entry.id
+    const doneDate = data.doneDate ?? entry.doneDate
+    let nextDueAfter = entry.nextDueAfter
+    const now = nowIso()
+    if (isLatest && due.mode === 'interval' && data.doneDate !== undefined) {
+      await tx.run('UPDATE lsa_due SET last_done_date = ?, updated_at = ? WHERE id = ?', [doneDate, now, due.id])
+      nextDueAfter = nextDueDate({ ...due, lastDoneDate: doneDate, overrideNextDue: null }).date
+    }
+    if (data.newExpiryDate !== undefined) {
+      if (!isLatest || due.mode !== 'expiry') throw new ValidationError('Invalid service log entry', ['newExpiryDate: only for the latest entry of a fixed-date item'])
+      if (compareYmd(data.newExpiryDate, doneDate) <= 0) throw new ValidationError('Invalid service log entry', ['newExpiryDate: must be after the date done'])
+      await tx.run('UPDATE lsa_due SET expiry_date = ?, updated_at = ? WHERE id = ?', [data.newExpiryDate, now, due.id])
+      nextDueAfter = data.newExpiryDate
+    }
+    await tx.run('UPDATE lsa_service_log SET done_date = ?, done_by = ?, note = ?, next_due_after = ? WHERE id = ?', [
+      doneDate,
+      data.doneBy === undefined ? entry.doneBy : data.doneBy?.trim() || null,
+      data.note === undefined ? entry.note : data.note?.trim() ? data.note : null,
+      nextDueAfter,
+      id,
+    ])
+    const updated = await tx.query<LsaServiceLogRow>(`SELECT ${LOG_COLUMNS} FROM lsa_service_log WHERE id = ?`, [id])
+    return { due: await requireLsaDue(tx, due.id), log: rowToServiceLog(updated[0] as LsaServiceLogRow) }
+  })
+}
+
 /** Removes one history entry (a mistaken "Mark done"). The due's dates are not changed. */
 export async function deleteServiceLogEntry(db: Executor, id: string): Promise<boolean> {
   const result = await db.run('DELETE FROM lsa_service_log WHERE id = ?', [id])
@@ -292,6 +359,7 @@ export const lsaDuesRepo = {
   reorder: reorderLsaDues,
   markDone: markLsaDueDone,
   serviceLog: listServiceLog,
+  updateLogEntry: updateServiceLogEntry,
   deleteLogEntry: deleteServiceLogEntry,
   presetDrafts: presetDueDrafts,
 }

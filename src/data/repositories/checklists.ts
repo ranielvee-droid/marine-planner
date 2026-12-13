@@ -10,6 +10,8 @@
  *   snapshot of the line's text) and an open `defect` for each "Defect" result, in one transaction.
  *   Records keep the template title and line text, so editing or deleting the template later never
  *   changes a record. Deleting a record keeps its defects (link cleared).
+ * - A started run can be kept as a draft (`saveChecklistDraft`) and resumed; saving the record
+ *   clears it. `domain/checklistRun.ts` has the "All OK" fill and the progress count.
  * - Photos per line: `attachment` rows (owner_table 'checklist_record_item', kind 'photo'); use
  *   `completeChecklistRecordWithPhotos` in `@/data/attachments` to save them with the record.
  */
@@ -52,6 +54,9 @@ import { buildDefect, checkLsaItemOnShip, insertDefect, listDefectsForRecord } f
 import { assertPermutation } from './lsaDues'
 import { type Executor, asIntOrNull, asText, asTextOrNull, buildUpdate, clampLimit, insertRow, oneOf, validateWith, withTransaction } from './_shared'
 import { z } from 'zod'
+import { clearDraft, loadDraft, saveDraft } from '@/data/autosave/drafts'
+import { type ChecklistDraft } from '@/domain/checklistRun'
+import { checklistDraftSchema } from '@/domain/schemas'
 
 export type {
   ChecklistRecordInput,
@@ -261,10 +266,52 @@ export async function updateChecklistTemplate(db: Executor, id: string, patch: C
   })
 }
 
-/** Deletes a template and its lines. Its records stay (they keep their snapshot; `templateId` becomes null). */
+/**
+ * Deletes a template, its lines and its unsaved draft. Its records stay (they keep their snapshot;
+ * `templateId` becomes null).
+ */
 export async function deleteChecklistTemplate(db: Executor, id: string): Promise<boolean> {
-  const result = await db.run('DELETE FROM checklist_template WHERE id = ?', [id])
-  return result.changes > 0
+  return withTransaction(db, async (tx) => {
+    const result = await tx.run('DELETE FROM checklist_template WHERE id = ?', [id])
+    await clearDraft(tx, checklistDraftKey(id))
+    return result.changes > 0
+  })
+}
+
+// ---------------------------------------------------------------------------------------------
+// drafts (a started, unsaved checklist; craft rule E4)
+
+/** Draft key of a template's unsaved run (`app_setting` row `draft.checklist.<templateId>`, kept in backups). */
+export function checklistDraftKey(templateId: string): string {
+  return `checklist.${templateId}`
+}
+
+/** Keeps the in-progress run so it can be resumed. Throws `NotFoundError` for an unknown template. */
+export async function saveChecklistDraft(db: Executor, draft: ChecklistDraft): Promise<void> {
+  const data = validateWith(checklistDraftSchema, draft, 'checklist draft')
+  await requireChecklistTemplate(db, data.templateId)
+  await saveDraft(db, checklistDraftKey(data.templateId), data)
+}
+
+/** The unsaved run of a template, or null (none, unreadable, or its template is gone). */
+export async function loadChecklistDraft(db: Executor, templateId: string): Promise<ChecklistDraft | null> {
+  const draft = await loadDraft(db, checklistDraftKey(templateId), checklistDraftSchema)
+  if (!draft || draft.templateId !== templateId) return null
+  return draft
+}
+
+export async function clearChecklistDraft(db: Executor, templateId: string): Promise<void> {
+  await clearDraft(db, checklistDraftKey(templateId))
+}
+
+/** Templates of a ship that have an unsaved run (to show "Continue the weekly check"). */
+export async function listChecklistDrafts(db: Executor, shipId: string): Promise<ChecklistDraft[]> {
+  const out: ChecklistDraft[] = []
+  for (const template of await listChecklistTemplates(db, shipId)) {
+    const draft = await loadChecklistDraft(db, template.id)
+    if (draft) out.push(draft)
+  }
+  return out
 }
 
 /** Sets the order of a ship's templates. `orderedIds` must be exactly the ship's template ids. */
@@ -549,6 +596,8 @@ export async function completeChecklistRecord(db: Executor, input: ChecklistReco
         defects.push(defect)
       }
     }
+    // The run is saved: its draft has done its job.
+    await clearDraft(tx, checklistDraftKey(template.id))
     return { record, items, defects }
   })
 }
@@ -676,6 +725,10 @@ export const checklistTemplatesRepo = {
   loadDefaults: loadDefaultChecklistTemplates,
   ensureDefaults: ensureDefaultChecklistTemplates,
   listWithLastRecord: listChecklistTemplatesWithLastRecord,
+  saveDraft: saveChecklistDraft,
+  loadDraft: loadChecklistDraft,
+  clearDraft: clearChecklistDraft,
+  listDrafts: listChecklistDrafts,
 }
 
 export const checklistRecordsRepo = {

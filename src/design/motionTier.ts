@@ -142,7 +142,7 @@ export function useChangedSinceMount(value: unknown): boolean {
 
 /**
  * Counts changes of `value` after mount (0 until the first change). Use it as a React `key` to replay
- * a CSS entrance on every change: `<span key={tick} className={tick ? 'motion-tick' : undefined}>`.
+ * a CSS entrance on every change: `<span key={tick} className={tick ? 'motion-text-in' : undefined}>`.
  */
 export function useChangeCount(value: unknown): number {
   const [last, setLast] = useState(() => value)

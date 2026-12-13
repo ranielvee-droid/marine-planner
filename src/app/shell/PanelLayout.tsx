@@ -8,6 +8,24 @@ import { focusDetailHeading, PANEL_WIDTH_CLASS, type PanelCapacity, type PanelId
 
 export type { PanelId }
 
+/** Detail reveal stagger (craft rules A15): 30 ms between sections, at most 4 steps (0–90 ms). */
+const REVEAL_STAGGER_MS = 30
+const REVEAL_MAX_STEP = 3
+
+/**
+ * The detail panel's sections: down through single-child wrappers (the PageContainer and the like) to
+ * the first element with several children, whose children are the sections. At most 4 levels deep.
+ */
+function detailSections(panel: HTMLElement): HTMLElement[] {
+  let node: Element = panel
+  for (let depth = 0; depth < 4; depth += 1) {
+    const children = Array.from(node.children).filter((child): child is HTMLElement => child instanceof HTMLElement)
+    if (children.length !== 1) return children.filter((child) => typeof child.animate === 'function')
+    node = children[0] as HTMLElement
+  }
+  return node instanceof HTMLElement && typeof node.animate === 'function' ? [node] : []
+}
+
 export interface PanelLayoutProps {
   list?: ReactNode
   detail?: ReactNode
@@ -54,8 +72,9 @@ export function PanelLayout({ list, detail, tool, compactPanel, stackOnCompact, 
   }, [detailKey, focusDetailOnChange, capacity])
 
   // Rich tier (tablets): when the selection changes with list and detail side by side, the detail's
-  // content fades in and rises 8 px (240 ms, transform + opacity). A state change, not navigation:
-  // never on first render, never with one panel, interrupted by the next change.
+  // sections fade in and rise 8 px, staggered 30 ms apart and capped at 4 steps (craft rules A15),
+  // 180 ms each, so the last settles by 270 ms. A state change, not navigation: never on first
+  // render, never with one panel, interrupted by the next change. The row highlight itself is instant.
   const revealKey = useRef(detailKey)
   const reveal = useRef<Animation[]>([])
   useLayoutEffect(() => {
@@ -65,14 +84,14 @@ export function PanelLayout({ list, detail, tool, compactPanel, stackOnCompact, 
     const panel = detailRef.current
     if (!panel) return
     for (const running of reveal.current) running.cancel()
-    reveal.current = Array.from(panel.children)
-      .filter((child): child is HTMLElement => child instanceof HTMLElement && typeof child.animate === 'function')
-      .map((child) =>
-        child.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], {
-          duration: DURATIONS_MS.slow,
-          easing: EASINGS_CSS.out,
-        }),
-      )
+    reveal.current = detailSections(panel).map((section, index) =>
+      section.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], {
+        duration: DURATIONS_MS.base,
+        delay: Math.min(index, REVEAL_MAX_STEP) * REVEAL_STAGGER_MS,
+        easing: EASINGS_CSS.out,
+        fill: 'backwards',
+      }),
+    )
   }, [detailKey, capacity])
   useEffect(
     () => () => {

@@ -31,7 +31,7 @@ export function useShake<T extends HTMLElement = HTMLElement>(): Shake<T> {
     running.current?.cancel()
     running.current = element.animate(
       SHAKE_X_PX.map((x) => ({ transform: `translateX(${x}px)` })),
-      { duration: DURATIONS_MS.slow, easing: EASINGS_CSS.out },
+      { duration: DURATIONS_MS.slow, easing: EASINGS_CSS.inOut },
     )
   }, [])
   useEffect(

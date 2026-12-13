@@ -155,7 +155,7 @@ export function PinPanel({
         <motion.div
           key={shakeKey}
           animate={shakeKey > 0 && !reduced ? (rich ? RICH_SHAKE : SHAKE) : undefined}
-          transition={rich ? { duration: 0.24, ease: EASINGS.out } : { duration: 0.24, ease: 'easeOut' }}
+          transition={rich ? { duration: 0.24, ease: EASINGS.inOut } : { duration: 0.24, ease: 'easeOut' }}
           className="flex min-h-12 items-center justify-center"
         >
           <PinDots length={pin.length} max={Math.max(MIN_DOT_SLOTS, Math.min(pin.length, PIN_MAX_LENGTH))} label={dotsLabel} error={error} />

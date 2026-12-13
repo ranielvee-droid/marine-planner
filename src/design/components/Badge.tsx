@@ -1,7 +1,7 @@
 import type { HTMLAttributes } from 'react'
 
 import { cn } from '../cn'
-import { useChangeCount, useRichMotion } from '../motionTier'
+import { RollingFigures } from './RollingFigures'
 
 export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** The count. Shown in the numeral face; 100+ shows "99+". */
@@ -16,10 +16,6 @@ export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'child
 /** Count badge: >= 20 dp, mono 12 / 700, solid with its bezel. */
 export function Badge({ count, label, kind = 'overdue', max = 99, className, ...rest }: BadgeProps) {
   const text = count > max ? `${max}+` : String(count)
-  // Rich tier: a changed count rolls in (the label already says the new number).
-  const rich = useRichMotion()
-  const ticks = useChangeCount(text)
-  const tick = rich && ticks > 0
   return (
     <span
       role="img"
@@ -33,8 +29,9 @@ export function Badge({ count, label, kind = 'overdue', max = 99, className, ...
       )}
       {...rest}
     >
-      <span aria-hidden key={tick ? ticks : undefined} className={tick ? 'motion-tick' : undefined}>
-        {text}
+      {/* Rich tier: a changed count rolls digit by digit (the label already says the new number). */}
+      <span aria-hidden>
+        <RollingFigures text={text} />
       </span>
     </span>
   )

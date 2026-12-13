@@ -6,28 +6,28 @@ type GlyphProps = Omit<React.ComponentProps<LucideIcon>, 'ref'>
 
 export interface SwapIconProps extends GlyphProps {
   icon: LucideIcon
-  /** Also pop the (unchanged) glyph each time this turns true after mount: a segment being chosen. */
-  popWhen?: boolean
+  /** Never animate (frequent UI such as the theme control): renders `<Icon {...props} />`. */
+  still?: boolean
 }
 
 /**
  * A Lucide glyph that animates when it is swapped for another after mount (rich tier only): a Check
- * draws itself, any other glyph pops in (Eye <-> EyeOff, Copy -> Check, a theme segment's icon).
+ * draws itself, any other glyph crossfades in from a 2 px blur over 120 ms (Eye <-> EyeOff,
+ * Copy -> Check; Night: opacity only).
  * On phones, and before the first swap, it renders exactly `<Icon {...props} />`.
  */
-export function SwapIcon({ icon: Icon, popWhen, className, ...props }: SwapIconProps) {
-  const rich = useRichMotion()
+export function SwapIcon({ icon: Icon, still = false, className, ...props }: SwapIconProps) {
+  const rich = useRichMotion() && !still
   const swapped = useChangedSinceMount(Icon)
-  const toggled = useChangedSinceMount(popWhen)
-  let motionClass: string | undefined
-  if (rich && swapped) motionClass = Icon === Check ? 'motion-check-draw' : 'motion-pop'
-  else if (rich && toggled && popWhen) motionClass = 'motion-pop'
+  const motionClass = rich && swapped ? (Icon === Check ? 'motion-check-draw' : 'motion-swap') : undefined
   return <Icon className={motionClass ? cn(className, motionClass) : className} {...props} />
 }
 
 export interface CheckMarkProps extends GlyphProps {
   /** Whether the check shows (a checked box, a selected row). Renders nothing when false. */
   shown?: boolean
+  /** Never draw (frequent UI: row selection, the theme control). */
+  still?: boolean
 }
 
 /**
@@ -35,8 +35,8 @@ export interface CheckMarkProps extends GlyphProps {
  * mount (the user checked or selected something) it draws itself over 180 ms; a check that is already
  * there when the screen opens just shows. Phones: exactly `<Check {...props} />`.
  */
-export function CheckMark({ shown = true, className, ...props }: CheckMarkProps) {
-  const rich = useRichMotion()
+export function CheckMark({ shown = true, still = false, className, ...props }: CheckMarkProps) {
+  const rich = useRichMotion() && !still
   const changed = useChangedSinceMount(shown)
   if (!shown) return null
   const draw = rich && changed
