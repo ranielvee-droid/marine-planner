@@ -108,7 +108,9 @@ getRenewalHistory(db, id): Promise<Certificate[]>         // older versions, new
 listCertificateScans(db, id): Promise<Attachment[]>       // front / back / pdf rows
 deleteCertificate(db, id): Promise<{ deleted: boolean; attachmentIds: string[] }>
     // removes the scans' rows too and returns their ids; files are NOT touched → use
-    // deleteCertificateAndFiles (§6). Older versions it superseded become current again.
+    // deleteCertificateAndFiles (§6). The renewal chain stays intact: the version it superseded is
+    // re-linked to its successor in the same transaction. Only deleting the current head makes the
+    // previous version current again; deleting a middle or the oldest version just drops it from history.
 // Form: certificateFormSchema — type (preset or custom label), number, issue date, expiry date unless
 // noExpiry, expiry ≥ issue, course end ≥ start. Issues carry `path` for field errors.
 ```
@@ -204,9 +206,13 @@ expiry date or the revalidation date, whichever is earlier (see §13 question 1)
 
 ```ts
 certificatesProvider: DashboardItemsProvider            // default instance; titles via i18next
-createCertificatesProvider({ label?: (cert) => string, personId?: string }): DashboardItemsProvider
+createCertificatesProvider({ label?: (cert) => string, personId?: string, redactCustom?: boolean | (() => boolean) }): DashboardItemsProvider
+redactedCertificateLabel(cert)  // preset name, else "Document" (never the custom text)
 certificateHref(id) // '/me/certificates/<id>'
 ```
+While the Me lock is engaged (`lockStore.getState().locked.me`, read at each query; override with
+`redactCustom`), titles never show a custom type label: preset name, else "Document". Home should
+re-query when the lock changes (include `useLockStore(selectLocked('me'))` in its effect key).
 `overdue` = expired; `expiringSoon` = inside `windowMonths` (or 6 months for passports/visas);
 superseded excluded; `daysLeft` from the engine; `href` `/me/certificates/<id>`. Not wired: the Home
 feature wraps the Dashboard in
@@ -231,7 +237,7 @@ Ids must match `[A-Za-z0-9_-]{1,64}` (else `AttachmentError('invalid_id')`).
 ```ts
 prepareScan({ bytes, fileName, mime? }, { maxBytes?, maxInputBytes?, maxEdge?, quality?, encoder? }): Promise<PreparedFile>
 // PDF → unchanged (≤ 10 MiB). Image → JPEG, longest side ≤ 2000 px, quality 0.82 (EXIF dropped, white behind alpha).
-// → { bytes, mime, fileName (.jpg/.pdf), compressed, width?, height? }
+// → { bytes, mime, fileName ('scan.jpg' / 'scan.pdf'; the picked name is never kept), compressed, width?, height? }
 sniffType(bytes), fitWithin(w, h, maxEdge), MAX_ATTACHMENT_BYTES (10 MiB), MAX_IMAGE_INPUT_BYTES (40 MiB), SCAN_MAX_EDGE, SCAN_JPEG_QUALITY
 ```
 Errors: `AttachmentError` with `reason` 'too_large' (`details.limitBytes`, `details.sizeBytes`) |
@@ -254,6 +260,10 @@ findOrphans(db, store): Promise<{ rowsWithoutOwner, filesWithoutRow, rowsWithout
 cleanupOrphans(db, store)   // deletes rows whose owner is gone + files with no row; never deletes rows missing only their file
 attachmentBackupDeps(store) // { readAttachment, writeAttachment }
 ```
+Stored names are generic: `saveAttachmentFile` (and so every save, replace and the profile photo) stores
+`genericAttachmentFileName(kind, mime, pickedName)` = `<kind>.<ext>` (`front.jpg`, `pdf.pdf`,
+`photo.jpg`), so a picked name like `passport_P1234567A.pdf` never reaches the database, backups or
+share names.
 Typical scan flow: pick → `prepareScan` → `saveCertificateScan(db, getDefaultAttachmentStore(), …)`.
 Viewer: `readAttachmentFile` → `URL.createObjectURL(new Blob([bytes], { type: attachment.mime }))`
 (revoke it on unmount).
@@ -272,6 +282,9 @@ serviceSpan(signOn, signOff, today)       // identical to src/features/me/seaSer
 mergeSeaService(assignments, ships, entries, today): SeaServiceRecord[]
 // { key 'assignment:<id>'|'manual:<id>', source, sourceId, vesselName, vesselType, flag, company, imo, grt, kw,
 //   rank, signOnDate, signOffDate, isCurrent, days (inclusive, null if unknown), endDate }
+// No future service: every period ends at today at the latest (a sign-off typed in the future is
+// capped); a period that starts after today has days 0, endDate null, and is not in undatedKeys.
+seaServiceDatesError(signOn, signOff, today): 'reversed' | 'future' | null   // for the entry form
 seaServiceTotals(records, { targetMonths, countingRanks }): SeaServiceTotals
 // { totalDays (each day once), sumOfRecordDays, byRank: [{ rank, days, records, countsTowardTarget }],
 //   overlaps: [{ a, b, from, to, days }], countingDays, undatedKeys,
@@ -299,6 +312,12 @@ cancelCertificateAlerts(deps?)
 planCertificateAlerts(certs, settings, now, text, typeLabel, limit = 200)   // pure; used by the above
 certificateAlertId(certId, date), isCertificateAlertId(id), shipTimeToInstant(date, hour, offsetMinutes), makeAlertText(t)
 ```
+Passes never overlap: a call made while one runs waits, and every call made meanwhile shares one
+follow-up pass that reads the database afresh; the records are read again after the permission prompt.
+Every alert is inexact (`isExactNotification: false`); the manifest removes `SCHEDULE_EXACT_ALARM`.
+Settings changes (`alerts`, `time`, `certificates`) reschedule by themselves: `SettingsProvider` calls the
+debounced `requestAlertsReschedule(db)` (`@/data/platform/alertsRescheduler`). Taps on an alert open
+`/me/certificates/<id>` (boot listener → navigation bridge `@/app/providers/navigationBridge`).
 Call `rescheduleCertificateAlerts(db)` (fire and forget, it never throws) after a certificate is
 created, edited, renewed or deleted, after a restore, at boot, and when `alerts`, `certificates` or
 `time` settings change. It cancels pending certificate alerts (own id range 100 000 000 – 1 999 999 999,
@@ -316,7 +335,8 @@ toCsv(rows: CsvValue[][], { eol? = '\r\n' }): string        // RFC 4180
 toCsvBytes(rows, { bom? = true }): Uint8Array               // UTF-8 + BOM for Excel
 csvCell(value), escapeFormula(text), CSV_MIME, UTF8_BOM
 ```
-Text cells starting with `= + - @ TAB CR` get a leading `'` (CSV injection); numbers stay numbers.
+Text cells starting with `= + - @ TAB CR`, also after leading whitespace (`" =1"`), get a leading `'`
+(CSV injection); numbers stay numbers.
 
 ### 9.2 PDF (`@/lib/pdf`, pdf-lib + @pdf-lib/fontkit, MIT)
 Import lazily: `const { createPdf } = await import('@/lib/pdf')` (≈1.5 MB with fonts; keep it out of
@@ -343,6 +363,9 @@ back to Helvetica and reports `fontMode: 'standard'`.
 saveExportFile(fileName, bytes, mime, deps?): Promise<{ fileName, uri?, downloaded }>
     // Android: Documents/SeafarerAssistant/Exports/<name> (visible in Files); web: download
 shareExportFile(fileName, bytes, mime, { title?, dialogTitle? }, deps?): Promise<boolean>
+    // Android: a copy in Cache/share/<name>; deleted at once when not shared, else by the boot sweep
+    // (sweepShareCopies, older than a day: the receiving app may read it after the sheet closes)
+sweepShareCopies(deps?), removeTempFile(path)   // boot maintenance; the camera's temp JPEG
     // Android: share sheet (false if closed); web: download, returns false
 safeExportFileName(name), downloadBytes(name, bytes, mime), EXPORTS_DIR, PDF_MIME (from @/lib/pdf), CSV_MIME (from @/lib/csv)
 ```
