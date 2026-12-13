@@ -124,18 +124,31 @@ export default function NextContractScreen() {
                       <Icon aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-muted" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-body-lg text-text">{label(c)}</span>
-                        <span className="mt-0.5 block text-label text-text-muted">{t(`nextContract.${issue.reason}`, { date: dateText })}</span>
-                        <span className="block text-label text-text-muted">
-                          {t('detail.expires')} <DateText ymd={issue.dueDate} empty={t('list.noDate')} />
+                        <span className="mt-0.5 block text-label text-text-muted">
+                          {t(`nextContract.${issue.reason}`, { date: dateText })}
+                          {issue.dueDate && issue.reason !== 'missing_date' ? (
+                            <>
+                              {' · '}
+                              <span className="numerals whitespace-nowrap">
+                                {t(issue.reason === 'expired' ? 'nextCheck.expiredOn' : 'nextCheck.expiresOn', { date: formatYmdDisplay(issue.dueDate, i18n.language) })}
+                              </span>
+                            </>
+                          ) : null}
                         </span>
-                      </span>
-                      <span className="flex shrink-0 flex-col items-end gap-1">
-                        <StatusChip
-                          size="sm"
-                          kind={issue.reason === 'expired' ? 'overdue' : issue.reason === 'missing_date' ? 'neutral' : 'due'}
-                          label={issue.daysShort !== null && issue.daysShort > 0 ? t('nextCheck.daysShort', { count: issue.daysShort }) : t('nextCheck.fail')}
-                        />
-                        <WorkflowTag workflow={c.workflow} size="sm" />
+                        <span className="mt-1 flex flex-wrap items-center gap-2">
+                          <StatusChip
+                            size="sm"
+                            kind={issue.reason === 'expired' ? 'overdue' : issue.reason === 'missing_date' ? 'neutral' : 'due'}
+                            label={
+                              issue.reason === 'expired'
+                                ? t('status.expired')
+                                : issue.daysShort !== null && issue.daysShort > 0
+                                  ? t('nextCheck.daysShort', { count: issue.daysShort })
+                                  : t('nextCheck.fail')
+                            }
+                          />
+                          <WorkflowTag workflow={c.workflow} size="sm" />
+                        </span>
                       </span>
                       <ChevronRight aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-faint" />
                     </Link>

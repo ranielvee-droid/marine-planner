@@ -98,7 +98,7 @@
   },
   "screen": {
     "title": "Documents",
-    "nextContractTitle": "Documents for next contract",
+    "nextContractTitle": "Next contract check",
     "loadError": "The register could not be read. Your documents are still saved.",
     "retry": "Try again",
     "notFound": "This document is no longer in the register.",
@@ -319,7 +319,9 @@
     "inProgressEmpty": "No documents are in renewal or with the agency.",
     "fail": "Fails",
     "ok": "OK",
-    "openRegister": "Open the register"
+    "openRegister": "Open the register",
+    "expiredOn": "Expired {{date}}",
+    "expiresOn": "Expires {{date}}"
   },
   "summary": {
     "title": "Certificates and documents",
