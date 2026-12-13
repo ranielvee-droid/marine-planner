@@ -99,7 +99,7 @@ describe('daysBetween', () => {
 describe('formatYmd', () => {
   it('prints day, short month, year with the month localised', () => {
     expect(formatYmd('2026-12-12', 'en')).toBe('12 Dec 2026')
-    expect(formatYmd('2026-03-05', 'en')).toBe('5 Mar 2026')
+    expect(formatYmd('2026-03-05', 'en')).toBe('05 Mar 2026')
     expect(formatYmd('2026-12-12', 'fil')).toBe('12 Dis 2026')
     expect(formatYmd('2026-12-12')).toBe('12 Dec 2026')
   })
@@ -275,6 +275,6 @@ describe('typed date parsing', () => {
   })
 
   it('leaves display unchanged', () => {
-    expect(formatYmd(parseTypedDate('01/10/2026')!, 'en')).toBe('1 Oct 2026')
+    expect(formatYmd(parseTypedDate('01/10/2026')!, 'en')).toBe('01 Oct 2026')
   })
 })

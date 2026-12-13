@@ -110,7 +110,7 @@ export function formatYmd(ymd: string, locale = 'en'): string {
   } catch {
     month = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' }).format(date)
   }
-  return `${date.getUTCDate()} ${month.replace(/\.$/, '')} ${date.getUTCFullYear()}`
+  return `${String(date.getUTCDate()).padStart(2, '0')} ${month.replace(/\.$/, '')} ${date.getUTCFullYear()}`
 }
 
 /** `+08`, `-03:30`, `+00`: compact offset used after a time. */
