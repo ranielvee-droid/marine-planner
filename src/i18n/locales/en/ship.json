@@ -1,0 +1,106 @@
+{
+  "title": "Ship",
+  "loadError": "The ship's details could not be read from this device. Try again.",
+  "retry": "Retry",
+  "clear": "Clear",
+  "notSet": "Not set",
+  "dateHint": "Year-month-day, e.g. 2026-10-01",
+  "dateReads": "Reads as {{date}}",
+  "list": {
+    "title": "Your ships",
+    "current": "Current",
+    "previous": "Earlier contract",
+    "noContract": "No contract recorded",
+    "add": "Add ship"
+  },
+  "particulars": {
+    "title": "Particulars",
+    "description": "Changes save as you type.",
+    "name": "Ship name",
+    "imo": "IMO number",
+    "imoHint": "Seven digits, as on the certificate of registry",
+    "callSign": "Call sign",
+    "flag": "Flag",
+    "type": "Ship type",
+    "typePlaceholder": "e.g. Bulk carrier",
+    "mmsi": "MMSI",
+    "mmsiHint": "Nine digits"
+  },
+  "assignment": {
+    "title": "Your contract",
+    "descriptionCurrent": "Your current contract on this ship.",
+    "rank": "Rank on board",
+    "signOn": "Sign-on date",
+    "months": "Contract length",
+    "monthsUnit": "months",
+    "planned": "Planned sign-off",
+    "plannedDerived": "Worked out from sign-on and contract length.",
+    "plannedManual": "Set by hand.",
+    "useDerived": "Use {{date}}",
+    "notes": "Notes",
+    "notesPlaceholder": "Agency, port of sign-on, anything to remember",
+    "watch": "Watch",
+    "watchHint": "Today's watches on Home follow this.",
+    "watchSheet": "Choose your watch",
+    "watchSaved": "Watch saved",
+    "watchFailed": "The watch could not be saved. Try again.",
+    "watchOptions": {
+      "4-8": "4 to 8",
+      "8-12": "8 to 12",
+      "12-4": "12 to 4",
+      "custom": "Custom watch",
+      "none": "Day work"
+    },
+    "noCurrentTitle": "Not your current ship",
+    "noCurrentBody": "You have no current contract on this ship. Its earlier contracts are listed below.",
+    "signOff": "Sign off from this ship",
+    "watchTimes": {
+      "4-8": "04:00 to 08:00 and 16:00 to 20:00",
+      "8-12": "08:00 to 12:00 and 20:00 to 24:00",
+      "12-4": "00:00 to 04:00 and 12:00 to 16:00",
+      "custom": "Your own watch times",
+      "none": "No watches"
+    }
+  },
+  "previous": {
+    "title": "Earlier contracts on this ship",
+    "empty": "No earlier contracts on this ship.",
+    "rangeTo": "to",
+    "ongoing": "now",
+    "contract": "Contract"
+  },
+  "signOff": {
+    "title": "Sign off from {{ship}}?",
+    "body": "This ends your current contract on this ship. The ship and its particulars stay in your records.",
+    "date": "Sign-off date",
+    "confirm": "Sign off",
+    "cancel": "Cancel",
+    "done": "Signed off from {{ship}}",
+    "addNew": "Add new ship",
+    "failed": "The sign-off could not be saved. Try again."
+  },
+  "add": {
+    "title": "Add a ship",
+    "description": "Adds the ship and starts a current contract on it.",
+    "submit": "Add ship",
+    "cancel": "Cancel",
+    "done": "{{ship}} added",
+    "failed": "The ship could not be added. Try again."
+  },
+  "empty": {
+    "title": "No ship yet",
+    "body": "Add the ship you are on. Its particulars and your contract dates feed the Home countdown.",
+    "action": "Add your ship"
+  },
+  "errors": {
+    "nameRequired": "Enter the ship's name.",
+    "tooLong": "This is too long. Shorten it.",
+    "imo": "An IMO number has 7 digits and a matching check digit, e.g. 9074729.",
+    "mmsi": "An MMSI has exactly 9 digits.",
+    "callSign": "A call sign has 2 to 8 letters or digits.",
+    "date": "Enter the date as year-month-day, e.g. 2026-10-01.",
+    "months": "Enter whole months from 0 to 60.",
+    "plannedBeforeSignOn": "The planned sign-off can't be before the sign-on date.",
+    "signOffBeforeSignOn": "The sign-off can't be before the sign-on date."
+  }
+}

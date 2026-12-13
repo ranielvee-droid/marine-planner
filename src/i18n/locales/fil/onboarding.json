@@ -1,0 +1,78 @@
+{
+  "title": "Pag-set up",
+  "stepsLabel": "Mga hakbang ng pag-set up",
+  "stepOf": "Hakbang {{current}} ng {{total}}",
+  "steps": {
+    "welcome": "Maligayang pagdating",
+    "profile": "Profile",
+    "ship": "Barko",
+    "contract": "Kontrata",
+    "watch": "Relyebo",
+    "templates": "Mga template",
+    "security": "Seguridad",
+    "backup": "Backup"
+  },
+  "actions": {
+    "getStarted": "Magsimula",
+    "next": "Susunod",
+    "back": "Bumalik",
+    "finish": "Tapusin",
+    "skip": "Laktawan muna",
+    "goHome": "Pumunta sa Home",
+    "retry": "Subukan muli",
+    "today": "Ngayon"
+  },
+  "welcome": {
+    "title": "Maligayang pagdating sa Seafarer Assistant",
+    "facts": {
+      "offline": {
+        "title": "Gumagana kahit walang internet"
+      },
+      "device": {
+        "title": "Nasa device na ito lang ang iyong data"
+      },
+      "backups": {
+        "title": "Ikaw ang may hawak ng backup"
+      }
+    }
+  },
+  "profile": {
+    "title": "Tungkol sa iyo",
+    "fullName": "Buong pangalan",
+    "rank": "Ranggo",
+    "language": "Wika ng app",
+    "languageHint": "Agad na magbabago ang mga salita ng app."
+  },
+  "ship": {
+    "title": "Kasalukuyang barko",
+    "name": "Pangalan ng barko",
+    "flag": "Bandila",
+    "shipType": "Uri ng barko"
+  },
+  "contract": {
+    "title": "Kontrata",
+    "signOn": "Petsa ng sign-on",
+    "months": "Haba ng kontrata",
+    "monthsUnit": "buwan",
+    "plannedSignOff": "Planong sign-off"
+  },
+  "watch": {
+    "title": "Iskedyul ng relyebo",
+    "patterns": {
+      "custom": "Sariling oras",
+      "none": "Walang takdang relyebo"
+    }
+  },
+  "security": {
+    "title": "Seguridad",
+    "setUp": "Mag-set up ng PIN"
+  },
+  "backup": {
+    "title": "Backup",
+    "autoToggle": "Awtomatikong backup araw-araw"
+  },
+  "errors": {
+    "shipNameRequired": "Ilagay ang pangalan ng barko. Maaari itong baguhin mamaya.",
+    "monthsRange": "Maglagay ng buong bilang ng buwan mula 1 hanggang 12."
+  }
+}

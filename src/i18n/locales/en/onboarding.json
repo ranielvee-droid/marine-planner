@@ -1,0 +1,225 @@
+{
+  "title": "Set up",
+  "stepsLabel": "Setup steps",
+  "stepOf": "Step {{current}} of {{total}}",
+  "steps": {
+    "welcome": "Welcome",
+    "profile": "Profile",
+    "ship": "Ship",
+    "contract": "Contract",
+    "watch": "Watch",
+    "templates": "Templates",
+    "security": "Security",
+    "backup": "Backup"
+  },
+  "actions": {
+    "getStarted": "Get started",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Finish",
+    "skip": "Skip for now",
+    "goHome": "Go to Home",
+    "retry": "Try again",
+    "today": "Today"
+  },
+  "load": {
+    "busy": "Opening your setup",
+    "errorTitle": "Your setup could not be opened",
+    "errorBody": "The saved answers could not be read. Try again; nothing has been lost."
+  },
+  "alreadyDone": {
+    "title": "Setup is complete",
+    "body": "This device already has a profile. Change your ship and contract details from the Ship and Me tabs."
+  },
+  "preview": {
+    "finished": "Preview only: nothing was saved."
+  },
+  "welcome": {
+    "title": "Welcome to Seafarer Assistant",
+    "body": "A working companion for the officer of the watch. It keeps your certificates and contracts in order, tracks the ship's safety equipment and routine tasks, and checks your navigation sums with the working shown. Setup takes about two minutes, and every answer can be changed later.",
+    "factsLabel": "How your data is kept",
+    "facts": {
+      "offline": {
+        "title": "Works fully offline",
+        "body": "No signal needed, at sea or in port. The app never connects to the internet."
+      },
+      "device": {
+        "title": "Your data stays on this device",
+        "body": "Nothing is sent anywhere. There is no account to create."
+      },
+      "backups": {
+        "title": "Backups you control",
+        "body": "Daily backups on the device, and copies you take to a USB-C drive or laptop."
+      }
+    }
+  },
+  "profile": {
+    "title": "About you",
+    "intro": "Your name and rank appear on your records and on the contracts you add.",
+    "fullName": "Full name",
+    "fullNameHint": "As written in your seaman's book.",
+    "rank": "Rank",
+    "rankHint": "Type your rank, or pick one below.",
+    "rankPlaceholder": "Third Officer",
+    "rankSuggestions": "Common ranks",
+    "ranks": {
+      "thirdOfficer": "Third Officer",
+      "secondOfficer": "Second Officer",
+      "chiefOfficer": "Chief Officer",
+      "master": "Master",
+      "deckCadet": "Deck Cadet"
+    },
+    "language": "App language",
+    "languageHint": "The app's words change straight away.",
+    "languageError": "The language could not be changed. Try again."
+  },
+  "ship": {
+    "title": "Current ship",
+    "intro": "The ship you are serving on now. Only the name is needed today; add the rest when you have the papers to hand.",
+    "name": "Ship name",
+    "namePlaceholder": "MV Example",
+    "imo": "IMO number",
+    "imoPrefix": "IMO",
+    "imoHint": "7 digits from the ship's certificates.",
+    "imoValid": "Check digit OK",
+    "callSign": "Call sign",
+    "callSignHint": "Letters and digits, for example 9V1234.",
+    "flag": "Flag",
+    "flagHint": "The flag state, for example Panama.",
+    "shipType": "Ship type",
+    "shipTypePlaceholder": "Choose a type",
+    "mmsi": "MMSI",
+    "mmsiHint": "9 digits, used by the radio and AIS.",
+    "idHint": "The IMO number stays with the hull for its whole life. The MMSI belongs to the ship's radio station and can change when the ship changes flag.",
+    "types": {
+      "container": "Container",
+      "bulk": "Bulk carrier",
+      "tanker": "Tanker",
+      "gas": "LNG/LPG carrier",
+      "general": "General cargo",
+      "roro": "Ro-Ro",
+      "passenger": "Passenger",
+      "offshore": "Offshore",
+      "other": "Other"
+    }
+  },
+  "contract": {
+    "title": "Contract",
+    "intro": "Your sign-on date and contract length give the planned sign-off date. Leave them blank if you have not joined yet.",
+    "signOn": "Sign-on date",
+    "signOnHint": "Year, month, day.",
+    "datePlaceholder": "YYYY-MM-DD",
+    "months": "Contract length",
+    "monthsUnit": "months",
+    "monthsHint": "1 to 12 months.",
+    "monthsSuggestions": "Common contract lengths",
+    "monthsChoice_one": "{{count}} month",
+    "monthsChoice_other": "{{count}} months",
+    "plannedSignOff": "Planned sign-off",
+    "plannedEmpty": "Fill in the sign-on date and the contract length to see it.",
+    "derivedFrom_one": "{{count}} month after sign-on: {{date}}",
+    "derivedFrom_other": "{{count}} months after sign-on: {{date}}",
+    "setByHand": "Set by hand: {{date}}",
+    "calculated": "Calculated from the contract: {{date}}",
+    "override": "Use a different sign-off date",
+    "overrideDescription": "For a contract extended or shortened by agreement.",
+    "overrideField": "Planned sign-off date"
+  },
+  "watch": {
+    "title": "Watch schedule",
+    "intro": "Your daily watches in ship's time. The planner and rest-hour records use them later.",
+    "patternLabel": "Watch pattern",
+    "patterns": {
+      "4-8": "4–8 watch",
+      "8-12": "8–12 watch",
+      "12-4": "12–4 watch",
+      "custom": "Custom hours",
+      "none": "No fixed watch"
+    },
+    "noneDescription": "Day work, or no watch kept.",
+    "customDescription": "Set two watches of your own.",
+    "range": "{{start}}–{{end}}",
+    "rangeAnd": "{{first}} and {{second}}",
+    "stripLabel": "Watch hours over 24 hours, ship time",
+    "stripEmpty": "No watch hours",
+    "shipTime": "Ship time, 24-hour clock",
+    "block": {
+      "first": "First watch",
+      "second": "Second watch",
+      "start": "Starts",
+      "end": "Ends",
+      "earlier": "{{edge}} of {{block}}: 30 minutes earlier",
+      "later": "{{edge}} of {{block}}: 30 minutes later"
+    }
+  },
+  "templates": {
+    "title": "Templates",
+    "intro": "Later updates of the app bring ready-made lists for a Third Officer: a certificate list, the LSA and FFA items to inspect, and routine tasks for the watch.",
+    "items": {
+      "certificates": "Your certificates and documents, with their expiry dates",
+      "lsa": "LSA and FFA items with their inspection intervals",
+      "tasks": "Routine tasks for the watch and the week"
+    },
+    "toggle": "Load the default Third Officer templates when available",
+    "toggleDescription": "You can review, change or delete every item before it is used.",
+    "note": "Nothing is loaded today. Your choice is kept until the templates arrive."
+  },
+  "security": {
+    "title": "Security",
+    "intro": "Optional. A PIN keeps the app closed to anyone who picks up your phone.",
+    "appLockTitle": "App lock",
+    "appLockBody": "Asks for your PIN or fingerprint when the app opens and after it has been in the background.",
+    "meLockTitle": "Me lock",
+    "meLockBody": "Protects only your personal section: documents, contracts and pay details.",
+    "pinPrivate": "Your PIN stays on this device and is never part of a backup.",
+    "setUp": "Set up a PIN",
+    "pinSet": "A PIN is set on this device.",
+    "appLockToggle": "Lock the app",
+    "appLockToggleDescription": "Asks for the PIN when the app opens.",
+    "meLockToggle": "Also lock the Me section",
+    "meLockToggleDescription": "Asks for the PIN again before showing your personal records.",
+    "biometricToggle": "Unlock with fingerprint",
+    "biometricToggleDescription": "Your PIN always works as well.",
+    "biometricReason": "Confirm your fingerprint to use it for unlocking",
+    "biometricFailed": "The fingerprint was not confirmed. Try again, or keep using your PIN.",
+    "pinCheckFailed": "Whether a PIN is set could not be checked.",
+    "saveFailed": "The lock setting could not be saved. Try again.",
+    "later": "You can set a PIN at any time in Settings, Security."
+  },
+  "backup": {
+    "title": "Backup",
+    "intro": "Your data lives only on this device, so backups matter.",
+    "autoTitle": "Automatic, every day",
+    "auto": "The app writes a backup to this device each day and keeps the last 7.",
+    "manualTitle": "Manual, whenever you like",
+    "manual": "Write one at any time from Backup and restore, with a password if you want.",
+    "usbTitle": "A copy off the phone",
+    "usb": "A phone can be lost or broken. The app reminds you to copy a backup to a USB-C drive or a laptop.",
+    "autoToggle": "Automatic daily backup",
+    "autoToggleDescription": "Recommended. Kept on this device.",
+    "reminder": "Remind me to copy a backup every",
+    "reminderDays_one": "{{count}} day",
+    "reminderDays_other": "{{count}} days"
+  },
+  "finish": {
+    "done": "Setup complete. Welcome aboard.",
+    "failedTitle": "Setup could not be saved",
+    "failedBody": "Your answers are still here. Try again.",
+    "incomplete": "One step needs attention before you finish."
+  },
+  "errors": {
+    "fixBelow": "Check the highlighted fields to continue.",
+    "tooLong": "This is longer than the app can store. Shorten it a little.",
+    "shipNameRequired": "Enter the ship's name. You can correct it later.",
+    "imoFormat": "An IMO number has 7 digits. Leave it blank if you do not have it yet.",
+    "imoCheck": "These 7 digits fail the IMO check digit, so one is probably mistyped. Compare them with the ship's certificates.",
+    "callSignFormat": "A call sign has 2 to 8 letters or digits.",
+    "mmsiFormat": "An MMSI has exactly 9 digits. Leave it blank if you do not have it yet.",
+    "dateFormat": "Enter a real date as year-month-day, for example 2027-01-15.",
+    "monthsRange": "Enter a whole number of months from 1 to 12.",
+    "signOffBeforeSignOn": "The sign-off date must be after the sign-on date.",
+    "blockOrder": "A watch must end after it starts.",
+    "blockGrid": "Watch times move in steps of 30 minutes.",
+    "blockOverlap": "The two watches overlap. Move one so they do not."
+  }
+}

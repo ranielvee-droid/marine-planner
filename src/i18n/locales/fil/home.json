@@ -1,0 +1,34 @@
+{
+  "title": "Home",
+  "retry": "Subukan muli",
+  "today": {
+    "title": "Mga tungkulin ngayon",
+    "shipTime": "Oras ng barko",
+    "onWatchNow": "Naka-watch ngayon"
+  },
+  "overdue": {
+    "title": "Lampas na",
+    "emptyChip": "Walang lampas"
+  },
+  "expiring": {
+    "title": "Malapit nang mag-expire",
+    "emptyChip": "Walang dapat gawin"
+  },
+  "contract": {
+    "title": "Kontrata",
+    "signOn": "Sign-on",
+    "open": "Detalye ng barko"
+  },
+  "backup": {
+    "title": "Backup",
+    "backUpNow": "Mag-backup ngayon",
+    "saved": "Na-save ang backup",
+    "reminderDone": "Tapos na",
+    "reminderLater": "Mamaya"
+  },
+  "quick": {
+    "title": "Mabilisang aksyon",
+    "backup": "Mag-backup ngayon",
+    "settings": "Settings"
+  }
+}

@@ -1,18 +1,30 @@
+import { lazy } from 'react'
 import type { RouteObject } from 'react-router'
 
-import { OnboardingPlaceholder } from '@/app/shell/OnboardingPlaceholder'
 import type { RouteHandle } from '@/app/shell/routeHandle'
 
+import { initOnboardingPreview } from './preview'
+
+// Screenshot hook (preview.ts): read once as the route table loads, before the shell strips ?seed=demo.
+if (typeof location !== 'undefined') initOnboardingPreview(location.search, import.meta.env.DEV)
+
+// eslint-disable-next-line react-refresh/only-export-components
+const OnboardingScreen = lazy(() => import('./OnboardingScreen'))
+
 /**
- * PLACEHOLDER (app shell). The onboarding module replaces this file; keep the export name `routes`.
- * Onboarding renders full page, outside the tab shell (no bottom navigation, no rail), so it
- * draws its own header and must include a theme control (one tap from every screen).
- * Boot sends the first launch here (no person row yet); on finish, navigate('/', { replace: true }).
+ * Full page, outside the tab shell: `/onboarding` resumes at the saved step, `/onboarding/<step>`
+ * opens a step already reached. The lock module's `/onboarding/pin` (inside the shell) is a static
+ * path and outranks `/onboarding/:step`; onboarding itself opens the PIN flow in a sheet.
  */
 export const routes: RouteObject[] = [
   {
-    path: '/onboarding/*',
-    handle: { titleKey: 'shell:titles.onboarding' } satisfies RouteHandle,
-    element: <OnboardingPlaceholder />,
+    path: '/onboarding',
+    handle: { titleKey: 'onboarding:title', hideTopBar: true } satisfies RouteHandle,
+    Component: OnboardingScreen,
+  },
+  {
+    path: '/onboarding/:step',
+    handle: { titleKey: 'onboarding:title', hideTopBar: true } satisfies RouteHandle,
+    Component: OnboardingScreen,
   },
 ]

@@ -1,0 +1,290 @@
+import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useNavigate, useParams } from 'react-router'
+
+import { useDb, useSettings } from '@/app/providers'
+import { PanelLayout } from '@/app/shell/PanelLayout'
+import { reportError } from '@/data/platform/errorReporting'
+import { haptics } from '@/data/platform/haptics'
+import {
+  Button,
+  Card,
+  EmptyState,
+  InlineNotice,
+  ListGroup,
+  ListItem,
+  Numeral,
+  SectionHeader,
+  Skeleton,
+  StatusChip,
+  toast,
+} from '@/design/components'
+import { Anchor, Plus, RotateCcw, Ship as ShipIcon } from '@/design/icons'
+import type { Ship, ShipAssignment, WatchSchedule } from '@/domain/types'
+import { formatYmd, todayYmd } from '@/lib/dates'
+import { DateRange } from '@/features/me/DateRange'
+import { assignmentSpan } from '@/features/me/seaService'
+
+import { AddShipSheet } from './AddShipSheet'
+import { AssignmentCard } from './AssignmentCard'
+import { ShipParticularsCard } from './ShipParticularsCard'
+import { SignOffDialog } from './SignOffDialog'
+import { createShipWithAssignment, signOffAssignment, type NewShipInput } from './shipActions'
+import { pickShipId, useShipData, type ShipData } from './useShipData'
+
+export interface ShipScreenProps {
+  /** Autosave debounce for the fields (tests pass 0). */
+  autosaveDelay?: number
+}
+
+/** Ship tab: ships list (tablet: left), particulars and the current contract (right). */
+export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
+  const { t, i18n } = useTranslation('ship')
+  const db = useDb()
+  const { settings } = useSettings()
+  const navigate = useNavigate()
+  const { shipId: shipIdParam } = useParams()
+  const { load, reload, patch } = useShipData()
+  const language = i18n.language
+  const today = todayYmd(settings.time.zoneOffsetMinutes)
+
+  const [signOffOpen, setSignOffOpen] = useState(false)
+  const [addOpen, setAddOpen] = useState(false)
+  const [formKey, setFormKey] = useState(0)
+  const [busy, setBusy] = useState(false)
+
+  const openAdd = useCallback(() => {
+    setFormKey((k) => k + 1)
+    setAddOpen(true)
+  }, [])
+
+  const onShipSaved = useCallback((ship: Ship) => patch((d) => ({ ...d, ships: d.ships.map((s) => (s.id === ship.id ? ship : s)) })), [patch])
+  const onAssignmentSaved = useCallback(
+    (a: ShipAssignment) => patch((d) => ({ ...d, assignments: d.assignments.map((x) => (x.id === a.id ? a : x)) })),
+    [patch],
+  )
+  const onScheduleSaved = useCallback((schedule: WatchSchedule) => patch((d) => ({ ...d, schedule })), [patch])
+
+  if (load.state === 'loading') return <ShipSkeleton />
+  if (load.state === 'error') {
+    return (
+      <div className="p-4 medium:p-6">
+        <InlineNotice
+          kind="error"
+          action={
+            <Button variant="ghost" leadingIcon={RotateCcw} onClick={reload}>
+              {t('retry')}
+            </Button>
+          }
+        >
+          {t('loadError')}
+        </InlineNotice>
+      </div>
+    )
+  }
+
+  const data = load.data
+  const shipId = pickShipId(data, shipIdParam)
+  const ship = data.ships.find((s) => s.id === shipId) ?? null
+  const contracts = data.assignments.filter((a) => a.shipId === shipId)
+  const current = contracts.find((a) => a.isCurrent) ?? null
+  const earlier = contracts.filter((a) => !a.isCurrent)
+
+  const confirmSignOff = async (date: string): Promise<void> => {
+    if (!current || !ship) return
+    setBusy(true)
+    try {
+      const updated = await signOffAssignment(db, current.id, date)
+      onAssignmentSaved(updated)
+      setSignOffOpen(false)
+      void haptics.success()
+      toast({ message: t('signOff.done', { ship: ship.name }), kind: 'success', action: { label: t('signOff.addNew'), onAction: openAdd } })
+    } catch (err) {
+      reportError(err, { source: 'ship.signOff' })
+      void haptics.error()
+      toast({ message: t('signOff.failed'), kind: 'error' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const submitAdd = async (input: Omit<NewShipInput, 'personId'>): Promise<void> => {
+    setBusy(true)
+    try {
+      const { ship: created } = await createShipWithAssignment(db, { ...input, personId: data.person?.id ?? null })
+      setAddOpen(false)
+      void haptics.success()
+      toast({ message: t('add.done', { ship: created.name }), kind: 'success' })
+      reload()
+      void navigate('/ship')
+    } catch (err) {
+      reportError(err, { source: 'ship.add' })
+      void haptics.error()
+      toast({ message: t('add.failed'), kind: 'error' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const sheets = (
+    <>
+      <AddShipSheet
+        key={`add-${formKey}`}
+        open={addOpen}
+        defaultRank={data.person?.rank ?? ''}
+        today={today}
+        language={language}
+        busy={busy}
+        onCancel={() => setAddOpen(false)}
+        onSubmit={(input) => void submitAdd(input)}
+      />
+      {current && ship ? (
+        <SignOffDialog
+          key={`off-${current.id}-${signOffOpen}`}
+          open={signOffOpen}
+          shipName={ship.name}
+          assignment={current}
+          today={today}
+          language={language}
+          busy={busy}
+          onCancel={() => setSignOffOpen(false)}
+          onConfirm={(date) => void confirmSignOff(date)}
+        />
+      ) : null}
+    </>
+  )
+
+  if (!ship) {
+    return (
+      <div className="flex min-h-full items-center justify-center p-4 medium:p-6">
+        <EmptyState
+          data-testid="ship-empty"
+          icon={ShipIcon}
+          title={t('empty.title')}
+          body={t('empty.body')}
+          action={
+            <Button variant="tonal" leadingIcon={Plus} onClick={openAdd}>
+              {t('empty.action')}
+            </Button>
+          }
+        />
+        {sheets}
+      </div>
+    )
+  }
+
+  const list = <ShipList data={data} selectedId={ship.id} onSelect={(id) => void navigate(`/ship/${id}`)} onAdd={openAdd} />
+
+  const detail = (
+    <div className="flex flex-col gap-4 p-4 medium:gap-5 medium:p-6" data-testid="ship-detail">
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h2 className="min-w-0 text-headline font-strong text-balance text-text">{ship.name}</h2>
+        {current ? <StatusChip kind="ok" label={t('list.current')} /> : null}
+      </header>
+      <ShipParticularsCard key={`p-${ship.id}`} ship={ship} onSaved={onShipSaved} delay={autosaveDelay} />
+      {current ? (
+        <AssignmentCard
+          key={`a-${current.id}`}
+          assignment={current}
+          schedule={data.schedule}
+          language={language}
+          onSaved={onAssignmentSaved}
+          onScheduleSaved={onScheduleSaved}
+          onSignOff={() => setSignOffOpen(true)}
+          delay={autosaveDelay}
+        />
+      ) : (
+        <InlineNotice
+          kind="info"
+          title={t('assignment.noCurrentTitle')}
+          action={
+            <Button variant="ghost" leadingIcon={Plus} onClick={openAdd}>
+              {t('signOff.addNew')}
+            </Button>
+          }
+        >
+          {t('assignment.noCurrentBody')}
+        </InlineNotice>
+      )}
+      <section aria-labelledby="ship-earlier-title">
+        <SectionHeader as="h2" title={<span id="ship-earlier-title">{t('previous.title')}</span>} />
+        {earlier.length === 0 ? (
+          <p className="mt-2 text-body text-text-muted">{t('previous.empty')}</p>
+        ) : (
+          <ListGroup label={t('previous.title')} className="mt-2" data-testid="ship-earlier">
+            {earlier.map((a) => (
+              <ContractRow key={a.id} assignment={a} today={today} language={language} />
+            ))}
+          </ListGroup>
+        )}
+      </section>
+    </div>
+  )
+
+  return (
+    <>
+      <PanelLayout list={list} detail={detail} stackOnCompact={['detail', 'list']} />
+      {sheets}
+    </>
+  )
+}
+
+function ContractRow({ assignment, today, language }: { assignment: ShipAssignment; today: string; language: string }) {
+  const { t } = useTranslation('ship')
+  const span = assignmentSpan(assignment, today)
+  const from = assignment.signOnDate ? formatYmd(assignment.signOnDate, language) : t('notSet')
+  const to = assignment.signOffDate ? formatYmd(assignment.signOffDate, language) : assignment.isCurrent ? t('previous.ongoing') : t('notSet')
+  return (
+    <ListItem
+      leadingIcon={Anchor}
+      title={assignment.rank || t('previous.contract')}
+      supporting={<DateRange from={from} to={to} joiner={t('previous.rangeTo')} />}
+      trailing={span ? <Numeral value={span.days} unit="d" /> : undefined}
+    />
+  )
+}
+
+function ShipList({ data, selectedId, onSelect, onAdd }: { data: ShipData; selectedId: string; onSelect: (id: string) => void; onAdd: () => void }) {
+  const { t } = useTranslation('ship')
+  return (
+    <div className="flex flex-col gap-3 p-4 medium:p-6" data-testid="ship-list">
+      <SectionHeader as="h2" title={t('list.title')} />
+      <ListGroup label={t('list.title')}>
+        {data.ships.map((ship) => {
+          const contracts = data.assignments.filter((a) => a.shipId === ship.id)
+          const isCurrent = contracts.some((a) => a.isCurrent)
+          return (
+            <ListItem
+              key={ship.id}
+              leadingIcon={ShipIcon}
+              title={ship.name}
+              supporting={
+                isCurrent ? <StatusChip kind="ok" size="sm" label={t('list.current')} /> : contracts.length > 0 ? t('list.previous') : t('list.noContract')
+              }
+              selected={ship.id === selectedId}
+              onSelect={() => onSelect(ship.id)}
+            />
+          )
+        })}
+      </ListGroup>
+      <div>
+        <Button variant="tonal" leadingIcon={Plus} onClick={onAdd} data-testid="ship-add">
+          {t('list.add')}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function ShipSkeleton() {
+  return (
+    <div className="flex flex-col gap-4 p-4 medium:p-6" aria-hidden data-testid="ship-loading">
+      <Card className="flex flex-col gap-4">
+        <Skeleton width="30%" height={28} />
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} height={56} />
+        ))}
+      </Card>
+    </div>
+  )
+}

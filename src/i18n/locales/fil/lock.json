@@ -1,0 +1,41 @@
+{
+  "screen": {
+    "title": "Ilagay ang iyong PIN",
+    "body": "Naka-lock ang app. Ilagay ang iyong PIN para magpatuloy.",
+    "meTitle": "Naka-lock ang seksyong Ako",
+    "meBody": "Nakatago ang mga personal na tala hanggang ilagay mo ang iyong PIN.",
+    "unlock": "I-unlock",
+    "checking": "Sinusuri ang PIN…",
+    "tooShort": "Ilagay ang buong PIN, saka pindutin ang I-unlock.",
+    "cooldownTitle": "Sobrang daming maling subok",
+    "cooldownBody": "Bubukas muli ang keypad pagkatapos ng countdown."
+  },
+  "biometric": {
+    "use": "Gamitin ang fingerprint",
+    "cancel": "Gamitin ang PIN"
+  },
+  "setPin": {
+    "title": "Magtakda ng PIN",
+    "changeTitle": "Palitan ang PIN",
+    "enterTitle": "Pumili ng PIN",
+    "enterBody": "Gumamit ng 4 hanggang 8 numero. Ilalagay mo ito para buksan ang app.",
+    "confirmTitle": "Ilagay muli ang PIN",
+    "continue": "Magpatuloy",
+    "save": "I-save ang PIN",
+    "mismatch": "Hindi magkapareho ang mga PIN. Pumili muli ng PIN.",
+    "weak": "Madaling hulaan. Iwasan ang 1234, 0000, at mga petsa o taon.",
+    "saved": "Na-save ang PIN",
+    "biometricSkip": "Hindi muna"
+  },
+  "settings": {
+    "title": "Seguridad",
+    "deviceOnly": "Ang iyong PIN ay nasa device na ito lamang at hindi kasama sa mga backup.",
+    "appLock": "Lock ng app",
+    "meLock": "I-lock ang seksyong Ako",
+    "autoLock": "Auto-lock pagkalipas ng",
+    "autoLockImmediately": "Agad",
+    "changePin": "Palitan ang PIN",
+    "removePin": "Alisin ang PIN",
+    "dbEncryptionStatus": "Suriin sa device"
+  }
+}

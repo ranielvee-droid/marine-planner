@@ -3,6 +3,10 @@
     { "path": "/?seed=demo", "name": "home", "waitFor": "[data-testid='app-shell'] main" },
     { "path": "/planner?seed=demo", "name": "planner", "waitFor": "[data-testid='planner-empty']" },
     { "path": "/navigation?seed=demo", "name": "navigation", "waitFor": "[data-testid='nav-disclaimer']" },
-    { "path": "/dev/kit", "name": "kit", "waitFor": "main h2" }
+    { "path": "/dev/kit", "name": "kit", "waitFor": "main h2" },
+    { "path": "/?seed=demo&lock=app", "name": "lock-app", "waitFor": "[data-testid='lock-panel-app']", "state": "App lock shown: ?lock=app locks the app scope at start (dev builds, or any build together with ?seed=demo; see docs/integration-notes/lock.md)" },
+    { "path": "/me?seed=demo&lock=me", "name": "lock-me", "waitFor": "[data-testid='lock-panel-me']", "state": "Me lock shown inline: ?lock=me" },
+    { "path": "/settings/security?seed=demo", "name": "settings-security", "waitFor": "[data-testid='security-settings'] [role='switch']" },
+    { "path": "/onboarding/pin?seed=demo", "name": "onboarding-pin", "waitFor": "[data-testid='set-pin-flow']" }
   ]
 }

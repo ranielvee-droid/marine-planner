@@ -1,0 +1,31 @@
+{
+  "title": "Barko",
+  "retry": "Subukan muli",
+  "list": {
+    "title": "Mga barko mo",
+    "add": "Magdagdag ng barko"
+  },
+  "particulars": {
+    "name": "Pangalan ng barko",
+    "flag": "Bandila"
+  },
+  "assignment": {
+    "title": "Ang kontrata mo",
+    "rank": "Ranggo sa barko",
+    "signOff": "Mag-sign off sa barkong ito"
+  },
+  "signOff": {
+    "confirm": "Mag-sign off",
+    "cancel": "Kanselahin",
+    "addNew": "Magdagdag ng bagong barko"
+  },
+  "add": {
+    "title": "Magdagdag ng barko",
+    "submit": "Idagdag ang barko",
+    "cancel": "Kanselahin"
+  },
+  "empty": {
+    "title": "Wala pang barko",
+    "action": "Idagdag ang barko mo"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "title": "Ako",
+  "retry": "Subukan muli",
+  "profile": {
+    "title": "Profile",
+    "fullName": "Buong pangalan",
+    "rank": "Ranggo",
+    "language": "Gustong wika"
+  },
+  "service": {
+    "title": "Sea service",
+    "total": "Kabuuang sea service"
+  },
+  "security": {
+    "title": "Seguridad"
+  }
+}

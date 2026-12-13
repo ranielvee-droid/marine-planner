@@ -1,0 +1,89 @@
+{
+  "title": "Home",
+  "loadError": "Some of the dashboard could not be read from this device. Try again.",
+  "retry": "Retry",
+  "today": {
+    "title": "Today's duties",
+    "date": "Ship's date",
+    "utc": "UTC",
+    "shipTime": "Ship time",
+    "watches": "Watches today",
+    "onWatchNow": "On watch now",
+    "watchRange": "{{start}} to {{end}}",
+    "nextWatch": "Next watch in {{hours}} h {{minutes}} min",
+    "nextWatchMinutes": "Next watch in {{minutes}} min",
+    "nextWatchHours": "Next watch in {{hours}} h",
+    "noScheduleTitle": "No watch schedule",
+    "noScheduleBody": "Choose your watch on the Ship tab and today's watches show here.",
+    "noScheduleAction": "Set watch",
+    "dayWorker": "No watches set for this contract. Day work only."
+  },
+  "overdue": {
+    "title": "Overdue",
+    "count": "{{count}} overdue",
+    "emptyChip": "Nothing overdue",
+    "emptyBody": "Certificates and tasks past their date will show here.",
+    "daysOver": "{{count}} d over",
+    "more": "{{count}} more"
+  },
+  "expiring": {
+    "title": "Expiring soon",
+    "count": "{{count}} due",
+    "emptyChip": "Nothing due",
+    "emptyBody": "Nothing due in the next {{months}} months.",
+    "daysLeft": "In {{count}} d",
+    "more": "{{count}} more"
+  },
+  "items": {
+    "error": "These items could not be read. They are still saved."
+  },
+  "rest": {
+    "title": "Rest hours",
+    "laterPhase": "Later phase",
+    "body": "Daily rest and work hours, checked against the STCW and MLC minimums, arrive in a later update. Your watch schedule is already kept for it."
+  },
+  "contract": {
+    "title": "Contract",
+    "daysLeft": "d left",
+    "daysOver": "d past sign-off",
+    "rank": "Rank",
+    "signOn": "Signed on",
+    "plannedSignOff": "Planned sign-off",
+    "progress": "Contract progress",
+    "progressValue": "{{elapsed}} of {{total}} d",
+    "statusOk": "On contract",
+    "statusDue": "Sign-off in {{count}} d",
+    "statusToday": "Sign-off today",
+    "statusOverdue": "Past sign-off {{count}} d",
+    "statusUnknown": "No sign-off date",
+    "noSignOff": "Add a sign-on date and contract length on the Ship tab to start the countdown.",
+    "notSet": "Not set",
+    "open": "Ship details",
+    "emptyTitle": "No current contract",
+    "emptyBody": "Add your ship and sign-on date, and the countdown to sign-off shows here.",
+    "emptyAction": "Add ship"
+  },
+  "backup": {
+    "title": "Backup",
+    "statusOk": "Backed up",
+    "statusDue": "Backup due",
+    "statusNever": "Never backed up",
+    "last": "Last backup",
+    "neverBody": "Nothing on this device has been backed up yet.",
+    "backUpNow": "Back up now",
+    "saved": "Backup saved",
+    "failed": "Backup failed. Check free storage and try again.",
+    "loadError": "The backup history could not be read.",
+    "reminderTitle": "Copy a backup off this phone",
+    "reminderBody": "Connect a USB-C drive or a laptop and copy the newest file from Documents, SeafarerAssistant, Backups.",
+    "reminderDone": "Done",
+    "reminderLater": "Later",
+    "reminderSaveFailed": "The reminder could not be updated. It will show again."
+  },
+  "quick": {
+    "title": "Quick actions",
+    "backup": "Back up now",
+    "ship": "Ship profile",
+    "settings": "Settings"
+  }
+}

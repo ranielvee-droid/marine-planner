@@ -1,0 +1,47 @@
+{
+  "title": "Me",
+  "loadError": "Your profile could not be read from this device. Try again.",
+  "retry": "Retry",
+  "clear": "Clear",
+  "notSet": "Not set",
+  "profile": {
+    "title": "Profile",
+    "description": "Changes save as you type.",
+    "fullName": "Full name",
+    "rank": "Rank",
+    "rankPlaceholder": "e.g. Third Officer",
+    "language": "Preferred language",
+    "languageSheet": "Choose a language",
+    "languageFailed": "The language could not be changed. Try again.",
+    "tooLong": "This is too long. Shorten it."
+  },
+  "noProfile": {
+    "title": "No profile yet",
+    "body": "Finish the first-run setup to create your profile on this device.",
+    "action": "Start setup"
+  },
+  "service": {
+    "title": "Sea service",
+    "description": "From your contracts on the Ship tab. Days count sign-on and sign-off days.",
+    "total": "Total sea service",
+    "totalUnit": "d",
+    "duration": "{{months}} mo {{days}} d",
+    "rangeTo": "to",
+    "now": "now",
+    "current": "Current",
+    "unknownLength": "Length unknown",
+    "unknownShip": "Ship removed",
+    "emptyTitle": "No sea service yet",
+    "emptyBody": "Add your ship and sign-on date on the Ship tab, and each contract is counted here.",
+    "emptyAction": "Open Ship tab"
+  },
+  "security": {
+    "title": "Security",
+    "supporting": "PIN, app lock and the Me lock"
+  },
+  "personal": {
+    "title": "Bank and personal details",
+    "badge": "Coming in Phase 2",
+    "body": "Passport, seaman's book and bank details, kept masked on this device, arrive in the next phase."
+  }
+}

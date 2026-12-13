@@ -1,0 +1,313 @@
+import { motion } from 'motion/react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useLocation, useNavigate, useParams } from 'react-router'
+
+import { useDb, useSettings } from '@/app/providers'
+import { saveDraft, useAutosave } from '@/data/autosave'
+import { haptics } from '@/data/platform/haptics'
+import { reportError } from '@/data/platform/errorReporting'
+import { AutosaveIndicator, Button, InlineNotice, ProgressSteps, toast } from '@/design/components'
+import { ArrowLeft, Check, ChevronRight } from '@/design/icons'
+import { transitions, useReducedMotion } from '@/design/motion'
+import { useWindowClass } from '@/lib/layout'
+
+import { finishOnboarding, OnboardingIncompleteError } from './finish'
+import { DRAFT_KEY, STEPS, hasErrors, isStepId, onboardingPath, stepAt, stepIndex, validateStep, type OnboardingDraft, type StepId } from './model'
+import { OnboardingFrame } from './OnboardingFrame'
+import type { StepProps } from './stepProps'
+import { StepsList } from './StepsList'
+import { BackupStep } from './steps/BackupStep'
+import { ContractStep } from './steps/ContractStep'
+import { ProfileStep } from './steps/ProfileStep'
+import { SecurityStep } from './steps/SecurityStep'
+import { ShipStep } from './steps/ShipStep'
+import { TemplatesStep } from './steps/TemplatesStep'
+import { WatchStep } from './steps/WatchStep'
+import { WelcomeStep } from './steps/WelcomeStep'
+
+/** Router state on step navigations: where the user came from, so Back can pop history. */
+interface StepNavState {
+  from?: StepId
+}
+
+export interface OnboardingFlowProps {
+  initialDraft: OnboardingDraft
+  /** A saved draft was found (relaunch): history is rebuilt up to the saved step. */
+  resumed?: boolean
+  /** Screenshot preview: every step opens directly, Finish writes nothing. */
+  preview?: boolean
+}
+
+export function OnboardingFlow({ initialDraft, resumed = false, preview = false }: OnboardingFlowProps) {
+  const { t } = useTranslation('onboarding')
+  const db = useDb()
+  const { settings, setSetting, patchSetting } = useSettings()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const params = useParams()
+  const windowClass = useWindowClass()
+  const compact = windowClass === 'compact'
+  const reduced = useReducedMotion()
+  const headingId = useId()
+  const mainRef = useRef<HTMLElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+
+  const [draft, setDraft] = useState<OnboardingDraft>(initialDraft)
+  const [touched, setTouched] = useState<ReadonlySet<string>>(new Set())
+  const [attempted, setAttempted] = useState<ReadonlySet<StepId>>(new Set())
+  const [finishing, setFinishing] = useState(false)
+  const [finishFailed, setFinishFailed] = useState(false)
+  const finishedRef = useRef(false)
+
+  const save = useCallback(
+    async (value: OnboardingDraft): Promise<void> => {
+      // After Finish the draft is cleared in the same transaction; a late flush must not bring it back.
+      if (finishedRef.current) return
+      await saveDraft(db, DRAFT_KEY, value)
+    },
+    [db],
+  )
+  const autosave = useAutosave({ value: draft, save })
+  const update = useCallback((fn: (d: OnboardingDraft) => OnboardingDraft) => setDraft(fn), [])
+
+  // ---- Route <-> step ------------------------------------------------------------------------
+
+  const routeStep: StepId | null = isStepId(params.step) ? params.step : null
+  const allowed = routeStep !== null && (preview || stepIndex(routeStep) <= draft.furthest)
+  const step: StepId = allowed && routeStep ? routeStep : draft.step
+  const index = stepIndex(step)
+  const restoring = useRef(false)
+
+  // `/onboarding`, an unknown step or one not reached yet: go to the saved step. On a relaunch the
+  // steps before it are pushed first, so Back (in-app or Android) walks back through them.
+  useEffect(() => {
+    if (allowed || restoring.current) return
+    restoring.current = true
+    const target = routeStep && !preview ? stepAt(draft.furthest) : draft.step
+    const run = async (): Promise<void> => {
+      const targetIndex = stepIndex(target)
+      if (resumed && targetIndex > 0 && routeStep === null) {
+        await navigate(onboardingPath('welcome'), { replace: true })
+        for (let i = 1; i <= targetIndex; i++) await navigate(onboardingPath(stepAt(i)), { state: { from: stepAt(i - 1) } satisfies StepNavState })
+      } else {
+        await navigate(onboardingPath(target), { replace: true })
+      }
+    }
+    run()
+      .catch((err: unknown) => reportError(err, { source: 'onboarding.restore' }))
+      .finally(() => {
+        restoring.current = false
+      })
+  }, [allowed, routeStep, draft.furthest, draft.step, resumed, preview, navigate])
+
+  // Remember the step on screen (relaunch resumes here).
+  useEffect(() => {
+    if (allowed && routeStep && routeStep !== draft.step) setDraft((d) => ({ ...d, step: routeStep }))
+  }, [allowed, routeStep, draft.step])
+
+  // New step: start at the top and move focus to its heading (announced by screen readers).
+  const firstRender = useRef(true)
+  const direction = useRef(1)
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    mainRef.current?.scrollTo?.({ top: 0 })
+    document.getElementById(headingId)?.focus({ preventScroll: true })
+  }, [step, headingId])
+
+  // ---- Validation display ----------------------------------------------------------------------
+
+  const errors = useMemo(() => validateStep(step, draft), [step, draft])
+  const errorFor = useCallback(
+    (field: string): string | undefined => {
+      const key = errors[field]
+      if (!key) return undefined
+      return attempted.has(step) || touched.has(`${step}.${field}`) ? t(`errors.${key}`) : undefined
+    },
+    [errors, attempted, touched, step, t],
+  )
+  const touch = useCallback((field: string) => setTouched((prev) => (prev.has(`${step}.${field}`) ? prev : new Set(prev).add(`${step}.${field}`))), [step])
+
+  // ---- Navigation ------------------------------------------------------------------------------
+
+  const goTo = (target: StepId): void => {
+    direction.current = stepIndex(target) >= index ? 1 : -1
+    void navigate(onboardingPath(target), { state: { from: step } satisfies StepNavState })
+  }
+
+  const goBack = (): void => {
+    if (index === 0) return
+    const previous = stepAt(index - 1)
+    direction.current = -1
+    const from = (location.state as StepNavState | null)?.from
+    if (from === previous) void navigate(-1)
+    else void navigate(onboardingPath(previous), { replace: true })
+  }
+
+  const goNext = (): void => {
+    if (hasErrors(errors)) {
+      setAttempted((prev) => new Set(prev).add(step))
+      void haptics.warning()
+      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
+      return
+    }
+    if (index === STEPS.length - 1) {
+      void finish()
+      return
+    }
+    const next = stepAt(index + 1)
+    setDraft((d) => ({ ...d, step: next, furthest: Math.max(d.furthest, index + 1) }))
+    goTo(next)
+  }
+
+  const finish = async (): Promise<void> => {
+    if (finishing) return
+    setFinishing(true)
+    setFinishFailed(false)
+    try {
+      await autosave.flush()
+      if (preview) {
+        toast({ message: t('preview.finished'), kind: 'info' })
+        await navigate('/', { replace: true })
+        return
+      }
+      finishedRef.current = true
+      const result = await finishOnboarding(db, draft)
+      // Keep the in-memory settings in step with what the transaction wrote.
+      try {
+        await setSetting('language', result.settings.language)
+        await patchSetting('backup', result.settings.backup)
+        await setSetting('onboarding', result.settings.onboarding)
+      } catch (err) {
+        reportError(err, { source: 'onboarding.syncSettings' })
+      }
+      void haptics.success()
+      toast({ message: t('finish.done'), kind: 'success' })
+      await navigate('/', { replace: true })
+    } catch (err) {
+      finishedRef.current = false
+      if (err instanceof OnboardingIncompleteError) {
+        setAttempted((prev) => new Set(prev).add(err.step))
+        toast({ message: t('finish.incomplete'), kind: 'info' })
+        goTo(err.step)
+      } else {
+        reportError(err, { source: 'onboarding.finish' })
+        void haptics.error()
+        setFinishFailed(true)
+      }
+    } finally {
+      setFinishing(false)
+    }
+  }
+
+  // Enter in a text field moves to the next field; in the last one it acts as Next.
+  const onKeyDown = (event: KeyboardEvent<HTMLFormElement>): void => {
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+    const target = event.target as HTMLElement
+    if (!(target instanceof HTMLInputElement) || !target.hasAttribute('data-onboarding-field')) return
+    event.preventDefault()
+    const fields = Array.from(formRef.current?.querySelectorAll<HTMLInputElement>('input[data-onboarding-field]:not(:disabled)') ?? [])
+    const at = fields.indexOf(target)
+    const next = at >= 0 ? fields[at + 1] : undefined
+    if (next) next.focus()
+    else goNext()
+  }
+  const onSubmit = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault()
+    // Submits from portaled content (the PIN sheet) bubble through React; only our own form counts.
+    if (event.target !== event.currentTarget) return
+    goNext()
+  }
+
+  // ---- Render ----------------------------------------------------------------------------------
+
+  const stepProps: StepProps = { draft, update, errorFor, touch, headingId }
+  const stepNames = STEPS.map((id) => t(`steps.${id}`))
+  const isLast = index === STEPS.length - 1
+  const nextLabel =
+    index === 0 ? t('actions.getStarted') : isLast ? t('actions.finish') : step === 'security' && !settings.security.appLock ? t('actions.skip') : t('actions.next')
+  const showFixNotice = attempted.has(step) && hasErrors(errors)
+
+  return (
+    <OnboardingFrame autosave={<AutosaveIndicator status={autosave.status} onRetry={() => void autosave.retry()} />}>
+      {compact ? (
+        <div className="flex shrink-0 flex-col gap-2 border-b border-border px-4 py-3">
+          <p aria-hidden className="flex items-baseline justify-between gap-3 text-label text-text-muted">
+            <span className="font-strong text-text">{stepNames[index]}</span>
+            <span>{t('stepOf', { current: index + 1, total: STEPS.length })}</span>
+          </p>
+          {/* Marks only on phone: the current name is in the line above (the list keeps it for screen readers). */}
+          <ProgressSteps
+            steps={stepNames}
+            current={index}
+            label={t('stepsLabel')}
+            variant="compact"
+            className="justify-between [&>li]:flex-none [&>li>span:nth-child(2)]:sr-only [&>li>span:nth-child(3)]:hidden"
+          />
+        </div>
+      ) : null}
+      <div className="flex min-h-0 flex-1">
+        {compact ? null : (
+          <nav aria-label={t('stepsLabel')} className="w-60 shrink-0 overflow-y-auto overscroll-contain border-r border-border bg-bg-sunken expanded:w-72">
+            <StepsList current={index} furthest={preview ? STEPS.length - 1 : draft.furthest} names={stepNames} onSelect={goTo} />
+          </nav>
+        )}
+        <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto overscroll-contain" style={{ scrollPaddingBottom: 96 }}>
+          <form
+            ref={formRef}
+            noValidate
+            aria-labelledby={headingId}
+            onSubmit={onSubmit}
+            onKeyDown={onKeyDown}
+            className="flex min-h-full flex-col"
+            data-testid={`onboarding-step-${step}`}
+          >
+            <motion.div
+              key={step}
+              initial={firstRender.current || reduced ? false : { opacity: 0, x: 24 * direction.current }}
+              animate={{ opacity: 1, x: 0, transition: transitions.slow }}
+              className="@container mx-auto flex w-full max-w-160 flex-1 flex-col gap-6 px-4 py-6 medium:px-8 medium:py-8"
+            >
+              {step === 'welcome' ? <WelcomeStep headingId={headingId} /> : null}
+              {step === 'profile' ? <ProfileStep {...stepProps} /> : null}
+              {step === 'ship' ? <ShipStep {...stepProps} /> : null}
+              {step === 'contract' ? <ContractStep {...stepProps} /> : null}
+              {step === 'watch' ? <WatchStep {...stepProps} /> : null}
+              {step === 'templates' ? <TemplatesStep {...stepProps} /> : null}
+              {step === 'security' ? <SecurityStep headingId={headingId} /> : null}
+              {step === 'backup' ? <BackupStep {...stepProps} /> : null}
+              {showFixNotice ? <InlineNotice kind="warning">{t('errors.fixBelow')}</InlineNotice> : null}
+              {finishFailed ? (
+                <InlineNotice kind="error" title={t('finish.failedTitle')}>
+                  {t('finish.failedBody')}
+                </InlineNotice>
+              ) : null}
+            </motion.div>
+            <div className="sticky bottom-0 border-t border-border bg-bg pb-safe">
+              <div className="mx-auto flex w-full max-w-160 items-center gap-3 px-4 py-3 medium:px-8">
+                {index > 0 ? (
+                  <Button variant="secondary" size="lg" leadingIcon={ArrowLeft} onClick={goBack} className={compact ? 'shrink-0' : undefined}>
+                    {t('actions.back')}
+                  </Button>
+                ) : null}
+                <Button
+                  type="submit"
+                  size="lg"
+                  trailingIcon={isLast ? Check : ChevronRight}
+                  loading={finishing}
+                  className={compact ? 'min-w-0 flex-1' : 'ml-auto min-w-40'}
+                  data-testid="onboarding-next"
+                >
+                  {nextLabel}
+                </Button>
+              </div>
+            </div>
+          </form>
+        </main>
+      </div>
+    </OnboardingFrame>
+  )
+}
