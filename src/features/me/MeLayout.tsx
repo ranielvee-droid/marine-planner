@@ -5,7 +5,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router'
 import { useSettings } from '@/app/providers'
 import { PanelLayout } from '@/app/shell/PanelLayout'
 import { usePanelCapacity } from '@/app/shell/panels'
-import { Button, Card, InlineNotice, ListGroup, ListItem, SectionHeader, Skeleton } from '@/design/components'
+import { Button, Card, InlineNotice, ListGroup, ListItem, Skeleton } from '@/design/components'
 import { RotateCcw } from '@/design/icons'
 import { todayYmd } from '@/lib/dates'
 
@@ -41,7 +41,9 @@ export default function MeLayout({ autosaveDelay }: MeLayoutProps = {}) {
 
   const nav = (
     <nav aria-labelledby="me-sections-title" className="flex flex-col gap-3 p-4 medium:p-6" data-testid="me-sections">
-      <SectionHeader as="h2" title={<span id="me-sections-title">{t('sections.title')}</span>} />
+      <h2 id="me-sections-title" className="visually-hidden">
+        {t('sections.title')}
+      </h2>
       <ListGroup label={t('sections.title')}>
         {ME_SECTIONS.map((s) => (
           <ListItem

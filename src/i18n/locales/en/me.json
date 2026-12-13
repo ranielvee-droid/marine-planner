@@ -10,7 +10,7 @@
     "days": "d"
   },
   "sections": {
-    "title": "Me",
+    "title": "Me sections",
     "overview": {
       "title": "Overview",
       "supporting": "All your cards at a glance"
@@ -221,8 +221,8 @@
     "unsetBody": "Set your target: enter the sea service your company or MARINA asks for before 2nd Officer, and the ranks that count. The app does not assume a rule.",
     "setBody_one": "Target: {{count}} month in the counting ranks.",
     "setBody_other": "Target: {{count}} months in the counting ranks.",
-    "countedSoFar_one": "{{count}} day served so far in the counting ranks.",
-    "countedSoFar_other": "{{count}} days served so far in the counting ranks.",
+    "countedSoFar_one": "<n>{{count}}</n> day served so far in the counting ranks.",
+    "countedSoFar_other": "<n>{{count}}</n> days served so far in the counting ranks.",
     "set": "Set your target",
     "edit": "Edit target",
     "remaining": "Still to serve",
@@ -264,14 +264,14 @@
     "noPlanned": "Add a sign-on date and contract length on the Ship tab to start the countdown.",
     "signOn": "Signed on",
     "length": "Contract length",
-    "months_one": "{{count}} month",
-    "months_other": "{{count}} months",
     "planned": "Planned sign-off",
     "edit": "Edit on the Ship tab",
     "none": "No current contract. Add your ship on the Ship tab.",
     "noneTitle": "No current contract",
     "noneBody": "Add your ship and sign-on date on the Ship tab, and the countdown shows here.",
-    "openShip": "Open Ship tab"
+    "openShip": "Open Ship tab",
+    "monthsWord_one": "month",
+    "monthsWord_other": "months"
   },
   "leave": {
     "title": "Home leave",

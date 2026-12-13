@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { useDb, useRepos, useSettings } from '@/app/providers'
@@ -230,7 +230,9 @@ function TargetCard({ totals, onEdit }: { totals: SeaServiceTotals; onEdit: () =
           </CardTitle>
           <CardDescription>{t('target.unsetBody')}</CardDescription>
         </CardHeader>
-        <p className="text-body text-text">{t('target.countedSoFar', { count: totals.countingDays })}</p>
+        <p className="text-body text-text">
+          <Trans t={t} i18nKey="target.countedSoFar" count={totals.countingDays} values={{ count: totals.countingDays }} components={{ n: <span className="numerals text-numeral-fg" /> }} />
+        </p>
         <div className="mt-auto">
           <Button variant="tonal" leadingIcon={Gauge} onClick={onEdit} data-testid="me-target-set">
             {t('target.set')}

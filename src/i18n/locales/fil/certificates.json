@@ -24,5 +24,36 @@
   "notifications": {
     "title": "Pag-expire ng dokumento",
     "expiresToday": "Mag-e-expire ngayon ang {{label}}"
+  },
+  "screen": {
+    "title": "Mga dokumento",
+    "retry": "Subukan muli"
+  },
+  "list": {
+    "add": "Magdagdag ng dokumento",
+    "emptyTitle": "Wala pang dokumento",
+    "emptyAction": "Idagdag ang unang dokumento",
+    "sortUrgent": "Pinakamadalian",
+    "noExpiry": "Walang expiry",
+    "allCategories": "Lahat",
+    "noMatchTitle": "Walang tumutugmang dokumento"
+  },
+  "filters": {
+    "expired": "Expired na",
+    "valid": "May bisa",
+    "no_expiry": "Walang expiry",
+    "in_renewal": "Nire-renew",
+    "submitted_to_agency": "Naisumite"
+  },
+  "scans": {
+    "front": "Harap",
+    "back": "Likod",
+    "takePhoto": "Kumuha ng litrato"
+  },
+  "create": {
+    "cancel": "Kanselahin"
+  },
+  "detail": {
+    "renew": "I-renew"
   }
 }

@@ -145,7 +145,18 @@ function ContractCard({ contract }: { contract: CurrentContract }) {
       <KeyValue
         rows={[
           { label: t('contract.signOn'), value: assignment.signOnDate ? formatYmd(assignment.signOnDate, language) : '', numeric: true },
-          { label: t('contract.length'), value: assignment.contractMonths === null ? '' : t('contract.months', { count: assignment.contractMonths }), numeric: true },
+          {
+            label: t('contract.length'),
+            value:
+              assignment.contractMonths === null ? (
+                ''
+              ) : (
+                <span className="inline-flex items-baseline gap-1.5">
+                  <Numeral value={assignment.contractMonths} />
+                  {t('contract.monthsWord', { count: assignment.contractMonths })}
+                </span>
+              ),
+          },
           { label: t('contract.planned'), value: assignment.plannedSignOffDate ? formatYmd(assignment.plannedSignOffDate, language) : '', numeric: true },
         ]}
         emptyText={notSet}

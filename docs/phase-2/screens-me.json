@@ -1,0 +1,12 @@
+{
+  "routes": [
+    {"path": "/me?seed=demo", "name": "me-hub", "waitFor": "[data-testid='me-service-total']", "seed": "demo", "state": "Demo seed: the Me hub. Phone: cards in order (profile, certificates summary, sea service Readout, contract and home leave, next of kin, employers, bank masked, sizes, exports) then Security. Tablet: sections list beside the Overview cards. The Me lock is off by default."},
+    {"path": "/me/profile?seed=demo", "name": "me-profile", "waitFor": "[data-testid='me-identity']", "seed": "demo", "state": "Demo profile: photo (code-drawn SAMPLE card; hidden behind Show image in Night), name and rank on person, personal details, contact, sizes, language."},
+    {"path": "/me/next-of-kin?seed=demo", "name": "me-next-of-kin", "waitFor": "[data-testid='me-kin-card']", "seed": "demo", "state": "Demo next of kin: Sample Relative (Mother) with a tel: call button."},
+    {"path": "/me/employers?seed=demo", "name": "me-employers", "waitFor": "[data-testid='me-employer-agency']", "seed": "demo", "state": "Demo employers: manning agency and principal as two slots."},
+    {"path": "/me/bank?seed=demo", "name": "me-bank", "waitFor": "[data-testid='me-bank-card']", "seed": "demo", "state": "Demo bank account 000123456789, masked to the last 4 (never in the DOM while masked)."},
+    {"path": "/me/sea-service?seed=demo", "name": "me-sea-service", "waitFor": "[data-testid='me-target']", "seed": "demo", "state": "Demo sea service with the target set (the demo seed sets seaService.targetMonths = 12): remaining days and progress, totals by rank, every period newest first."},
+    {"path": "/me/sea-service?seed=demo", "name": "me-sea-service-notarget", "waitFor": "[data-testid='me-target-unset']", "seed": "demo", "state": "NOT reachable by URL alone: the demo seed always sets a 12-month target. To capture it, open the route, tap [data-testid='me-target-edit'], clear [data-testid='me-target-months'], blur, tap [data-testid='me-target-done'], then wait for [data-testid='me-target-unset']. Put 12 back afterwards if later routes need it. Shows 'Set your target' with the explanation (no invented rule)."},
+    {"path": "/me/contract?seed=demo", "name": "me-contract", "waitFor": "[data-testid='me-leave']", "seed": "demo", "state": "Demo contract tracker (day 46 of 182, as Home) and the home-leave planner: 60 days from the day after the planned sign-off, joining 75 days later, and the documents that expire before rejoining."}
+  ]
+}
