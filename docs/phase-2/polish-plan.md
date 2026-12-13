@@ -123,3 +123,26 @@ Filipino is partial by design (about 12 % of the certificates and Me strings), s
   - Sea-service sign-off validation goes through `seaServiceDatesError(signOn, signOff, today)`: 'reversed' maps to `entry.reversed`, 'future' to `entry.future` "Sign-off can't be after today."
   - Records with `days === 0` are labelled `service.notStarted` "Not started yet".
   - Exports screen: `exports.json` `sharedFolderNote` "Exports are saved in Documents › SeafarerAssistant › Exports. Other apps that can open your files can read them, and they stay after you uninstall the app." and `sharedFolderDelete` "Delete them in the Files app when you no longer need them."
+
+## Final Impeccable review after the polish (disposition: fix)
+
+The review compared the BEFORE and AFTER screenshot sets. Its material fixes are queued to run after the tablet-motion work, because both touch src/design and src/app/shell.
+
+1. **Tablet-landscape width.**
+   - Problem: Navigation, Planner, Exports, onboarding, me-bank, me-next-of-kin and me-employers use under half of a 1973 px screen. The cause is `form max-w-4xl` applied to every tab root.
+   - Decision:
+     - Tab roots and hubs use `dashboard`, with multi-column grids at 840 dp and up.
+     - Navigation and Planner: a 3-column tool grid.
+     - Exports: a card grid.
+     - Onboarding: bring back the "Your answers so far" panel beside the form.
+     - Me lists (bank, next of kin, employers): a 2-column card grid at expanded width.
+     - `form` stays for real forms only.
+2. **Phone detail screens show two stacked large titles** ("Documents" above "Passport"). In single-pane detail the record name is the one large title; the section name is not repeated.
+3. **The old theme control remains** on onboarding, the lock screen and the kit gallery. Use one component everywhere.
+4. **SectionHeader descriptions are squeezed beside the action on phone.** Put the description full width under the title and action row.
+5. **InlineNotice action links** wrap onto two centred lines. Left-align them. Dates never break inside ("29 Apr 2027" stays on one line).
+6. **The register FAB covers the first row's status chip at rest.** The list needs bottom padding of the FAB height plus 16 dp, and the first viewport must never hide a status.
+7. **Navigation still stacks two notices.** Merge them into one; the cross-check sentence stays word for word.
+8. **Me overview on tablet:** an orphan Security card. Fold it into the grid or drop it, since the list already has Security. Show "Remove photo" only when a real photo exists.
+
+Ceiling ideas, optional: a live readout strip (UTC, ship time, next watch) on the Planner and Navigation hubs; on Night switches, an outlined knob for the off state.
