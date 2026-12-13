@@ -186,6 +186,48 @@ describe('certificatesRepo: renewal', () => {
     expect((await listCertificates(db, personId)).map((c) => c.id)).toEqual([old.id])
   })
 
+  describe('deleting from a renewal chain (2016 → 2021 → 2026 → 2031)', () => {
+    async function chain() {
+      const v1 = await createCertificate(db, { personId, typeKey: 'coc', number: 'C1', issueDate: '2016-01-01', expiryDate: '2021-01-01' })
+      const { current: v2 } = await renewCertificate(db, v1.id, { number: 'C2', issueDate: '2021-01-01', expiryDate: '2026-01-01' })
+      const { current: v3 } = await renewCertificate(db, v2.id, { number: 'C3', issueDate: '2026-01-01', expiryDate: '2031-01-01' })
+      const { current: v4 } = await renewCertificate(db, v3.id, { number: 'C4', issueDate: '2031-01-01', expiryDate: '2036-01-01' })
+      return { v1, v2, v3, v4 }
+    }
+
+    it('deleting the head makes the previous version current', async () => {
+      const { v1, v2, v3, v4 } = await chain()
+      await deleteCertificate(db, v4.id)
+      expect((await listCertificates(db, personId)).map((c) => c.id)).toEqual([v3.id])
+      expect((await getRenewalHistory(db, v3.id)).map((c) => c.id)).toEqual([v2.id, v1.id])
+    })
+
+    it('deleting a middle version keeps one current record and the rest of the history', async () => {
+      const { v1, v3, v4, v2 } = await chain()
+      expect((await deleteCertificate(db, v2.id)).deleted).toBe(true)
+      expect((await listCertificates(db, personId)).map((c) => c.id)).toEqual([v4.id])
+      expect((await listActiveCertificates(db)).map((c) => c.id)).toEqual([v4.id])
+      expect((await getCertificate(db, v1.id))?.supersededById).toBe(v3.id)
+      expect((await getRenewalHistory(db, v4.id)).map((c) => c.id)).toEqual([v3.id, v1.id])
+    })
+
+    it('deleting the oldest version leaves the chain otherwise unchanged', async () => {
+      const { v1, v2, v3, v4 } = await chain()
+      await deleteCertificate(db, v1.id)
+      expect((await listCertificates(db, personId)).map((c) => c.id)).toEqual([v4.id])
+      expect((await getRenewalHistory(db, v4.id)).map((c) => c.id)).toEqual([v3.id, v2.id])
+    })
+
+    it('deleting every version but the head, one by one, never revives an old one', async () => {
+      const { v1, v2, v3, v4 } = await chain()
+      for (const v of [v3, v1, v2]) {
+        await deleteCertificate(db, v.id)
+        expect((await listCertificates(db, personId)).map((c) => c.id)).toEqual([v4.id])
+      }
+      expect(await getRenewalHistory(db, v4.id)).toEqual([])
+    })
+  })
+
   it('renewal draft copies identity fields only', async () => {
     const old = await createCertificate(db, { personId, typeKey: 'bt', number: 'BT-1', trainingCentre: 'Sample Centre', issueDate: '2020-01-01', expiryDate: '2025-01-01', notes: 'n' })
     const draft = certificateRenewalDraft(old)

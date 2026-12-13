@@ -1,0 +1,98 @@
+# Professional-look polish plan (all screens)
+
+The owner asked to "fix the UI in everything, use Impeccable and UI UX Pro Max, make it look professional".
+Four independent reviews ran:
+- Impeccable critique and audit of the Phase 2 screens: 27/40, 13/20.
+- A whole-app launch review (Impeccable + UI UX Pro Max): 26/40, 15/20, checklist 27 pass / 3 fail.
+- The UI UX Pro Max checklist with browser measurements: pending when this was written.
+- Security / privacy / accuracy: fixed separately in the data layer.
+
+This file is the single fix list. **Keep** what the reviews praised:
+- Night red (pure #RR0000, scans gated)
+- token discipline
+- the status placard (icon + word + tier)
+- Atkinson type with slashed-zero tabular figures
+- 48 dp targets
+- skeleton loading
+- plain, exact copy
+- visual restraint: no gradients, glow or glass
+
+## Decisions taken by the lead (binding for all fixers)
+
+- **Mono rule.** Mono is for Readouts, clocks, IDs and numbers in data cells, table columns and list-row data lines. Prose sentences and chip words stay in the UI face; Atkinson Next already has tabular, slashed-zero figures. ProgressBar value text: mono only on the number. Human dates use one formatter everywhere, "02 Jan 2027" with a leading zero. Record this in DESIGN.md.
+- **Three chip shapes only:**
+  - `StatusChip` for status.
+  - `Tag` for neutral facts (Current, Next, Coming, In renewal, Submitted). Spec: 1 dp `border`, `bg-bg-sunken`, `text-text-muted`, 16 px icon, never dashed.
+  - `FilterPill` for interactive filters.
+  - Dashes stay only on empty scan slots.
+- **Document status words** are always "Expired" / "Expiring soon" / "Valid" / "No expiry". On Home, documents use the same words with days ("Expired 12 d", "In 20 d"). Never use "Renew" as a status.
+- **One name per feature:**
+  - "Documents" for the register (Me list, hub card, title).
+  - "Next-contract check" for that screen and every entry to it.
+- **Open / add / delete grammar:**
+  - Open: whole-card interactive with a trailing chevron. No footer link that repeats the title.
+  - Add: the register uses an extended FAB on phone and a filled button in the list header on tablet. Everywhere else, a tonal "Add …" in the SectionHeader action slot.
+  - Delete: a `danger-ghost` button, red text plus Trash2; Night uses action-fg.
+- **One primary per view.**
+- **Notices:**
+  - The title takes the text colour.
+  - DisclaimerBanner becomes a compact InlineNotice.
+  - New `caution` kind (neutral frame, CircleAlert) for undated advice.
+  - Amber only for time-based "due".
+- **Night scan viewer:** no true-colour toggle in Night. If the user needs true colours, the viewer says "Switch to Dark to see true colours". The red law has no exception.
+- **Width rule:** `PageContainer` with three variants, all left-aligned to the app-bar title gutter, never centred:
+  - `form` max-w-4xl
+  - `reading` max-w-[68ch]
+  - `dashboard` full width
+
+  The PanelLayout list width is `clamp(320px, 28vw, 400px)`.
+- **Cards size to their content** on tablet: `align-items: start`, `grid-auto-rows: min-content`. A shorter page is better than empty card interiors.
+- **No tinted-circle icon discs** (the template tell). Use bare 24 px icons in text-muted, or none. Lock screens all use the AppMark.
+
+## Batches
+
+- **A. Design system and shell** (src/design/**, src/app/shell/**, DESIGN.md, shell/common/kit i18n)
+  - S1 app bar
+  - S2 PageContainer and panel widths
+  - S4 Tag
+  - S5 Button danger-ghost, SectionHeader action slot, Card interactive
+  - S6 notices
+  - S7 ProgressBar
+  - S9 Segmented radio-list fallback and SettingRow
+  - S10 lighter theme control, "Night" in the rail
+  - Sheet close button
+  - ImageViewer Night rule
+  - ScanSlot nowrap
+  - KeyValue at wide widths
+  - Night text weight hierarchy
+  - "Works offline" pill moved to About
+- **B. Home, Planner, Navigation, Ship:** S3 tiles and grid, the Today card, the Planner/Navigation tablet grids and single notice, Ship width, Home empty-register state.
+- **C. Documents (certificates):**
+  - urgent-first order
+  - filters in a sheet
+  - row layout ("Expires …")
+  - Renew near the status
+  - medium-tablet pinned scan preview, and a scan column on create
+  - naming
+  - delete dialog wording
+  - No-expiry hint
+  - detail header actions
+  - scan preview duplication
+  - scroll the selected row into view
+  - next-contract row wording
+- **D. Me and exports:**
+  - hub cards (open grammar)
+  - add/delete grammar on bank, next of kin, employers and sea service
+  - the contract screen's stretched card, "Expires before" wording and Renew chip
+  - sea-service number formats
+  - exports: one primary, tablet layout, Documents-folder note
+  - CV tidy-up (no eyebrow label, one table style, duration format, a particulars line)
+  - icons
+  - demo avatar
+- **E. Settings, Backup, Onboarding, Lock:**
+  - S9 frames
+  - Security auto-lock list, "No PIN set" as a Tag
+  - Appearance previews
+  - Backup action placement
+  - onboarding: Saved chip, tinted discs, Today button, tablet width, landscape footer, Security footer
+  - lock screen marks, PIN dots, one verb "Set a PIN"

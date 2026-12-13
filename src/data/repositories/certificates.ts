@@ -5,8 +5,9 @@
  *   stored. `workflow` ('none' | 'in_renewal' | 'submitted_to_agency') is stored.
  * - Renewal: `renewCertificate` creates a new record pre-filled from the old one and links the old
  *   one to it (`supersededById`). Superseded records are hidden from `listCertificates` by default,
- *   raise no alerts, and are returned by `getRenewalHistory` of the new record. Deleting the new
- *   record clears the link (foreign key ON DELETE SET NULL), so the previous version is current again.
+ *   raise no alerts, and are returned by `getRenewalHistory` of the new record. Deleting a record
+ *   re-links its predecessor to its successor first, so only deleting the current head makes the
+ *   previous version current again; deleting a middle or the oldest version keeps the chain intact.
  * - Scans live in `attachment` (owner_table 'certificate', kinds 'front' | 'back' | 'pdf');
  *   `deleteCertificate` removes their metadata in the same transaction and returns their ids.
  *   Use `deleteCertificateAndFiles` (`@/data/attachments`) so the files go too.
@@ -346,11 +347,19 @@ export interface DeleteCertificateResult {
 }
 
 /**
- * Deletes one record and its scans' metadata in one transaction. Older versions it superseded
- * become current again. Prefer `deleteCertificateAndFiles` from `@/data/attachments`.
+ * Deletes one record and its scans' metadata in one transaction. The renewal chain is kept
+ * intact: the version it superseded is re-linked to the version that superseded it. So deleting
+ * the current head makes the previous version current again, while deleting a middle or the oldest
+ * version only removes it from the history (an old, expired version never comes back as current).
+ * Prefer `deleteCertificateAndFiles` from `@/data/attachments`.
  */
 export async function deleteCertificate(db: Executor, id: string): Promise<DeleteCertificateResult> {
   return withTransaction(db, async (tx) => {
+    // Re-link before deleting: ON DELETE SET NULL would otherwise make the predecessor current.
+    await tx.run(
+      'UPDATE certificate SET superseded_by_id = (SELECT superseded_by_id FROM certificate WHERE id = ?), updated_at = ? WHERE superseded_by_id = ?',
+      [id, nowIso(), id],
+    )
     const scans = await tx.query<{ id: string }>("SELECT id FROM attachment WHERE owner_table = 'certificate' AND owner_id = ?", [id])
     await tx.run("DELETE FROM attachment WHERE owner_table = 'certificate' AND owner_id = ?", [id])
     const result = await tx.run('DELETE FROM certificate WHERE id = ?', [id])
