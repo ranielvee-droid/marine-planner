@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/design/cn'
@@ -20,7 +20,8 @@ export interface TopBarProps {
   /**
    * Two-row bar (DESIGN.md Top app bar): a 64 dp control row (Back, spacer, trailing) over a 48 dp
    * title row in `headline`, so a sub-screen title gets the full width and never crowds the controls.
-   * Default: on for compact bars with Back; root tabs keep one row.
+   * Default: on for compact bars with Back; root tabs keep one row, unless a title word cannot fit beside
+   * the controls (large font scale, a long translation), when the bar drops to two rows by itself.
    */
   twoRow?: boolean
 }
@@ -37,7 +38,34 @@ const TITLE_WRAP = 'text-balance [overflow-wrap:normal] hyphens-none'
 export function TopBar({ title, titleRef, onBack, trailing, scrolled = false, size = 'compact', twoRow }: TopBarProps) {
   const { t } = useTranslation()
   const compact = size === 'compact'
-  const stacked = twoRow ?? (compact && Boolean(onBack))
+  const headerRef = useRef<HTMLElement>(null)
+  const titleText = typeof title === 'string' ? title : ''
+  // The title (and header width) at which a one-row title overflowed, i.e. a word wider than its slot.
+  // The bar stays two-row for that title until the header gets wider than that.
+  const [overflow, setOverflow] = useState<{ title: string; width: number } | null>(null)
+  const preferStacked = twoRow ?? (compact && Boolean(onBack))
+  const overflowing = overflow !== null && overflow.title === titleText
+  const stacked = preferStacked || overflowing
+
+  useLayoutEffect(() => {
+    if (preferStacked) return
+    const header = headerRef.current
+    if (!header) return
+    const check = (): void => {
+      const width = header.clientWidth
+      if (overflowing) {
+        if (overflow && width > overflow.width) setOverflow(null)
+        return
+      }
+      const h1 = header.querySelector('h1')
+      if (h1 && h1.clientWidth > 0 && h1.scrollWidth > h1.clientWidth + 1) setOverflow({ title: titleText, width })
+    }
+    check()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(check)
+    observer.observe(header)
+    return () => observer.disconnect()
+  }, [preferStacked, overflowing, overflow, titleText])
   const back = onBack ? <IconButton icon={ArrowLeft} label={t('shell:nav.back')} size="lg" onClick={onBack} /> : null
   const trailingNode = trailing ? (
     <div data-testid="top-bar-trailing" className="flex shrink-0 items-center gap-2">
@@ -56,6 +84,7 @@ export function TopBar({ title, titleRef, onBack, trailing, scrolled = false, si
   )
   return (
     <header
+      ref={headerRef}
       data-testid="top-bar"
       data-rows={stacked ? 2 : 1}
       className={cn(
