@@ -76,7 +76,7 @@ describe('certificatesProvider while the Me lock is on (R2-07)', () => {
 
     expect(await titles()).toEqual(['Private clinic note', 'Sample secret course', 'Medical certificate (PEME)'])
     lockStore.getState().lock('me')
-    expect(await titles()).toEqual(['Document', 'Other training course', 'Medical certificate (PEME)'])
+    expect(await titles()).toEqual(['Custom document', 'Other training course', 'Medical certificate (PEME)'])
     lockStore.getState().unlock('me')
     expect(await titles()).toEqual(['Private clinic note', 'Sample secret course', 'Medical certificate (PEME)'])
   })
@@ -86,7 +86,7 @@ describe('certificatesProvider while the Me lock is on (R2-07)', () => {
     await createCertificate(db, { personId, customType: 'Private clinic note', expiryDate: '2026-12-01' })
     const query = { db, today: TODAY, windowMonths: 3 }
     const redacted = createCertificatesProvider({ redactCustom: true, label: (c) => c.customType ?? '' })
-    expect((await redacted.overdue(query)).map((i) => i.title)).toEqual(['Document'])
+    expect((await redacted.overdue(query)).map((i) => i.title)).toEqual(['Custom document'])
     lockStore.getState().lock('me')
     const shown = createCertificatesProvider({ redactCustom: () => false })
     expect((await shown.overdue(query)).map((i) => i.title)).toEqual(['Private clinic note'])

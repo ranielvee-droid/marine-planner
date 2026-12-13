@@ -15,7 +15,7 @@
 import type { DashboardItem, DashboardItemsProvider, DashboardItemsQuery } from '@/features/home/statusProvider'
 import { listActiveCertificates } from '@/data/repositories/certificates'
 import { lockStore } from '@/data/security/lockStore'
-import { certificateTypeLabel } from '@/domain/certificatePresets'
+import { certificateTypeLabel, getCertificatePreset } from '@/domain/certificatePresets'
 import { type CertificateStatus, certificateStatus } from '@/domain/expiry'
 import type { Certificate } from '@/domain/types'
 import { i18n } from '@/i18n'
@@ -38,9 +38,9 @@ export function certificateHref(id: string): string {
 
 const defaultLabel = (cert: Certificate): string => certificateTypeLabel(cert, (key) => i18n.t(key))
 
-/** The label without the owner's custom text: the preset name, else the generic "Document". */
+/** The label without the owner's custom text: the preset name, else the generic "Custom document". */
 export const redactedCertificateLabel = (cert: Pick<Certificate, 'typeKey'>): string =>
-  certificateTypeLabel({ typeKey: cert.typeKey, customType: null }, (key) => i18n.t(key))
+  getCertificatePreset(cert.typeKey) ? certificateTypeLabel({ typeKey: cert.typeKey, customType: null }, (key) => i18n.t(key)) : i18n.t('certificates:types.custom')
 
 const meLocked = (): boolean => lockStore.getState().locked.me
 

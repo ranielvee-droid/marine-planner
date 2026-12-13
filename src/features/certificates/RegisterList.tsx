@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 
 import { Button, EmptyState, FilterChipGroup, FilterPill, IconButton, ListGroup, PageContainer, SearchField, useToastStore } from '@/design/components'
 import { cn } from '@/design/cn'
-import { Calendar, Check, ChevronRight, CircleAlert, FileText, ICON_SIZES, ICON_STROKE, ListChecks, Plus, Search } from '@/design/icons'
+import { Calendar, Check, ChevronRight, CircleAlert, FileText, ICON_SIZES, ICON_STROKE, ListChecks, ListFilter, Plus, Search } from '@/design/icons'
 import { categoryLabelKey } from '@/domain/certificatePresets'
 import type { Ymd } from '@/domain/types'
 
@@ -117,6 +117,7 @@ export function RegisterList({ entries, filters, onFiltersChange, selectedId, on
   const filterPill = (
     <FilterPill
       label={t('list.filter')}
+      icon={ListFilter}
       selected={false}
       count={sheetCount > 0 ? sheetCount : undefined}
       aria-haspopup="dialog"
