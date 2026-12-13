@@ -45,10 +45,32 @@ describe('MeScreen', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings/security'))
   })
 
-  it('shows the designed Phase 2 card and an empty sea-service state', async () => {
+  it('shows the designed coming-later card and an empty sea-service state', async () => {
     await db.run("INSERT INTO person (id, full_name, rank, created_at, updated_at) VALUES ('p1', '', '', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')")
     await renderWithProviders(<MeScreen autosaveDelay={0} />, { db, route: '/me' })
-    expect(await screen.findByText('Coming in Phase 2')).toBeInTheDocument()
+    expect(await screen.findByText('Coming in an app update')).toBeInTheDocument()
     expect(screen.getByText('No sea service yet')).toBeInTheDocument()
+  })
+
+  it('has no clear button on saved fields, and Enter moves on, then closes the keyboard', async () => {
+    await seedAssignment(db)
+    await renderWithProviders(<MeScreen autosaveDelay={0} />, { db, route: '/me' })
+    const name = await screen.findByTestId('me-field-name')
+    const rank = screen.getByTestId('me-field-rank')
+    expect(screen.queryByRole('button', { name: /clear/i })).toBeNull()
+    expect(name).toHaveAttribute('enterkeyhint', 'next')
+    expect(rank).toHaveAttribute('enterkeyhint', 'done')
+    name.focus()
+    fireEvent.keyDown(name, { key: 'Enter' })
+    expect(rank).toHaveFocus()
+    fireEvent.keyDown(rank, { key: 'Enter' })
+    expect(rank).not.toHaveFocus()
+  })
+
+  it('marks the current contract with a neutral badge, not the OK status', async () => {
+    await seedAssignment(db)
+    await renderWithProviders(<MeScreen autosaveDelay={0} />, { db, route: '/me' })
+    expect(await screen.findByTestId('current-badge')).toHaveTextContent('Current')
+    expect(document.querySelector('[data-status="ok"]')).toBeNull()
   })
 })

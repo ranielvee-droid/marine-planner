@@ -3,43 +3,30 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ErrorLogEntry } from '@/domain/types'
 
 import { copyText, formatErrorLogText } from '../errorLogText'
-import { CUSTOM_ZONE, parseCustomZone, zoneChoice, zoneLabel } from '../zoneOffset'
+import { ZONE_OFFSETS, zoneLabel, zoneName, zoneOptions } from '../zoneOffset'
 import { sectionFromPath } from '../sections'
 
 describe('zone offsets', () => {
-  it('parses typed offsets in the usual spellings', () => {
-    expect(parseCustomZone('+5:30')).toBe(330)
-    expect(parseCustomZone('UTC+8')).toBe(480)
-    expect(parseCustomZone('-03:30')).toBe(-210)
-    expect(parseCustomZone('−4')).toBe(-240)
-    expect(parseCustomZone('8')).toBe(480)
-    expect(parseCustomZone('-9.5')).toBe(-570)
-    expect(parseCustomZone('Z')).toBe(0)
+  it('lists every offset in use, west to east, within ±14:00', () => {
+    expect(ZONE_OFFSETS[0]).toBe(-720)
+    expect(ZONE_OFFSETS[ZONE_OFFSETS.length - 1]).toBe(840)
+    expect([...ZONE_OFFSETS].sort((a, b) => a - b)).toEqual([...ZONE_OFFSETS])
+    expect(ZONE_OFFSETS).toEqual(expect.arrayContaining([-570, -210, 0, 330, 345, 525, 765]))
   })
 
-  it('rejects nonsense and offsets beyond ±14:00', () => {
-    expect(parseCustomZone('')).toBeNull()
-    expect(parseCustomZone('+15')).toBeNull()
-    expect(parseCustomZone('+5:75')).toBeNull()
-    expect(parseCustomZone('8.3')).toBeNull()
-    expect(parseCustomZone('east')).toBeNull()
-  })
-
-  it('refuses offsets that are not on a quarter hour, whatever the spelling', () => {
-    expect(parseCustomZone('+05:17')).toBeNull()
-    expect(parseCustomZone('UTC+8:20')).toBeNull()
-    expect(parseCustomZone('-0:01')).toBeNull()
-    expect(parseCustomZone('+5:45')).toBe(345)
-    expect(parseCustomZone('+8:45')).toBe(525)
-    expect(parseCustomZone('+14:00')).toBe(840)
-    expect(parseCustomZone('-14:15')).toBeNull()
-  })
-
-  it('maps stored offsets to chips and labels', () => {
-    expect(zoneChoice(480)).toBe('480')
-    expect(zoneChoice(345)).toBe(CUSTOM_ZONE)
+  it('labels offsets with a true minus sign and a ± for zero', () => {
     expect(zoneLabel(330)).toBe('+05:30')
-    expect(zoneLabel(-300)).toBe('-05')
+    expect(zoneLabel(-300)).toBe('\u221205:00')
+    expect(zoneLabel(0)).toBe('\u00b100:00')
+    expect(zoneName(480)).toBe('UTC+08:00')
+  })
+
+  it('keeps an off-list stored offset selectable', () => {
+    expect(zoneOptions(480)).toEqual([...ZONE_OFFSETS])
+    const options = zoneOptions(15)
+    expect(options).toContain(15)
+    expect(options.length).toBe(ZONE_OFFSETS.length + 1)
+    expect([...options].sort((a, b) => a - b)).toEqual(options)
   })
 })
 

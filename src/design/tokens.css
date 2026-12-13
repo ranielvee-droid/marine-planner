@@ -77,6 +77,10 @@
   --color-status-info-on-solid: #FFFFFF; /* white */
   --color-disabled-fg: #77818C; /* slate-500 */
   --color-disabled-bg: #182B42; /* navy-800 */
+  /* Kit additions (not yet in DESIGN.md's table): meter track and fill. Night dims the fill to night-400 so a
+     progress bar never outshines the overdue placard (Night rule 5); 3.10:1 against its #1A0000 track. */
+  --color-progress-track: #2D415A; /* navy-700 */
+  --color-progress-fill: #56D3D7; /* teal-300 */
 
   /* Type */
   --font-ui: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
@@ -201,6 +205,8 @@
   --color-status-info-on-solid: #FFFFFF; /* white */
   --color-disabled-fg: #606A74; /* slate-600 */
   --color-disabled-bg: #D1DAE5; /* slate-200 */
+  --color-progress-track: #D1DAE5; /* slate-200 */
+  --color-progress-fill: #0C6164; /* teal-700 */
   --font-weight-body: 500;
   --font-weight-strong: 700;
   --font-weight-figure: 600;
@@ -265,6 +271,8 @@
   --color-status-info-on-solid: #FFFFFF; /* white */
   --color-disabled-fg: #77818C; /* slate-500 */
   --color-disabled-bg: #182B42; /* navy-800 */
+  --color-progress-track: #2D415A; /* navy-700 */
+  --color-progress-fill: #56D3D7; /* teal-300 */
   --font-weight-body: 400;
   --font-weight-strong: 600;
   --font-weight-figure: 500;
@@ -329,6 +337,8 @@
   --color-status-info-on-solid: #FF0000; /* night-100 */
   --color-disabled-fg: #8E0000; /* night-500 */
   --color-disabled-bg: #0A0000; /* night-900 */
+  --color-progress-track: #1A0000; /* night-800 */
+  --color-progress-fill: #C00000; /* night-400 */
   --font-weight-body: 500;
   --font-weight-strong: 700;
   --font-weight-figure: 600;
@@ -359,6 +369,10 @@
   }
   ::selection { background-color: var(--color-selection); color: var(--color-text); }
   :focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+  /* Scroll containers (the main column, tablet panels) fill their slot edge to edge, so an outside ring
+     would be clipped by the parent: draw it inside, offset by minus the ring width. */
+  main:focus-visible,
+  [data-panel]:focus-visible { outline-offset: -2px; }
   .numeral { font-family: var(--font-numeral); font-weight: var(--font-weight-figure); font-style: normal; }
 }
 

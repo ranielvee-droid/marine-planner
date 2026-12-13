@@ -10,7 +10,9 @@ import {
   formatZoneOffset,
   formatZoneOffsetShort,
   isYmd,
+  normalizeTypedDate,
   nowIso,
+  parseTypedDate,
   parseYmd,
   parseZoneOffset,
   todayYmd,
@@ -244,5 +246,35 @@ describe('dates (adversarial)', () => {
   it('formats invalid dates as an empty string and unknown locales safely', () => {
     expect(formatYmd('2026-02-30')).toBe('')
     expect(formatYmd('2026-12-12', 'not a locale!!')).toBe('12 Dec 2026')
+  })
+})
+
+describe('typed date parsing', () => {
+  it('accepts year-first forms', () => {
+    expect(parseTypedDate('2026-10-01')).toBe('2026-10-01')
+    expect(parseTypedDate('20261001')).toBe('2026-10-01')
+    expect(parseTypedDate(' 2026/1/9 ')).toBe('2026-01-09')
+    expect(parseTypedDate('2026.10.01')).toBe('2026-10-01')
+  })
+
+  it('accepts day-first with the four-digit year last (slash or dot)', () => {
+    expect(parseTypedDate('01/10/2026')).toBe('2026-10-01')
+    expect(parseTypedDate('25.12.2026')).toBe('2026-12-25')
+    expect(parseTypedDate('1.2.2027')).toBe('2027-02-01')
+    expect(parseTypedDate('29/02/2024')).toBe('2024-02-29')
+  })
+
+  it('rejects impossible, mixed-separator and two-digit-year forms', () => {
+    expect(parseTypedDate('31/02/2026')).toBeNull()
+    expect(parseTypedDate('10/13/2026')).toBeNull()
+    expect(parseTypedDate('01/10.2026')).toBeNull()
+    expect(parseTypedDate('01/10/26')).toBeNull()
+    expect(parseTypedDate('01-10-2026')).toBeNull()
+    expect(parseTypedDate('')).toBeNull()
+    expect(normalizeTypedDate('  ')).toBe('')
+  })
+
+  it('leaves display unchanged', () => {
+    expect(formatYmd(parseTypedDate('01/10/2026')!, 'en')).toBe('1 Oct 2026')
   })
 })

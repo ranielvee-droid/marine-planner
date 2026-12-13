@@ -8,40 +8,48 @@
     "utc": "UTC",
     "shipTime": "Ship time",
     "watches": "Watches today",
-    "onWatchNow": "On watch now",
     "watchRange": "{{start}} to {{end}}",
     "noScheduleTitle": "No watch schedule",
     "noScheduleBody": "Choose your watch on the Ship tab and today's watches show here.",
     "noScheduleAction": "Set watch",
     "dayWorker": "No watches set for this contract. Day work only.",
     "nextWatchLabel": "Next watch in",
-    "durationHm": "{{hours}} h {{minutes}} min",
-    "durationM": "{{minutes}} min",
-    "durationH": "{{hours}} h"
+    "onWatch": "On watch",
+    "next": "Next",
+    "unitH": "h",
+    "unitMin": "min",
+    "shipTimeChange": "Change ship time, now {{time}} {{offset}}",
+    "sheetTitle": "Ship time",
+    "sheetBody": "Retard or advance the ship's clock when the ship crosses a time zone. The same setting as Settings, Time.",
+    "offsetLabel": "Offset from UTC",
+    "retard": "Retard",
+    "advance": "Advance",
+    "retardBy": "Retard {{amount}}",
+    "advanceBy": "Advance {{amount}}",
+    "step30": "30 min",
+    "step60": "1 h",
+    "limit": "Ship time can be set from UTC−14:00 to UTC+14:00.",
+    "saveFailed": "The ship time could not be saved. Try again.",
+    "done": "Done"
   },
   "overdue": {
     "title": "Overdue",
     "count": "{{count}} overdue",
-    "emptyChip": "Nothing overdue",
-    "emptyBody": "Certificates and tasks past their date will show here.",
+    "emptyChip": "OK",
+    "emptyBody": "No certificates or tasks overdue",
     "daysOver": "{{count}} d over",
     "more": "{{count}} more"
   },
   "expiring": {
     "title": "Expiring soon",
     "count": "{{count}} due",
-    "emptyChip": "Nothing due",
-    "emptyBody": "Nothing due in the next {{months}} months.",
+    "emptyChip": "OK",
+    "emptyBody": "No certificates or tasks due in the next {{months}} months",
     "daysLeft": "In {{count}} d",
     "more": "{{count}} more"
   },
   "items": {
     "error": "These items could not be read. They are still saved."
-  },
-  "rest": {
-    "title": "Rest hours",
-    "laterPhase": "Later phase",
-    "body": "Daily rest and work hours, checked against the STCW and MLC minimums, arrive in a later update. Your watch schedule is already kept for it."
   },
   "contract": {
     "title": "Contract",
@@ -51,7 +59,7 @@
     "signOn": "Signed on",
     "plannedSignOff": "Planned sign-off",
     "progress": "Contract progress",
-    "progressValue": "{{elapsed}} of {{total}} d",
+    "progressValue": "{{percent}} %",
     "statusOk": "On contract",
     "statusDue": "Sign-off in {{count}} d",
     "statusToday": "Sign-off today",
@@ -62,7 +70,9 @@
     "open": "Ship details",
     "emptyTitle": "No current contract",
     "emptyBody": "Add your ship and sign-on date, and the countdown to sign-off shows here.",
-    "emptyAction": "Add ship"
+    "emptyAction": "Add ship",
+    "dayOf": "Day <n>{{day}}</n> of <n>{{total}}</n> (sign-on day counted)",
+    "beforeSignOn": "Contract starts on the sign-on date."
   },
   "backup": {
     "title": "Backup",
@@ -86,5 +96,10 @@
     "backup": "Back up now",
     "ship": "Ship profile",
     "settings": "Settings"
+  },
+  "later": {
+    "title": "Coming in an app update",
+    "restTitle": "Rest hours",
+    "restBody": "Daily rest and work hours, checked against the STCW and MLC minimums. Your watch schedule is already kept for it."
   }
 }

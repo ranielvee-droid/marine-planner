@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Checkbox, Segmented, SelectField, ThemeSwitcher, ThemeToggleButton, Toggle } from '@/design/components'
+import { Checkbox, PillGroup, RadioCardGroup, Segmented, SelectField, ThemeSwitcher, ThemeToggleButton, Toggle } from '@/design/components'
 import { Sun, Moon, MoonStar } from '@/design/icons'
 
 import { GallerySection, Specimen } from '../Specimen'
@@ -23,6 +23,10 @@ export function ChoicesSection() {
   const [epirb, setEpirb] = useState(false)
   const [sart, setSart] = useState(true)
   const [iconTheme, setIconTheme] = useState<'day' | 'dark' | 'night'>('dark')
+  const [pillType, setPillType] = useState<ShipType>('tanker')
+  const [pillTypes, setPillTypes] = useState<ShipType[]>(['bulk', 'gas'])
+  const [cardWatch, setCardWatch] = useState<Watch>('w0408')
+  const [segType, setSegType] = useState<ShipType>('container')
 
   const rankOptions = (['master', 'chiefOfficer', 'secondOfficer', 'thirdOfficer', 'cadet'] as const).map((value) => ({
     value,
@@ -88,6 +92,23 @@ export function ChoicesSection() {
           ]}
           value={units}
           onChange={setUnits}
+        />
+      </Specimen>
+      <Specimen label={`${t('kit.states.fullWidth')} (4)`} stretch>
+        {/* Four long labels: a row when they fit, a 2 x 2 grid or a stacked list when they do not. */}
+        <Segmented label={t('kit.fields.shipType')} options={typeOptions} value={segType} onChange={setSegType} fullWidth />
+      </Specimen>
+      <Specimen label={`${t('kit.states.selected')} / ${t('kit.states.default')}`} stretch>
+        <PillGroup<ShipType> label={t('kit.fields.shipType')} options={typeOptions} value={pillType} onChange={setPillType} />
+        <PillGroup<ShipType> multiple label={t('kit.fields.shipType')} options={typeOptions} value={pillTypes} onChange={setPillTypes} />
+      </Specimen>
+      <Specimen label={`${t('kit.fields.watch')}: ${t('kit.states.selected')} / ${t('kit.states.default')}`} stretch>
+        <RadioCardGroup
+          label={t('kit.fields.watch')}
+          className="medium:grid-cols-3"
+          options={watchOptions.map((option) => ({ value: option.value, title: option.label }))}
+          value={cardWatch}
+          onChange={setCardWatch}
         />
       </Specimen>
       <Specimen label={t('kit.states.themeControls')}>

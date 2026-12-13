@@ -53,9 +53,9 @@
       "night": "Night red",
       "auto": "Auto"
     },
-    "autoNote": "Auto follows the phone between Day and Dark. It never switches to Night red by itself.",
+    "autoNote": "Follows the phone between Day and Dark. It never switches to Night red by itself.",
     "preview": "Preview",
-    "previewTitle": "Readout",
+    "previewTitle": "Gyro error",
     "previewOk": "OK",
     "previewDue": "Due",
     "previewOverdue": "Overdue",
@@ -63,7 +63,9 @@
     "nightTitle": "About Night red",
     "nightBody": "Night red is for the bridge at night. Everything is drawn in red on black, so your eyes stay adapted to the dark. Status keeps its icon and word; the brightest item on screen is always an overdue mark, then figures, then text. Lower the screen brightness as well.",
     "haptics": "Vibration feedback",
-    "hapticsDescription": "A short tick when you switch, save or confirm. Android only."
+    "hapticsDescription": "A short tick when you switch, save or confirm. Android only.",
+    "previewValue": "1.2°",
+    "previewValueNote": "HIGH"
   },
   "language": {
     "label": "App language",
@@ -99,18 +101,15 @@
     "utc": "UTC",
     "zone": "Ship time",
     "offset": "Ship time zone",
-    "offsetHint": "Ship's clock offset from UTC. Change it when the clocks are advanced or retarded.",
-    "custom": "Other",
-    "customLabel": "Offset from UTC",
-    "customHint": "For example +5:30, -3:30 or UTC+8.",
-    "customError": "Type an offset between -14:00 and +14:00 in quarter hours, for example +5:30 or +5:45.",
+    "offsetHint": "Ship's clock offset from UTC. Every zone from −12:00 to +14:00 is listed.",
     "use24h": "24-hour clock",
     "use24hDescription": "Off shows times as 2:05 pm.",
     "previewLabel": "Now",
     "summaryUtc": "Times shown in UTC",
     "summaryZone": "Times shown in ship time, {{offset}}",
     "previewUtc": "UTC",
-    "customPlaceholder": "+5:45"
+    "retard": "Retard 1 h",
+    "advance": "Advance 1 h"
   },
   "alerts": {
     "monthsLabel": "Mark items as due",
@@ -120,7 +119,7 @@
     "noneNote": "With nothing chosen, items only show as Overdue once they expire.",
     "onDay": "Alert on the expiry day",
     "onDayDescription": "The item is flagged on the day it expires.",
-    "phase2": "Notifications on your phone arrive in Phase 2. Until then these choices set when items show as Due in the app."
+    "phase2": "Notifications on your phone arrive in an app update. Until then these choices set when items show as Due in the app."
   },
   "security": {
     "loading": "Loading security settings"

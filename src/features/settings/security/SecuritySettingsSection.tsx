@@ -31,7 +31,7 @@ type PinState = 'loading' | 'set' | 'none' | 'error'
 type LockKey = 'appLock' | 'meLock'
 
 type SheetState =
-  | { kind: 'set'; enable: LockKey | null }
+  | { kind: 'set' }
   | { kind: 'change' }
   | { kind: 'verify'; purpose: 'appLockOff' | 'meLockOff' | 'remove' }
   | null
@@ -90,17 +90,13 @@ export default function SecuritySettingsSection({ headingLevel = 'h2', hideTitle
   const onLockToggle = (key: LockKey, checked: boolean): void => {
     if (checked) {
       if (pinState === 'set') update({ [key]: true })
-      else setSheet({ kind: 'set', enable: key })
     } else {
       setSheet({ kind: 'verify', purpose: key === 'appLock' ? 'appLockOff' : 'meLockOff' })
     }
   }
 
   // The PIN is stored: from here on it exists even if the sheet is dismissed at the fingerprint step.
-  const onPinSaved = (enable: LockKey | null): void => {
-    setPinState('set')
-    if (enable) update({ [enable]: true })
-  }
+  const onPinSaved = (): void => setPinState('set')
 
   const onPinSet = (result: SetPinResult): void => {
     if (result.biometric) update({ biometric: true })
@@ -148,6 +144,8 @@ export default function SecuritySettingsSection({ headingLevel = 'h2', hideTitle
   }
 
   const hasAPin = pinState === 'set'
+  // Without a PIN nothing could unlock a lock: the switches wait, with the reason in words.
+  const needsPin = pinState === 'none'
   const bioAvailable = availability?.available === true
   const bioDisabled = !hasAPin || !bioAvailable || bioBusy
   const bioDescription =
@@ -190,72 +188,7 @@ export default function SecuritySettingsSection({ headingLevel = 'h2', hideTitle
       {autosave.status === 'error' ? <InlineNotice kind="error">{t('settings.saveError')}</InlineNotice> : null}
 
       <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-2 @3xl:items-start">
-        {/* Locks */}
-        <div className="flex flex-col gap-3">
-          <SectionHeader as="h3" title={t('settings.lockGroup')} />
-          {pinState === 'loading' ? (
-            <div className="flex flex-col gap-2" aria-hidden data-testid="security-loading">
-              <Skeleton height={64} />
-              <Skeleton height={64} />
-              <Skeleton height={64} />
-            </div>
-          ) : (
-            <ListGroup inset={false} label={t('settings.lockGroup')}>
-              <li>
-                <Toggle
-                  checked={security.appLock}
-                  onChange={(checked) => onLockToggle('appLock', checked)}
-                  label={t('settings.appLock')}
-                  description={security.appLock ? t('settings.appLockOn') : t('settings.appLockOff')}
-                  disabled={pinState === 'error'}
-                />
-              </li>
-              <li>
-                <Toggle
-                  checked={security.meLock}
-                  onChange={(checked) => onLockToggle('meLock', checked)}
-                  label={t('settings.meLock')}
-                  description={t('settings.meLockDescription')}
-                  disabled={pinState === 'error'}
-                />
-              </li>
-              <li>
-                <Toggle
-                  checked={security.biometric && bioAvailable}
-                  onChange={(checked) => void onBiometric(checked)}
-                  label={t('settings.fingerprint')}
-                  description={bioReasonVisible ? undefined : bioDescription}
-                  disabled={bioDisabled}
-                />
-                {bioReasonVisible ? (
-                  // The reason is essential, so it is not drawn in the faint disabled colour the Toggle uses.
-                  <p data-testid="fingerprint-reason" className="-mt-2 flex items-start gap-2 px-3 pb-3 text-label text-text-muted">
-                    <Info aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0" />
-                    <span>{bioDescription}</span>
-                  </p>
-                ) : null}
-              </li>
-              <li className="flex flex-col gap-3 px-3 py-4">
-                <div>
-                  <p id="autolock-label" className="text-body-lg text-text">
-                    {t('settings.autoLock')}
-                  </p>
-                  <p className="text-label text-text-muted">{t('settings.autoLockDescription')}</p>
-                </div>
-                <Segmented
-                  label={t('settings.autoLock')}
-                  options={autoLockOptions}
-                  value={String(security.autoLockMinutes)}
-                  onChange={(value) => update({ autoLockMinutes: Number(value) })}
-                  fullWidth
-                />
-              </li>
-            </ListGroup>
-          )}
-          <div aria-live="polite">{bioMessage ? <InlineNotice kind="warning">{bioMessage}</InlineNotice> : null}</div>
-        </div>
-
-        {/* PIN and stored data */}
+        {/* PIN first (every lock needs it), then the locks */}
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-3">
             <SectionHeader as="h3" title={t('settings.pinGroup')} description={t('settings.deviceOnly')} />
@@ -303,15 +236,77 @@ export default function SecuritySettingsSection({ headingLevel = 'h2', hideTitle
                   leadingIcon={KeyRound}
                   title={t('settings.setPin')}
                   supporting={t('settings.setPinDescription')}
-                  trailing={<StatusChip kind="neutral" size="sm" label={t('settings.pinMissing')} />}
+                  trailing={<StatusChip kind="due" size="sm" label={t('settings.pinMissing')} />}
                   chevron
-                  onSelect={() => setSheet({ kind: 'set', enable: null })}
+                  onSelect={() => setSheet({ kind: 'set' })}
                   data-testid="security-set-pin"
                 />
               </ListGroup>
             )}
           </div>
+          <div className="flex flex-col gap-3">
+            <SectionHeader as="h3" title={t('settings.lockGroup')} />
+            {pinState === 'loading' ? (
+              <div className="flex flex-col gap-2" aria-hidden data-testid="security-loading">
+                <Skeleton height={64} />
+                <Skeleton height={64} />
+                <Skeleton height={64} />
+              </div>
+            ) : (
+              <ListGroup inset={false} label={t('settings.lockGroup')}>
+                <li>
+                  <Toggle
+                    checked={security.appLock}
+                    onChange={(checked) => onLockToggle('appLock', checked)}
+                    label={t('settings.appLock')}
+                    description={needsPin ? undefined : security.appLock ? t('settings.appLockOn') : t('settings.appLockOff')}
+                    disabled={!hasAPin}
+                  />
+                  {needsPin ? <NeedsPinReason text={t('settings.lockNeedsPin')} testId="applock-reason" /> : null}
+                </li>
+                <li>
+                  <Toggle
+                    checked={security.meLock}
+                    onChange={(checked) => onLockToggle('meLock', checked)}
+                    label={t('settings.meLock')}
+                    description={needsPin ? undefined : t('settings.meLockDescription')}
+                    disabled={!hasAPin}
+                  />
+                  {needsPin ? <NeedsPinReason text={t('settings.lockNeedsPin')} testId="melock-reason" /> : null}
+                </li>
+                <li>
+                  <Toggle
+                    checked={security.biometric && bioAvailable}
+                    onChange={(checked) => void onBiometric(checked)}
+                    label={t('settings.fingerprint')}
+                    description={bioReasonVisible ? undefined : bioDescription}
+                    disabled={bioDisabled}
+                  />
+                  {bioReasonVisible ? <NeedsPinReason text={bioDescription} testId="fingerprint-reason" /> : null}
+                </li>
+                <li className="flex flex-col gap-3 px-3 py-4">
+                  <div>
+                    <p id="autolock-label" className="text-body-lg text-text">
+                      {t('settings.autoLock')}
+                    </p>
+                    <p className="text-label text-text-muted">{t('settings.autoLockDescription')}</p>
+                  </div>
+                  <Segmented
+                    label={t('settings.autoLock')}
+                    options={autoLockOptions}
+                    value={String(security.autoLockMinutes)}
+                    onChange={(value) => update({ autoLockMinutes: Number(value) })}
+                    fullWidth
+                  />
+                </li>
+              </ListGroup>
+            )}
+            <div aria-live="polite">{bioMessage ? <InlineNotice kind="warning">{bioMessage}</InlineNotice> : null}</div>
+          </div>
+        </div>
 
+        {/* Stored data */}
+        <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-3">
             <SectionHeader as="h3" title={t('settings.dataGroup')} />
             <ListGroup inset={false} label={t('settings.dataGroup')}>
@@ -333,7 +328,7 @@ export default function SecuritySettingsSection({ headingLevel = 'h2', hideTitle
             mode="set"
             headingLevel="h3"
             offerBiometric={!security.biometric}
-            onSaved={() => onPinSaved(sheet.enable)}
+            onSaved={onPinSaved}
             onDone={onPinSet}
             onCancel={closeSheet}
           />
@@ -351,5 +346,15 @@ export default function SecuritySettingsSection({ headingLevel = 'h2', hideTitle
         onClose={closeSheet}
       />
     </section>
+  )
+}
+
+/** Why a switch is off limits. Essential, so it is not drawn in the faint disabled colour the Toggle uses. */
+function NeedsPinReason({ text, testId }: { text: string; testId: string }) {
+  return (
+    <p data-testid={testId} className="-mt-2 flex items-start gap-2 px-3 pb-3 text-label text-text-muted">
+      <Info aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0" />
+      <span>{text}</span>
+    </p>
   )
 }

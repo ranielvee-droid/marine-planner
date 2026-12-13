@@ -122,11 +122,15 @@ export function createBackupService(db: Database, deps: BackupServiceDeps = {}):
   }
 
   async function restoreFrom(bytes: Uint8Array, options: { password?: string; fileName?: string } = {}): Promise<Manifest> {
+    // Restoring an encrypted backup means the user chose a password for this data: the safety copy
+    // of the current data is written with the same password, never as a readable plain file.
+    const encryptedSource = detectContainer(bytes) === 'encrypted'
+    const safetyPassword = encryptedSource && options.password ? options.password : undefined
     try {
       const manifest = await restoreBackup(db, bytes, {
         password: options.password,
         beforeReplace: async () => {
-          await backupNow({ kind: 'pre-restore' })
+          await backupNow({ kind: 'pre-restore', password: safetyPassword })
         },
         writeAttachment: deps.writeAttachment,
         onWarning: (message, err) => reportWarning(err, { source: 'backup.restore', message }),
@@ -136,7 +140,7 @@ export function createBackupService(db: Database, deps: BackupServiceDeps = {}):
         at: clock().toISOString(),
         fileName: options.fileName ?? null,
         sizeBytes: bytes.length,
-        encrypted: detectContainer(bytes) === 'encrypted',
+        encrypted: encryptedSource,
       }).catch((err: unknown) => reportWarning(err, { source: 'backup.log' }))
       return manifest
     } catch (err) {

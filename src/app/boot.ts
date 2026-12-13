@@ -6,10 +6,13 @@
  *      setErrorSink(db) + installGlobalErrorHandlers()
  *   (dev seed: only when the URL carries ?seed=demo; see seed.ts)
  *   c. settings -> initI18n(language) -> theme (setting wins over the localStorage mirror, except `auto`)
- *   d. security: lock the scopes the settings protect when a PIN exists
+ *   d. security: read the persisted PIN attempt guard (failures + cool-down survive a restart), then
+ *      lock the scopes the settings protect when a PIN exists
  *   e. start route: no person -> /onboarding
- *   f. background services: backup scheduler, app-state listener (auto-lock + scheduler re-run),
- *      theme persistence lives in SettingsProvider.
+ *   f. background services: app-state listener (auto-lock + scheduler re-run) at once; the backup
+ *      scheduler (and with it the whole backup module: zip, crypto, restore) is loaded with a
+ *      dynamic import() after the first paint, so it never weighs on the entry chunk.
+ *      Theme persistence lives in SettingsProvider.
  *
  * Every dependency is injectable so the sequence and its decisions are unit-testable.
  */
@@ -17,7 +20,6 @@ import { App } from '@capacitor/app'
 import type { PluginListenerHandle } from '@capacitor/core'
 
 import type { Database } from '@/data/db/Database'
-import { createBackupService } from '@/data/backup'
 import { isNative } from '@/data/platform/capacitor'
 import { type InitPlatformResult, type DatabaseBackend } from '@/data/platform/initPlatform'
 import { installGlobalErrorHandlers, reportError, reportWarning, setErrorSink } from '@/data/platform/errorReporting'
@@ -34,6 +36,7 @@ import { nowIso } from '@/domain/ids'
 import type { Settings } from '@/domain/settings'
 import { type ThemePreference, isThemePreference, readInitialTheme, useThemeStore } from '@/design/theme'
 import { toast } from '@/design/components/toastStore'
+import { hydrateLockGuard } from '@/features/lock/guard'
 import { i18n, initI18n } from '@/i18n'
 
 import { type Repos, repos } from './repos'
@@ -186,18 +189,39 @@ export function applySchedulerResult(result: { autoBackup: string; showReminder:
   }
 }
 
-/** Default background services: backup scheduler (only once a person exists) and the App listener. */
+/**
+ * Resolves once the browser is idle after boot (the first frame of the shell has painted), at the
+ * latest after 2 s; on the next macrotask where requestIdleCallback is missing.
+ */
+export function afterFirstPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(() => resolve(), { timeout: 2000 })
+    else setTimeout(resolve, 0)
+  })
+}
+
+/** Loads the backup module on demand and runs one scheduler pass. Exported for tests. */
+export async function runBackupSchedulerPass(db: Database): Promise<void> {
+  const { createBackupService } = await import('@/data/backup')
+  applySchedulerResult(await createBackupService(db).runScheduler())
+}
+
+/**
+ * Default background services: the App listener at once, and the backup scheduler (only once a
+ * person exists) after the first paint, through a dynamic import of the backup module.
+ */
 export function startBackgroundServices(ctx: ServicesContext): () => void {
-  const service = createBackupService(ctx.db)
   // A person may be created later in this session (onboarding): ask again until one exists.
   let hasPerson = ctx.hasPerson
   const personExists = async (): Promise<boolean> => {
     if (!hasPerson) hasPerson = (await getFirstPerson(ctx.db)) !== null
     return hasPerson
   }
+  let stopped = false
   const runScheduler = (): void => {
-    personExists()
-      .then((exists) => (exists ? service.runScheduler().then(applySchedulerResult) : undefined))
+    afterFirstPaint()
+      .then(() => (stopped ? false : personExists()))
+      .then((exists) => (exists && !stopped ? runBackupSchedulerPass(ctx.db) : undefined))
       .catch((err: unknown) => reportError(err, { source: 'backup.scheduler' }))
   }
   runScheduler()
@@ -220,7 +244,6 @@ export function startBackgroundServices(ctx: ServicesContext): () => void {
   })
 
   let handle: PluginListenerHandle | null = null
-  let stopped = false
   App.addListener('appStateChange', ({ isActive }) => void onAppState(isActive)).then(
       (h) => {
         if (stopped) void h.remove()
@@ -247,6 +270,8 @@ export interface BootDeps {
   applyTheme: (theme: ThemePreference) => void
   readMirrorTheme: () => ThemePreference
   hasPin: () => Promise<boolean>
+  /** Reads the persisted PIN attempt count / cool-down into the shared guard (never throws). */
+  hydrateAttempts: () => Promise<void>
   lockAll: (scopes: LockScope[]) => void
   setErrorSink: (db: Database) => void
   installGlobalErrorHandlers: () => void
@@ -298,6 +323,7 @@ export const defaultBootDeps: BootDeps = {
   applyTheme: (theme) => useThemeStore.getState().setTheme(theme),
   readMirrorTheme: readInitialTheme,
   hasPin,
+  hydrateAttempts: hydrateLockGuard,
   lockAll: (scopes) => lockStore.getState().lockAll(scopes),
   setErrorSink,
   installGlobalErrorHandlers: () => {
@@ -354,7 +380,8 @@ export async function boot(overrides: Partial<BootDeps> = {}): Promise<BootResul
   }
   deps.applyTheme(resolveBootTheme(settings.theme, mirror))
 
-  // d: security.
+  // d: security. The attempt guard is read before any lock screen can render.
+  await deps.hydrateAttempts()
   try {
     const scopes = scopesToLockAtBoot(await deps.hasPin(), settings.security)
     if (scopes.length > 0) deps.lockAll(scopes)

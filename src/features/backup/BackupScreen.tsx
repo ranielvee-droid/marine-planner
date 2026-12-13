@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next'
 
 import { useDb, useSettings } from '@/app/providers'
 import { PanelLayout } from '@/app/shell/PanelLayout'
-import { createBackupService, type BackupService } from '@/data/backup'
+import type { BackupService } from '@/data/backup'
+import { createBackupService } from '@/data/backup'
 import { isNative, platform } from '@/data/platform/capacitor'
 import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
+import { hasPin as defaultHasPin } from '@/data/security'
 import {
   Button,
   Card,
@@ -25,6 +27,7 @@ import {
 } from '@/design/components'
 import { CircleCheck, Download, FolderOpen, HardDrive, ICON_SIZES, ICON_STROKE, Lock, RotateCcw, Save, Share2, Trash2, Usb } from '@/design/icons'
 import { nowIso } from '@/domain/ids'
+import { VerifyPinSheet } from '@/features/lock/VerifyPinSheet'
 import { formatNumeral } from '@/lib/format'
 
 import { backupErrorKey } from './backupErrors'
@@ -47,7 +50,11 @@ export interface BackupScreenProps {
   native?: boolean
   /** Autosave debounce for the settings card (tests pass 0). */
   autosaveDelay?: number
+  /** Whether a PIN is stored (tests); production reads Preferences through pin.ts. */
+  hasPin?: () => Promise<boolean>
 }
+
+type GatedAction = 'backupNow' | 'share' | 'restore'
 
 function defaultReload(): void {
   window.location.reload()
@@ -58,7 +65,14 @@ function defaultReload(): void {
  * stored files with share or download and delete, the automatic-backup settings and how to copy a
  * backup off the device. Tablet: status and actions left, files and settings right.
  */
-export default function BackupScreen({ service: injected, now = nowIso, reloadApp = defaultReload, native = isNative(), autosaveDelay }: BackupScreenProps = {}) {
+export default function BackupScreen({
+  service: injected,
+  now = nowIso,
+  reloadApp = defaultReload,
+  native = isNative(),
+  autosaveDelay,
+  hasPin = defaultHasPin,
+}: BackupScreenProps = {}) {
   const { t, i18n } = useTranslation('backup')
   const db = useDb()
   const { settings } = useSettings()
@@ -75,6 +89,30 @@ export default function BackupScreen({ service: injected, now = nowIso, reloadAp
   const [toDelete, setToDelete] = useState<StoredBackup | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [keep, setKeep] = useState(settings.backup.keep)
+
+  // With the app lock or the Me lock on, a backup (all personal data in one file) is as private as
+  // the locked screens: backing up, sharing / downloading and restoring ask for the PIN first.
+  const lockOn = settings.security.appLock || settings.security.meLock
+  const [pinStored, setPinStored] = useState(false)
+  useEffect(() => {
+    if (!lockOn) return
+    let alive = true
+    hasPin().then(
+      (exists) => {
+        if (alive) setPinStored(exists)
+      },
+      (err: unknown) => reportError(err, { source: 'backup.hasPin' }),
+    )
+    return () => {
+      alive = false
+    }
+  }, [hasPin, lockOn])
+  const pinGate = lockOn && pinStored
+  const [pending, setPending] = useState<{ action: GatedAction; run: () => void } | null>(null)
+  const gated = (action: GatedAction, run: () => void): void => {
+    if (pinGate) setPending({ action, run })
+    else run()
+  }
 
   // Screenshot helper (backupDemo.ts): one encrypted backup next to the boot's automatic one.
   useEffect(() => {
@@ -176,11 +214,11 @@ export default function BackupScreen({ service: injected, now = nowIso, reloadAp
         <StatusCard backups={backups} autoDaily={settings.backup.autoDaily} now={now()} time={time} language={language} error={load.state === 'error'} />
       )}
       <div className="flex flex-col gap-2">
-        <Button variant="primary" size="lg" fullWidth leadingIcon={Save} onClick={openBackupNow} data-testid="backup-now">
+        <Button variant="primary" size="lg" fullWidth leadingIcon={Save} onClick={() => gated('backupNow', openBackupNow)} data-testid="backup-now">
           {t('actions.backupNow')}
         </Button>
         {native && latest ? (
-          <Button variant="secondary" fullWidth leadingIcon={Share2} onClick={() => void shareOrDownload(latest)} data-testid="backup-share-latest">
+          <Button variant="secondary" fullWidth leadingIcon={Share2} onClick={() => gated('share', () => void shareOrDownload(latest))} data-testid="backup-share-latest">
             {t('actions.shareLatest')}
           </Button>
         ) : null}
@@ -189,7 +227,7 @@ export default function BackupScreen({ service: injected, now = nowIso, reloadAp
           fullWidth
           leadingIcon={FolderOpen}
           loading={flow.state.step === 'picking'}
-          onClick={() => void flow.start()}
+          onClick={() => gated('restore', () => void flow.start())}
           data-testid="backup-restore"
         >
           {t('actions.restore')}
@@ -224,7 +262,7 @@ export default function BackupScreen({ service: injected, now = nowIso, reloadAp
               title={t('list.emptyTitle')}
               body={t('list.emptyBody')}
               action={
-                <Button variant="tonal" leadingIcon={Save} onClick={openBackupNow}>
+                <Button variant="tonal" leadingIcon={Save} onClick={() => gated('backupNow', openBackupNow)}>
                   {t('actions.backupNow')}
                 </Button>
               }
@@ -239,7 +277,7 @@ export default function BackupScreen({ service: injected, now = nowIso, reloadAp
                 time={time}
                 language={language}
                 native={native}
-                onShare={() => void shareOrDownload(backup)}
+                onShare={() => gated('share', () => void shareOrDownload(backup))}
                 onDelete={() => setToDelete(backup)}
               />
             ))}
@@ -262,6 +300,17 @@ export default function BackupScreen({ service: injected, now = nowIso, reloadAp
         onSubmit={(password) => void runBackup(password)}
       />
       <RestoreSheet flow={flow} time={time} language={language} onReload={reloadApp} />
+      <VerifyPinSheet
+        open={pending !== null}
+        title={pending ? t(`pin.${pending.action}`) : ''}
+        body={t('pin.body')}
+        onVerified={() => {
+          const run = pending?.run
+          setPending(null)
+          run?.()
+        }}
+        onClose={() => setPending(null)}
+      />
       <Dialog
         open={toDelete !== null}
         role="alertdialog"
@@ -353,7 +402,7 @@ function BackupRow({ backup, time, language, native, onShare, onDelete }: Backup
       title={<span className="numerals block text-body font-strong">{formatDateTime(backup.createdAt, time, language)}</span>}
       supporting={
         <span className="flex flex-col gap-1">
-          <span className="break-all">{backup.fileName}</span>
+          <span className="font-body text-caption break-all">{backup.fileName}</span>
           <span className="flex flex-wrap items-center gap-2">
             <span className="numerals">{formatSize(backup.sizeBytes)}</span>
             {backup.encrypted ? <StatusChip kind="info" size="sm" icon={Lock} label={t('list.encrypted')} /> : null}

@@ -2,8 +2,9 @@ import { Suspense, useCallback, useEffect, useRef, useState, type UIEvent } from
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 
+import { haptics } from '@/data/platform/haptics'
 import { cn } from '@/design/cn'
-import { IconButton, ThemeToggleButton } from '@/design/components'
+import { IconButton, ThemeSwitcher } from '@/design/components'
 import { Settings } from '@/design/icons'
 import { useWindowClass } from '@/lib/layout'
 
@@ -13,16 +14,20 @@ import { OfflineBadge } from './OfflineBadge'
 import { QuickAddButton } from './QuickAddButton'
 import { RouteFallback } from './RouteFallback'
 import { TopBar } from './TopBar'
-import { useRouteHandle } from './routeHandle'
+import { usePanelCapacity } from './panels'
+import { resolveShowBack, useRouteHandle } from './routeHandle'
 import { useSoftKeyboardOpen } from './useSoftKeyboardOpen'
 import { readHistoryIndex } from './backLogic'
 
 /**
  * The adaptive shell (DESIGN.md §8):
- * - compact (< 600): app bar (theme toggle + settings) + content + bottom navigation;
- * - medium and wider: navigation rail (theme toggle + settings in its footer) + app bar + content.
+ * - compact (< 600): app bar (theme switcher + settings) + content + bottom navigation;
+ * - medium and wider: navigation rail (theme switcher + settings in its footer) + app bar + content.
  * Screens that want two or three panels use <PanelLayout/> inside the content area.
- * The content area is the scroll container; the bars never scroll.
+ * The content area is the scroll container; the bars never scroll. It clips sideways overflow so
+ * one over-wide child cannot pan the whole page.
+ * A visually hidden "Skip to content" link is the first focusable element, and each new path moves
+ * focus to the screen title (or the content area when the app bar is hidden) without scrolling.
  */
 export function AppShell() {
   const { t } = useTranslation()
@@ -36,10 +41,23 @@ export function AppShell() {
   const [scrollState, setScrollState] = useState({ path: pathname, scrolled: false })
   const scrolled = scrollState.path === pathname && scrollState.scrolled
   const mainRef = useRef<HTMLElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const firstPath = useRef(pathname)
+  const singlePanel = usePanelCapacity() === 1
+  const settingsActive = pathname === '/settings' || pathname.startsWith('/settings/')
 
   // A new screen starts at the top.
   useEffect(() => {
     mainRef.current?.scrollTo?.({ top: 0 })
+  }, [pathname])
+
+  // A new screen announces itself: focus its title (screen readers read it), else the content area.
+  // Not on first mount, where focus belongs to the document start (and the skip link).
+  useEffect(() => {
+    if (firstPath.current === pathname) return
+    firstPath.current = ''
+    const target = titleRef.current ?? mainRef.current
+    target?.focus({ preventScroll: true })
   }, [pathname])
 
   const onScroll = useCallback(
@@ -59,11 +77,24 @@ export function AppShell() {
   const title = handle.titleKey ? t(handle.titleKey) : t('app.name')
   const barControls = (
     <>
-      <ThemeToggleButton size="lg" />
-      <IconButton icon={Settings} label={t('shell:nav.settings')} size="lg" onClick={() => void navigate('/settings')} />
+      <ThemeSwitcher iconOnly={compact} />
+      <IconButton
+        icon={Settings}
+        label={t('shell:nav.settings')}
+        size="lg"
+        aria-current={settingsActive ? 'page' : undefined}
+        // Selected like a nav destination: tonal accent-muted fill + accent icon, plus a 2 dp accent
+        // edge so the state never rests on fill alone (cn does not merge classes: `!` wins the border).
+        variant={settingsActive ? 'tonal' : 'standard'}
+        className={settingsActive ? 'border-accent!' : undefined}
+        onClick={() => {
+          void haptics.selection()
+          void navigate('/settings')
+        }}
+      />
     </>
   )
-  // Compact: the app bar holds the theme toggle and Settings. Wider: the rail footer does, except
+  // Compact: the app bar holds the theme switcher and Settings. Wider: the rail footer does, except
   // on short windows (< 600 tall) where the footer is hidden and the app bar takes them back.
   const trailing = compact ? (
     barControls
@@ -76,16 +107,35 @@ export function AppShell() {
 
   return (
     <div data-testid="app-shell" data-window-class={windowClass} className="flex h-dvh w-full overflow-hidden bg-bg">
+      <a
+        href="#main"
+        onClick={(event) => {
+          // Hash routing (file: origins) would read #main as a route: move focus by hand.
+          event.preventDefault()
+          mainRef.current?.focus()
+        }}
+        className="fixed top-[calc(env(safe-area-inset-top)+8px)] left-[calc(env(safe-area-inset-left)+8px)] z-50 inline-flex min-h-12 items-center rounded-button border-2 border-border-strong bg-surface-overlay px-4 text-label font-strong text-text shadow-(--shadow-2) not-focus:sr-only"
+      >
+        {t('shell:skipToContent')}
+      </a>
       {compact ? null : <NavRail top={handle.fab ? <QuickAddButton placement="rail" /> : null} />}
       <div className="flex min-w-0 flex-1 flex-col">
         {handle.hideTopBar ? null : (
-          <TopBar title={title} onBack={handle.showBack ? onBack : undefined} trailing={trailing} scrolled={scrolled} size={compact ? 'compact' : 'regular'} />
+          <TopBar
+            title={title}
+            titleRef={titleRef}
+            onBack={resolveShowBack(handle.showBack, { compact, singlePanel }) ? onBack : undefined}
+            trailing={trailing}
+            scrolled={scrolled}
+            size={compact ? 'compact' : 'regular'}
+          />
         )}
         <main
           ref={mainRef}
           id="main"
+          tabIndex={-1}
           onScroll={onScroll}
-          className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pb-24', compact ? 'px-safe' : 'pr-safe')}
+          className={cn('min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain scroll-pb-24 outline-none', compact ? 'px-safe' : 'pr-safe')}
         >
           <Suspense fallback={<RouteFallback />}>
             <Outlet />

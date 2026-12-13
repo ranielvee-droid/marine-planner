@@ -38,6 +38,30 @@ export function isYmd(value: unknown): value is string {
   return typeof value === 'string' && parseYmd(value) !== null
 }
 
+/**
+ * Shapes a typed date into `YYYY-MM-DD` (not yet validated; returns the trimmed text when no form
+ * matches). Accepted: `2026-10-01`, the forms a numeric keypad can produce (Android number pads
+ * often have no hyphen) `20261001`, `2026 10 01`, `2026.10.01`, `2026/10/01`, and day-first with
+ * the four-digit year last, as written on most sea-service papers: `01/10/2026`, `1.10.2026`.
+ * A two-digit year is never guessed.
+ */
+export function normalizeTypedDate(raw: string): string {
+  const v = raw.trim()
+  const digits = /^(\d{4})(\d{2})(\d{2})$/.exec(v)
+  if (digits) return `${digits[1]}-${digits[2]}-${digits[3]}`
+  const yearFirst = /^(\d{4})[\s./-]+(\d{1,2})[\s./-]+(\d{1,2})$/.exec(v)
+  if (yearFirst) return `${yearFirst[1]}-${yearFirst[2]!.padStart(2, '0')}-${yearFirst[3]!.padStart(2, '0')}`
+  const dayFirst = /^(\d{1,2})([./])(\d{1,2})\2(\d{4})$/.exec(v)
+  if (dayFirst) return `${dayFirst[4]}-${dayFirst[3]!.padStart(2, '0')}-${dayFirst[1]!.padStart(2, '0')}`
+  return v
+}
+
+/** A typed date as a valid `YYYY-MM-DD`, or null (blank or not a real date). See `normalizeTypedDate`. */
+export function parseTypedDate(raw: string): string | null {
+  const v = normalizeTypedDate(raw)
+  return isYmd(v) ? v : null
+}
+
 /** Midnight UTC of the given calendar date, or null when invalid. */
 export function ymdToDate(ymd: string): Date | null {
   const parts = parseYmd(ymd)

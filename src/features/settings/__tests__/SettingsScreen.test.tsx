@@ -58,7 +58,8 @@ describe('Appearance', () => {
     // In Night red only the Night preview is drawn.
     expect(screen.queryByTestId('swatch-day')).toBeNull()
     expect(screen.getByTestId('swatch-night')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('radio', { name: 'Auto' }))
+    // Auto (follow the phone) is its own switch; turning it off keeps the resolved look.
+    fireEvent.click(screen.getByRole('switch', { name: /Auto/ }))
     await waitFor(async () => expect(await getSetting(db, 'theme')).toBe('auto'))
     expect(await screen.findAllByText('Saved')).not.toHaveLength(0)
   })
@@ -94,43 +95,37 @@ describe('Units', () => {
 })
 
 describe('Time', () => {
-  it('saves display, a preset offset, a typed offset and the 12-hour clock', async () => {
+  it('saves display, an offset from the list, ±1 h steps and the 12-hour clock', async () => {
     await open('/settings/time')
     fireEvent.click(screen.getByRole('radio', { name: 'Ship time' }))
-    fireEvent.click(within(screen.getByTestId('zone-chips')).getByRole('radio', { name: '+08' }))
-    await waitFor(async () => expect(await getSetting(db, 'time')).toMatchObject({ display: 'zone', zoneOffsetMinutes: 480 }))
+    const zone = screen.getByTestId('zone-offset')
+    fireEvent.click(within(zone).getByRole('button', { name: /Ship time zone/ }))
+    fireEvent.click(await screen.findByRole('radio', { name: 'UTC+05:45' }))
+    await waitFor(async () => expect(await getSetting(db, 'time')).toMatchObject({ display: 'zone', zoneOffsetMinutes: 345 }))
 
-    fireEvent.click(within(screen.getByTestId('zone-chips')).getByRole('radio', { name: 'Other' }))
-    const custom = screen.getByTestId('zone-custom')
-    fireEvent.change(custom, { target: { value: 'abc' } })
-    expect(await screen.findByText(/between -14:00 and \+14:00/)).toBeInTheDocument()
-    fireEvent.change(custom, { target: { value: '+5:45' } })
-    await waitFor(async () => expect((await getSetting(db, 'time')).zoneOffsetMinutes).toBe(345))
+    fireEvent.click(screen.getByTestId('zone-advance'))
+    await waitFor(async () => expect((await getSetting(db, 'time')).zoneOffsetMinutes).toBe(405))
+    fireEvent.click(screen.getByTestId('zone-retard'))
+    fireEvent.click(screen.getByTestId('zone-retard'))
+    await waitFor(async () => expect((await getSetting(db, 'time')).zoneOffsetMinutes).toBe(285))
 
     fireEvent.click(screen.getByRole('switch', { name: /24-hour clock/ }))
     await waitFor(async () => expect((await getSetting(db, 'time')).use24h).toBe(false))
   })
 
-  it('starts "Other" empty, keeps the saved offset until a valid one is typed and refuses +05:17', async () => {
+  it('keeps the ±1 h steps inside −12:00…+14:00', async () => {
     const { setSetting } = await import('@/data/repositories')
-    await setSetting(db, 'time', { display: 'zone', zoneOffsetMinutes: 480, use24h: true })
+    await setSetting(db, 'time', { display: 'zone', zoneOffsetMinutes: 840, use24h: true })
     await open('/settings/time')
-    fireEvent.click(within(screen.getByTestId('zone-chips')).getByRole('radio', { name: 'Other' }))
-    const custom = screen.getByTestId('zone-custom')
-    expect(custom).toHaveValue('')
-    fireEvent.change(custom, { target: { value: '+05:17' } })
-    expect(await screen.findByText(/quarter hours/)).toBeInTheDocument()
-    await new Promise((r) => setTimeout(r, 20))
-    expect((await getSetting(db, 'time')).zoneOffsetMinutes).toBe(480)
-    fireEvent.change(custom, { target: { value: '-9:30' } })
-    await waitFor(async () => expect((await getSetting(db, 'time')).zoneOffsetMinutes).toBe(-570))
+    expect(screen.getByTestId('zone-advance')).toBeDisabled()
+    expect(screen.getByTestId('zone-retard')).toBeEnabled()
   })
 
-  it('opens the typed field for a stored offset that is not a preset', async () => {
+  it('shows a stored offset that is not on the list', async () => {
     const { setSetting } = await import('@/data/repositories')
-    await setSetting(db, 'time', { display: 'zone', zoneOffsetMinutes: 345, use24h: true })
+    await setSetting(db, 'time', { display: 'zone', zoneOffsetMinutes: 15, use24h: true })
     await open('/settings/time')
-    expect(screen.getByTestId('zone-custom')).toHaveValue('+05:45')
+    expect(within(screen.getByTestId('zone-offset')).getByText('UTC+00:15')).toBeInTheDocument()
   })
 })
 
@@ -144,7 +139,7 @@ describe('Alerts', () => {
     await waitFor(async () => expect((await getSetting(db, 'alerts')).monthsBefore).toEqual([6, 1]))
     fireEvent.click(screen.getByRole('switch', { name: /Alert on the expiry day/ }))
     await waitFor(async () => expect((await getSetting(db, 'alerts')).onDay).toBe(false))
-    expect(screen.getByText(/Phase 2/)).toBeInTheDocument()
+    expect(screen.getByText(/arrive in an app update/)).toBeInTheDocument()
   })
 })
 

@@ -1,8 +1,12 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
-// Brand constants mirrored from scripts/make-icons.mjs (BRAND) and android/app/src/main/res/values/colors.xml.
-const NAVY = '#0B1220'
-const TEAL = '#2BC4D6'
+// Native colours, mirrored from src/design/tokens.css and android/app/src/main/res/values/colors.xml.
+// Launch surfaces (WebView before first paint, splash, initial status bar) are black: DESIGN.md
+// Night rule 2, and the one colour that never flashes on a dark-adapted bridge in any theme. After
+// boot the bars follow the painted theme (src/app/systemBars.ts).
+const LAUNCH_BLACK = '#000000'
+// Dark theme --color-accent (teal-300): the notification accent.
+const ACCENT = '#56D3D7'
 
 // appId is the Android package name. Changing it after the first install on a
 // device means Android treats the app as a different app (data has to move by
@@ -11,11 +15,11 @@ const config: CapacitorConfig = {
   appId: 'com.seafarerassistant.app',
   appName: 'Seafarer Assistant',
   webDir: 'dist',
-  // WebView background before the first paint: never a white flash in a red-lit bridge.
-  backgroundColor: NAVY,
+  // WebView background before the first paint: never a white or navy flash on a red-lit bridge.
+  backgroundColor: LAUNCH_BLACK,
   android: {
     allowMixedContent: false,
-    backgroundColor: NAVY,
+    backgroundColor: LAUNCH_BLACK,
     // Resizable so Android split-screen and Samsung DeX can re-layout the app.
     // (Manifest attributes are set in android/app/src/main/AndroidManifest.xml.)
   },
@@ -31,7 +35,7 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchAutoHide: true,
       launchShowDuration: 0,
-      backgroundColor: NAVY,
+      backgroundColor: LAUNCH_BLACK,
       androidScaleType: 'CENTER_CROP',
       splashFullScreen: true,
       splashImmersive: false,
@@ -44,18 +48,18 @@ const config: CapacitorConfig = {
     SystemBars: {
       insetsHandling: 'css',
       initialViewportFitValueHint: 'cover',
-      // Light icons on the navy bars; the ThemeProvider adjusts this at runtime per theme.
+      // Light icons on the black launch bars; src/app/systemBars.ts adjusts this per theme.
       style: 'DARK',
     },
     StatusBar: {
       // Pre-Android-15 devices only (ignored on 15+ where the bars are always transparent).
       overlaysWebView: true,
       style: 'DARK',
-      backgroundColor: NAVY,
+      backgroundColor: LAUNCH_BLACK,
     },
     LocalNotifications: {
       smallIcon: 'ic_stat_notify',
-      iconColor: TEAL,
+      iconColor: ACCENT,
     },
     Keyboard: {
       resize: 'body',

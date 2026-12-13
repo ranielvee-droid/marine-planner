@@ -107,6 +107,7 @@
     "dbEncryptionStatus": "Verify on device",
     "dbEncryptionNotice": "Database encryption will be switched on after it has been verified on a real phone. Until then your data stays in the app's private storage, which other apps cannot read.",
     "loadError": "The PIN state could not be read.",
-    "saveError": "The change was not saved. Try again."
+    "saveError": "The change was not saved. Try again.",
+    "lockNeedsPin": "Set a PIN first. A lock needs a PIN to open it."
   }
 }

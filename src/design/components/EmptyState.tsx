@@ -10,14 +10,17 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
   body: ReactNode
   /** One tonal button. */
   action?: ReactNode
+  /** Heading level of the title, to continue the page outline (h1 screen title -> h2 here). Default 2. */
+  headingLevel?: 2 | 3 | 4
 }
 
 /** Empty panel: icon 32 text-faint, title, one sentence, one action. Centred, no illustration. */
-export function EmptyState({ icon: Icon, title, body, action, className, ...rest }: EmptyStateProps) {
+export function EmptyState({ icon: Icon, title, body, action, headingLevel = 2, className, ...rest }: EmptyStateProps) {
+  const Heading = `h${headingLevel}` as const
   return (
     <div className={cn('mx-auto flex max-w-[44ch] flex-col items-center gap-2 px-4 py-10 text-center', className)} {...rest}>
       <Icon aria-hidden size={ICON_SIZES.xl} strokeWidth={ICON_STROKE} className="text-text-faint" />
-      <h3 className="mt-2 text-title font-strong text-text">{title}</h3>
+      <Heading className="mt-2 text-title font-strong text-text">{title}</Heading>
       <p className="text-body text-text-muted">{body}</p>
       {action ? <div className="mt-4">{action}</div> : null}
     </div>

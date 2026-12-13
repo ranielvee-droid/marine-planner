@@ -19,7 +19,8 @@ const SettingsScreen = lazy(() => import('./SettingsScreen'))
 export const routes: RouteObject[] = [
   {
     path: '/settings',
-    handle: { titleKey: 'settings:title', showBack: true } satisfies RouteHandle,
+    // Back only on phones: with the rail, Settings is a rail destination and the hub is its root.
+    handle: { titleKey: 'settings:title', showBack: 'compact' } satisfies RouteHandle,
     Component: SettingsScreen,
     children: [
       { index: true, Component: NoOutlet },
@@ -27,7 +28,11 @@ export const routes: RouteObject[] = [
         (section): RouteObject => ({
           path: section,
           Component: NoOutlet,
-          handle: { titleKey: section === 'security' ? 'lock:settings.title' : `settings:sections.${section}.title` } satisfies RouteHandle,
+          // A section is the detail of the hub: Back while the hub is not beside it (one panel).
+          handle: {
+            titleKey: section === 'security' ? 'lock:settings.title' : `settings:sections.${section}.title`,
+            showBack: 'single-panel',
+          } satisfies RouteHandle,
         }),
       ),
     ],

@@ -21,9 +21,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean
 }
 
+// Night rule 7: the accent survives as shape. Primary = 2 dp action-border (#FF0000) frame on the
+// action-bg (#1A0000) fill (the tokens already resolve to that in Night); secondary steps down to a
+// 1 dp border-strong hairline with no fill, so the two never read as the same object in the dark.
+// Heights are min-heights on the border box, so the hairline keeps the 48 / 56 dp target.
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-action-bg text-action-fg border-action-border active:bg-action-pressed',
-  secondary: 'bg-transparent text-text border-border-strong hover:bg-state-hover active:bg-state-pressed',
+  secondary: 'bg-transparent text-text border-border-strong hover:bg-state-hover active:bg-state-pressed night:border',
   tonal: 'bg-accent-muted text-accent-text border-transparent active:bg-accent-muted-pressed',
   ghost: 'bg-transparent text-accent-text border-transparent hover:bg-state-hover active:bg-state-pressed',
   // Night rule 7: large bright fills are reserved for the overdue placard, so in Night a destructive

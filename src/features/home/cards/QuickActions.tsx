@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { memo, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Card, CardHeader, CardTitle, IconButton } from '@/design/components'
@@ -23,7 +23,7 @@ interface Action {
 }
 
 /** Three large labelled actions; the FAB stays hidden in Phase 1. */
-export function QuickActions({ backingUp, onBackup, onShip, onSettings, className, style }: QuickActionsProps) {
+export const QuickActions = memo(function QuickActions({ backingUp, onBackup, onShip, onSettings, className, style }: QuickActionsProps) {
   const { t } = useTranslation('home')
   const actions: Action[] = [
     { id: 'backup', icon: HardDrive, label: t('quick.backup'), onClick: onBackup, busy: backingUp },
@@ -58,4 +58,4 @@ export function QuickActions({ backingUp, onBackup, onShip, onSettings, classNam
       </ul>
     </Card>
   )
-}
+})

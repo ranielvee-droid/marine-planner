@@ -15,7 +15,17 @@ export function getWindowClass(widthPx: number): WindowClass {
   return 'compact'
 }
 
-/** How many side-by-side panels the shell shows for a class. */
+/**
+ * Panel fit (DESIGN.md §8): two panels need rail 80 + list 360 + detail 360 = 800 dp; the tool panel
+ * needs another 400 (= `BREAKPOINTS.large`). Below 800 a medium window shows one panel (list, then a
+ * Back-navigable detail), so no list or detail is ever squeezed under 360 dp.
+ */
+export const PANEL_FIT = { two: 800, three: BREAKPOINTS.large } as const
+
+/**
+ * Upper bound of side-by-side panels per class (the shell's PanelLayout applies the stricter
+ * `PANEL_FIT` widths: medium shows two only from 800, the tool panel only from 1200).
+ */
 export function panelsFor(windowClass: WindowClass): 1 | 2 | 3 {
   switch (windowClass) {
     case 'compact':
@@ -73,4 +83,34 @@ const getServerSnapshot = (): WindowClass => 'compact'
  */
 export function useWindowClass(): WindowClass {
   return useSyncExternalStore(subscribe, readWindowClass, getServerSnapshot)
+}
+
+function subscribeQuery(query: string): (onChange: () => void) => () => void {
+  return (onChange) => {
+    if (typeof window === 'undefined') return () => {}
+    if (hasMatchMedia()) {
+      const list = window.matchMedia(query)
+      list.addEventListener('change', onChange)
+      return () => list.removeEventListener('change', onChange)
+    }
+    window.addEventListener('resize', onChange)
+    return () => window.removeEventListener('resize', onChange)
+  }
+}
+
+const minWidthSubscribers = new Map<number, (onChange: () => void) => () => void>()
+
+/** True while the window is at least `px` CSS px wide (matchMedia, resize fallback). SSR: false. */
+export function useMinWidth(px: number): boolean {
+  let subscribeFn = minWidthSubscribers.get(px)
+  if (!subscribeFn) {
+    subscribeFn = subscribeQuery(`(min-width: ${px}px)`)
+    minWidthSubscribers.set(px, subscribeFn)
+  }
+  const read = (): boolean => {
+    if (typeof window === 'undefined') return false
+    if (hasMatchMedia()) return window.matchMedia(`(min-width: ${px}px)`).matches
+    return window.innerWidth >= px
+  }
+  return useSyncExternalStore(subscribeFn, read, () => false)
 }

@@ -78,7 +78,7 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
   const patterns = currentPattern === 'custom' ? [...PATTERNS, 'custom' as const] : PATTERNS
   const watchOptions: SelectOption<WatchPattern>[] = patterns.map((p) => ({ value: p, label: t(`assignment.watchOptions.${p}`), description: t(`assignment.watchTimes.${p}`) }))
   const dateHint = (value: string | null): string => (value ? t('dateReads', { date: formatYmd(value, language) }) : t('dateHint'))
-  const common = { delay, formatError: (key: string) => t(`errors.${key}`), source: 'ship.assignment', clearLabel: t('clear') }
+  const common = { delay, formatError: (key: string) => t(`errors.${key}`), source: 'ship.assignment' }
 
   return (
     <Card as="section" aria-labelledby="ship-assignment-title" data-testid="ship-assignment" className="@container">
@@ -165,6 +165,7 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
           {...common}
           label={t('assignment.notes')}
           placeholder={t('assignment.notesPlaceholder')}
+          enterKeyHint="done"
           autoComplete="off"
           initial={assignment.notes ?? ''}
           parse={readOptionalText(4000)}

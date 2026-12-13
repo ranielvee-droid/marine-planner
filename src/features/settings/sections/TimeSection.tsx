@@ -1,14 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Segmented, TextField, Toggle } from '@/design/components'
+import { Button, Segmented, SelectField, Toggle } from '@/design/components'
+import { Minus, Plus } from '@/design/icons'
 import { nowIso } from '@/domain/ids'
-import { formatIsoTime, formatZoneOffset } from '@/lib/dates'
+import { formatIsoTime } from '@/lib/dates'
 
-import { ChoiceChips } from '../ChoiceChips'
 import { Field, SectionFrame } from '../SectionFrame'
 import { useSettingAutosave } from '../useSettingAutosave'
-import { CUSTOM_ZONE, parseCustomZone, ZONE_PRESETS, zoneChoice, zoneLabel } from '../zoneOffset'
+import { zoneName, zoneOptions } from '../zoneOffset'
+
+/** The ±1 h buttons stay inside the real range. */
+const MIN_OFFSET = -12 * 60
+const MAX_OFFSET = 14 * 60
 
 export interface TimeSectionProps {
   delay?: number
@@ -16,14 +20,10 @@ export interface TimeSectionProps {
   now?: () => string
 }
 
-/** UTC or ship time, the ship's offset (common offsets + typed), 24-hour clock, with a live preview. */
+/** UTC or ship time, the ship's offset (every offset −12:00…+14:00, or ±1 h), 24-hour clock, live preview. */
 export function TimeSection({ delay = 0, now = nowIso }: TimeSectionProps) {
   const { t } = useTranslation('settings')
   const { value, setValue, autosave } = useSettingAutosave('time', delay)
-  const [customOpen, setCustomOpen] = useState(() => zoneChoice(value.zoneOffsetMinutes) === CUSTOM_ZONE)
-  const [customText, setCustomText] = useState(() => (zoneChoice(value.zoneOffsetMinutes) === CUSTOM_ZONE ? formatZoneOffset(value.zoneOffsetMinutes).replace('UTC', '') : ''))
-  const [customError, setCustomError] = useState(false)
-  const customRef = useRef<HTMLInputElement>(null)
   const [instant, setInstant] = useState(now)
 
   useEffect(() => {
@@ -31,18 +31,10 @@ export function TimeSection({ delay = 0, now = nowIso }: TimeSectionProps) {
     return () => window.clearInterval(id)
   }, [now])
 
-  const chips = [
-    ...ZONE_PRESETS.map((minutes) => ({ value: String(minutes), label: zoneLabel(minutes), numeric: true })),
-    { value: CUSTOM_ZONE, label: t('time.custom') },
-  ]
-  const chipValue = customOpen ? CUSTOM_ZONE : zoneChoice(value.zoneOffsetMinutes)
-
-  const applyCustom = (text: string): void => {
-    setCustomText(text)
-    const minutes = parseCustomZone(text)
-    setCustomError(minutes === null && text.trim() !== '')
-    if (minutes !== null) setValue((prev) => ({ ...prev, zoneOffsetMinutes: minutes }))
-  }
+  const offset = value.zoneOffsetMinutes
+  const options = zoneOptions(offset).map((minutes) => ({ value: String(minutes), label: zoneName(minutes) }))
+  const step = (delta: number): void =>
+    setValue((prev) => ({ ...prev, zoneOffsetMinutes: Math.min(MAX_OFFSET, Math.max(MIN_OFFSET, prev.zoneOffsetMinutes + delta)) }))
 
   const zoneTime = formatIsoTime(instant, { display: 'zone', zoneOffsetMinutes: value.zoneOffsetMinutes, use24h: value.use24h })
   const utcTime = formatIsoTime(instant, { display: 'utc', use24h: value.use24h })
@@ -61,48 +53,23 @@ export function TimeSection({ delay = 0, now = nowIso }: TimeSectionProps) {
           fullWidth
         />
       </Field>
-      <Field label={<span id="time-offset-label">{t('time.offset')}</span>} hint={t('time.offsetHint')}>
-        <ChoiceChips
+      <div className="flex flex-col gap-2" data-testid="zone-offset">
+        <SelectField
           label={t('time.offset')}
-          labelledBy="time-offset-label"
-          options={chips}
-          value={chipValue}
-          testId="zone-chips"
-          onChange={(choice) => {
-            if (choice === CUSTOM_ZONE) {
-              // "Other" is chosen to type something new: start empty (the current offset stays
-              // until a valid one is typed) and put the cursor in the field.
-              if (!customOpen) {
-                setCustomText('')
-                setCustomError(false)
-              }
-              setCustomOpen(true)
-              requestAnimationFrame(() => customRef.current?.focus())
-              return
-            }
-            setCustomOpen(false)
-            setCustomError(false)
-            setValue((prev) => ({ ...prev, zoneOffsetMinutes: Number(choice) }))
-          }}
+          hint={t('time.offsetHint')}
+          options={options}
+          value={String(offset)}
+          onChange={(minutes) => setValue((prev) => ({ ...prev, zoneOffsetMinutes: Number(minutes) }))}
         />
-        {customOpen ? (
-          <TextField
-            label={t('time.customLabel')}
-            hint={t('time.customHint')}
-            value={customText}
-            numeric
-            inputMode="text"
-            autoComplete="off"
-            spellCheck={false}
-            onChange={(e) => applyCustom(e.target.value)}
-            onBlur={() => void autosave.flush()}
-            error={customError ? t('time.customError') : undefined}
-            data-testid="zone-custom"
-            placeholder={t('time.customPlaceholder')}
-            ref={customRef}
-          />
-        ) : null}
-      </Field>
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="secondary" leadingIcon={Minus} onClick={() => step(-60)} disabled={offset - 60 < MIN_OFFSET} data-testid="zone-retard">
+            {t('time.retard')}
+          </Button>
+          <Button variant="secondary" leadingIcon={Plus} onClick={() => step(60)} disabled={offset + 60 > MAX_OFFSET} data-testid="zone-advance">
+            {t('time.advance')}
+          </Button>
+        </div>
+      </div>
       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-body text-text-muted" data-testid="time-preview">
         <span>{t('time.previewLabel')}</span>
         <span>

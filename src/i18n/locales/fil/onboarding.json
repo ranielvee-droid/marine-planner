@@ -2,6 +2,7 @@
   "title": "Pag-set up",
   "stepsLabel": "Mga hakbang ng pag-set up",
   "stepOf": "Hakbang {{current}} ng {{total}}",
+  "stepOfNamed": "Hakbang {{current}} ng {{total}} · {{name}}",
   "steps": {
     "welcome": "Maligayang pagdating",
     "profile": "Profile",

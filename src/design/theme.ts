@@ -30,7 +30,11 @@ export function isThemePreference(value: unknown): value is ThemePreference {
   return typeof value === 'string' && PREFERENCES.includes(value)
 }
 
-/** day -> dark -> night -> day. (The app-bar control is the three-way ThemeSwitcher; this is the one-tap cycle.) */
+/**
+ * day -> dark -> night -> day: the store's legacy `cycle()`. No shell control uses it: the app bar,
+ * the rail and onboarding carry the three-way ThemeSwitcher (DESIGN.md Night rule 10). A single-button
+ * control must use `stepTheme`, which never passes through Day when leaving Night.
+ */
 export function nextTheme(theme: Theme): Theme {
   switch (theme) {
     case 'day':
@@ -39,6 +43,18 @@ export function nextTheme(theme: Theme): Theme {
       return 'night'
     case 'night':
       return 'day'
+  }
+}
+
+/** The single-button step: day -> dark -> night -> dark. Leaving Night never flashes Day on a dark bridge. */
+export function stepTheme(theme: Theme): Theme {
+  switch (theme) {
+    case 'day':
+      return 'dark'
+    case 'dark':
+      return 'night'
+    case 'night':
+      return 'dark'
   }
 }
 

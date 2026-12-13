@@ -16,7 +16,6 @@ import {
   Numeral,
   SectionHeader,
   Skeleton,
-  StatusChip,
   toast,
 } from '@/design/components'
 import { Anchor, Plus, RotateCcw, Ship as ShipIcon } from '@/design/icons'
@@ -27,6 +26,7 @@ import { assignmentSpan } from '@/features/me/seaService'
 
 import { AddShipSheet } from './AddShipSheet'
 import { AssignmentCard } from './AssignmentCard'
+import { CurrentBadge } from './CurrentBadge'
 import { ShipParticularsCard } from './ShipParticularsCard'
 import { SignOffDialog } from './SignOffDialog'
 import { createShipWithAssignment, signOffAssignment, type NewShipInput } from './shipActions'
@@ -182,7 +182,7 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
     <div className="flex flex-col gap-4 p-4 medium:gap-5 medium:p-6" data-testid="ship-detail">
       <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h2 className="min-w-0 text-headline font-strong text-balance text-text">{ship.name}</h2>
-        {current ? <StatusChip kind="ok" label={t('list.current')} /> : null}
+        {current ? <CurrentBadge label={t('list.current')} /> : null}
       </header>
       <ShipParticularsCard key={`p-${ship.id}`} ship={ship} onSaved={onShipSaved} delay={autosaveDelay} />
       {current ? (
@@ -262,7 +262,7 @@ function ShipList({ data, selectedId, onSelect, onAdd }: { data: ShipData; selec
               leadingIcon={ShipIcon}
               title={ship.name}
               supporting={
-                isCurrent ? <StatusChip kind="ok" size="sm" label={t('list.current')} /> : contracts.length > 0 ? t('list.previous') : t('list.noContract')
+                isCurrent ? <CurrentBadge label={t('list.current')} /> : contracts.length > 0 ? t('list.previous') : t('list.noContract')
               }
               selected={ship.id === selectedId}
               onSelect={() => onSelect(ship.id)}

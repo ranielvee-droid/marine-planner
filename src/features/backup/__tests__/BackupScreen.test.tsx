@@ -3,12 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BackupError, type BackupService, type InspectResult, type Manifest, type SavedBackup } from '@/data/backup'
 import type { SqlJsDatabase } from '@/data/db/sqljs'
-import { addBackupLog, getSetting } from '@/data/repositories'
+import { addBackupLog, getSetting, patchSetting } from '@/data/repositories'
+import { resetLockGuard } from '@/features/lock/guard'
+import { pinMock, resetSecurityMocks } from '@/features/lock/__tests__/mocks'
 import { useToastStore } from '@/design/components'
 import { makeTestDb, renderWithProviders } from '@/test/utils'
 
 import BackupScreen from '../BackupScreen'
 import { BackupPreview } from '../BackupPreview'
+
+vi.mock('@/data/security/pin', async (importOriginal) => {
+  const { pinMock: mock } = await import('@/features/lock/__tests__/mocks')
+  return { ...(await importOriginal<object>()), ...mock }
+})
 
 const NOW = '2026-12-12T12:00:00.000Z'
 
@@ -68,6 +75,8 @@ let db: SqlJsDatabase
 beforeEach(async () => {
   db = await makeTestDb()
   useToastStore.setState({ toasts: [] })
+  resetSecurityMocks()
+  resetLockGuard()
 })
 afterEach(async () => {
   cleanup()
@@ -257,5 +266,70 @@ describe('Automatic backup settings', () => {
       const backup = await getSetting(db, 'backup')
       expect(backup).toMatchObject({ autoDaily: false, keep: 14, reminderDays: 0, lastAutoAt: '2026-12-11T00:00:00.000Z' })
     })
+  })
+})
+
+describe('BackupScreen: PIN before backup, share and restore when a lock is on', () => {
+  function typePin(root: HTMLElement, pin: string): void {
+    for (const digit of pin) fireEvent.click(within(root).getByRole('button', { name: digit }))
+    fireEvent.click(within(root).getByTestId('pin-submit'))
+  }
+
+  it('asks for the PIN before Back up now, Download and Restore with the Me lock on', async () => {
+    await patchSetting(db, 'security', { meLock: true })
+    const service = mockService({ listBackups: vi.fn(async () => [saved('seafarer-assistant-backup-20261211-080000.seabak', '2026-12-11T08:00:00.000Z')]) })
+    await show(service)
+    await waitFor(() => expect(pinMock.hasPin).toHaveBeenCalled())
+
+    fireEvent.click(screen.getByTestId('backup-now'))
+    let sheet = await screen.findByRole('dialog', { name: 'Enter your PIN to back up' })
+    expect(screen.queryByTestId('backup-now-sheet')).toBeNull()
+    typePin(sheet, '1111')
+    expect(await within(sheet).findByTestId('pin-wrong')).toBeInTheDocument()
+    typePin(sheet, '2580')
+    const nowSheet = await screen.findByRole('dialog', { name: 'Back up now' })
+    expect(within(nowSheet).getByTestId('backup-now-sheet')).toBeInTheDocument()
+    fireEvent.click(within(nowSheet).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Download / }))
+    sheet = await screen.findByRole('dialog', { name: 'Enter your PIN to share this backup' })
+    expect(service.download).not.toHaveBeenCalled()
+    typePin(sheet, '2580')
+    await waitFor(() => expect(service.download).toHaveBeenCalledTimes(1))
+
+    fireEvent.click(screen.getByTestId('backup-restore'))
+    sheet = await screen.findByRole('dialog', { name: 'Enter your PIN to restore' })
+    expect(service.importFromFile).not.toHaveBeenCalled()
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(service.importFromFile).not.toHaveBeenCalled()
+  })
+
+  it('needs no PIN when no lock is on', async () => {
+    const service = mockService()
+    await show(service)
+    fireEvent.click(screen.getByTestId('backup-restore'))
+    await waitFor(() => expect(service.importFromFile).toHaveBeenCalled())
+    expect(screen.queryByRole('dialog', { name: 'Enter your PIN to restore' })).toBeNull()
+  })
+
+  it('says plainly that automatic backups are not encrypted', async () => {
+    await show(mockService())
+    expect(screen.getByTestId('backup-auto-plain')).toHaveTextContent('Automatic backups are not encrypted')
+  })
+})
+
+describe('RestoreSheet: replace warning and destructive action', () => {
+  it('puts the warning right under the file check and labels the action "Replace my data"', async () => {
+    await show(mockService())
+    fireEvent.click(screen.getByTestId('backup-restore'))
+    const confirm = await screen.findByTestId('restore-confirm')
+    expect(confirm).toHaveTextContent('Replace my data')
+    expect(confirm).toHaveAttribute('data-variant', 'danger')
+    const placard = screen.getByTestId('integrity-ok')
+    const warning = screen.getByTestId('restore-replace-warning')
+    expect(placard.parentElement?.nextElementSibling).toBe(warning)
+    expect(warning).toHaveTextContent('A safety backup of the current data is written first')
   })
 })

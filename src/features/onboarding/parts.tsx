@@ -1,9 +1,7 @@
 import { forwardRef, type ReactNode } from 'react'
 
-import { cn } from '@/design/cn'
-import { TextField, type TextFieldProps } from '@/design/components'
-import { Calendar, Check, ICON_SIZES, ICON_STROKE, type LucideIcon } from '@/design/icons'
-import { haptics } from '@/data/platform/haptics'
+import { PillGroup, TextField, type TextFieldProps } from '@/design/components'
+import { Calendar, ICON_SIZES, ICON_STROKE, type LucideIcon } from '@/design/icons'
 
 import { maskYmdInput } from './model'
 import { FIELD_ATTR } from './stepProps'
@@ -43,36 +41,12 @@ export interface SuggestionPillsProps {
   numeric?: boolean
 }
 
-/** Filter-pill row (DESIGN.md §7 pills) that fills a field; the pill matching the value is selected. */
+/**
+ * Filter-pill row (DESIGN.md §7 pills, the kit's PillGroup) that fills a field: a single-choice group
+ * whose selected pill is the one matching the field's current value (none when the value was typed).
+ */
 export function SuggestionPills({ label, options, value, onPick, numeric = false }: SuggestionPillsProps) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
-      {options.map((option) => {
-        const selected = option.value === value
-        return (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={selected}
-            onClick={() => {
-              void haptics.selection()
-              onPick(option.value)
-            }}
-            className={cn(
-              'inline-flex min-h-12 cursor-pointer items-center gap-1.5 rounded-pill border-2 px-4 text-label font-strong transition-colors duration-(--duration-1) ease-out',
-              numeric && 'numerals',
-              selected
-                ? 'border-accent bg-accent-muted text-accent-text'
-                : 'border-border-strong bg-surface text-text hover:bg-state-hover active:bg-state-pressed',
-            )}
-          >
-            {selected ? <Check aria-hidden size={16} strokeWidth={ICON_STROKE} /> : null}
-            {option.label}
-          </button>
-        )
-      })}
-    </div>
-  )
+  return <PillGroup label={label} options={options.map((option) => ({ ...option, numeric }))} value={value} onChange={onPick} />
 }
 
 export interface DateFieldProps extends Omit<TextFieldProps, 'value' | 'onChange' | 'prefix' | 'numeric' | 'inputMode'> {

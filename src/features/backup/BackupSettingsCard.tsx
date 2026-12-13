@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useSettings } from '@/app/providers'
 import { useAutosave } from '@/data/autosave'
-import { AutosaveIndicator, Card, CardHeader, CardTitle, Segmented, Toggle } from '@/design/components'
+import { AutosaveIndicator, Card, CardHeader, CardTitle, InlineNotice, Segmented, Toggle } from '@/design/components'
 
 import { KEEP_CHOICES, REMINDER_CHOICES, reminderChoice, reminderDaysFromChoice } from './backupModel'
 
@@ -57,6 +57,10 @@ export function BackupSettingsCard({ delay = 0, onKeepChange }: BackupSettingsCa
           label={t('settings.autoDaily')}
           description={t('settings.autoDailyDescription')}
         />
+        {/* Automatic backups have no password to use: say so plainly (docs/privacy.md). */}
+        <InlineNotice kind="warning" title={t('settings.autoPlainTitle')} data-testid="backup-auto-plain">
+          {t('settings.autoPlainBody')}
+        </InlineNotice>
         <div className="flex flex-col gap-2">
           <p className="text-label font-strong text-text-muted">
             {t('settings.keep')}

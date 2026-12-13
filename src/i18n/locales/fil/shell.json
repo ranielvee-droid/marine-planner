@@ -24,5 +24,6 @@
   "crash": {
     "reload": "I-reload ang app",
     "home": "Pumunta sa Home"
-  }
+  },
+  "skipToContent": "Lumaktaw sa nilalaman"
 }

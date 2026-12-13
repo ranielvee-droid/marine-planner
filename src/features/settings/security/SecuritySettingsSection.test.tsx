@@ -68,28 +68,35 @@ describe('SecuritySettingsSection', () => {
     await waitFor(async () => expect((await getSetting(db, 'security')).autoLockMinutes).toBe(0))
   })
 
-  it('opens the set-PIN flow when app lock is turned on without a PIN, then saves both', async () => {
+  it('without a PIN: PIN row first with a Due placard, lock switches disabled with "Set a PIN first"', async () => {
     pinMock.hasPin.mockResolvedValue(false)
-    const { db } = await show()
-    fireEvent.click(toggle('App lock'))
-    const sheet = await screen.findByRole('dialog', { name: 'Set a PIN' })
-    typePin('3947', sheet)
-    fireEvent.click(within(sheet).getByTestId('pin-submit'))
-    typePin('3947', sheet)
-    fireEvent.click(within(sheet).getByTestId('pin-submit'))
-    await waitFor(async () => expect((await getSetting(db, 'security')).appLock).toBe(true))
-    expect(pinMock.setPin).toHaveBeenCalledWith('3947')
+    await show()
+    const setRow = screen.getByTestId('security-set-pin')
+    expect(within(setRow).getByText('No PIN set')).toBeInTheDocument()
+    // The PIN row comes before the lock switches in reading order.
+    expect(setRow.compareDocumentPosition(toggle('App lock')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(toggle('App lock')).toHaveAttribute('aria-disabled', 'true')
+    expect(toggle('Lock Me section')).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByTestId('applock-reason')).toHaveTextContent('Set a PIN first')
+    expect(screen.getByTestId('melock-reason')).toHaveTextContent('Set a PIN first')
   })
 
-  it('leaves app lock off when the set-PIN flow is cancelled', async () => {
+  it('sets a PIN from the PIN row, then the lock switches can be turned on', async () => {
     pinMock.hasPin.mockResolvedValue(false)
     const { db } = await show()
-    fireEvent.click(toggle('App lock'))
+    fireEvent.click(within(screen.getByTestId('security-set-pin')).getByRole('button'))
     const sheet = await screen.findByRole('dialog', { name: 'Set a PIN' })
-    fireEvent.click(within(sheet).getByTestId('setpin-cancel'))
+    typePin('3947', sheet)
+    fireEvent.click(within(sheet).getByTestId('pin-submit'))
+    typePin('3947', sheet)
+    fireEvent.click(within(sheet).getByTestId('pin-submit'))
+    await waitFor(() => expect(pinMock.setPin).toHaveBeenCalledWith('3947'))
+    await waitFor(() => expect(toggle('App lock')).not.toHaveAttribute('aria-disabled'))
+    expect(screen.queryByTestId('applock-reason')).toBeNull()
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(toggle('App lock')).toHaveAttribute('aria-checked', 'false')
-    expect((await getSetting(db, 'security')).appLock).toBe(false)
+    fireEvent.click(toggle('App lock'))
+    await waitFor(async () => expect((await getSetting(db, 'security')).appLock).toBe(true))
   })
 
   it('requires the PIN to turn app lock off', async () => {

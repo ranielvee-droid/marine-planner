@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="false"
@@ -10,7 +11,8 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
-        android:resizeableActivity="true">
+        android:resizeableActivity="true"
+        android:enableOnBackInvokedCallback="true">
 
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
@@ -41,5 +43,11 @@
 
     <!-- Permissions -->
 
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!--
+      100 % offline: the app never asks for network access. The WebView serves the bundled assets
+      through its local asset loader, which needs no permission. tools:node="remove" also strips
+      INTERNET if a library manifest ever adds it during the merge.
+      scripts/check-android-resources.mjs fails the build check if INTERNET is requested here.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
 </manifest>

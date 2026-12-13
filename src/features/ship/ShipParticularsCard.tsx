@@ -31,7 +31,7 @@ export function ShipParticularsCard({ ship, onSaved, delay }: ShipParticularsCar
     [db, ships, ship.id, onSaved],
   )
 
-  const common = { delay, formatError: (key: string) => t(`errors.${key}`), source: 'ship.particulars', clearLabel: t('clear') }
+  const common = { delay, formatError: (key: string) => t(`errors.${key}`), source: 'ship.particulars' }
 
   return (
     <Card as="section" aria-labelledby="ship-particulars-title" data-testid="ship-particulars" className="@container">
@@ -44,7 +44,6 @@ export function ShipParticularsCard({ ship, onSaved, delay }: ShipParticularsCar
       <div className="mt-4 grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2">
         <AutosaveField
           {...common}
-          clearLabel={undefined}
           label={t('particulars.name')}
           required
           autoComplete="off"
@@ -103,6 +102,7 @@ export function ShipParticularsCard({ ship, onSaved, delay }: ShipParticularsCar
           {...common}
           label={t('particulars.type')}
           placeholder={t('particulars.typePlaceholder')}
+          enterKeyHint="done"
           autoComplete="off"
           initial={ship.shipType ?? ''}
           parse={readOptionalText(100)}

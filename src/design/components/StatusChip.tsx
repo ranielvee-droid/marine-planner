@@ -19,7 +19,7 @@ export interface StatusChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, '
   tone?: 'tint' | 'solid'
 }
 
-/** Min heights (24 / 32 / 48): in a very narrow slot the word wraps to a second line, it is never cut. */
+/** Min heights (24 / 32 / 48). The placard never wraps: icon and word stay on one line (layouts give it room). */
 const SIZE: Record<NonNullable<StatusChipProps['size']>, string> = {
   sm: 'min-h-6 gap-1 px-2 py-0.5 text-caption',
   md: 'min-h-8 gap-1.5 px-2.5 py-1 text-label',
@@ -42,7 +42,7 @@ export const StatusChip = forwardRef<HTMLSpanElement, StatusChipProps>(function 
       ref={ref}
       data-status={kind}
       className={cn(
-        'inline-flex max-w-full shrink-0 items-center rounded-chip border font-strong',
+        'inline-flex shrink-0 items-center rounded-chip border font-strong',
         SIZE[size],
         tone === 'solid' ? statusSolid[kind] : statusTint[kind],
         className,
@@ -50,7 +50,7 @@ export const StatusChip = forwardRef<HTMLSpanElement, StatusChipProps>(function 
       {...rest}
     >
       <Icon aria-hidden data-testid="status-icon" size={ICON[size]} strokeWidth={ICON_STROKE} className="shrink-0" />
-      <span className="min-w-0 break-words">{label}</span>
+      <span className="whitespace-nowrap">{label}</span>
     </span>
   )
 })

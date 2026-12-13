@@ -1,22 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Seafarer Assistant brand colours for the native shell (launch window, system bars).
-  Keep in sync with scripts/make-icons.mjs BRAND and src/design/tokens.css.
-  The in-app themes (Day / Dark / Night-red) are handled by the web layer; the native
-  window is always navy so there is never a white flash before the WebView paints.
+  Seafarer Assistant colours for the native shell. Values mirror src/design/tokens.css (DESIGN.md).
+  Launch window, splash and both system bars are black with the mark in night-500 (#8E0000):
+  DESIGN.md Night rule 2. Black is the one launch colour that is safe in every theme: a Night
+  launch on a dark bridge never flashes navy or white before the WebView paints. After launch the
+  web layer recolours the bars from the painted theme's bg token (src/app/systemBars.ts).
 -->
 <resources>
-    <color name="brand_navy">#0B1220</color>
-    <color name="brand_teal">#2BC4D6</color>
-    <color name="brand_text">#E8EEF7</color>
+    <!-- tokens.css: --color-bg (Night), night-500, --color-bg (Dark), --color-accent (Dark). -->
+    <color name="launch_black">#000000</color>
+    <color name="launch_mark">#8E0000</color>
+    <color name="token_dark_bg">#07192F</color>
+    <color name="token_dark_accent">#56D3D7</color>
 
-    <color name="window_background">@color/brand_navy</color>
-    <color name="splash_background">@color/brand_navy</color>
-    <color name="status_bar">@color/brand_navy</color>
-    <color name="navigation_bar">@color/brand_navy</color>
+    <color name="window_background">@color/launch_black</color>
+    <color name="splash_background">@color/launch_black</color>
+    <color name="status_bar">@color/launch_black</color>
+    <color name="navigation_bar">@color/launch_black</color>
 
-    <!-- Override the defaults shipped inside the Capacitor library. -->
-    <color name="colorPrimary">@color/brand_navy</color>
-    <color name="colorPrimaryDark">@color/brand_navy</color>
-    <color name="colorAccent">@color/brand_teal</color>
+    <!-- Override the defaults shipped inside the Capacitor library (recents header, native widgets). -->
+    <color name="colorPrimary">@color/token_dark_bg</color>
+    <color name="colorPrimaryDark">@color/token_dark_bg</color>
+    <color name="colorAccent">@color/token_dark_accent</color>
 </resources>

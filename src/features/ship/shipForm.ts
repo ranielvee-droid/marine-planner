@@ -5,6 +5,7 @@
 import { callSignSchema, imoSchema, mmsiSchema } from '@/domain/schemas'
 import type { Ymd } from '@/domain/types'
 import { compareYmd, isValidYmd } from '@/domain/ymd'
+import { normalizeTypedDate } from '@/lib/dates'
 import { normalizeCallSign, normalizeImo } from '@/lib/text'
 
 export type ReadResult<T> = { ok: true; value: T } | { ok: false; error: ShipErrorKey }
@@ -63,18 +64,8 @@ export function readCallSign(raw: string): ReadResult<string | null> {
   return callSignSchema.safeParse(v).success ? ok(v) : fail('callSign')
 }
 
-/**
- * Typed dates: `2026-10-01`, and the forms a numeric keypad can produce (Android number pads
- * often have no hyphen): `20261001`, `2026 10 01`, `2026.10.01`, `2026/10/01`. Stored as `YYYY-MM-DD`.
- */
-export function normalizeDateText(raw: string): string {
-  const v = raw.trim()
-  const digits = /^(\d{4})(\d{2})(\d{2})$/.exec(v)
-  if (digits) return `${digits[1]}-${digits[2]}-${digits[3]}`
-  const parts = /^(\d{4})[\s./-]+(\d{1,2})[\s./-]+(\d{1,2})$/.exec(v)
-  if (parts) return `${parts[1]}-${parts[2]!.padStart(2, '0')}-${parts[3]!.padStart(2, '0')}`
-  return v
-}
+/** Typed dates, stored as `YYYY-MM-DD`: the accepted forms live in `lib/dates.normalizeTypedDate`. */
+export const normalizeDateText = normalizeTypedDate
 
 export function readDate(raw: string): ReadResult<Ymd | null> {
   const v = normalizeDateText(raw)

@@ -28,6 +28,7 @@ describe('ship form rules', () => {
     expect(readDate('2026-10-01')).toEqual({ ok: true, value: '2026-10-01' })
     expect(readDate('2026-02-30')).toEqual({ ok: false, error: 'date' })
     expect(readDate('')).toEqual({ ok: true, value: null })
+    expect(readDate('01/10/2026')).toEqual({ ok: true, value: '2026-10-01' })
     expect(readMonths('6')).toEqual({ ok: true, value: 6 })
     expect(readMonths('61')).toEqual({ ok: false, error: 'months' })
     expect(readMonths('6.5')).toEqual({ ok: false, error: 'months' })

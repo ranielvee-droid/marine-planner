@@ -1,24 +1,44 @@
-import type { WindowClass } from '@/lib/layout'
+import { PANEL_FIT, type WindowClass, useMinWidth, useWindowClass } from '@/lib/layout'
 
 export type PanelId = 'list' | 'detail' | 'tool'
+
+/** How many panels fit side by side. */
+export type PanelCapacity = 1 | 2 | 3
 
 const ORDER: readonly PanelId[] = ['list', 'detail', 'tool']
 
 /**
- * Which panels are on screen (DESIGN.md §8):
- * - compact: one (the route's choice);
- * - medium and expanded: list + detail (a tool opens as a side sheet, owned by the screen);
+ * Panel capacity (DESIGN.md §8 fit rule, never a list or detail under 360 dp):
+ * - compact, and medium under 800 (80 + 360 + 360 does not fit): one panel;
+ * - medium from 800, and expanded: list + detail (a tool opens as a side sheet, owned by the screen);
  * - large (>= 1200 = 80 + 360 + 360 + 400): list + detail + tool.
- * Panels that were not given are skipped.
  */
-export function visiblePanels(windowClass: WindowClass, given: Readonly<Record<PanelId, boolean>>, compactPanel?: PanelId): PanelId[] {
+export function panelCapacity(windowClass: WindowClass, twoFit: boolean): PanelCapacity {
+  if (windowClass === 'compact') return 1
+  if (windowClass === 'large') return 3
+  if (windowClass === 'medium' && !twoFit) return 1
+  return 2
+}
+
+/** The current panel capacity, from the window class and the 800 dp two-panel fit. */
+export function usePanelCapacity(): PanelCapacity {
+  const windowClass = useWindowClass()
+  const twoFit = useMinWidth(PANEL_FIT.two)
+  return panelCapacity(windowClass, twoFit)
+}
+
+/**
+ * Which panels are on screen for a capacity. One panel: the route's choice (`preferred`), else the
+ * first given. Two: list + detail. Three: all given. Panels that were not given are skipped.
+ */
+export function visiblePanels(capacity: PanelCapacity, given: Readonly<Record<PanelId, boolean>>, preferred?: PanelId): PanelId[] {
   const available = ORDER.filter((id) => given[id])
   if (available.length === 0) return []
-  if (windowClass === 'compact') {
-    const choice = compactPanel && given[compactPanel] ? compactPanel : available[0]
+  if (capacity === 1) {
+    const choice = preferred && given[preferred] ? preferred : available[0]
     return choice ? [choice] : []
   }
-  if (windowClass === 'large') return available
+  if (capacity === 3) return available
   const twoUp = available.filter((id) => id !== 'tool')
   return twoUp.length > 0 ? twoUp : available.slice(0, 1)
 }

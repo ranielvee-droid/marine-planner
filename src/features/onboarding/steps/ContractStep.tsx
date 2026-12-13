@@ -68,15 +68,11 @@ export function ContractStep({ draft, update, errorFor, touch, headingId }: Step
         <h3 id={`${headingId}-planned`} className="text-label font-strong text-text-muted">
           {t('contract.plannedSignOff')}
         </h3>
-        {planned && !overriding ? (
+        {/* The readout is the date as people say it (DD Mon YYYY); ISO is only what is typed in a field. */}
+        {planned ? (
           <>
-            <Numeral data-testid="planned-sign-off" value={planned} size="l" />
-            <p className="text-label text-text-muted">{t('contract.derivedFrom', { count: months ?? 0, date: formatYmd(planned, i18n.language) })}</p>
-          </>
-        ) : overriding && planned ? (
-          <>
-            <Numeral data-testid="planned-sign-off" value={planned} size="l" />
-            <p className="text-label text-text-muted">{t('contract.setByHand', { date: formatYmd(planned, i18n.language) })}</p>
+            <Numeral data-testid="planned-sign-off" value={formatYmd(planned, i18n.language)} size="l" />
+            <p className="text-label text-text-muted">{overriding ? t('contract.setByHand') : t('contract.derivedFrom', { count: months ?? 0 })}</p>
           </>
         ) : (
           <p className="text-body text-text-muted">{t('contract.plannedEmpty')}</p>
@@ -97,7 +93,7 @@ export function ContractStep({ draft, update, errorFor, touch, headingId }: Step
             onValueChange={(plannedOverride) => set({ plannedOverride })}
             onBlur={() => touch('plannedOverride')}
             error={errorFor('plannedOverride')}
-            hint={derived && isValidYmd(derived) ? t('contract.calculated', { date: derived }) : undefined}
+            hint={derived && isValidYmd(derived) ? t('contract.calculated', { date: formatYmd(derived, i18n.language) }) : undefined}
             enterKeyHint="done"
           />
         ) : null}

@@ -42,7 +42,7 @@
   },
   "restore": {
     "title": "I-restore mula sa file",
-    "confirm": "I-restore",
+    "confirm": "Palitan ang aking data",
     "cancel": "Kanselahin",
     "close": "Isara",
     "doneTitle": "Tapos na ang pag-restore",

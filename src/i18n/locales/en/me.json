@@ -2,7 +2,6 @@
   "title": "Me",
   "loadError": "Your profile could not be read from this device. Try again.",
   "retry": "Retry",
-  "clear": "Clear",
   "notSet": "Not set",
   "profile": {
     "title": "Profile",
@@ -41,7 +40,7 @@
   },
   "personal": {
     "title": "Bank and personal details",
-    "badge": "Coming in Phase 2",
-    "body": "Passport, seaman's book and bank details, kept masked on this device, arrive in the next phase."
+    "badge": "Coming in an app update",
+    "body": "Passport, seaman's book and bank details, kept masked on this device, arrive in an app update."
   }
 }

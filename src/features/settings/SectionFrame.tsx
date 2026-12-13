@@ -1,32 +1,39 @@
 import type { ReactNode } from 'react'
 
+import { cn } from '@/design/cn'
 import { AutosaveIndicator, type AutosaveStatus } from '@/design/components'
 
 export interface SectionFrameProps {
   id: string
+  /**
+   * The section's name. The app bar already shows it at every size (phone: the section is the
+   * screen; tablet: the route title), so it is not drawn again: it labels the section for
+   * assistive tech only (visually hidden heading + aria-labelledby).
+   */
   title: ReactNode
   description?: ReactNode
-  /** Autosave status shown beside the title ("Saved", "Saving…", "Not saved – retry"). */
+  /** Autosave status ("Saved", "Saving…", "Not saved – retry"), at the top end of the section. */
   status?: AutosaveStatus
   onRetry?: () => void
-  /** Hide the heading (when the app bar already shows it, compact). */
   children: ReactNode
   testId?: string
 }
 
-/** One settings sub-screen: heading + saved indicator, then its groups 24 dp apart. */
+/** One settings sub-screen: description + saved indicator, then its groups 24 dp apart. */
 export function SectionFrame({ id, title, description, status, onRetry, children, testId }: SectionFrameProps) {
+  const hasHeader = Boolean(description) || status !== undefined
   return (
     <section aria-labelledby={`${id}-title`} className="flex flex-col gap-6" data-testid={testId ?? `settings-${id}`}>
-      <header className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <h2 id={`${id}-title`} className="min-w-0 text-headline font-strong text-balance text-text">
-            {title}
-          </h2>
+      <h2 id={`${id}-title`} className="sr-only">
+        {title}
+      </h2>
+      {hasHeader ? (
+        // Without a description the row only reserves the indicator's spot (top end), kept tight to the first group.
+        <div className={cn('flex flex-wrap items-start justify-between gap-x-3 gap-y-1', !description && '-mb-4 justify-end')}>
+          {description ? <p className="min-w-0 flex-1 basis-60 text-body text-text-muted">{description}</p> : null}
           {status !== undefined ? <AutosaveIndicator status={status} onRetry={onRetry} /> : null}
         </div>
-        {description ? <p className="text-body text-text-muted">{description}</p> : null}
-      </header>
+      ) : null}
       {children}
     </section>
   )

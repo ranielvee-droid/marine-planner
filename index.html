@@ -7,6 +7,17 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="color-scheme" content="dark light" />
+    <!--
+      Content Security Policy: nothing leaves the device and nothing foreign runs. Everything is
+      served from the app's own origin; blob:/data: only for backups made and read on the device.
+      script-src allows the one inline theme script below by its sha256 (recompute it if that
+      script changes; the e2e tests' zero-console-errors check fails on a mismatch) and
+      'wasm-unsafe-eval' for the sql.js database engine. Inline styles are React style props.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self' blob: data:; img-src 'self' data: blob:; font-src 'self'; script-src 'self' 'sha256-m4nszTfu55r0KMyTNcYpX6WOZIfdc+gUKDIzlDFxlRU=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
     <!-- Overwritten at runtime from the --color-bg token of the painted theme (src/design/theme.ts). -->
     <meta name="theme-color" content="#07192F" />
     <meta name="description" content="Offline assistant for a ship's Third Officer." />

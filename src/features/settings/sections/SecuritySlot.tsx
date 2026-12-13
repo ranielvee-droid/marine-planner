@@ -20,7 +20,7 @@ export function SecuritySlot() {
         </div>
       }
     >
-      <SecuritySettingsSection headingLevel="h2" />
+      <SecuritySettingsSection headingLevel="h2" hideTitle />
     </Suspense>
   )
 }

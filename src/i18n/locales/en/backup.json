@@ -82,7 +82,9 @@
     "reminder": "Remind me to copy a backup",
     "reminderDays": "{{count}} d",
     "reminderOff": "Off",
-    "reminderHint": "A card on Home reminds you to copy a backup to a USB-C drive or laptop."
+    "reminderHint": "A card on Home reminds you to copy a backup to a USB-C drive or laptop.",
+    "autoPlainTitle": "Automatic backups are not encrypted",
+    "autoPlainBody": "Anyone who can open these files can read your data. To protect a copy you share or move, use Back up now with a password."
   },
   "usb": {
     "title": "Copy a backup to USB-C or a laptop",
@@ -122,7 +124,7 @@
     "countsRows": "Rows",
     "replaceTitle": "Current data will be replaced",
     "replaceBody": "Everything in the app on this device is replaced by this backup. A safety backup of the current data is written first, so you can go back. Your PIN and lock settings stay as they are.",
-    "confirm": "Restore",
+    "confirm": "Replace my data",
     "cancel": "Cancel",
     "working": "Restoring",
     "workingValue": "Working…",
@@ -170,5 +172,11 @@
     "permission": "The app is not allowed to use this storage. Allow file access in the system settings and try again.",
     "invalidName": "That file name is not allowed.",
     "generic": "Something went wrong. Try again."
+  },
+  "pin": {
+    "backupNow": "Enter your PIN to back up",
+    "share": "Enter your PIN to share this backup",
+    "restore": "Enter your PIN to restore",
+    "body": "A backup holds all your personal data. Your lock is on, so the PIN is needed first."
   }
 }

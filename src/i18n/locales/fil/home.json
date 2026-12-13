@@ -4,15 +4,13 @@
   "today": {
     "title": "Mga tungkulin ngayon",
     "shipTime": "Oras ng barko",
-    "onWatchNow": "Naka-watch ngayon"
+    "onWatch": "Naka-watch"
   },
   "overdue": {
-    "title": "Lampas na",
-    "emptyChip": "Walang lampas"
+    "title": "Lampas na"
   },
   "expiring": {
-    "title": "Malapit nang mag-expire",
-    "emptyChip": "Walang dapat gawin"
+    "title": "Malapit nang mag-expire"
   },
   "contract": {
     "title": "Kontrata",

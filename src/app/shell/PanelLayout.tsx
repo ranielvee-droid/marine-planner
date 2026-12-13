@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react'
 
 import { cn } from '@/design/cn'
-import { type WindowClass, useWindowClass } from '@/lib/layout'
 
-import { type PanelId, visiblePanels } from './panels'
+import { type PanelCapacity, type PanelId, usePanelCapacity, visiblePanels } from './panels'
 
 export type { PanelId }
 
@@ -11,12 +10,12 @@ export interface PanelLayoutProps {
   list?: ReactNode
   detail?: ReactNode
   tool?: ReactNode
-  /** Compact (one panel): which panel the route shows. Default: list, else the first given. */
+  /** One panel (compact, and medium under 800 dp): which panel the route shows. Default: list, else the first given. */
   compactPanel?: PanelId
-  /** Compact: render these panels stacked in one column instead of choosing one (landing screens). */
+  /** One panel: render these panels stacked in one column instead of choosing one (landing screens). */
   stackOnCompact?: readonly PanelId[]
-  /** Override the window class (tests, previews). */
-  windowClass?: WindowClass
+  /** Override the panel capacity (tests, previews). */
+  panels?: PanelCapacity
   className?: string
 }
 
@@ -28,16 +27,17 @@ const PANEL_CLASS: Record<PanelId, string> = {
 
 /**
  * List / detail / tool panels. Each panel scrolls on its own and is separated by a 1 dp divider.
- * On compact the chosen panel (or the stacked set) flows in the page's own scroll.
+ * With room for one panel (compact, or medium under 800 dp) the chosen panel (or the stacked set)
+ * flows in the page's own scroll, exactly like the phone: list first, detail behind Back.
  */
-export function PanelLayout({ list, detail, tool, compactPanel, stackOnCompact, windowClass, className }: PanelLayoutProps) {
-  const current = useWindowClass()
-  const cls = windowClass ?? current
+export function PanelLayout({ list, detail, tool, compactPanel, stackOnCompact, panels, className }: PanelLayoutProps) {
+  const current = usePanelCapacity()
+  const capacity = panels ?? current
   const nodes: Record<PanelId, ReactNode> = { list, detail, tool }
   const given = { list: list != null, detail: detail != null, tool: tool != null }
 
-  if (cls === 'compact') {
-    const ids = stackOnCompact ? stackOnCompact.filter((id) => given[id]) : visiblePanels(cls, given, compactPanel)
+  if (capacity === 1) {
+    const ids = stackOnCompact ? stackOnCompact.filter((id) => given[id]) : visiblePanels(1, given, compactPanel)
     return (
       <div data-testid="panel-layout" data-panels={ids.length} className={cn('flex flex-col', className)}>
         {ids.map((id) => (
@@ -49,14 +49,19 @@ export function PanelLayout({ list, detail, tool, compactPanel, stackOnCompact, 
     )
   }
 
-  const ids = visiblePanels(cls, given, compactPanel)
+  const ids = visiblePanels(capacity, given, compactPanel)
   return (
     <div data-testid="panel-layout" data-panels={ids.length} className={cn('flex h-full min-h-0', className)}>
       {ids.map((id, index) => (
         <section
           key={id}
           data-panel={id}
-          className={cn('h-full min-h-0 overflow-y-auto overscroll-contain', ids.length === 1 ? 'min-w-0 flex-1' : PANEL_CLASS[id], index > 0 && 'border-l border-divider')}
+          // overflow-x: clip — one over-wide child must not scroll the panel sideways.
+          className={cn(
+            'h-full min-h-0 overflow-x-clip overflow-y-auto overscroll-contain',
+            ids.length === 1 ? 'min-w-0 flex-1' : PANEL_CLASS[id],
+            index > 0 && 'border-l border-divider',
+          )}
         >
           {nodes[id]}
         </section>

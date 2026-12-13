@@ -3,17 +3,22 @@ import { describe, expect, it } from 'vitest'
 
 import {
   BACKUP_DUE_AFTER_MS,
+  MAX_OFFSET_MINUTES,
   activeBlockIndex,
   backupAge,
   backupStatusKind,
   contractSummary,
+  displayOffset,
   formatMinute,
+  inclusiveDay,
   isInBlock,
   minuteOfDay,
   minutesToNextWatch,
   readClock,
+  stepOffset,
 } from '../dashboard'
 import { chooseLayout } from '../layout'
+import { msToNextMinute } from '../useClock'
 import { combineProviders, emptyItemsProvider, type DashboardItemsProvider } from '../statusProvider'
 
 const NOW = '2026-12-12T12:00:00.000Z'
@@ -29,6 +34,16 @@ describe('contractSummary', () => {
     expect(s.elapsedDays).toBe(72)
     expect(s.progress).toBeCloseTo(72 / 182)
     expect(s.status).toBe('ok')
+  })
+
+  it('counts the contract day inclusively, like Me > Sea service (sign-on day is day 1)', () => {
+    expect(inclusiveDay('2026-10-01', '2026-10-01')).toBe(1)
+    expect(inclusiveDay('2026-10-01', '2026-09-30')).toBeNull()
+    expect(inclusiveDay(null, '2026-10-01')).toBeNull()
+    expect(contractSummary(contract, '2026-12-12').contractDay).toBe(73)
+    expect(contractSummary(contract, '2026-10-01').contractDay).toBe(1)
+    expect(contractSummary(contract, '2027-05-01').contractDay).toBe(182)
+    expect(contractSummary(contract, '2026-09-20').contractDay).toBeNull()
   })
 
   it('is due within 30 days and on sign-off day itself (zero days left)', () => {
@@ -118,11 +133,29 @@ describe('watches', () => {
 })
 
 describe('layout', () => {
-  it('stacks on phones, uses a fitted grid on tablets and three columns on wide landscape', () => {
-    expect(chooseLayout('compact', 412, 785)).toEqual({ layout: 'stack', fit: false })
-    expect(chooseLayout('expanded', 835, 347)).toEqual({ layout: 'grid2', fit: false })
-    expect(chooseLayout('large', 1152, 1908)).toEqual({ layout: 'grid2', fit: true })
-    expect(chooseLayout('large', 1893, 1167)).toEqual({ layout: 'grid3', fit: true })
+  it('stacks on phones, uses a two-column grid on tablets and three columns on wide landscape', () => {
+    expect(chooseLayout('compact', 412, 785)).toEqual({ layout: 'stack' })
+    expect(chooseLayout('expanded', 835, 347)).toEqual({ layout: 'grid2' })
+    expect(chooseLayout('large', 1152, 1908)).toEqual({ layout: 'grid2' })
+    expect(chooseLayout('large', 1893, 1167)).toEqual({ layout: 'grid3' })
+  })
+})
+
+describe('ship time quick change', () => {
+  it('steps by 30 min and 1 h within ±14 h and shows the typographic minus', () => {
+    expect(stepOffset(480, -30)).toBe(450)
+    expect(stepOffset(0, -60)).toBe(-60)
+    expect(stepOffset(MAX_OFFSET_MINUTES, 30)).toBeNull()
+    expect(stepOffset(-MAX_OFFSET_MINUTES + 30, -30)).toBe(-MAX_OFFSET_MINUTES)
+    expect(displayOffset(-210)).toBe('UTC\u221203:30')
+    expect(displayOffset(480)).toBe('UTC+08:00')
+  })
+})
+
+describe('minute clock', () => {
+  it('waits until the next minute boundary', () => {
+    expect(msToNextMinute(at('2026-12-12T12:00:59.000Z'))).toBe(1000)
+    expect(msToNextMinute(at('2026-12-12T12:00:00.000Z'))).toBe(60_000)
   })
 })
 

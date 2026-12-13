@@ -4,6 +4,7 @@
  *   - every generated launcher / splash / notification resource exists (see scripts/make-icons.mjs)
  *   - every XML resource is well-formed
  *   - the manifest keeps the data-protection attributes the product relies on
+ *   - the release (main) manifest never requests android.permission.INTERNET (100 % offline)
  *   - versionName in android/app/build.gradle matches package.json "version"
  * Exit code 1 with a list of problems; 0 when clean.
  */
@@ -21,6 +22,8 @@ export const EXPECTED_RESOURCES = [
   'mipmap-anydpi-v26/ic_launcher_round.xml',
   'drawable/ic_stat_notify.xml',
   'drawable/splash.png',
+  'drawable/splash_mark.xml',
+  'drawable/launch_screen.xml',
   ...DENSITIES.flatMap((d) => [`drawable-port-${d}/splash.png`, `drawable-land-${d}/splash.png`]),
   'values/colors.xml',
   'values/styles.xml',
@@ -69,6 +72,30 @@ export function manifestProblems(manifest) {
   }
   for (const [attr, why] of Object.entries(need)) if (!manifest.includes(attr)) problems.push(`AndroidManifest.xml: ${why} (missing ${attr})`)
   return problems
+}
+
+/**
+ * Release-manifest rules added in the polish pass (kept apart from manifestProblems, whose count
+ * the tests pin): no INTERNET permission, and predictive Back stays on.
+ */
+export function releaseManifestProblems(manifest) {
+  const problems = [...internetPermissionProblems(manifest)]
+  if (!manifest.includes('android:enableOnBackInvokedCallback="true"')) {
+    problems.push('AndroidManifest.xml: enableOnBackInvokedCallback must stay true (predictive Back, Android 13+) (missing android:enableOnBackInvokedCallback="true")')
+  }
+  return problems
+}
+
+/**
+ * 100 % offline: the release manifest must not request INTERNET. The only allowed mention is a
+ * `tools:node="remove"` declaration, which strips the permission if a library manifest adds it.
+ * Live reload, if ever needed, belongs in a debug-only manifest (android/app/src/debug).
+ */
+export function internetPermissionProblems(manifest) {
+  const stripped = manifest.replace(/<!--[\s\S]*?-->/g, '')
+  const declarations = stripped.match(/<uses-permission(?:-sdk-\d+)?\b[^>]*android\.permission\.INTERNET[^>]*>/g) ?? []
+  const requested = declarations.filter((tag) => !/tools:node\s*=\s*"remove"/.test(tag))
+  return requested.length ? ['AndroidManifest.xml: android.permission.INTERNET is requested in the release manifest (the app is 100 % offline; use tools:node="remove" or a debug-only manifest)'] : []
 }
 
 export function versionProblems(gradle, pkgVersion) {
@@ -121,7 +148,10 @@ export function run() {
     if (!xmlWellFormed(readFileSync(f, 'utf8'))) problems.push(`malformed XML: ${f.slice(ROOT.length + 1)}`)
   }
   const manifestPath = join(ROOT, 'android', 'app', 'src', 'main', 'AndroidManifest.xml')
-  if (existsSync(manifestPath)) problems.push(...manifestProblems(readFileSync(manifestPath, 'utf8')))
+  if (existsSync(manifestPath)) {
+    const manifest = readFileSync(manifestPath, 'utf8')
+    problems.push(...manifestProblems(manifest), ...releaseManifestProblems(manifest))
+  }
   else problems.push('AndroidManifest.xml missing')
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
   problems.push(...versionProblems(readFileSync(join(ROOT, 'android', 'app', 'build.gradle'), 'utf8'), pkg.version))

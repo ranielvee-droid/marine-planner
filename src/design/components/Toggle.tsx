@@ -74,8 +74,10 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle({ 
       >
         <span
           className={cn(
-            'absolute top-1/2 inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-pill transition-[left,background-color] duration-(--duration-1) ease-out',
-            checked ? 'left-[calc(100%-1.5rem)]' : 'left-1',
+            // Track inner width 48 (52 - 2 x 2 border): the 20 dp thumb sits 4 in, so on = 20 dp further right.
+            // Moved by translate (compositor-only), never by animating left.
+            'absolute top-1/2 left-1 inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-pill transition-[translate,background-color] duration-(--duration-1) ease-out',
+            checked ? 'translate-x-5' : 'translate-x-0',
             disabled ? 'bg-disabled-fg text-disabled-bg' : checked ? 'bg-on-accent text-accent night:bg-accent night:text-on-accent' : 'bg-border-strong',
           )}
         >

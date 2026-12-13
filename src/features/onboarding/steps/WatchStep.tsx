@@ -1,10 +1,9 @@
-import { useRef, type KeyboardEvent, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { haptics } from '@/data/platform/haptics'
-import { cn } from '@/design/cn'
-import { IconButton, Numeral } from '@/design/components'
-import { Check, ICON_SIZES, ICON_STROKE, Minus, Plus, TriangleAlert } from '@/design/icons'
+import { IconButton, Numeral, RadioCardGroup } from '@/design/components'
+import { ICON_SIZES, ICON_STROKE, Minus, Plus, TriangleAlert } from '@/design/icons'
 import { WATCH_PATTERNS, type WatchBlock, type WatchPattern } from '@/domain/types'
 
 import { WATCH_STEP_MIN, blocksFor, formatMinuteOfDay, nudgeBlock, validateWatch } from '../model'
@@ -51,9 +50,6 @@ export function WatchStep({ draft, update, headingId }: StepProps) {
 
 function PatternPicker({ value, onChange }: { value: WatchPattern; onChange: (pattern: WatchPattern) => void }) {
   const { t } = useTranslation('onboarding')
-  const refs = useRef<(HTMLButtonElement | null)[]>([])
-  const checkedIndex = Math.max(0, WATCH_PATTERNS.indexOf(value))
-
   const describe = (pattern: WatchPattern): ReactNode => {
     if (pattern === 'none') return t('watch.noneDescription')
     if (pattern === 'custom') return t('watch.customDescription')
@@ -67,62 +63,14 @@ function PatternPicker({ value, onChange }: { value: WatchPattern; onChange: (pa
       </span>
     )
   }
-  const select = (pattern: WatchPattern): void => {
-    if (pattern !== value) void haptics.selection()
-    onChange(pattern)
-  }
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    const last = WATCH_PATTERNS.length - 1
-    let next: number | null = null
-    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = checkedIndex >= last ? 0 : checkedIndex + 1
-    if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = checkedIndex <= 0 ? last : checkedIndex - 1
-    if (event.key === 'Home') next = 0
-    if (event.key === 'End') next = last
-    if (next === null) return
-    event.preventDefault()
-    const pattern = WATCH_PATTERNS[next]
-    if (pattern) {
-      select(pattern)
-      refs.current[next]?.focus()
-    }
-  }
-
   return (
-    <div
-      role="radiogroup"
-      aria-label={t('watch.patternLabel')}
-      onKeyDown={onKeyDown}
-      className="grid grid-cols-1 gap-2 @md:grid-cols-2"
-    >
-      {WATCH_PATTERNS.map((pattern, index) => {
-        const checked = pattern === value
-        return (
-          <button
-            key={pattern}
-            ref={(node) => {
-              refs.current[index] = node
-            }}
-            type="button"
-            role="radio"
-            aria-checked={checked}
-            tabIndex={index === checkedIndex ? 0 : -1}
-            onClick={() => select(pattern)}
-            className={cn(
-              'flex min-h-16 cursor-pointer items-center gap-3 rounded-card border px-4 py-2 text-left transition-colors duration-(--duration-1) ease-out',
-              checked
-                ? 'border-accent bg-selection night:ring-2 night:ring-selection-edge night:ring-inset'
-                : 'border-border bg-surface hover:bg-state-hover active:bg-state-pressed',
-            )}
-          >
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className={cn('text-body-lg', checked ? 'font-strong text-accent-text' : 'text-text')}>{t(`watch.patterns.${pattern}`)}</span>
-              <span className="text-label text-text-muted">{describe(pattern)}</span>
-            </span>
-            {checked ? <Check aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0 text-accent-text" /> : null}
-          </button>
-        )
-      })}
-    </div>
+    <RadioCardGroup
+      label={t('watch.patternLabel')}
+      className="@md:grid-cols-2"
+      value={value}
+      onChange={onChange}
+      options={WATCH_PATTERNS.map((pattern) => ({ value: pattern, title: t(`watch.patterns.${pattern}`), description: describe(pattern) }))}
+    />
   )
 }
 

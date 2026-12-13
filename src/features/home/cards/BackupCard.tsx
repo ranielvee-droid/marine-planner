@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { memo, type CSSProperties } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 
@@ -28,7 +28,7 @@ export interface BackupCardProps {
 }
 
 /** Last backup, its age as a status, "Back up now", and the USB-C copy reminder when it is due. */
-export function BackupCard({
+export const BackupCard = memo(function BackupCard({
   last,
   nowIso,
   time,
@@ -114,4 +114,4 @@ export function BackupCard({
       </div>
     </Card>
   )
-}
+})

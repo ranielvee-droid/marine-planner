@@ -1,0 +1,32 @@
+import { memo, type CSSProperties } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { Card, CardHeader, CardTitle } from '@/design/components'
+import { cn } from '@/design/cn'
+import { Clock, ICON_SIZES, ICON_STROKE } from '@/design/icons'
+
+/**
+ * Later-phase features folded into one quiet row at the bottom of Home, so the cards with data
+ * come first. Each entry says what will be here, not a blank stub.
+ */
+export const ComingSoonCard = memo(function ComingSoonCard({ className, style }: { className?: string; style?: CSSProperties }) {
+  const { t } = useTranslation('home')
+  return (
+    <Card as="section" aria-labelledby="home-later-title" data-testid="home-later" style={style} className={cn('flex flex-col gap-3', className)}>
+      <CardHeader>
+        <CardTitle id="home-later-title" as="h2">
+          {t('later.title')}
+        </CardTitle>
+      </CardHeader>
+      <ul className="flex flex-col">
+        <li className="flex items-start gap-3" data-testid="home-later-rest">
+          <Clock aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0 text-text-faint" />
+          <div className="min-w-0">
+            <p className="text-body font-strong text-text">{t('later.restTitle')}</p>
+            <p className="text-body text-text-muted">{t('later.restBody')}</p>
+          </div>
+        </li>
+      </ul>
+    </Card>
+  )
+})

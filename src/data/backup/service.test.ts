@@ -61,10 +61,25 @@ describe('BackupService', () => {
     const names = (await service.listBackups()).map((b) => b.fileName)
     expect(names).toContain('seafarer-assistant-backup-20261212-110000.seabak')
     const preRestore = await service.readBackup('seafarer-assistant-backup-20261212-110000.seabak')
-    expect((await service.inspect(preRestore)).preview?.ships.sort()).toEqual(['MV One', 'MV Two'])
+    // Restoring an encrypted backup: the safety copy is encrypted with the same password.
+    await expect(service.inspect(preRestore)).rejects.toMatchObject({ code: 'password-required' })
+    const safety = await service.inspect(preRestore, 'pw')
+    expect(safety.encrypted).toBe(true)
+    expect(safety.preview?.ships.sort()).toEqual(['MV One', 'MV Two'])
+    expect((await listBackupLog(db)).find((e) => e.kind === 'pre-restore')).toMatchObject({ encrypted: true })
 
     const kinds = (await listBackupLog(db)).map((e) => `${e.kind}:${e.ok}`)
     expect(kinds).toEqual(['restore:true', 'pre-restore:true', 'manual:true'])
+  })
+
+  it('restoring a plain backup writes a plain safety copy (no password to reuse)', async () => {
+    const { saved } = await service.backupNow()
+    const bytes = await service.readBackup(saved.fileName)
+    clock = new Date('2026-12-12T11:00:00.000Z')
+    // A password typed by mistake for a plain file is not applied to the safety copy.
+    await service.restoreFrom(bytes, { password: 'stray', fileName: saved.fileName })
+    const preRestore = await service.readBackup('seafarer-assistant-backup-20261212-110000.seabak')
+    expect((await service.inspect(preRestore)).encrypted).toBe(false)
   })
 
   it('logs a failed restore and leaves data in place', async () => {

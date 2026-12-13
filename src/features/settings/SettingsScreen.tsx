@@ -6,7 +6,6 @@ import { useSettings } from '@/app/providers'
 import { PanelLayout } from '@/app/shell/PanelLayout'
 import { ListGroup, ListItem } from '@/design/components'
 import { useThemeStore } from '@/design/theme'
-import { formatZoneOffset } from '@/lib/dates'
 import { useWindowClass } from '@/lib/layout'
 
 import { DEFAULT_SECTION, SETTINGS_GROUPS, sectionFromPath, type InlineSectionId, type SettingsSection } from './sections'
@@ -18,6 +17,7 @@ import { LanguageSection } from './sections/LanguageSection'
 import { SecuritySlot } from './sections/SecuritySlot'
 import { TimeSection } from './sections/TimeSection'
 import { UnitsSection } from './sections/UnitsSection'
+import { zoneName } from './zoneOffset'
 
 export interface SettingsScreenProps {
   /** Section to show; default from the URL (`/settings/:section`). */
@@ -121,7 +121,7 @@ function useSummaries(): Record<SettingsSection['id'], ReactNode> {
     appearance: t('sections.appearance.summary', { theme: t(`appearance.themes.${theme}`) }),
     language: t(`language.${settings.language}`),
     units: unitText,
-    time: time.display === 'utc' ? t('time.summaryUtc') : t('time.summaryZone', { offset: formatZoneOffset(time.zoneOffsetMinutes) }),
+    time: time.display === 'utc' ? t('time.summaryUtc') : t('time.summaryZone', { offset: zoneName(time.zoneOffsetMinutes) }),
     alerts: months.length > 0 ? months.map((m) => t('alerts.months', { count: m })).join(', ') : t('alerts.noneNote'),
     security: t('sections.security.summary'),
     backup: t('sections.backup.summary'),

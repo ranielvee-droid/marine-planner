@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { resetLockStore, useLockStore } from '@/data/security'
@@ -12,8 +12,8 @@ import { decideBack, readHistoryIndex, runBack } from './backLogic'
 import { LockGate, MeGate } from './LockGate'
 import { isNavItemActive, isRootPath, NAV_ITEMS } from './navItems'
 import { PanelLayout } from './PanelLayout'
-import { visiblePanels } from './panels'
-import { mergeHandles } from './routeHandle'
+import { panelCapacity, visiblePanels } from './panels'
+import { mergeHandles, resolveShowBack } from './routeHandle'
 
 let windowClass: WindowClass = 'compact'
 vi.mock('@/lib/layout', async (importOriginal) => {
@@ -45,7 +45,7 @@ describe('AppShell', () => {
     const { db } = await renderWithProviders(<AppShell />)
     expect(screen.getByTestId('bottom-nav')).toBeInTheDocument()
     expect(screen.queryByTestId('nav-rail')).toBeNull()
-    expect(screen.getAllByRole('link')).toHaveLength(5)
+    expect(screen.getAllByRole('link')).toHaveLength(6) // skip link + five tabs
     await db.close()
   })
 
@@ -64,25 +64,45 @@ describe('AppShell', () => {
     await db.close()
   })
 
-  it('cycles the theme with one tap on the app-bar toggle', async () => {
-    const cycle = vi.fn(() => 'night' as const)
-    const original = useThemeStore.getState().cycle
-    useThemeStore.setState({ cycle })
+  it('reaches every theme with one tap on the app-bar radiogroup (compact: icon-only, named)', async () => {
+    useThemeStore.getState().setTheme('day')
     const { db } = await renderWithProviders(<AppShell />)
-    fireEvent.click(screen.getByRole('button', { name: /Switch to .* theme/ }))
-    expect(cycle).toHaveBeenCalledOnce()
-    useThemeStore.setState({ cycle: original })
+    expect(screen.getByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: 'Night red theme' }))
+    expect(document.documentElement.dataset.theme).toBe('night')
+    expect(screen.getByRole('radio', { name: 'Night red theme' })).toHaveAttribute('aria-checked', 'true')
+    // Leaving Night goes straight to the chosen theme, never through Day.
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark theme' }))
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    fireEvent.click(screen.getByRole('radio', { name: 'Day theme' }))
+    expect(document.documentElement.dataset.theme).toBe('day')
     await db.close()
   })
 
-  it('really changes data-theme day -> dark -> night through the toggle', async () => {
-    useThemeStore.getState().setTheme('day')
+  it('puts a labelled vertical theme switcher in the rail footer', async () => {
+    windowClass = 'expanded'
+    useThemeStore.getState().setTheme('dark')
     const { db } = await renderWithProviders(<AppShell />)
-    const toggle = () => fireEvent.click(screen.getByRole('button', { name: /Switch to .* theme/ }))
-    toggle()
-    expect(document.documentElement.dataset.theme).toBe('dark')
-    toggle()
+    const footer = screen.getByTestId('rail-footer')
+    const night = within(footer).getByRole('radio', { name: 'Night red' })
+    expect(night).toHaveTextContent('Night red')
+    fireEvent.click(night)
     expect(document.documentElement.dataset.theme).toBe('night')
+    await db.close()
+  })
+
+  it('marks the phone Settings action as current on settings routes', async () => {
+    const { db } = await renderWithProviders(<AppShell />, { route: '/settings/units' })
+    expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
+    await db.close()
+  })
+
+  it('offers a skip-to-content link first', async () => {
+    const { db } = await renderWithProviders(<AppShell />)
+    const links = screen.getAllByRole('link')
+    expect(links[0]).toHaveTextContent('Skip to content')
+    fireEvent.click(links[0] as HTMLElement)
+    expect(document.activeElement).toBe(document.getElementById('main'))
     await db.close()
   })
 })
@@ -120,6 +140,14 @@ describe('route handles and nav items', () => {
     expect(mergeHandles([{ titleKey: 'a', showBack: false }, undefined, { titleKey: 'b', fab: true }])).toEqual({ titleKey: 'b', showBack: false, fab: true })
   })
 
+  it('resolves conditional Back: settings hub on phones only, sections while one panel fits', () => {
+    expect(resolveShowBack('compact', { compact: true, singlePanel: true })).toBe(true)
+    expect(resolveShowBack('compact', { compact: false, singlePanel: true })).toBe(false)
+    expect(resolveShowBack('single-panel', { compact: false, singlePanel: true })).toBe(true)
+    expect(resolveShowBack('single-panel', { compact: false, singlePanel: false })).toBe(false)
+    expect(mergeHandles([{ showBack: 'compact' }, { showBack: 'single-panel' }]).showBack).toBe('single-panel')
+  })
+
   it('activates Home only on /, other tabs on their sub-paths', () => {
     const [home, planner] = NAV_ITEMS
     expect(home && isNavItemActive(home, '/')).toBe(true)
@@ -133,22 +161,29 @@ describe('route handles and nav items', () => {
 describe('PanelLayout', () => {
   const all = { list: true, detail: true, tool: true }
 
-  it('picks 1 / 2 / 2 / 3 panels by window class', () => {
-    expect(visiblePanels('compact', all)).toEqual(['list'])
-    expect(visiblePanels('compact', all, 'detail')).toEqual(['detail'])
-    expect(visiblePanels('medium', all)).toEqual(['list', 'detail'])
-    expect(visiblePanels('expanded', all)).toEqual(['list', 'detail'])
-    expect(visiblePanels('large', all)).toEqual(['list', 'detail', 'tool'])
-    expect(visiblePanels('large', { list: true, detail: false, tool: false })).toEqual(['list'])
+  it('fits two panels only from 800 dp (rail 80 + 2 x 360), three from large', () => {
+    expect(panelCapacity('compact', false)).toBe(1)
+    expect(panelCapacity('medium', false)).toBe(1)
+    expect(panelCapacity('medium', true)).toBe(2)
+    expect(panelCapacity('expanded', true)).toBe(2)
+    expect(panelCapacity('large', true)).toBe(3)
+  })
+
+  it('picks the panels for a capacity', () => {
+    expect(visiblePanels(1, all)).toEqual(['list'])
+    expect(visiblePanels(1, all, 'detail')).toEqual(['detail'])
+    expect(visiblePanels(2, all)).toEqual(['list', 'detail'])
+    expect(visiblePanels(3, all)).toEqual(['list', 'detail', 'tool'])
+    expect(visiblePanels(3, { list: true, detail: false, tool: false })).toEqual(['list'])
   })
 
   it('renders the panel count it decides, and stacks on compact when asked', () => {
-    const { rerender } = render(<PanelLayout windowClass="large" list={<p>L</p>} detail={<p>D</p>} tool={<p>T</p>} />)
+    const { rerender } = render(<PanelLayout panels={3} list={<p>L</p>} detail={<p>D</p>} tool={<p>T</p>} />)
     expect(screen.getByTestId('panel-layout')).toHaveAttribute('data-panels', '3')
-    rerender(<PanelLayout windowClass="medium" list={<p>L</p>} detail={<p>D</p>} tool={<p>T</p>} />)
+    rerender(<PanelLayout panels={2} list={<p>L</p>} detail={<p>D</p>} tool={<p>T</p>} />)
     expect(screen.getByTestId('panel-layout')).toHaveAttribute('data-panels', '2')
     expect(screen.queryByText('T')).toBeNull()
-    rerender(<PanelLayout windowClass="compact" list={<p>L</p>} detail={<p>D</p>} stackOnCompact={['detail', 'list']} />)
+    rerender(<PanelLayout panels={1} list={<p>L</p>} detail={<p>D</p>} stackOnCompact={['detail', 'list']} />)
     expect(screen.getByTestId('panel-layout')).toHaveAttribute('data-panels', '2')
     expect(screen.getByText('D').compareDocumentPosition(screen.getByText('L')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })

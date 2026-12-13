@@ -151,13 +151,14 @@ describe('SetPinFlow robustness', () => {
 })
 
 describe('Security settings: dismissing the set-PIN sheet after the PIN was saved', () => {
-  it('still shows the PIN as set and turns the requested lock on', async () => {
+  it('still shows the PIN as set and the lock switches become available', async () => {
     pinMock.hasPin.mockResolvedValue(false)
     biometricMock.getBiometricAvailability.mockResolvedValue({ available: true, kind: 'fingerprint' })
     const result = await renderWithProviders(<SecuritySettingsSection />)
     closers.push(() => result.db.close())
     await waitFor(() => expect(screen.queryByTestId('security-loading')).toBeNull())
-    fireEvent.click(screen.getByRole('switch', { name: 'App lock' }))
+    expect(screen.getByRole('switch', { name: 'App lock' })).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(within(screen.getByTestId('security-set-pin')).getByRole('button'))
     const sheet = await screen.findByRole('dialog', { name: 'Set a PIN' })
     typeIn(sheet, '3947')
     fireEvent.click(within(sheet).getByTestId('pin-submit'))
@@ -167,7 +168,8 @@ describe('Security settings: dismissing the set-PIN sheet after the PIN was save
     // Dismiss the sheet (Escape / Back) at the fingerprint step.
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    await waitFor(async () => expect((await getSetting(result.db, 'security')).appLock).toBe(true))
+    expect(screen.getByRole('switch', { name: 'App lock' })).not.toHaveAttribute('aria-disabled')
+    expect((await getSetting(result.db, 'security')).appLock).toBe(false)
     expect(screen.getByTestId('security-change-pin')).toBeInTheDocument()
     expect(screen.queryByTestId('security-set-pin')).toBeNull()
   })

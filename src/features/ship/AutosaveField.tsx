@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type KeyboardEvent } from 'react'
 
 import { useAutosave } from '@/data/autosave'
 import { reportError } from '@/data/platform/errorReporting'
@@ -10,7 +10,7 @@ export type FieldParse<T> = (raw: string) => { ok: true; value: T } | { ok: fals
 
 const INVALID: unique symbol = Symbol('invalid')
 
-export interface AutosaveFieldProps<T> extends Omit<TextFieldProps, 'value' | 'onChange' | 'autosave' | 'error' | 'defaultValue' | 'onClear'> {
+export interface AutosaveFieldProps<T> extends Omit<TextFieldProps, 'value' | 'onChange' | 'autosave' | 'error' | 'defaultValue' | 'onClear' | 'clearLabel'> {
   /** Text shown first (the stored value). */
   initial: string
   parse: FieldParse<T>
@@ -29,9 +29,14 @@ export interface AutosaveFieldProps<T> extends Omit<TextFieldProps, 'value' | 'o
 /**
  * One text field that saves itself (docs/architecture.md §7): debounced, flushed on blur, with
  * the autosave status beside the label. Invalid text is never written: the field shows the error
- * (after the first blur) and keeps the last good value stored. Haptics confirm each save.
+ * (after the first blur) and keeps the last good value stored. No clear button: one stray tap
+ * would erase a saved record with nothing to undo. A save needs no haptic (the indicator shows it);
+ * a failed save buzzes.
+ *
+ * Enter moves to the next field of the same card (`enterKeyHint` "next", the default); give the
+ * card's last field `enterKeyHint="done"` and Enter closes the keyboard, which saves.
  */
-export function AutosaveField<T>({ initial, parse, formatError, save, source, delay, display, onBlur, clearLabel, ...rest }: AutosaveFieldProps<T>) {
+export function AutosaveField<T>({ initial, parse, formatError, save, source, delay, display, onBlur, onKeyDown, enterKeyHint = 'next', ...rest }: AutosaveFieldProps<T>) {
   const [draft, setDraft] = useState(initial)
   const [touched, setTouched] = useState(false)
   const parsed = parse(draft)
@@ -42,7 +47,6 @@ export function AutosaveField<T>({ initial, parse, formatError, save, source, de
       if (next === INVALID) return
       try {
         await save(next)
-        void haptics.tap()
       } catch (err) {
         reportError(err, { source })
         void haptics.error()
@@ -68,10 +72,32 @@ export function AutosaveField<T>({ initial, parse, formatError, save, source, de
         onBlur?.(event)
         void flush()
       }}
-      onClear={clearLabel ? () => setDraft('') : undefined}
-      clearLabel={clearLabel}
+      enterKeyHint={enterKeyHint}
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        if (!event.defaultPrevented) moveOnEnter(event, enterKeyHint)
+      }}
       error={!parsed.ok && touched ? (formatError ? formatError(parsed.error) : parsed.error) : undefined}
       autosave={parsed.ok ? <AutosaveIndicator status={status} onRetry={() => void retry()} /> : null}
     />
   )
+}
+
+const FIELD_SELECTOR = 'input:not([type="hidden"]):not([disabled]):not([readonly]), textarea:not([disabled]):not([readonly])'
+
+/** Enter: "next" focuses the next text field in the same card (section), anything else closes the keyboard. */
+function moveOnEnter(event: KeyboardEvent<HTMLInputElement>, hint: string): void {
+  if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+  const input = event.currentTarget
+  event.preventDefault()
+  if (hint === 'next') {
+    const scope = input.closest('section, form') ?? input.ownerDocument
+    const fields = Array.from(scope.querySelectorAll<HTMLElement>(FIELD_SELECTOR))
+    const next = fields[fields.indexOf(input) + 1]
+    if (next) {
+      next.focus()
+      return
+    }
+  }
+  input.blur()
 }

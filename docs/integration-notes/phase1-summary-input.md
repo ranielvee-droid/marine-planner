@@ -38,7 +38,12 @@ Totals: `npm test` 86 files, **918 tests**, all passing. `npm run test:scripts` 
 
 - **jeep-sqlite on the web** (shell.md 7.1): bundled sql.js glue does not match the 1.17 wasm; the web build runs on the sql.js fallback (`USE_JEEP_SQLITE_ON_WEB = false`). Fix needs a second wasm file or a version pin (dependency change).
 - **Notification small icon** `ic_stat_notify` (security.md 1.2, tooling.md 4): Android resource, outside the web paths.
-- **Splash / native navy** `#0B1220` (shell.md 7.4): `capacitor.config.ts` and Android colours; DESIGN.md wants black with the mark in `night-500`.
+- ~~Splash / native navy `#0B1220` (shell.md 7.4)~~ Done in the polish pass: launch window, splash and both
+  system bars are black with the mark in `night-500` (`drawable/splash_mark.xml`, `drawable/launch_screen.xml`);
+  `capacitor.config.ts` and `colors.xml` use token values only; the navigation bar follows `--color-bg` per theme
+  below Android 15 (`NavigationBarColorPlugin`). Still navy: the launcher icon and the legacy `splash.png`
+  files, which `scripts/make-icons.mjs` generates from its own `BRAND` constants (no longer referenced by the
+  launch theme).
 - **Documents folder on Android 11+** (backup.md 2.2): verify on device; fallback is `Directory.External`.
 - **Kit niceties** (lock.md 5, onboarding.md 5, backup-settings.md 5): `Toggle` trailing slot, `ProgressSteps` `showLabel` and a stronger Night current mark, `KeyValue` stacked alignment, `Segmented` label wrapping ("Night red" wraps at 412 dp). Cosmetic; left to a kit pass.
 - **Date picker sheet** (home.md 6.2): dates are typed (with lenient parsing); a kit `DateField` is Phase 2.
@@ -82,6 +87,13 @@ mode and Security settings with a PIN set (data persists per theme context).
 - Titles come from route handles; root tabs have no Back, sub-screens do.
 
 ## 7. Known gaps
+
+- **Three-panel layout is wired but unused in Phase 1.** `PanelLayout` shows the tool panel at `large`
+  (>= 1200 dp, DESIGN.md §8 fit rule), but no Phase 1 screen passes a `tool` panel, so every screen tops out
+  at two panels (and Planner / Navigation are a single centred column until their tools exist).
+- **Screenshot viewport classes.** The 1232-px "tablet-portrait" viewport is the **large** window class
+  (>= 1200), not medium; 800x1280 ("tablet-medium-portrait") is the only medium-class viewport in the set.
+  Read the tablet-portrait shots as large-class layouts.
 
 - Web preview only: a hard reload within ~400 ms of typing can lose the last keystrokes (async flush of the
   sql.js image on `pagehide`). The Android app does not reload pages.

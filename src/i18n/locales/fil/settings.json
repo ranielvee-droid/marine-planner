@@ -50,8 +50,7 @@
   "time": {
     "utc": "UTC",
     "zone": "Oras ng barko",
-    "use24h": "24-oras na orasan",
-    "customPlaceholder": "+5:45"
+    "use24h": "24-oras na orasan"
   },
   "errors": {
     "copyAll": "Kopyahin lahat",

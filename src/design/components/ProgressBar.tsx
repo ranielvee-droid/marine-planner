@@ -11,18 +11,23 @@ export interface ProgressBarProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   label: string
   /** The mono label beside the bar ("68 %", "17 of 25"); always shown. */
   valueText: string
-  /** Status meters use the status solid (Day and Dark); Night always uses accent. */
+  /** Status meters use the status solid (Day and Dark); Night always uses the dimmed progress fill. */
   tone?: 'accent' | Exclude<StatusTone, 'neutral' | 'info'>
 }
 
+// Night rule 5: the overdue placard is the brightest area on screen, so in Night every meter uses
+// progress-fill (night-400), one tier below it, whatever its tone. The value text carries the meaning.
 const FILL: Record<NonNullable<ProgressBarProps['tone']>, string> = {
-  accent: 'bg-accent',
-  ok: 'bg-status-ok-solid night:bg-accent',
-  due: 'bg-status-due-solid night:bg-accent',
-  overdue: 'bg-status-overdue-solid night:bg-accent',
+  accent: 'bg-progress-fill',
+  ok: 'bg-status-ok-solid night:bg-progress-fill',
+  due: 'bg-status-due-solid night:bg-progress-fill',
+  overdue: 'bg-status-overdue-solid night:bg-progress-fill',
 }
 
-/** Custom progress bar (native <progress> is banned): 8 dp track in divider, accent fill, mono value text. */
+/**
+ * Custom progress bar (native <progress> is banned): 8 dp progress-track, progress-fill, mono value text.
+ * The fill is full width and scaled on X from the left (compositor-only), not a width transition.
+ */
 export function ProgressBar({ value, max = 100, label, valueText, tone = 'accent', className, ...rest }: ProgressBarProps) {
   const determinate = typeof value === 'number'
   const pct = determinate ? Math.max(0, Math.min(100, (value / max) * 100)) : 0
@@ -35,10 +40,14 @@ export function ProgressBar({ value, max = 100, label, valueText, tone = 'accent
         aria-valuemax={determinate ? max : undefined}
         aria-valuenow={determinate ? value : undefined}
         aria-valuetext={valueText}
-        className="relative h-2 min-w-0 flex-1 overflow-hidden rounded-pill bg-divider"
+        className="relative h-2 min-w-0 flex-1 overflow-hidden rounded-pill bg-progress-track"
       >
         {determinate ? (
-          <div className={cn('h-full rounded-pill transition-[width] duration-(--duration-3) ease-out', FILL[tone])} style={{ width: `${pct}%` }} />
+          <div
+            data-testid="progress-fill"
+            className={cn('h-full w-full origin-left transition-transform duration-(--duration-3) ease-out', FILL[tone])}
+            style={{ transform: `scaleX(${pct / 100})` }}
+          />
         ) : (
           <div className={cn('progress-indeterminate absolute inset-y-0 left-0 w-2/5 rounded-pill', FILL[tone])} />
         )}

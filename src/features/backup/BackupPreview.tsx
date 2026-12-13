@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { InspectResult } from '@/data/backup'
@@ -12,13 +13,15 @@ export interface BackupPreviewProps {
   fileName: string
   time: TimePrefs
   language: string
+  /** Shown directly under the file-check placard (the "data will be replaced" warning). */
+  warning?: ReactNode
 }
 
 /**
  * What a backup file holds, read without touching the database: the integrity verdict (icon +
  * words), when and by which version it was made, whose data it is, and a row count per table.
  */
-export function BackupPreview({ result, fileName, time, language }: BackupPreviewProps) {
+export function BackupPreview({ result, fileName, time, language, warning }: BackupPreviewProps) {
   const { t } = useTranslation('backup')
   const { preview, integrity, encrypted } = result
   const counts = orderedCounts(preview?.counts ?? result.manifest?.counts ?? {})
@@ -31,6 +34,7 @@ export function BackupPreview({ result, fileName, time, language }: BackupPrevie
           <StatusChip kind="overdue" tone="solid" label={t('restore.integrityBad')} data-testid="integrity-bad" />
         )}
       </div>
+      {integrity.ok ? warning : null}
       {!integrity.ok ? (
         <InlineNotice kind="error" title={t('restore.integrityHelp')}>
           <ul className="flex list-disc flex-col gap-1 pl-5">
@@ -44,7 +48,7 @@ export function BackupPreview({ result, fileName, time, language }: BackupPrevie
         <KeyValue
           layout="auto"
           rows={[
-            { label: t('restore.file'), value: <span className="break-all">{fileName}</span> },
+            { label: t('restore.file'), value: <span className="font-body text-caption break-all">{fileName}</span> },
             { label: t('restore.created'), value: formatDateTime(preview.createdAt, time, language), numeric: true },
             { label: t('restore.person'), value: preview.personName?.trim() || t('restore.none') },
             { label: t('restore.ships'), value: preview.ships.length > 0 ? preview.ships.join(', ') : t('restore.none') },

@@ -29,6 +29,7 @@ import type { Person, Ship, ShipAssignment } from '@/domain/types'
 import { SUPPORTED_LANGUAGES, type LanguageCode } from '@/i18n'
 import { formatYmd, todayYmd } from '@/lib/dates'
 import { AutosaveField, type FieldParse } from '@/features/ship/AutosaveField'
+import { CurrentBadge } from '@/features/ship/CurrentBadge'
 
 import { DateRange } from './DateRange'
 import { assignmentSpan, totalServiceDays } from './seaService'
@@ -52,7 +53,11 @@ export interface MeScreenProps {
   autosaveDelay?: number
 }
 
-/** Me tab: profile basics, sea service and the way to Security. Rendered inside the shell's MeGate. */
+/**
+ * Me tab: sea service (read first), profile basics, the way to Security, and the Phase 2 placeholder
+ * last. Phone stacks service above the profile; tablets show service in the detail panel. Rendered
+ * inside the shell's MeGate.
+ */
 export default function MeScreen({ autosaveDelay }: MeScreenProps = {}) {
   const { t, i18n } = useTranslation('me')
   const db = useDb()
@@ -133,7 +138,7 @@ export default function MeScreen({ autosaveDelay }: MeScreenProps = {}) {
 
   const { person, assignments, ships } = load.data
   const languageOptions = SUPPORTED_LANGUAGES.map((l) => ({ value: l.code, label: t(`common:language.${l.code}`) }))
-  const common = { delay: autosaveDelay, source: 'me.profile', clearLabel: t('clear'), formatError: (key: string) => t(`profile.${key}`) }
+  const common = { delay: autosaveDelay, source: 'me.profile', formatError: (key: string) => t(`profile.${key}`) }
 
   const profile = person ? (
     <Card as="section" aria-labelledby="me-profile-title" data-testid="me-profile">
@@ -157,6 +162,7 @@ export default function MeScreen({ autosaveDelay }: MeScreenProps = {}) {
           {...common}
           label={t('profile.rank')}
           placeholder={t('profile.rankPlaceholder')}
+          enterKeyHint="done"
           autoComplete="off"
           initial={person.rank}
           parse={readText(100)}
@@ -266,7 +272,7 @@ export default function MeScreen({ autosaveDelay }: MeScreenProps = {}) {
                       ) : (
                         <span className="text-label text-text-muted">{t('service.unknownLength')}</span>
                       )}
-                      {a.isCurrent ? <StatusChip kind="ok" size="sm" label={t('service.current')} /> : null}
+                      {a.isCurrent ? <CurrentBadge icon={false} label={t('service.current')} /> : null}
                     </span>
                   }
                 />
@@ -278,5 +284,5 @@ export default function MeScreen({ autosaveDelay }: MeScreenProps = {}) {
     </section>
   )
 
-  return <PanelLayout list={left} detail={service} stackOnCompact={['list', 'detail']} />
+  return <PanelLayout list={left} detail={service} stackOnCompact={['detail', 'list']} />
 }

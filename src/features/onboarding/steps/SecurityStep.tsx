@@ -113,7 +113,8 @@ export function SecurityStep({ headingId, checkPin = hasPin, checkBiometric = ge
         />
       ) : pin === 'none' ? (
         <div className="flex flex-col items-start gap-3">
-          <Button variant="tonal" leadingIcon={KeyRound} onClick={() => setSheetOpen(true)} data-testid="onboarding-set-pin">
+          {/* Primary here; moving on without a PIN is the quiet "Skip for now" in the footer. */}
+          <Button size="lg" leadingIcon={KeyRound} onClick={() => setSheetOpen(true)} data-testid="onboarding-set-pin">
             {t('security.setUp')}
           </Button>
           <p className="text-label text-text-muted">{t('security.later')}</p>

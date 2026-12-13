@@ -14,14 +14,14 @@ import { todayYmd } from '@/lib/dates'
 import { useWindowClass } from '@/lib/layout'
 
 import { BackupCard } from './cards/BackupCard'
-import { EXPIRING_WINDOW_MONTHS, GRID_STYLE, chooseLayout } from './layout'
+import { ComingSoonCard } from './cards/ComingSoonCard'
 import { ContractCard } from './cards/ContractCard'
 import { QuickActions } from './cards/QuickActions'
-import { RestHoursCard } from './cards/RestHoursCard'
 import { StatusCountCard } from './cards/StatusCountCard'
 import { TodayCard } from './cards/TodayCard'
+import { AREA_STYLE, EXPIRING_WINDOW_MONTHS, GRID_STYLE, chooseLayout, type DashboardArea } from './layout'
 import { useDashboardItems } from './statusProvider'
-import { useClock } from './useClock'
+import { useMinuteClock } from './useClock'
 import { useDashboardData, useLastBackup } from './useDashboardData'
 
 function useContainerSize(ref: RefObject<HTMLElement | null>): { width: number; height: number } {
@@ -42,11 +42,7 @@ function useContainerSize(ref: RefObject<HTMLElement | null>): { width: number; 
   return size
 }
 
-function area(name: string, enabled: boolean): CSSProperties | undefined {
-  return enabled ? { gridArea: name } : undefined
-}
-
-/** The Dashboard (Home tab). */
+/** The Dashboard (Home tab). Order: what has data first, later-phase features last. */
 export default function DashboardScreen() {
   const { t, i18n } = useTranslation('home')
   const db = useDb()
@@ -55,10 +51,13 @@ export default function DashboardScreen() {
   const windowClass = useWindowClass()
   const rootRef = useRef<HTMLDivElement>(null)
   const size = useContainerSize(rootRef)
-  const { layout, fit } = chooseLayout(windowClass, size.width, size.height)
+  const { layout } = chooseLayout(windowClass, size.width, size.height)
   const grid = layout !== 'stack'
+  const area = (name: DashboardArea): CSSProperties | undefined => (grid ? AREA_STYLE[name] : undefined)
 
-  const now = useClock(1000)
+  // Once a minute is enough for the date, the backup age and the reminder; the live clocks
+  // tick inside TodayCard so the rest of Home does not re-render with them.
+  const now = useMinuteClock()
   const nowIso = new Date(now).toISOString()
   const shipToday = todayYmd(settings.time.zoneOffsetMinutes, now)
   const language = i18n.language
@@ -74,26 +73,30 @@ export default function DashboardScreen() {
 
   const [backingUp, setBackingUp] = useState(false)
   const busyRef = useRef(false)
-  const backUpNow = async (): Promise<void> => {
-    if (busyRef.current) return
-    busyRef.current = true
-    setBackingUp(true)
-    try {
-      await createBackupService(db).backupNow()
-      void haptics.success()
-      toast({ message: t('backup.saved'), kind: 'success' })
-    } catch (err) {
-      reportError(err, { source: 'home.backupNow' })
-      void haptics.error()
-      toast({ message: t('backup.failed'), kind: 'error', action: { label: t('retry'), onAction: () => void backUpNow() } })
-    } finally {
-      busyRef.current = false
-      setBackingUp(false)
-      reloadBackup()
+  // Stable handlers keep the memoised cards from re-rendering on every minute tick.
+  const backUpNow = useCallback((): void => {
+    const run = async (): Promise<void> => {
+      if (busyRef.current) return
+      busyRef.current = true
+      setBackingUp(true)
+      try {
+        await createBackupService(db).backupNow()
+        void haptics.success()
+        toast({ message: t('backup.saved'), kind: 'success' })
+      } catch (err) {
+        reportError(err, { source: 'home.backupNow' })
+        void haptics.error()
+        toast({ message: t('backup.failed'), kind: 'error', action: { label: t('retry'), onAction: () => void run() } })
+      } finally {
+        busyRef.current = false
+        setBackingUp(false)
+        reloadBackup()
+      }
     }
-  }
+    void run()
+  }, [db, t, reloadBackup])
 
-  const reminderDone = async (): Promise<void> => {
+  const reminderDone = useCallback(async (): Promise<void> => {
     setReminderHidden(true)
     useShellStore.getState().setBackupReminder(false)
     try {
@@ -104,62 +107,45 @@ export default function DashboardScreen() {
       void haptics.error()
       toast({ message: t('backup.reminderSaveFailed'), kind: 'error' })
     }
-  }
+  }, [patchSetting, t, setReminderHidden])
+  const onReminderDone = useCallback(() => void reminderDone(), [reminderDone])
 
-  const reminderLater = (): void => {
+  const reminderLater = useCallback((): void => {
     setReminderHidden(true)
     useShellStore.getState().setBackupReminder(false)
-  }
+  }, [setReminderHidden])
 
   const goShip = useCallback(() => void navigate('/ship'), [navigate])
   const goSettings = useCallback(() => void navigate('/settings'), [navigate])
 
-  const cell = cn(fit && 'h-full min-h-0 overflow-y-auto overscroll-contain')
   const ready = data.state === 'ready' ? data.data : null
 
   return (
-    <div
-      ref={rootRef}
-      data-testid="dashboard"
-      data-layout={layout}
-      data-fit={fit || undefined}
-      className={cn('flex flex-col gap-4 p-4 medium:gap-5 medium:p-6', fit && 'h-full min-h-0')}
-    >
+    <div ref={rootRef} data-testid="dashboard" data-layout={layout} className="flex flex-col gap-4 p-4 medium:gap-5 medium:p-6">
       <div
         data-testid="dashboard-grid"
-        className={cn(grid ? 'grid gap-4 medium:gap-5' : 'flex flex-col gap-4', fit && 'min-h-0 flex-1')}
-        style={grid ? (fit ? GRID_STYLE[layout].fit : GRID_STYLE[layout].flow) : undefined}
+        className={cn(grid ? 'grid gap-4 medium:gap-5' : 'flex flex-col gap-4')}
+        style={grid ? GRID_STYLE[layout] : undefined}
       >
         {ready ? (
           <TodayCard
-            className={cell}
-            style={area('today', grid)}
-            now={now}
+            style={area('today')}
             time={settings.time}
             schedule={ready.schedule}
             hasContract={ready.assignment !== null}
             language={language}
             onSetWatch={goShip}
-            large={fit && size.width >= 1000}
+            large={size.width >= 1000}
           />
         ) : data.state === 'error' ? (
-          <LoadErrorCard testId="home-today-error" title={t('today.title')} className={cell} style={area('today', grid)} onRetry={reload} />
+          <LoadErrorCard testId="home-today-error" title={t('today.title')} style={area('today')} onRetry={reload} />
         ) : (
-          <CardSkeleton className={cell} style={area('today', grid)} rows={3} />
+          <CardSkeleton style={area('today')} rows={3} />
         )}
-
-        {/* Overdue and expiring sit side by side on phones; the order stays the owner's. */}
-        <div className={cn(grid ? 'contents' : 'grid grid-cols-1 gap-4 min-[400px]:grid-cols-2')}>
-          <StatusCountCard variant="overdue" items={items} windowMonths={EXPIRING_WINDOW_MONTHS} className={cell} style={area('overdue', grid)} />
-          <StatusCountCard variant="expiring" items={items} windowMonths={EXPIRING_WINDOW_MONTHS} className={cell} style={area('expiring', grid)} />
-        </div>
-
-        <RestHoursCard className={cell} style={area('rest', grid)} />
 
         {ready ? (
           <ContractCard
-            className={cell}
-            style={area('contract', grid)}
+            style={area('contract')}
             assignment={ready.assignment}
             ship={ready.ship}
             today={shipToday}
@@ -167,33 +153,39 @@ export default function DashboardScreen() {
             onOpenShip={goShip}
           />
         ) : data.state === 'error' ? (
-          <LoadErrorCard testId="home-contract-error" title={t('contract.title')} className={cell} style={area('contract', grid)} onRetry={reload} />
+          <LoadErrorCard testId="home-contract-error" title={t('contract.title')} style={area('contract')} onRetry={reload} />
         ) : (
-          <CardSkeleton className={cell} style={area('contract', grid)} rows={4} />
+          <CardSkeleton style={area('contract')} rows={4} />
         )}
 
+        {/* Overdue and expiring sit side by side on wider phones; both tiles share one top line. */}
+        <div className={cn(grid ? 'contents' : 'grid grid-cols-1 gap-4 min-[400px]:grid-cols-2')}>
+          <StatusCountCard variant="overdue" items={items} windowMonths={EXPIRING_WINDOW_MONTHS} style={area('overdue')} />
+          <StatusCountCard variant="expiring" items={items} windowMonths={EXPIRING_WINDOW_MONTHS} style={area('expiring')} />
+        </div>
+
         <BackupCard
-          className={cell}
-          style={area('backup', grid)}
+          style={area('backup')}
           last={lastBackup}
           nowIso={nowIso}
           time={settings.time}
           language={language}
           backingUp={backingUp}
-          onBackup={() => void backUpNow()}
+          onBackup={backUpNow}
           showReminder={showReminder}
-          onReminderDone={() => void reminderDone()}
+          onReminderDone={onReminderDone}
           onReminderLater={reminderLater}
         />
 
         <QuickActions
-          className={cn(fit && 'min-h-0')}
-          style={area('quick', grid)}
+          style={area('quick')}
           backingUp={backingUp}
-          onBackup={() => void backUpNow()}
+          onBackup={backUpNow}
           onShip={goShip}
           onSettings={goSettings}
         />
+
+        <ComingSoonCard style={area('later')} />
       </div>
     </div>
   )

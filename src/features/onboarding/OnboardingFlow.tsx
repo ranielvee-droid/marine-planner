@@ -7,16 +7,31 @@ import { useDb, useSettings } from '@/app/providers'
 import { saveDraft, useAutosave } from '@/data/autosave'
 import { haptics } from '@/data/platform/haptics'
 import { reportError } from '@/data/platform/errorReporting'
-import { AutosaveIndicator, Button, InlineNotice, ProgressSteps, toast } from '@/design/components'
+import { AutosaveIndicator, Button, InlineNotice, KeyValue, toast } from '@/design/components'
 import { ArrowLeft, Check, ChevronRight } from '@/design/icons'
 import { transitions, useReducedMotion } from '@/design/motion'
+import { isValidYmd } from '@/domain/ymd'
+import { formatYmd } from '@/lib/dates'
 import { useWindowClass } from '@/lib/layout'
 
 import { AlreadyOnboardedError, finishOnboarding, OnboardingIncompleteError } from './finish'
-import { DRAFT_KEY, STEPS, hasErrors, isStepId, onboardingPath, stepAt, stepIndex, validateStep, type OnboardingDraft, type StepId } from './model'
+import {
+  DRAFT_KEY,
+  SHIP_TYPES,
+  STEPS,
+  hasErrors,
+  isStepId,
+  onboardingPath,
+  plannedSignOff,
+  stepAt,
+  stepIndex,
+  validateStep,
+  type OnboardingDraft,
+  type StepId,
+} from './model'
 import { OnboardingFrame } from './OnboardingFrame'
 import type { StepProps } from './stepProps'
-import { StepsList } from './StepsList'
+import { StepDots, StepsList } from './StepsList'
 import { BackupStep } from './steps/BackupStep'
 import { ContractStep } from './steps/ContractStep'
 import { ProfileStep } from './steps/ProfileStep'
@@ -25,6 +40,7 @@ import { ShipStep } from './steps/ShipStep'
 import { TemplatesStep } from './steps/TemplatesStep'
 import { WatchStep } from './steps/WatchStep'
 import { WelcomeStep } from './steps/WelcomeStep'
+import { WatchStrip } from './WatchStrip'
 
 /** Router state on step navigations: where the user came from, so Back can pop history. */
 interface StepNavState {
@@ -48,6 +64,9 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
   const params = useParams()
   const windowClass = useWindowClass()
   const compact = windowClass === 'compact'
+  // Large windows (tablet portrait 1232, landscape) have room beside the form column for a live
+  // summary of the answers so far; smaller ones keep the single column.
+  const wide = windowClass === 'large'
   const reduced = useReducedMotion()
   const headingId = useId()
   const mainRef = useRef<HTMLElement>(null)
@@ -249,26 +268,21 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
   const stepProps: StepProps = { draft, update, errorFor, touch, headingId }
   const stepNames = STEPS.map((id) => t(`steps.${id}`))
   const isLast = index === STEPS.length - 1
-  const nextLabel =
-    index === 0 ? t('actions.getStarted') : isLast ? t('actions.finish') : step === 'security' && !settings.security.appLock ? t('actions.skip') : t('actions.next')
+  // Security without a PIN: "Set up a PIN" in the step is the primary action, so moving on is the
+  // quiet "Skip for now" text button here (one primary per screen).
+  const skipping = step === 'security' && !settings.security.appLock
+  const nextLabel = index === 0 ? t('actions.getStarted') : isLast ? t('actions.finish') : skipping ? t('actions.skip') : t('actions.next')
+  const showSummary = wide && step !== 'welcome'
   const showFixNotice = attempted.has(step) && hasErrors(errors)
 
   return (
     <OnboardingFrame autosave={<AutosaveIndicator status={autosave.status} onRetry={() => void autosave.retry()} />}>
       {compact ? (
-        <div className="flex shrink-0 flex-col gap-2 border-b border-border px-4 py-3">
-          <p aria-hidden className="flex items-baseline justify-between gap-3 text-label text-text-muted">
-            <span className="font-strong text-text">{stepNames[index]}</span>
-            <span>{t('stepOf', { current: index + 1, total: STEPS.length })}</span>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
+          <p aria-hidden className="min-w-0 truncate text-label font-strong text-text">
+            {t('stepOfNamed', { current: index + 1, total: STEPS.length, name: stepNames[index] })}
           </p>
-          {/* Marks only on phone: the current name is in the line above (the list keeps it for screen readers). */}
-          <ProgressSteps
-            steps={stepNames}
-            current={index}
-            label={t('stepsLabel')}
-            variant="compact"
-            className="justify-between [&>li]:flex-none [&>li>span:nth-child(2)]:sr-only [&>li>span:nth-child(3)]:hidden"
-          />
+          <StepDots current={index} names={stepNames} label={t('stepsLabel')} />
         </div>
       ) : null}
       <div className="flex min-h-0 flex-1">
@@ -287,11 +301,16 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
             className="flex min-h-full flex-col"
             data-testid={`onboarding-step-${step}`}
           >
+            <div className={showSummary ? 'mx-auto flex w-full max-w-272 flex-1 items-start gap-10 px-8 py-8' : 'contents'}>
             <motion.div
               key={step}
               initial={firstRender.current || reduced ? false : { opacity: 0, x: 24 * direction.current }}
               animate={{ opacity: 1, x: 0, transition: transitions.slow }}
-              className="@container mx-auto flex w-full max-w-160 flex-1 flex-col gap-6 px-4 py-6 medium:px-8 medium:py-8"
+              className={
+                showSummary
+                  ? '@container flex min-w-0 max-w-160 flex-1 flex-col gap-6'
+                  : '@container mx-auto flex w-full max-w-160 flex-1 flex-col gap-6 px-4 py-6 medium:px-8 medium:py-8'
+              }
             >
               {step === 'welcome' ? <WelcomeStep headingId={headingId} /> : null}
               {step === 'profile' ? <ProfileStep {...stepProps} /> : null}
@@ -308,8 +327,11 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
                 </InlineNotice>
               ) : null}
             </motion.div>
+            {showSummary ? <SetupSummary draft={draft} /> : null}
+            </div>
             <div className="sticky bottom-0 border-t border-border bg-bg pb-safe">
-              <div className="mx-auto flex w-full max-w-160 items-center gap-3 px-4 py-3 medium:px-8">
+              <div className={showSummary ? 'mx-auto flex w-full max-w-272 gap-10 px-8 py-3' : 'contents'}>
+              <div className={showSummary ? 'flex min-w-0 max-w-160 flex-1 items-center gap-3' : 'mx-auto flex w-full max-w-160 items-center gap-3 px-4 py-3 medium:px-8'}>
                 {index > 0 ? (
                   <Button variant="secondary" size="lg" leadingIcon={ArrowLeft} onClick={goBack} className={compact ? 'shrink-0' : undefined}>
                     {t('actions.back')}
@@ -317,8 +339,9 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
                 ) : null}
                 <Button
                   type="submit"
+                  variant={skipping ? 'ghost' : 'primary'}
                   size="lg"
-                  trailingIcon={isLast ? Check : ChevronRight}
+                  trailingIcon={isLast ? Check : skipping ? undefined : ChevronRight}
                   loading={finishing}
                   className={compact ? 'min-w-0 flex-1' : 'ml-auto min-w-40'}
                   data-testid="onboarding-next"
@@ -326,10 +349,56 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
                   {nextLabel}
                 </Button>
               </div>
+              {/* Keeps Back / Next under the form column, not under the summary. */}
+              {showSummary ? <div aria-hidden className="w-88 shrink-0" /> : null}
+              </div>
             </div>
           </form>
         </main>
       </div>
     </OnboardingFrame>
+  )
+}
+
+/**
+ * Live summary beside the form on large windows: the answers so far, read straight from the draft,
+ * so the officer sees the record take shape (ship, contract dates, the watch strip) while typing.
+ * Read-only; every value is changed in its own step.
+ */
+function SetupSummary({ draft }: { draft: OnboardingDraft }) {
+  const { t, i18n } = useTranslation('onboarding')
+  const date = (ymd: string | null): string => (ymd && isValidYmd(ymd) ? formatYmd(ymd, i18n.language) : '')
+  const shipType = SHIP_TYPES.find((type) => type.value === draft.ship.shipType)
+  const imo = draft.ship.imo.trim()
+  return (
+    <aside
+      aria-labelledby="onboarding-summary-title"
+      data-testid="onboarding-summary"
+      className="sticky top-8 flex w-88 shrink-0 flex-col gap-5 rounded-card border border-border bg-surface p-5 shadow-(--shadow-1)"
+    >
+      <h2 id="onboarding-summary-title" className="text-title font-strong text-text">
+        {t('summary.title')}
+      </h2>
+      <KeyValue
+        layout="inline"
+        emptyText={t('summary.notSet')}
+        rows={[
+          { id: 'name', label: t('profile.fullName'), value: draft.profile.fullName.trim() },
+          { id: 'rank', label: t('profile.rank'), value: draft.profile.rank.trim() },
+          { id: 'ship', label: t('ship.name'), value: draft.ship.name.trim() },
+          { id: 'type', label: t('ship.shipType'), value: shipType ? t(`ship.types.${shipType.key}`) : '' },
+          { id: 'imo', label: t('ship.imo'), value: imo, numeric: true },
+          { id: 'signOn', label: t('contract.signOn'), value: date(draft.contract.signOnDate.trim()), numeric: true },
+          { id: 'signOff', label: t('contract.plannedSignOff'), value: date(plannedSignOff(draft.contract)), numeric: true },
+        ]}
+      />
+      <div className="flex flex-col gap-2 border-t border-divider pt-4">
+        <p className="flex items-baseline justify-between gap-3">
+          <span className="text-label font-strong text-text-muted">{t('steps.watch')}</span>
+          <span className="text-body text-text">{t(`watch.patterns.${draft.watch.pattern}`)}</span>
+        </p>
+        <WatchStrip blocks={draft.watch.blocks} />
+      </div>
+    </aside>
   )
 }

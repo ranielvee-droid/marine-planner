@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button, InlineNotice, ProgressBar, Sheet } from '@/design/components'
-import { FileText, KeyRound, RotateCcw } from '@/design/icons'
+import { FileText, KeyRound, RotateCcw, TriangleAlert } from '@/design/icons'
 
 import { BackupPreview } from './BackupPreview'
 import type { TimePrefs } from './backupModel'
@@ -35,12 +35,17 @@ export function RestoreSheet({ flow, time, language, onReload }: RestoreSheetPro
     const canRestore = state.result.integrity.ok
     body = (
       <div className="flex flex-col gap-4">
-        <BackupPreview result={state.result} fileName={state.file.fileName} time={time} language={language} />
-        {canRestore ? (
-          <InlineNotice kind="warning" title={t('restore.replaceTitle')} data-testid="restore-replace-warning">
-            {t('restore.replaceBody')}
-          </InlineNotice>
-        ) : null}
+        <BackupPreview
+          result={state.result}
+          fileName={state.file.fileName}
+          time={time}
+          language={language}
+          warning={
+            <InlineNotice kind="warning" title={t('restore.replaceTitle')} data-testid="restore-replace-warning">
+              {t('restore.replaceBody')}
+            </InlineNotice>
+          }
+        />
         {restoring ? (
           <div className="flex flex-col gap-2">
             <Working label={t('restore.working')} value={t('restore.workingValue')} testId="restore-progress" />
@@ -55,7 +60,7 @@ export function RestoreSheet({ flow, time, language, onReload }: RestoreSheetPro
           {t('restore.cancel')}
         </Button>
         {canRestore ? (
-          <Button variant="primary" leadingIcon={RotateCcw} loading={restoring} onClick={() => void flow.confirm()} data-testid="restore-confirm">
+          <Button variant="danger" leadingIcon={TriangleAlert} loading={restoring} onClick={() => void flow.confirm()} data-testid="restore-confirm">
             {t('restore.confirm')}
           </Button>
         ) : (

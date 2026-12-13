@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { memo, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Card, CardHeader, CardTitle, InlineNotice, Numeral, Skeleton, StatusChip } from '@/design/components'
@@ -18,16 +18,21 @@ export interface StatusCountCardProps {
 const MAX_ROWS = 3
 
 /**
- * One of the two status cards. The count is the figure; the chip carries the status word and
- * glyph. Zero is a calm OK state, not an empty hole.
+ * Fixed figure slot (the height of a numeral-xl line): the count, or the OK placard when there is
+ * nothing, sits in the same box, so the two tiles side by side keep one top line.
  */
-export function StatusCountCard({ variant, items, windowMonths, className, style }: StatusCountCardProps) {
+const FIGURE_SLOT = 'flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2'
+
+/**
+ * One of the two status cards. Above zero the count is the figure and the solid chip carries the
+ * status word and glyph. Zero is one calm OK placard and one line, not a big "0".
+ */
+export const StatusCountCard = memo(function StatusCountCard({ variant, items, windowMonths, className, style }: StatusCountCardProps) {
   const { t } = useTranslation('home')
   const ns = variant === 'overdue' ? 'overdue' : 'expiring'
   const titleId = `home-${variant}-title`
   const list: DashboardItem[] = items.state === 'ready' ? (variant === 'overdue' ? items.overdue : items.expiringSoon) : []
   const count = list.length
-  const kind = count === 0 ? 'ok' : variant === 'overdue' ? 'overdue' : 'due'
 
   return (
     <Card as="section" aria-labelledby={titleId} data-testid={`home-${variant}`} style={style} className={cn('flex flex-col gap-3', className)}>
@@ -37,41 +42,39 @@ export function StatusCountCard({ variant, items, windowMonths, className, style
         </CardTitle>
       </CardHeader>
       {items.state === 'loading' ? (
-        <div className="flex flex-col gap-2" aria-hidden>
-          <Skeleton width="3ch" height={60} />
-          <Skeleton width={128} height={32} />
+        <div className={FIGURE_SLOT} aria-hidden>
+          <Skeleton width={128} height={48} />
         </div>
       ) : items.state === 'error' ? (
         <InlineNotice kind="error">{t('items.error')}</InlineNotice>
-      ) : (
-        <div className="flex min-h-0 flex-1 flex-col justify-center gap-3">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Numeral data-testid={`home-${variant}-count`} size="xl" value={count} />
-            <StatusChip
-              kind={kind}
-              tone={count > 0 ? 'solid' : 'tint'}
-              label={count === 0 ? t(`${ns}.emptyChip`) : t(`${ns}.count`, { count })}
-            />
+      ) : count === 0 ? (
+        <>
+          <div className={FIGURE_SLOT}>
+            <StatusChip data-testid={`home-${variant}-ok`} kind="ok" size="lg" label={t(`${ns}.emptyChip`)} />
           </div>
-          {count === 0 ? (
-            <p className="text-body text-text-muted">{variant === 'overdue' ? t('overdue.emptyBody') : t('expiring.emptyBody', { months: windowMonths })}</p>
-          ) : (
-            <ul className="flex min-h-0 flex-col divide-y divide-divider">
-              {list.slice(0, MAX_ROWS).map((item) => (
-                <li key={item.id} className="flex min-h-12 items-center justify-between gap-3 py-1">
-                  <span className="min-w-0 text-body text-text">{item.title}</span>
-                  <StatusChip
-                    size="sm"
-                    kind={item.daysLeft < 0 ? 'overdue' : 'due'}
-                    label={item.daysLeft < 0 ? t('overdue.daysOver', { count: -item.daysLeft }) : t('expiring.daysLeft', { count: item.daysLeft })}
-                  />
-                </li>
-              ))}
-              {count > MAX_ROWS ? <li className="py-2 text-label font-strong text-text-muted">{t(`${ns}.more`, { count: count - MAX_ROWS })}</li> : null}
-            </ul>
-          )}
-        </div>
+          <p className="text-body text-text-muted">{variant === 'overdue' ? t('overdue.emptyBody') : t('expiring.emptyBody', { months: windowMonths })}</p>
+        </>
+      ) : (
+        <>
+          <div className={FIGURE_SLOT}>
+            <Numeral data-testid={`home-${variant}-count`} size="xl" value={count} />
+            <StatusChip kind={variant === 'overdue' ? 'overdue' : 'due'} tone="solid" label={t(`${ns}.count`, { count })} />
+          </div>
+          <ul className="flex min-h-0 flex-col divide-y divide-divider">
+            {list.slice(0, MAX_ROWS).map((item) => (
+              <li key={item.id} className="flex min-h-12 items-center justify-between gap-3 py-1">
+                <span className="min-w-0 text-body text-text">{item.title}</span>
+                <StatusChip
+                  size="sm"
+                  kind={item.daysLeft < 0 ? 'overdue' : 'due'}
+                  label={item.daysLeft < 0 ? t('overdue.daysOver', { count: -item.daysLeft }) : t('expiring.daysLeft', { count: item.daysLeft })}
+                />
+              </li>
+            ))}
+            {count > MAX_ROWS ? <li className="py-2 text-label font-strong text-text-muted">{t(`${ns}.more`, { count: count - MAX_ROWS })}</li> : null}
+          </ul>
+        </>
       )}
     </Card>
   )
-}
+})

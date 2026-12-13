@@ -40,5 +40,6 @@
     "title": "Page not found",
     "body": "This address does not exist in the app.",
     "home": "Go to Home"
-  }
+  },
+  "skipToContent": "Skip to content"
 }

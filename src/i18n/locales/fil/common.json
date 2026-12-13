@@ -27,7 +27,13 @@
     "nightRed": "Pulang gabi",
     "night": "Pulang gabi",
     "auto": "Awtomatiko",
-    "themeToggleLabel": "Lumipat sa temang {{next}}"
+    "themeToggleLabel": "Lumipat sa temang {{next}}",
+    "groupLabel": "Tema",
+    "a11y": {
+      "day": "Temang araw",
+      "dark": "Temang madilim",
+      "night": "Temang pulang gabi"
+    }
   },
   "nav": {
     "home": "Home",

@@ -2,6 +2,7 @@
   "title": "Set up",
   "stepsLabel": "Setup steps",
   "stepOf": "Step {{current}} of {{total}}",
+  "stepOfNamed": "Step {{current}} of {{total}} · {{name}}",
   "steps": {
     "welcome": "Welcome",
     "profile": "Profile",
@@ -33,6 +34,10 @@
   },
   "preview": {
     "finished": "Preview only: nothing was saved."
+  },
+  "summary": {
+    "title": "Your answers so far",
+    "notSet": "Not set"
   },
   "welcome": {
     "title": "Welcome to Seafarer Assistant",
@@ -117,9 +122,9 @@
     "monthsChoice_other": "{{count}} months",
     "plannedSignOff": "Planned sign-off",
     "plannedEmpty": "Fill in the sign-on date and the contract length to see it.",
-    "derivedFrom_one": "{{count}} month after sign-on: {{date}}",
-    "derivedFrom_other": "{{count}} months after sign-on: {{date}}",
-    "setByHand": "Set by hand: {{date}}",
+    "derivedFrom_one": "{{count}} month after sign-on",
+    "derivedFrom_other": "{{count}} months after sign-on",
+    "setByHand": "Set by hand",
     "calculated": "Calculated from the contract: {{date}}",
     "override": "Use a different sign-off date",
     "overrideDescription": "For a contract extended or shortened by agreement.",

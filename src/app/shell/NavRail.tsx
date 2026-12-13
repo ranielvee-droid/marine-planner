@@ -4,7 +4,7 @@ import { NavLink, useLocation } from 'react-router'
 
 import { haptics } from '@/data/platform/haptics'
 import { cn } from '@/design/cn'
-import { ThemeToggleButton } from '@/design/components'
+import { ThemeSwitcher } from '@/design/components'
 import { ICON_SIZES, ICON_STROKE, Settings, type LucideIcon } from '@/design/icons'
 
 import { NAV_ITEMS, isNavItemActive } from './navItems'
@@ -53,7 +53,8 @@ export interface NavRailProps {
 
 /**
  * Navigation rail for medium and wider windows: 80 dp, `bg-sunken`, hairline on the content edge.
- * Items 72 tall (icon 28 + caption). Footer: the one-tap theme toggle and Settings. On short
+ * Items 72 tall (icon 28 + caption). Footer: the labelled vertical theme switcher (Day / Dark /
+ * Night, one tap each) and Settings. On short
  * windows (phone landscape, < 600 tall) the footer would fall off screen, so the app bar carries
  * those two controls instead (AppShell) and the footer is hidden.
  */
@@ -78,7 +79,7 @@ export function NavRail({ top }: NavRailProps) {
         </ul>
       </nav>
       <div data-testid="rail-footer" className="flex flex-col items-center gap-2 pb-3 [@media(max-height:599px)]:hidden">
-        <ThemeToggleButton size="lg" />
+        <ThemeSwitcher orientation="vertical" />
         <RailLink to="/settings" icon={Settings} label={t('shell:nav.settings')} active={settingsActive} />
       </div>
     </aside>

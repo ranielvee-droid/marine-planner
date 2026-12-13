@@ -31,7 +31,13 @@
     "nightRed": "Night red",
     "night": "Night red",
     "auto": "Auto",
-    "themeToggleLabel": "Switch to {{next}} theme"
+    "themeToggleLabel": "Switch to {{next}} theme",
+    "groupLabel": "Theme",
+    "a11y": {
+      "day": "Day theme",
+      "dark": "Dark theme",
+      "night": "Night red theme"
+    }
   },
   "nav": {
     "home": "Home",

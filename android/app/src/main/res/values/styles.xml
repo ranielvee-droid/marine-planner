@@ -25,12 +25,15 @@
 
     <!--
       Launch theme (androidx.core:core-splashscreen). Capacitor's BridgeActivity installs the
-      system splash and then switches to postSplashScreenTheme. Android 12+ draws the app icon
-      on windowSplashScreenBackground; older versions show @drawable/splash (navy + mark).
+      system splash and then switches to postSplashScreenTheme. The splash is black with the mark
+      in night-500 (DESIGN.md Night rule 2) on every Android version: windowSplashScreenAnimatedIcon
+      replaces the teal launcher icon, and @drawable/launch_screen is the same picture for the
+      window background.
     -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <item name="android:background">@drawable/launch_screen</item>
         <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
         <item name="android:windowBackground">@color/window_background</item>
         <item name="android:statusBarColor">@color/status_bar</item>

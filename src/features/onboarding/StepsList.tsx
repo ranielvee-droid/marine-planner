@@ -16,6 +16,8 @@ export interface StepsListProps {
 /**
  * The steps as a vertical list (medium and wider): done steps carry a Check, the current one the
  * selection fill (+ Night edge) and aria-current="step"; steps already reached are buttons.
+ * In Night a done step is a hairline ring with a stroked check in text-muted, not a solid red
+ * disc: seven lit discs would be the brightest thing on a dark-adapted screen (Night rule 3).
  */
 export function StepsList({ current, furthest, names, onSelect }: StepsListProps) {
   const { t } = useTranslation('onboarding')
@@ -32,7 +34,9 @@ export function StepsList({ current, furthest, names, onSelect }: StepsListProps
               aria-hidden
               className={cn(
                 'numerals inline-flex size-8 shrink-0 items-center justify-center rounded-pill border-2 text-label',
-                active ? 'border-accent bg-accent-muted text-accent-text' : done ? 'border-accent bg-accent text-on-accent' : 'border-border-strong bg-surface text-text',
+                active ? 'border-accent bg-accent-muted text-accent-text' : done
+                    ? 'border-accent bg-accent text-on-accent night:border night:border-border-strong night:bg-transparent night:text-text-muted'
+                    : 'border-border-strong bg-surface text-text',
               )}
             >
               {done ? <Check size={ICON_SIZES.sm} strokeWidth={3} /> : index + 1}
@@ -58,5 +62,43 @@ export function StepsList({ current, furthest, names, onSelect }: StepsListProps
         })}
       </ol>
     </div>
+  )
+}
+
+export interface StepDotsProps {
+  current: number
+  names: readonly string[]
+  /** Accessible name of the list ("Setup steps"). */
+  label: string
+}
+
+/**
+ * Phone progress row: one small mark per step, so the row stays a single compact line. Done steps
+ * are filled dots, the current step a short accent bar, steps ahead hollow rings: shape carries
+ * the state, colour only repeats it. The step names stay in the list for screen readers; the line
+ * above the row names the current step for everyone.
+ */
+export function StepDots({ current, names, label }: StepDotsProps) {
+  return (
+    <ol aria-label={label} className="m-0 flex list-none items-center gap-2 p-0" data-testid="onboarding-step-dots">
+      {names.map((name, index) => {
+        const active = index === current
+        const done = index < current
+        return (
+          <li key={STEPS[index] ?? index} aria-current={active ? 'step' : undefined} className="flex items-center">
+            <span
+              aria-hidden
+              className={cn(
+                'block h-2 rounded-pill transition-[width] duration-(--duration-2) ease-out',
+                active ? 'w-6 bg-accent' : 'w-2',
+                done && 'bg-text-muted',
+                !active && !done && 'border border-border-strong',
+              )}
+            />
+            <span className="sr-only">{name}</span>
+          </li>
+        )
+      })}
+    </ol>
   )
 }

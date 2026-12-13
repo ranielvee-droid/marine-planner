@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/design/cn'
@@ -9,7 +9,9 @@ export interface TopBarProps {
   title: ReactNode
   /** Shows the leading Back arrow. */
   onBack?: () => void
-  /** Trailing actions (theme toggle, settings, offline badge). */
+  /** The title heading: AppShell moves focus here on a new path. */
+  titleRef?: Ref<HTMLHeadingElement>
+  /** Trailing actions (theme switcher, settings, offline badge). */
   trailing?: ReactNode
   /** Content scrolls under the bar: surface + hairline (+ Day shadow). */
   scrolled?: boolean
@@ -21,7 +23,7 @@ export interface TopBarProps {
  * App bar: 64 dp + top inset. `bg` at scroll top; `surface` + 1 dp border once content scrolls
  * under it. Long titles wrap onto a second line instead of being cut.
  */
-export function TopBar({ title, onBack, trailing, scrolled = false, size = 'compact' }: TopBarProps) {
+export function TopBar({ title, titleRef, onBack, trailing, scrolled = false, size = 'compact' }: TopBarProps) {
   const { t } = useTranslation()
   return (
     <header
@@ -34,8 +36,11 @@ export function TopBar({ title, onBack, trailing, scrolled = false, size = 'comp
       <div className={cn('flex min-h-16 items-center gap-2', size === 'compact' ? 'px-2' : 'px-4')}>
         {onBack ? <IconButton icon={ArrowLeft} label={t('shell:nav.back')} size="lg" onClick={onBack} /> : null}
         <h1
+          ref={titleRef}
+          // Programmatic focus target only (not in the tab order); it shows no ring.
+          tabIndex={-1}
           className={cn(
-            'min-w-0 flex-1 py-2 font-strong break-words text-text',
+            'min-w-0 flex-1 py-2 font-strong break-words text-text outline-none',
             size === 'compact' ? 'text-title' : 'text-headline',
             !onBack && (size === 'compact' ? 'pl-2' : 'pl-0'),
           )}

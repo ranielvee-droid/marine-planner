@@ -6,6 +6,7 @@
 import type { StatusKind } from '@/domain/status'
 import type { ShipAssignment, WatchBlock, Ymd } from '@/domain/types'
 import { diffDaysYmd } from '@/domain/ymd'
+import { daysBetweenYmd, formatZoneOffset } from '@/lib/dates'
 
 export const MINUTES_PER_DAY = 1440
 const MS_PER_MINUTE = 60_000
@@ -27,7 +28,20 @@ export interface ContractSummary {
   elapsedDays: number | null
   /** 0..1, or null when the length is unknown. */
   progress: number | null
+  /**
+   * Day of the contract counted inclusively, the way Me > Sea service and discharge books count:
+   * the sign-on day is day 1. Capped at `totalDays` when the length is known; null before sign-on
+   * or without a sign-on date.
+   */
+  contractDay: number | null
   status: StatusKind
+}
+
+/** Inclusive day number of `today` in a span starting `signOn` (sign-on day = 1), or null. */
+export function inclusiveDay(signOn: Ymd | null | undefined, today: Ymd): number | null {
+  if (!signOn) return null
+  const between = daysBetweenYmd(signOn, today)
+  return between === null || between < 0 ? null : between + 1
 }
 
 export function contractSummary(assignment: Pick<ShipAssignment, 'signOnDate' | 'plannedSignOffDate'>, today: Ymd): ContractSummary {
@@ -38,9 +52,11 @@ export function contractSummary(assignment: Pick<ShipAssignment, 'signOnDate' | 
   const served = assignment.signOnDate ? diffDaysYmd(today, assignment.signOnDate) : null
   const elapsedDays = totalDays !== null && served !== null ? Math.min(totalDays, Math.max(0, served)) : null
   const progress = totalDays !== null && elapsedDays !== null ? elapsedDays / totalDays : null
+  const day = inclusiveDay(assignment.signOnDate, today)
+  const contractDay = day === null ? null : totalDays !== null ? Math.min(day, totalDays) : day
   let status: StatusKind = 'neutral'
   if (daysRemaining !== null) status = daysRemaining < 0 ? 'overdue' : daysRemaining <= CONTRACT_DUE_DAYS ? 'due' : 'ok'
-  return { daysRemaining, totalDays, elapsedDays, progress, status }
+  return { daysRemaining, totalDays, elapsedDays, progress, contractDay, status }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -141,4 +157,22 @@ export function readClock(nowMs: number, zoneOffsetMinutes: number, use24h = tru
 export function splitMinutes(total: number): { hours: number; minutes: number } {
   const t = Math.max(0, Math.trunc(total))
   return { hours: Math.floor(t / 60), minutes: t % 60 }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Ship time quick change
+// ---------------------------------------------------------------------------------------------
+
+/** Ship time is kept within ±14 h of UTC (the same range Settings > Time accepts). */
+export const MAX_OFFSET_MINUTES = 14 * 60
+
+/** `UTC+08:00` / `UTC−03:30`: the typographic minus (U+2212) for display. */
+export function displayOffset(minutes: number): string {
+  return formatZoneOffset(minutes).replace('-', '−')
+}
+
+/** The offset after one retard (negative step) or advance (positive step), or null past the limit. */
+export function stepOffset(current: number, step: number): number | null {
+  const next = current + step
+  return Math.abs(next) > MAX_OFFSET_MINUTES ? null : next
 }
