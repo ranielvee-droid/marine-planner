@@ -92,7 +92,11 @@ export interface ExportContext {
 }
 
 /** Profile fields an export may print. Bank details are not part of the export data at all. */
-export type ExportProfile = Pick<PersonProfile, 'dateOfBirth' | 'placeOfBirth' | 'nationality' | 'address' | 'mobile' | 'email'>
+/** What the CV prints from the profile: personal and contact details and the particulars line (crew ID, height, weight, sizes). */
+export type ExportProfile = Pick<
+  PersonProfile,
+  'dateOfBirth' | 'placeOfBirth' | 'nationality' | 'address' | 'mobile' | 'email' | 'crewId' | 'heightCm' | 'weightKg' | 'coverallSize' | 'boilersuitSize' | 'shoeSize'
+>
 
 export type ExportNextOfKin = Pick<NextOfKin, 'name' | 'relationship' | 'address' | 'phone' | 'phoneAlt' | 'email'>
 

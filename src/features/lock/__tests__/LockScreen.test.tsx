@@ -58,11 +58,13 @@ describe('LockScreen: PIN entry', () => {
     expect(useLockStore.getState().locked.app).toBe(false)
   })
 
-  it('shows six dot slots whatever the PIN length, and more only once more digits are typed', async () => {
+  it('starts with four empty dots and grows with the digits, never showing the PIN length ahead', async () => {
     await show('app')
     const dots = () => screen.getByTestId('lock-panel-app').querySelectorAll('[role="img"] > span')
-    expect(dots()).toHaveLength(6)
-    typePin('1234567')
+    expect(dots()).toHaveLength(4)
+    typePin('12')
+    expect(dots()).toHaveLength(4)
+    typePin('34567')
     expect(dots()).toHaveLength(7)
   })
 

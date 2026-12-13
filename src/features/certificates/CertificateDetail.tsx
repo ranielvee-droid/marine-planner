@@ -19,6 +19,7 @@ import {
   KeyValue,
   ListGroup,
   ListItem,
+  PageContainer,
   PillGroup,
   toast,
   type DateQuick,
@@ -33,9 +34,10 @@ import { AutosaveField, type FieldParse } from '@/features/ship/AutosaveField'
 import { requestAlertsReschedule } from './alerts'
 import { AutosaveNotes } from './fields'
 import { readOptionalText, useImmediateSave } from './fieldUtils'
-import type { RegisterEntry } from './model'
-import { StatusBlock } from './parts'
+import { type RegisterEntry, healthBucket, presetTypeLabel } from './model'
+import { CertificateStatusChip, FigureLine, StatusExplain, WorkflowTag } from './parts'
 import { RenewSheet } from './RenewSheet'
+import { PinnedScanPreview } from './ScanPreviewPanel'
 import { ScansSection } from './ScansSection'
 import { TypePicker } from './TypePicker'
 import type { ScansApi } from './useScans'
@@ -43,14 +45,18 @@ import type { ScansApi } from './useScans'
 export interface CertificateDetailProps {
   entry: RegisterEntry
   scans: ScansApi
-  /** Show the scan slots here (phone and two panels); with three panels the preview panel has them. */
-  showScans: boolean
+  /**
+   * Where the scans are: `inline` slots in the form (phone, short windows); `pinned` slots plus a compact
+   * preview pinned at the top while the form scrolls (two panels on a tall window); `panel` none here,
+   * the third panel has them (>= 1200 dp).
+   */
+  scansLayout: 'inline' | 'pinned' | 'panel'
   today: Ymd
   onSaved: (cert: Certificate) => void
   onRenewed: (current: Certificate, previous: Certificate) => void
   onDeleted: (cert: Certificate) => void
   onOpen: (id: string) => void
-  /** This record's result in the "Documents for next contract" check, when it fails. */
+  /** This record's result in the next-contract check, when it fails. */
   contractIssue?: { reason: NextContractReason; date: string } | null
   autosaveDelay?: number
 }
@@ -58,11 +64,11 @@ export interface CertificateDetailProps {
 const WORKFLOW_ICONS = { none: CircleDashed, in_renewal: RotateCw, submitted_to_agency: Send } as const
 
 /**
- * One document: status with its reason, the workflow flag, scans, every field of the register
- * (autosaved field by field), renewal history, Renew and Delete. An older (renewed) version is shown
- * read-only with a way back to the current one.
+ * One document: status with its reason (and Renew beside the placard when it needs attention), the
+ * renewal progress, scans, every field (autosaved field by field), renewal history and Delete. An older
+ * (renewed) version is shown read-only with a way back to the current one.
  */
-export function CertificateDetail({ entry, scans, showScans, today, onSaved, onRenewed, onDeleted, onOpen, contractIssue, autosaveDelay }: CertificateDetailProps) {
+export function CertificateDetail({ entry, scans, scansLayout, today, onSaved, onRenewed, onDeleted, onOpen, contractIssue, autosaveDelay }: CertificateDetailProps) {
   const { t, i18n } = useTranslation('certificates')
   const db = useDb()
   const navigate = useNavigate()
@@ -121,45 +127,56 @@ export function CertificateDetail({ entry, scans, showScans, today, onSaved, onR
   const showCourse = isCourseType(cert) || Boolean(cert.trainingCentre || cert.courseStartDate || cert.courseEndDate)
   const text: FieldParse<string | null> = readOptionalText(300)
   const textError = (code: string): string => (code === 'required' ? t('fields.numberRequired') : t('fields.tooLong'))
+  const shareLabel = presetTypeLabel(cert, (k) => t(k))
+  const bucket = healthBucket(entry.status)
+  // Renew sits beside the placard when the document needs it; otherwise under Renewal history.
+  const renewUrgent = !readOnly && (bucket === 'expired' || bucket === 'expiring_soon' || Boolean(contractIssue))
 
   const header = (
-    <header className="flex flex-col gap-2">
-      <h2 className="text-headline font-strong text-balance text-text" data-testid="cert-detail-title">
+    <header className="flex flex-col gap-1">
+      <h2 className="text-headline font-strong text-balance text-text" data-testid="cert-detail-title" data-detail-heading>
         {entry.label}
       </h2>
-      {!readOnly ? (
-        <div>
-          <Button variant="ghost" leadingIcon={Pencil} onClick={() => setTypeOpen(true)} className="-ml-3" data-testid="cert-change-type">
-            {t('fields.changeType')}
-          </Button>
-        </div>
-      ) : null}
     </header>
   )
 
+  // The verb on the confirm repeats the button the officer tapped ("Delete document", "Delete this version").
+  const deleteLabel = readOnly ? t('detail.deleteVersion') : t('detail.delete')
+  const previous = history && history.length > 0 ? history[0] : null
+  const deleteBody = readOnly
+    ? t('delete.olderBody')
+    : previous
+      ? previous.noExpiry || !previous.expiryDate
+        ? t('delete.currentWithHistoryBodyNoDate')
+        : t('delete.currentWithHistoryBody', { date: formatDate(previous.expiryDate) })
+      : scans.count > 0
+        ? t('delete.bodyScans', { count: scans.count })
+        : t('delete.body')
   const deleteDialog = (
     <Dialog
       open={deleteOpen}
       onClose={() => setDeleteOpen(false)}
       role="alertdialog"
-      title={t('delete.title', { label: entry.label })}
-      description={
-        <>
-          {scans.count > 0 ? t('delete.bodyScans', { count: scans.count }) : t('delete.body')}
-          {history && history.length > 0 && !readOnly ? ` ${t('delete.bodyHistory')}` : ''}
-        </>
-      }
+      title={readOnly ? t('delete.olderTitle') : t('delete.title', { label: entry.label })}
+      description={deleteBody}
       actions={
         <>
           <Button variant="secondary" onClick={() => setDeleteOpen(false)}>
             {t('common:actions.cancel')}
           </Button>
           <Button variant="danger" leadingIcon={Trash2} loading={deleting} onClick={() => void confirmDelete()} data-testid="cert-delete-confirm">
-            {t('delete.confirm')}
+            {deleteLabel}
           </Button>
         </>
       }
     />
+  )
+  const deleteButton = (
+    <div className="border-t border-divider pt-4">
+      <Button variant="danger-ghost" onClick={() => setDeleteOpen(true)} className="-ml-3" data-testid="cert-delete">
+        {deleteLabel}
+      </Button>
+    </div>
   )
 
   const historySection = (
@@ -170,7 +187,7 @@ export function CertificateDetail({ entry, scans, showScans, today, onSaved, onR
         </CardTitle>
       </CardHeader>
       {history === null ? null : history.length === 0 ? (
-        <p className="text-body text-text-muted">{t('detail.historyEmpty')}</p>
+        <p className="text-body text-text-muted">{readOnly ? t('detail.historyEmptyOld') : t('detail.historyEmpty')}</p>
       ) : (
         <ListGroup variant="plain" label={t('detail.history')} className="-mx-4 medium:-mx-5">
           {history.map((old) => (
@@ -178,11 +195,7 @@ export function CertificateDetail({ entry, scans, showScans, today, onSaved, onR
               key={old.id}
               leadingIcon={History}
               data-testid="cert-history-row"
-              title={
-                <span className="numerals">
-                  {t('detail.historyRow', { from: formatDate(old.issueDate) || '–', to: old.noExpiry ? t('list.noExpiry') : formatDate(old.expiryDate) || '–' })}
-                </span>
-              }
+              title={<HistoryRange from={formatDate(old.issueDate)} to={old.noExpiry ? null : formatDate(old.expiryDate)} />}
               supporting={old.number ? <span className="numerals">{old.number}</span> : undefined}
               chevron
               onSelect={() => onOpen(old.id)}
@@ -190,12 +203,20 @@ export function CertificateDetail({ entry, scans, showScans, today, onSaved, onR
           ))}
         </ListGroup>
       )}
+      {!readOnly && !renewUrgent ? (
+        <div className="flex flex-col items-start gap-2 border-t border-divider pt-3">
+          <p className="text-body text-text-muted">{t('detail.renewHint')}</p>
+          <Button variant="secondary" leadingIcon={RotateCw} onClick={() => setRenewOpen(true)} data-testid="cert-renew">
+            {t('detail.renew')}
+          </Button>
+        </div>
+      ) : null}
     </Card>
   )
 
   if (readOnly) {
     return (
-      <div className="flex max-w-200 flex-col gap-4 p-4 medium:gap-5 medium:p-6" data-testid="cert-detail" data-readonly="true">
+      <PageContainer className="flex flex-col gap-4 medium:gap-5" data-testid="cert-detail" data-readonly="true">
         {header}
         <InlineNotice
           kind="info"
@@ -234,15 +255,15 @@ export function CertificateDetail({ entry, scans, showScans, today, onSaved, onR
             ]}
           />
         </Card>
-        {scans.count > 0 ? <ScansSection label={entry.label} api={scans} readOnly /> : <p className="text-body text-text-muted">{t('detail.readOnlyNoScans')}</p>}
+        {scansLayout === 'panel' ? null : scans.count > 0 ? (
+          <ScansSection label={entry.label} shareLabel={shareLabel} api={scans} readOnly />
+        ) : (
+          <p className="text-body text-text-muted">{t('detail.readOnlyNoScans')}</p>
+        )}
         {historySection}
-        <div>
-          <Button variant="secondary" leadingIcon={Trash2} onClick={() => setDeleteOpen(true)} data-testid="cert-delete">
-            {t('detail.delete')}
-          </Button>
-        </div>
+        {deleteButton}
         {deleteDialog}
-      </div>
+      </PageContainer>
     )
   }
 
@@ -256,16 +277,31 @@ export function CertificateDetail({ entry, scans, showScans, today, onSaved, onR
   ).map(([years, key]) => ({ label: t(`fields.${key}`), offset: { years, days: -1 }, from: cert.issueDate ?? today }))
 
   return (
-    <div className="flex max-w-200 flex-col gap-4 p-4 medium:gap-5 medium:p-6" data-testid="cert-detail" data-cert-id={cert.id}>
+    <div data-testid="cert-detail" data-cert-id={cert.id}>
+      {scansLayout === 'pinned' ? <PinnedScanPreview label={entry.label} shareLabel={shareLabel} api={scans} /> : null}
+      <PageContainer className="flex flex-col gap-4 medium:gap-5">
       {header}
 
-      <Card as="section" aria-labelledby="cert-status-title" className="flex flex-col gap-4">
+      <Card as="section" aria-labelledby="cert-status-title" className="flex flex-col gap-4" data-testid="cert-status-card">
         <CardHeader>
           <CardTitle id="cert-status-title" as="h3">
             {t('detail.status')}
           </CardTitle>
         </CardHeader>
-        <StatusBlock entry={entry} />
+        <div className="flex flex-col gap-2" data-testid="cert-status-block">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <CertificateStatusChip entry={entry} />
+              <WorkflowTag workflow={cert.workflow} />
+            </div>
+            {renewUrgent ? (
+              <Button variant="tonal" leadingIcon={RotateCw} onClick={() => setRenewOpen(true)} data-testid="cert-renew">
+                {t('detail.renew')}
+              </Button>
+            ) : null}
+          </div>
+          <StatusExplain entry={entry} />
+        </div>
         {contractIssue ? (
           <InlineNotice
             kind="warning"
@@ -283,12 +319,12 @@ export function CertificateDetail({ entry, scans, showScans, today, onSaved, onR
         <WorkflowPicker value={cert.workflow} certId={cert.id} onSaved={onSaved} />
       </Card>
 
-      {showScans ? (
+      {scansLayout !== 'panel' ? (
         <section aria-labelledby="cert-scans-title" className="flex flex-col gap-2">
           <h3 id="cert-scans-title" className="text-title font-strong text-text">
             {t('detail.scans')}
           </h3>
-          <ScansSection label={entry.label} api={scans} />
+          <ScansSection label={entry.label} shareLabel={shareLabel} api={scans} />
         </section>
       ) : null}
 
@@ -298,6 +334,15 @@ export function CertificateDetail({ entry, scans, showScans, today, onSaved, onR
             {t('detail.details')}
           </CardTitle>
         </CardHeader>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1" data-testid="cert-type-row">
+          <div className="min-w-0">
+            <p className="text-label font-strong text-text-muted">{t('fields.type')}</p>
+            <p className="text-body break-words text-text">{entry.label}</p>
+          </div>
+          <Button variant="ghost" leadingIcon={Pencil} onClick={() => setTypeOpen(true)} className="-mr-3" data-testid="cert-change-type">
+            {t('fields.changeType')}
+          </Button>
+        </div>
         <AutosaveField<string>
           label={t('fields.number')}
           hint={t('fields.numberHint')}
@@ -466,20 +511,7 @@ export function CertificateDetail({ entry, scans, showScans, today, onSaved, onR
 
       {historySection}
 
-      <section aria-labelledby="cert-actions-title" className="flex flex-col gap-3">
-        <h3 id="cert-actions-title" className="text-title font-strong text-text">
-          {t('detail.actions')}
-        </h3>
-        <p className="text-body text-text-muted">{t('detail.renewHint')}</p>
-        <div className="flex flex-wrap gap-3">
-          <Button variant="tonal" leadingIcon={RotateCw} onClick={() => setRenewOpen(true)} data-testid="cert-renew">
-            {t('detail.renew')}
-          </Button>
-          <Button variant="secondary" leadingIcon={Trash2} onClick={() => setDeleteOpen(true)} data-testid="cert-delete">
-            {t('detail.delete')}
-          </Button>
-        </div>
-      </section>
+      {deleteButton}
 
       <TypePicker
         key={`type-${typeOpen}`}
@@ -498,7 +530,21 @@ export function CertificateDetail({ entry, scans, showScans, today, onSaved, onR
       />
       <RenewSheet key={`renew-${renewOpen}`} open={renewOpen} entry={entry} today={today} onClose={() => setRenewOpen(false)} onRenewed={onRenewed} />
       {deleteDialog}
+      </PageContainer>
     </div>
+  )
+}
+
+/** "02 Jan 2020 to 01 Jan 2030": only the dates in the numeral face. */
+function HistoryRange({ from, to }: { from: string; to: string | null }) {
+  const { t } = useTranslation('certificates')
+  const date = (text: string) => <span className="numerals whitespace-nowrap">{text || '–'}</span>
+  return to === null ? (
+    <FigureLine i18nKey="detail.historyRowNoExpiry" figure={date(from)} />
+  ) : (
+    <>
+      {date(from)} {t('detail.historyTo')} {date(to)}
+    </>
   )
 }
 
@@ -565,7 +611,7 @@ function WorkflowPicker({ value, certId, onSaved }: { value: CertificateWorkflow
       <PillGroup<CertificateWorkflow>
         labelledBy="cert-workflow-label"
         label={t('detail.workflow')}
-        options={CERTIFICATE_WORKFLOWS.map((w) => ({ value: w, label: t(`workflow.${w}`), icon: WORKFLOW_ICONS[w] }))}
+        options={CERTIFICATE_WORKFLOWS.map((w) => ({ value: w, label: t(`workflowOption.${w}`), icon: WORKFLOW_ICONS[w] }))}
         value={value}
         onChange={(next) =>
           void run(async () => {

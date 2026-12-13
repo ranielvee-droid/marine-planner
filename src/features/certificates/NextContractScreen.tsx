@@ -1,20 +1,21 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
-import { Button, Card, CardHeader, CardTitle, InlineNotice, ListGroup, ListItem, PillGroup, Skeleton, StatusChip } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, InlineNotice, ListGroup, ListItem, PageContainer, PillGroup, Skeleton, StatusChip } from '@/design/components'
 import { formatYmdDisplay } from '@/design/dates'
 import { ArrowLeft, ChevronRight, ICON_SIZES, ICON_STROKE, RotateCcw } from '@/design/icons'
 import { certificateTypeLabel } from '@/domain/certificatePresets'
 
 import { CATEGORY_ICONS } from './categoryIcons'
 import { type CheckBasis, checkDate, nextContractIssues, resolveBasis, useNextContractData } from './nextContract'
-import { DateText, WorkflowTag } from './parts'
+import { ExpiryLine, FigureLine, WorkflowTag } from './parts'
 import { useStatusContext } from './useRegisterData'
 
 /**
- * "Documents for next contract": every current document against the date it must last until (the
- * planned sign-off on board, the next joining date at home; the officer can switch). Lists what fails
- * and why, with a link to each, and what is already in renewal or with the agency.
+ * The next-contract check: every current document against the date it must last until (the planned
+ * sign-off on board, the next joining date at home; the officer can switch). Lists what fails, each row
+ * with its own date and a placard that carries the comparison ("117 days short"), and what is already
+ * in renewal or with the agency.
  */
 export default function NextContractScreen() {
   const { t, i18n } = useTranslation('certificates')
@@ -26,15 +27,15 @@ export default function NextContractScreen() {
 
   if (load.state === 'loading') {
     return (
-      <div className="flex flex-col gap-4 p-4 medium:p-6" aria-hidden data-testid="next-loading">
+      <PageContainer className="flex flex-col gap-4" aria-hidden data-testid="next-loading">
         <Skeleton height={48} width="60%" />
         <Skeleton height={120} />
-      </div>
+      </PageContainer>
     )
   }
   if (load.state === 'error') {
     return (
-      <div className="p-4 medium:p-6">
+      <PageContainer>
         <InlineNotice
           kind="error"
           action={
@@ -45,7 +46,7 @@ export default function NextContractScreen() {
         >
           {t('screen.loadError')}
         </InlineNotice>
-      </div>
+      </PageContainer>
     )
   }
 
@@ -63,7 +64,7 @@ export default function NextContractScreen() {
   const basisOptions = (['signoff', 'joining'] as const).filter((b) => (b === 'signoff' ? dates.signOff : dates.joining))
 
   return (
-    <div className="mx-auto flex w-full max-w-200 flex-col gap-4 p-4 medium:gap-5 medium:p-6" data-testid="next-contract">
+    <PageContainer className="flex flex-col gap-4 medium:gap-5" data-testid="next-contract">
       <p className="text-body text-text-muted">{t('nextCheck.intro')}</p>
 
       <Card as="section" aria-labelledby="next-basis-title" className="flex flex-col gap-3">
@@ -115,39 +116,42 @@ export default function NextContractScreen() {
               {issues.map((issue) => {
                 const c = issue.certificate
                 const Icon = CATEGORY_ICONS[c.category]
+                const date = issue.dueDate ? <span className="numerals whitespace-nowrap">{formatYmdDisplay(issue.dueDate, i18n.language)}</span> : null
+                const chip =
+                  issue.reason === 'expired'
+                    ? { kind: 'overdue' as const, label: t('status.expired') }
+                    : issue.reason === 'missing_date'
+                      ? { kind: 'neutral' as const, label: t('statusWord.missing') }
+                      : { kind: 'due' as const, label: issue.daysShort !== null && issue.daysShort > 0 ? t('nextCheck.daysShort', { count: issue.daysShort }) : t('nextCheck.fail') }
                 return (
                   <li key={c.id} className="list-none" data-testid="next-issue">
                     <Link
                       to={`/me/certificates/${encodeURIComponent(c.id)}`}
-                      className="flex min-h-18 items-center gap-3 px-4 py-2 text-left transition-colors duration-(--duration-1) ease-out hover:bg-state-hover active:bg-state-pressed medium:px-5"
+                      className="flex min-h-18 items-center gap-3 px-4 py-3 text-left transition-colors duration-(--duration-1) ease-out hover:bg-state-hover active:bg-state-pressed medium:px-5"
                     >
                       <Icon aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-muted" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-body-lg text-text">{label(c)}</span>
-                        <span className="mt-0.5 block text-label text-text-muted">
-                          {issue.reason === 'expired' ? null : t(`nextContract.${issue.reason}`, { date: dateText })}
-                          {issue.dueDate && issue.reason !== 'missing_date' ? (
-                            <>
-                              {issue.reason === 'expired' ? null : ' · '}
-                              <span className="numerals whitespace-nowrap">
-                                {t(issue.reason === 'expired' ? 'nextCheck.expiredOn' : 'nextCheck.expiresOn', { date: formatYmdDisplay(issue.dueDate, i18n.language) })}
-                              </span>
-                            </>
+                      <span className="@container/row min-w-0 flex-1">
+                        <span className="grid grid-cols-1 gap-y-1 @min-[20rem]/row:grid-cols-[minmax(0,1fr)_auto] @min-[20rem]/row:gap-x-3">
+                          <span className="min-w-0 text-body-lg font-strong break-words text-text">{label(c)}</span>
+                          <span className="flex items-start @min-[20rem]/row:justify-end @min-[20rem]/row:pt-0.5">
+                            <StatusChip size="sm" kind={chip.kind} label={chip.label} data-testid="next-issue-chip" />
+                          </span>
+                          <span className="block text-body text-text @min-[20rem]/row:col-span-2" data-testid="next-issue-date">
+                            {issue.reason === 'missing_date' || !date ? (
+                              t('nextContract.missing_date')
+                            ) : (
+                              <FigureLine
+                                i18nKey={issue.dueKind === 'revalidation' ? (issue.reason === 'expired' ? 'nextCheck.revalidationWasDue' : 'nextCheck.revalidationDue') : issue.reason === 'expired' ? 'list.expiredOn' : 'list.expiresOn'}
+                                figure={date}
+                              />
+                            )}
+                          </span>
+                          {issue.reason === 'six_month_rule' || c.workflow !== 'none' ? (
+                            <span className="flex flex-wrap items-center gap-x-3 gap-y-1 @min-[20rem]/row:col-span-2">
+                              {issue.reason === 'six_month_rule' ? <span className="text-label text-text-muted">{t('nextCheck.sixMonthNote')}</span> : null}
+                              <WorkflowTag workflow={c.workflow} size="sm" />
+                            </span>
                           ) : null}
-                        </span>
-                        <span className="mt-1 flex flex-wrap items-center gap-2">
-                          <StatusChip
-                            size="sm"
-                            kind={issue.reason === 'expired' ? 'overdue' : issue.reason === 'missing_date' ? 'neutral' : 'due'}
-                            label={
-                              issue.reason === 'expired'
-                                ? t('status.expired')
-                                : issue.daysShort !== null && issue.daysShort > 0
-                                  ? t('nextCheck.daysShort', { count: issue.daysShort })
-                                  : t('nextCheck.fail')
-                            }
-                          />
-                          <WorkflowTag workflow={c.workflow} size="sm" />
                         </span>
                       </span>
                       <ChevronRight aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-faint" />
@@ -175,7 +179,7 @@ export default function NextContractScreen() {
                 key={c.id}
                 leadingIcon={CATEGORY_ICONS[c.category]}
                 title={label(c)}
-                supporting={c.noExpiry ? t('list.noExpiry') : <DateText ymd={c.expiryDate} empty={t('list.noDate')} />}
+                supporting={<ExpiryLine cert={c} today={today} />}
                 trailing={<WorkflowTag workflow={c.workflow} size="sm" />}
                 chevron
                 onSelect={() => void navigate(`/me/certificates/${encodeURIComponent(c.id)}`)}
@@ -190,6 +194,6 @@ export default function NextContractScreen() {
           {t('nextCheck.openRegister')}
         </Button>
       </div>
-    </div>
+    </PageContainer>
   )
 }

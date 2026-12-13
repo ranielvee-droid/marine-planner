@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 
-import { DisclaimerBanner, InlineNotice, ListGroup, ListItem, SectionHeader, StatusChip } from '@/design/components'
+import { DisclaimerBanner, InlineNotice, PageContainer, SectionHeader } from '@/design/components'
 import { Compass, Gauge, Radio, Ruler, Telescope, Waves, type LucideIcon } from '@/design/icons'
+import { ToolPreviewList } from '@/features/planner/ToolPreviewList'
 
 interface ToolEntry {
   id: 'compassError' | 'celestial' | 'cpa' | 'ukc' | 'tides' | 'passage'
@@ -18,33 +19,34 @@ const TOOLS: readonly ToolEntry[] = [
 ]
 
 /**
- * Navigation tab landing (Phase 1): one notice that says what the tools are and that they arrive in
- * app updates, the fixed cross-check note, and the tools as static rows (not focusable, no pressed
- * state, no chevron), each tagged with a neutral "Coming" placard so none reads as a row that does
- * nothing. A single centred column on every size; the list / detail panels come with the first tool.
+ * Navigation tab landing, until the calculators ship: one compact notice that they arrive in app
+ * updates, the fixed cross-check note (word for word), and the tools as static entries
+ * (ToolPreviewList: no targets, no chevrons, no per-row chips). Left-aligned on the title gutter at
+ * form width; a two-column grid from 840 dp.
  */
 export default function NavigationScreen() {
   const { t } = useTranslation('navigation')
   return (
-    <div className="mx-auto flex w-full max-w-160 flex-col gap-6 px-4 py-4 medium:px-6 medium:py-8">
-      <InlineNotice kind="info" title={t('notice.title')} data-testid="nav-notice">
-        {t('notice.body')}
-      </InlineNotice>
-      <DisclaimerBanner data-testid="nav-disclaimer" />
-      <div>
-        <SectionHeader title={t('toolsHeading')} />
-        <ListGroup label={t('toolsHeading')} className="mt-3">
-          {TOOLS.map((tool) => (
-            <ListItem
-              key={tool.id}
-              leadingIcon={tool.icon}
-              title={t(`tools.${tool.id}.title`)}
-              supporting={t(`tools.${tool.id}.supporting`)}
-              trailing={<StatusChip kind="neutral" size="sm" label={t('coming')} />}
-            />
-          ))}
-        </ListGroup>
+    <PageContainer data-testid="nav-landing" className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <InlineNotice kind="info" compact title={t('notice.title')} data-testid="nav-notice">
+          {t('notice.body')}
+        </InlineNotice>
+        <DisclaimerBanner data-testid="nav-disclaimer" />
       </div>
-    </div>
+      <section aria-labelledby="nav-tools-title">
+        <SectionHeader title={<span id="nav-tools-title">{t('toolsHeading')}</span>} />
+        <ToolPreviewList
+          label={t('toolsHeading')}
+          className="mt-3"
+          tools={TOOLS.map((tool) => ({
+            id: tool.id,
+            icon: tool.icon,
+            title: t(`tools.${tool.id}.title`),
+            description: t(`tools.${tool.id}.supporting`),
+          }))}
+        />
+      </section>
+    </PageContainer>
   )
 }

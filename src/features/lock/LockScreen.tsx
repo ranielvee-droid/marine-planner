@@ -6,7 +6,7 @@ import { useSettings } from '@/app/providers'
 import { haptics } from '@/data/platform/haptics'
 import { authenticateBiometric, hasPin, type LockScope, lockStore } from '@/data/security'
 import { IconButton, ThemeSwitcher } from '@/design/components'
-import { Fingerprint, ICON_SIZES, ICON_STROKE, Lock } from '@/design/icons'
+import { Fingerprint } from '@/design/icons'
 import { useWindowClass } from '@/lib/layout'
 
 import { biometricErrorKey, showBiometricButton, useBiometricAvailability } from './biometric'
@@ -105,15 +105,8 @@ export function LockScreen({ scope, onUnlocked }: LockScreenProps) {
       data-testid={`lock-panel-${scope}`}
       layout={scope === 'app' ? 'screen' : 'inline'}
       headingLevel={scope === 'app' ? 'h1' : 'h2'}
-      mark={
-        scope === 'app' ? (
-          <AppMark size={56} />
-        ) : (
-          <span className="flex size-14 items-center justify-center rounded-pill bg-accent-muted text-accent-text">
-            <Lock aria-hidden size={ICON_SIZES.lg} strokeWidth={ICON_STROKE} />
-          </span>
-        )
-      }
+      // Every PIN prompt carries the app mark (never a tinted disc): the lock is the app's own.
+      mark={<AppMark size={56} />}
       title={scope === 'app' ? t('screen.title') : t('screen.meTitle')}
       body={scope === 'app' ? t('screen.body') : t('screen.meBody')}
       pin={entry.pin}

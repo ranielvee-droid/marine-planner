@@ -5,15 +5,21 @@ import { useDb } from '@/app/providers'
 import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
 import { createCertificate } from '@/data/repositories'
-import { Button, Card, DateField, TextField, toast } from '@/design/components'
+import { Button, Card, DateField, PageContainer, TextField, toast } from '@/design/components'
 import { cn } from '@/design/cn'
-import { ChevronDown, ICON_SIZES, ICON_STROKE, Plus, TriangleAlert } from '@/design/icons'
+import { ChevronDown, ICON_SIZES, ICON_STROKE, Plus, ScanLine, TriangleAlert } from '@/design/icons'
 import { certificateTypeLabel, getCertificatePreset } from '@/domain/certificatePresets'
 import type { Certificate, Ymd } from '@/domain/types'
 
 import { requestAlertsReschedule } from './alerts'
 import { type DraftErrors, validateDraft } from './draft'
+import { ExpiryField } from './fields'
+import { presetTypeLabel } from './model'
+import { PinnedScanPreview } from './ScanPreviewPanel'
+import { ScansSection } from './ScansSection'
 import { type TypeChoice, TypePicker } from './TypePicker'
+import type { PendingScansApi } from './usePendingScans'
+import { useScanCapture } from './useScanCapture'
 
 export interface CreateCertificateProps {
   personId: string
@@ -22,13 +28,19 @@ export interface CreateCertificateProps {
   initialType?: string | null
   onCreated: (cert: Certificate) => void
   onCancel: () => void
+  /** Scans taken before the record exists ("Add a scan first"); saved on it once created. */
+  pending: PendingScansApi
+  /** As on the detail: slots in the form, slots plus a pinned preview, or the third panel has them. */
+  scansLayout: 'inline' | 'pinned' | 'panel'
 }
 
 /**
  * The short create step: the type (preset or own label), then the number, the date of issue and the
- * expiry date or "No expiry". Once created the record opens and every other field autosaves.
+ * expiry date or "No expiry". "Add a scan first" lets the officer type while looking at the document
+ * (pinned above the form on a medium tablet, in the third panel from 1200 dp). Once created the record
+ * opens and every other field autosaves.
  */
-export function CreateCertificate({ personId, today, initialType, onCreated, onCancel }: CreateCertificateProps) {
+export function CreateCertificate({ personId, today, initialType, onCreated, onCancel, pending, scansLayout }: CreateCertificateProps) {
   const { t } = useTranslation('certificates')
   const db = useDb()
   const preset = getCertificatePreset(initialType)
@@ -41,6 +53,9 @@ export function CreateCertificate({ personId, today, initialType, onCreated, onC
   const [busy, setBusy] = useState(false)
 
   const typeLabel = type ? certificateTypeLabel(type, (k) => t(k)) : null
+  const shareLabel = type ? presetTypeLabel(type, (k) => t(k)) : t('types.custom')
+  const capture = useScanCapture(pending)
+  const hasScans = pending.count > 0 || Object.values(pending.scans).some((s) => s.busy || s.error)
 
   const submit = async (): Promise<void> => {
     const found = validateDraft({ typeKey: type?.typeKey ?? null, customType: type?.customType ?? null, number, issueDate, expiryDate: expiry.value, noExpiry: expiry.noExpiry })
@@ -60,8 +75,10 @@ export function CreateCertificate({ personId, today, initialType, onCreated, onC
         issueDate,
         ...(expiry.noExpiry ? { noExpiry: true } : { expiryDate: expiry.value }),
       })
+      const failedScans = pending.count > 0 ? await pending.commit(cert.id) : 0
       void haptics.success()
       toast({ message: t('create.created', { label: typeLabel ?? '' }), kind: 'success' })
+      if (failedScans > 0) toast({ message: t('create.scansFailed'), kind: 'error' })
       requestAlertsReschedule(db)
       onCreated(cert)
     } catch (err) {
@@ -83,8 +100,11 @@ export function CreateCertificate({ personId, today, initialType, onCreated, onC
   ).map(([years, key]) => ({ label: t(`fields.${key}`), offset: { years, days: -1 }, from: issueDate ?? today }))
 
   return (
+    <div>
+    {scansLayout === 'pinned' ? <PinnedScanPreview label={typeLabel ?? t('create.title')} shareLabel={shareLabel} api={pending} /> : null}
+    <PageContainer>
     <form
-      className="flex flex-col gap-4 p-4 medium:gap-5 medium:p-6"
+      className="flex flex-col gap-4 medium:gap-5"
       data-testid="cert-create"
       noValidate
       onSubmit={(e) => {
@@ -93,9 +113,26 @@ export function CreateCertificate({ personId, today, initialType, onCreated, onC
       }}
     >
       <header className="flex flex-col gap-1">
-        <h2 className="text-headline font-strong text-text">{t('create.title')}</h2>
+        <h2 className="text-headline font-strong text-text" data-detail-heading>
+          {t('create.title')}
+        </h2>
         <p className="text-body text-text-muted">{t('create.intro')}</p>
       </header>
+      {scansLayout === 'panel' ? null : hasScans ? (
+        <section aria-labelledby="cert-create-scans-title" className="flex flex-col gap-2">
+          <h3 id="cert-create-scans-title" className="text-title font-strong text-text">
+            {t('detail.scans')}
+          </h3>
+          <ScansSection label={typeLabel ?? t('create.title')} shareLabel={shareLabel} api={pending} />
+        </section>
+      ) : (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="cert-create-scan-first">
+          <Button variant="tonal" leadingIcon={ScanLine} onClick={() => capture.start('front')}>
+            {t('create.scanFirst')}
+          </Button>
+          <p className="min-w-[16ch] flex-1 text-label text-text-muted">{t('create.scanFirstHint')}</p>
+        </div>
+      )}
       <Card className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <span id="cert-create-type-label" className="text-label font-strong text-text-muted">
@@ -161,19 +198,14 @@ export function CreateCertificate({ personId, today, initialType, onCreated, onC
           />
         </div>
         <div data-testid="cert-create-expiry">
-          <DateField
-            label={t('fields.expiryDate')}
-            hint={t('fields.fromIssueHint')}
-            required
-            allowNoExpiry
-            value={expiry.value}
-            noExpiry={expiry.noExpiry}
+          <ExpiryField
+            value={expiry}
             min={issueDate ?? undefined}
             quick={quick}
             today={today}
             error={errors.expiryDate ? t(errors.expiryDate) : undefined}
-            onChange={(value, change) => {
-              setExpiry({ value, noExpiry: change.noExpiry })
+            onChange={(next) => {
+              setExpiry(next)
               setErrors((prev) => ({ ...prev, expiryDate: undefined }))
             }}
           />
@@ -198,6 +230,9 @@ export function CreateCertificate({ personId, today, initialType, onCreated, onC
           setErrors((prev) => ({ ...prev, type: undefined }))
         }}
       />
+      {capture.element}
     </form>
+    </PageContainer>
+    </div>
   )
 }

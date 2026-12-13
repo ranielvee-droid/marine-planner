@@ -11,18 +11,21 @@ export type DashboardLayout = 'stack' | 'grid2' | 'grid3'
 export type DashboardArea = 'today' | 'contract' | 'overdue' | 'expiring' | 'backup' | 'later'
 
 /**
- * Phone: one column in the owner's order. Tablet: a no-scroll grid; three columns on wide landscape
- * windows. The grid is at least the height of the window and its rows share the spare height, so
- * there is no blank lower third. Each card keeps its reading at the top and its action or footer
- * at the bottom (mt-auto), so a taller card reads as a sized panel, not an unfinished one. Content
- * taller than the window still scrolls.
+ * Phone: one column in the owner's order. Tablet: a grid of cards that size to their content
+ * (DESIGN.md width rule): rows are min-content and packed at the top, never stretched to the window
+ * height, so no card is mostly empty and no action is pinned in a far corner. A shorter page beats
+ * empty card interiors. Three columns on wide landscape windows.
  */
 export function chooseLayout(windowClass: WindowClass, width: number, height: number): { layout: DashboardLayout } {
   if (windowClass === 'compact' || width < 560) return { layout: 'stack' }
   return { layout: width >= 1100 && width > height * 1.15 ? 'grid3' : 'grid2' }
 }
 
-const ROWS: CSSProperties = { gridAutoRows: 'auto', alignContent: 'stretch' }
+const ROWS: CSSProperties = {
+  gridAutoRows: 'min-content',
+  alignContent: 'start',
+  alignItems: 'start',
+}
 
 export const GRID_STYLE: Record<Exclude<DashboardLayout, 'stack'>, CSSProperties> = {
   grid2: {
@@ -33,7 +36,7 @@ export const GRID_STYLE: Record<Exclude<DashboardLayout, 'stack'>, CSSProperties
   grid3: {
     ...ROWS,
     gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-    gridTemplateAreas: '"today today contract" "overdue expiring contract" "backup later later"',
+    gridTemplateAreas: '"today today contract" "overdue expiring backup" "later later later"',
   },
 }
 
@@ -45,4 +48,9 @@ export const AREA_STYLE: Record<DashboardArea, CSSProperties> = {
   expiring: { gridArea: 'expiring' },
   backup: { gridArea: 'backup' },
   later: { gridArea: 'later' },
+}
+
+/** Rows a status tile lists before "N more": 3 on phone, 5 on tablet. */
+export function tileRows(layout: DashboardLayout): number {
+  return layout === 'stack' ? 3 : 5
 }

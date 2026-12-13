@@ -5,7 +5,7 @@
     "body": "Watch duties, maintenance and inspections will be planned here, each with a due date and a status."
   },
   "upcoming": {
-    "heading": "What the Planner will hold",
+    "heading": "Planner tools",
     "watch": { "title": "Watch calendar and rest hours", "supporting": "Your watch pattern, hours of rest and work" },
     "duties": { "title": "Duties and tasks", "supporting": "Daily and weekly jobs of the Third Officer" },
     "maintenance": { "title": "Maintenance", "supporting": "Planned jobs for LSA and FFA equipment" },

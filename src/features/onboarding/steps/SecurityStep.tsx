@@ -4,37 +4,46 @@ import { useTranslation } from 'react-i18next'
 import { useSettings } from '@/app/providers'
 import { reportError } from '@/data/platform/errorReporting'
 import { authenticateBiometric, getBiometricAvailability, hasPin, type BiometricAvailability } from '@/data/security'
-import { Button, InlineNotice, Sheet, Skeleton, Toggle } from '@/design/components'
-import { KeyRound, Lock, ShieldCheck, UserRound } from '@/design/icons'
+import { Button, Card, InlineNotice, SettingRow, Sheet, Skeleton } from '@/design/components'
+import { Lock, ShieldCheck, UserRound } from '@/design/icons'
 import type { Settings } from '@/domain/settings'
 import { SetPinFlow, type SetPinResult } from '@/features/lock/SetPinFlow'
 
 import { FactRow, StepHeader } from '../parts'
 import type { StepProps } from '../stepProps'
 
-type PinState = 'loading' | 'none' | 'set' | 'error'
+export type SecurityPinState = 'loading' | 'none' | 'set' | 'error'
 
 export interface SecurityStepProps extends Pick<StepProps, 'headingId'> {
+  /** The set-PIN sheet; the flow owns it because "Set a PIN" is the footer's primary action. */
+  sheetOpen: boolean
+  onSheetOpenChange: (open: boolean) => void
+  /** Reports whether a PIN exists, so the footer can offer "Set a PIN" or Next. */
+  onPinStateChange?: (state: SecurityPinState) => void
   /** Injected in tests; the real checks by default. */
   checkPin?: () => Promise<boolean>
   checkBiometric?: () => Promise<BiometricAvailability>
 }
 
 /**
- * Optional PIN. "Set up a PIN" opens the lock module's SetPinFlow in a sheet (the onboarding
+ * Optional PIN. "Set a PIN" (the footer's primary action, beside "Skip for now") opens the lock module's SetPinFlow in a sheet (the onboarding
  * keeps its own header and progress; see docs/integration-notes/onboarding.md). Security settings
  * are written straight away, because the PIN itself is stored the moment it is confirmed.
  */
-export function SecurityStep({ headingId, checkPin = hasPin, checkBiometric = getBiometricAvailability }: SecurityStepProps) {
+export function SecurityStep({ headingId, sheetOpen, onSheetOpenChange, onPinStateChange, checkPin = hasPin, checkBiometric = getBiometricAvailability }: SecurityStepProps) {
   const { t } = useTranslation('onboarding')
   const { settings, patchSetting } = useSettings()
   const security = settings.security
-  const [pin, setPinState] = useState<PinState>('loading')
+  const [pin, setPinState] = useState<SecurityPinState>('loading')
   const [attempt, setAttempt] = useState(0)
-  const [sheetOpen, setSheetOpen] = useState(false)
+  const setSheetOpen = onSheetOpenChange
   const [availability, setAvailability] = useState<BiometricAvailability | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [bioBusy, setBioBusy] = useState(false)
+
+  useEffect(() => {
+    onPinStateChange?.(pin)
+  }, [pin, onPinStateChange])
 
   useEffect(() => {
     let alive = true
@@ -100,7 +109,7 @@ export function SecurityStep({ headingId, checkPin = hasPin, checkBiometric = ge
       </ul>
 
       {pin === 'loading' ? (
-        <Skeleton height={48} width={200} />
+        <Skeleton height={20} width={280} />
       ) : pin === 'error' ? (
         <InlineNotice
           kind="error"
@@ -112,39 +121,31 @@ export function SecurityStep({ headingId, checkPin = hasPin, checkBiometric = ge
           }
         />
       ) : pin === 'none' ? (
-        <div className="flex flex-col items-start gap-3">
-          {/* Primary here; moving on without a PIN is the quiet "Skip for now" in the footer. */}
-          <Button size="lg" leadingIcon={KeyRound} onClick={() => setSheetOpen(true)} data-testid="onboarding-set-pin">
-            {t('security.setUp')}
-          </Button>
-          <p className="text-label text-text-muted">{t('security.later')}</p>
-        </div>
+        // "Set a PIN" and "Skip for now" are the footer's actions (one place for moving on).
+        <p className="text-label text-text-muted">{t('security.later')}</p>
       ) : (
         <div className="flex flex-col gap-3">
           <InlineNotice kind="success">{t('security.pinSet')}</InlineNotice>
-          <div className="flex flex-col rounded-card border border-border bg-surface p-1 shadow-(--shadow-1)">
-            <Toggle
-              label={t('security.appLockToggle')}
+          <Card padding="none">
+            <SettingRow
+              title={t('security.appLockToggle')}
               description={t('security.appLockToggleDescription')}
-              checked={security.appLock}
-              onChange={(appLock) => void write({ appLock })}
+              toggle={{ checked: security.appLock, onChange: (appLock) => void write({ appLock }) }}
             />
-            <Toggle
-              label={t('security.meLockToggle')}
+            <SettingRow
+              title={t('security.meLockToggle')}
               description={t('security.meLockToggleDescription')}
-              checked={security.meLock}
-              onChange={(meLock) => void write({ meLock })}
+              toggle={{ checked: security.meLock, onChange: (meLock) => void write({ meLock }) }}
             />
             {availability?.available ? (
-              <Toggle
-                label={t('security.biometricToggle')}
+              <SettingRow
+                title={t('security.biometricToggle')}
                 description={t('security.biometricToggleDescription')}
-                checked={security.biometric}
+                toggle={{ checked: security.biometric, onChange: (on) => void toggleBiometric(on) }}
                 disabled={bioBusy}
-                onChange={(on) => void toggleBiometric(on)}
               />
             ) : null}
-          </div>
+          </Card>
         </div>
       )}
 

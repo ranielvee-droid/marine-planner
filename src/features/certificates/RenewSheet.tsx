@@ -12,6 +12,7 @@ import type { Certificate, Ymd } from '@/domain/types'
 
 import { requestAlertsReschedule } from './alerts'
 import { type DraftErrors, validateDraft } from './draft'
+import { ExpiryField } from './fields'
 import type { RegisterEntry } from './model'
 
 export interface RenewSheetProps {
@@ -117,18 +118,16 @@ export function RenewSheet({ open, entry, today, onClose, onRenewed }: RenewShee
           />
         </div>
         <div data-testid="renew-expiry">
-          <DateField
-            label={t('fields.expiryDate')}
-            hint={t('fields.fromIssueHint')}
-            required
-            allowNoExpiry
-            value={expiry.value}
-            noExpiry={expiry.noExpiry}
+          <ExpiryField
+            value={expiry}
             min={issueDate ?? undefined}
             quick={quick}
             today={today}
             error={errors.expiryDate ? t(errors.expiryDate) : undefined}
-            onChange={(value, change) => setExpiry({ value, noExpiry: change.noExpiry })}
+            onChange={(next) => {
+              setExpiry(next)
+              setErrors((prev) => ({ ...prev, expiryDate: undefined }))
+            }}
           />
         </div>
       </div>

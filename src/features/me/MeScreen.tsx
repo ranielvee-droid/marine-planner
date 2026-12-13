@@ -2,18 +2,38 @@ import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { useSettings } from '@/app/providers'
-import { KeyValue, ListGroup, ListItem, MaskedValue, Numeral, ProgressBar, StatusChip } from '@/design/components'
-import { Lock } from '@/design/icons'
-import { formatYmd } from '@/lib/dates'
+import { Figures, KeyValue, ListGroup, ListItem, Numeral, ProgressBar, StatusChip, Tag, TAG_ICONS } from '@/design/components'
+import { cn } from '@/design/cn'
+import { formatYmdDisplay } from '@/design/dates'
+import { ICON_SIZES, ICON_STROKE, Lock, Smartphone } from '@/design/icons'
+import { lastCharacters } from '@/design/mask'
 import { contractSummary } from '@/features/home/dashboard'
 import { CertificatesSummaryCard } from '@/features/certificates'
 import { ExportsCard } from '@/features/exports'
-import { CurrentBadge } from '@/features/ship/CurrentBadge'
 
 import { currentContract, leavePlanFor, leaveSummary, serviceView } from './contract'
 import { Avatar } from './ProfilePhoto'
-import { CallLink, HubCard, NoProfile, SectionPage } from './ui'
+import { HubCard, NoProfile, SectionPage } from './ui'
 import { useMe } from './useMeData'
+
+/**
+ * The account number on a hub card: static `•••• 6789` (the card is one target, so no eye button here;
+ * the Bank screen reveals it). Screen readers hear "Account number ending 6789".
+ */
+function MaskedLine({ value, label }: { value: string | null | undefined; label: string }) {
+  const { t } = useTranslation('me')
+  const text = value?.trim() ?? ''
+  if (!text) return <p className="text-body text-text-muted">{t('notSet')}</p>
+  const tail = lastCharacters(text, 4)
+  return (
+    <p className="text-body text-text" data-testid="me-hub-bank-number">
+      <span aria-hidden className="numerals">
+        {tail ? `•••• ${tail}` : '••••'}
+      </span>
+      <span className="visually-hidden">{tail ? t('bank.endsIn', { label, last: tail }) : t('bank.maskedOnly', { label })}</span>
+    </p>
+  )
+}
 
 /**
  * Me hub (`/me`). Phone: the cards in the brief's order (profile, certificates, sea service,
@@ -49,9 +69,11 @@ export default function MeScreen() {
   const recordCount = data.assignments.length + data.entries.length
 
   return (
-    <SectionPage testId="me-hub" className="@container">
-      <div className="grid grid-cols-1 gap-4 @min-[720px]:grid-cols-2 medium:gap-5">
-        <HubCard id="me-hub-profile" title={t('profile.title')} openLabel={t('hub.openProfile')} onOpen={open('/me/profile')} data-testid="me-profile">
+    <SectionPage testId="me-hub" variant="dashboard" className="@container">
+      {/* Cards size to their content (start-aligned rows). One column under 720 dp of panel, so a title
+          such as "Contract and home leave" never wraps beside its chevron; three on a wide panel. */}
+      <div className="grid auto-rows-min grid-cols-1 items-start gap-4 @min-[720px]:grid-cols-2 @min-[1120px]:grid-cols-3 medium:gap-5">
+        <HubCard id="me-hub-profile" title={t('profile.title')} onOpen={open('/me/profile')} data-testid="me-profile">
           <div className="flex items-center gap-4">
             <Avatar attachmentId={profile?.photoAttachmentId ?? null} size={56} />
             <div className="min-w-0">
@@ -71,7 +93,9 @@ export default function MeScreen() {
           id="me-hub-service"
           title={t('service.title')}
           trailing={totals.overlaps.length > 0 ? <StatusChip kind="due" size="sm" label={t('service.overlapShort')} /> : undefined}
-          openLabel={t('hub.openService')} onOpen={open('/me/sea-service')} data-testid="me-service">
+          onOpen={open('/me/sea-service')}
+          data-testid="me-service"
+        >
           <div data-testid="me-service-readout" className="flex flex-col">
             <span className="text-label font-strong text-text-muted">{t('service.total')}</span>
             <Numeral data-testid="me-service-total" size="xl" value={totals.totalDays} qualifier={t('service.totalUnit')} className="mt-1" />
@@ -83,17 +107,18 @@ export default function MeScreen() {
               label={t('target.progress')}
               value={totals.target.countedDays}
               max={Math.max(1, totals.target.targetDays)}
+              tone={totals.target.reached ? 'ok' : 'accent'}
               valueText={t('target.remainingShort', { count: totals.target.remainingDays })}
             />
           ) : null}
         </HubCard>
 
-        <HubCard id="me-hub-contract" title={t('hub.contractTitle')} openLabel={t('hub.openContract')} onOpen={open('/me/contract')} data-testid="me-hub-contract">
+        <HubCard id="me-hub-contract" title={t('hub.contractTitle')} onOpen={open('/me/contract')} data-testid="me-hub-contract">
           {contract && summary ? (
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-body-lg font-strong text-text">{contract.ship?.name || t('service.unknownShip')}</span>
-                <CurrentBadge label={t('service.current')} />
+                <Tag icon={TAG_ICONS.current} size="sm" label={t('service.current')} data-testid="current-badge" />
               </div>
               {summary.daysRemaining !== null ? (
                 <Numeral size="l" value={Math.abs(summary.daysRemaining)} qualifier={summary.daysRemaining < 0 ? t('contract.daysOver') : t('contract.daysLeft')} />
@@ -112,57 +137,64 @@ export default function MeScreen() {
           {leave?.documentsCheckDate && plan?.targetJoiningDate ? (
             <KeyValue
               layout="inline"
+              width="full"
               rows={[
-                { label: t('leave.remaining'), value: leave.daysRemaining === null ? '' : t('leave.daysValue', { count: leave.daysRemaining }), numeric: true },
-                { label: t('leave.joining'), value: formatYmd(plan.targetJoiningDate, language), numeric: true },
+                { label: t('leave.remaining'), value: leave.daysRemaining === null ? '' : <Figures text={t('leave.daysValue', { count: leave.daysRemaining })} /> },
+                { label: t('leave.joining'), value: formatYmdDisplay(plan.targetJoiningDate, language), numeric: true },
               ]}
               emptyText={notSet}
             />
           ) : null}
         </HubCard>
 
-        <HubCard id="me-hub-kin" title={t('nextOfKin.title')} openLabel={t('hub.openKin')} onOpen={open('/me/next-of-kin')} data-testid="me-hub-kin">
+        <HubCard id="me-hub-kin" title={t('nextOfKin.title')} onOpen={open('/me/next-of-kin')} data-testid="me-hub-kin">
           {primaryKin ? (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1">
               <p className="text-body-lg font-strong break-words text-text">{primaryKin.name || t('nextOfKin.noName')}</p>
               {primaryKin.relationship ? <p className="text-body text-text-muted">{primaryKin.relationship}</p> : null}
               {primaryKin.phone ? (
-                <div>
-                  <CallLink phone={primaryKin.phone} label={t('nextOfKin.call', { name: primaryKin.name || t('nextOfKin.noName'), phone: primaryKin.phone })} />
-                </div>
+                <p className="mt-1 flex items-center gap-2 text-body text-text" data-testid="me-hub-kin-phone">
+                  <Smartphone aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0 text-text-muted" />
+                  <span className="numerals break-all">{primaryKin.phone}</span>
+                </p>
               ) : null}
-              {data.kin.length > 1 ? <p className="text-label text-text-muted">{t('nextOfKin.more', { count: data.kin.length - 1 })}</p> : null}
+              {data.kin.length > 1 ? <p className="mt-1 text-label text-text-muted">{t('nextOfKin.more', { count: data.kin.length - 1 })}</p> : null}
             </div>
           ) : (
             <p className="text-body text-text-muted">{t('nextOfKin.emptyShort')}</p>
           )}
         </HubCard>
 
-        <HubCard id="me-hub-employers" title={t('employers.title')} openLabel={t('hub.openEmployers')} onOpen={open('/me/employers')} data-testid="me-hub-employers">
-          <KeyValue
-            layout="stacked"
-            rows={[
-              { label: t('employers.agency'), value: agency?.name ?? '' },
-              { label: t('employers.principal'), value: principal?.name ?? '' },
-            ]}
-            emptyText={notSet}
-          />
+        <HubCard id="me-hub-employers" title={t('employers.title')} onOpen={open('/me/employers')} data-testid="me-hub-employers">
+          {/* Label above value at every width: a hub column can be 340 dp beside the sections list. */}
+          <dl className="m-0 flex flex-col gap-3">
+            {[
+              { label: t('employers.agency'), value: agency?.name },
+              { label: t('employers.principal'), value: principal?.name },
+            ].map((row) => (
+              <div key={row.label}>
+                <dt className="text-label font-strong text-text-muted">{row.label}</dt>
+                <dd className={cn('m-0 text-body break-words', row.value ? 'text-text' : 'text-text-muted')}>{row.value || notSet}</dd>
+              </div>
+            ))}
+          </dl>
         </HubCard>
 
-        <HubCard id="me-hub-bank" title={t('bank.title')} openLabel={t('hub.openBank')} onOpen={open('/me/bank')} data-testid="me-hub-bank">
+        <HubCard id="me-hub-bank" title={t('bank.title')} onOpen={open('/me/bank')} data-testid="me-hub-bank">
           {bank ? (
             <div className="flex flex-col gap-1">
               <p className="text-body-lg font-strong break-words text-text">{bank.bankName || t('bank.noName')}</p>
-              <MaskedValue value={bank.accountNumber} label={t('bank.accountNumber')} data-testid="me-hub-bank-number" />
+              <MaskedLine value={bank.accountNumber} label={t('bank.accountNumber')} />
             </div>
           ) : (
             <p className="text-body text-text-muted">{t('bank.emptyShort')}</p>
           )}
         </HubCard>
 
-        <HubCard id="me-hub-sizes" title={t('sizes.title')} openLabel={t('hub.openSizes')} onOpen={open('/me/profile#sizes')} data-testid="me-hub-sizes">
+        <HubCard id="me-hub-sizes" title={t('sizes.title')} onOpen={open('/me/profile#sizes')} data-testid="me-hub-sizes">
           <KeyValue
             layout="inline"
+            width="full"
             rows={[
               { label: t('sizes.coverall'), value: profile?.coverallSize ?? '', numeric: true },
               { label: t('sizes.boilersuit'), value: profile?.boilersuitSize ?? '', numeric: true },
@@ -173,11 +205,11 @@ export default function MeScreen() {
         </HubCard>
 
         <ExportsCard />
-      </div>
 
-      <ListGroup label={t('security.title')}>
-        <ListItem leadingIcon={Lock} title={t('security.title')} supporting={t('security.supporting')} chevron onSelect={open('/settings/security')} data-testid="me-security" />
-      </ListGroup>
+        <ListGroup label={t('security.title')}>
+          <ListItem leadingIcon={Lock} title={t('security.title')} supporting={t('security.supporting')} chevron onSelect={open('/settings/security')} data-testid="me-security" />
+        </ListGroup>
+      </div>
     </SectionPage>
   )
 }

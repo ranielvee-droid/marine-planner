@@ -61,7 +61,8 @@ describe('Appearance', () => {
     // Auto (follow the phone) is its own switch; turning it off keeps the resolved look.
     fireEvent.click(screen.getByRole('switch', { name: /Auto/ }))
     await waitFor(async () => expect(await getSetting(db, 'theme')).toBe('auto'))
-    expect(await screen.findAllByText('Saved')).not.toHaveLength(0)
+    // The switch is the state: no "Saved" chip repeats it (only a failed save is shown).
+    expect(screen.queryByText('Saved')).toBeNull()
   })
 
   it('stores the vibration choice in settings and applies it', async () => {
@@ -188,6 +189,8 @@ describe('About', () => {
     await renderWithProviders(<AboutSection getVersion={getVersion} showGallery />, { db })
     expect(await screen.findByText('9.8.7')).toBeInTheDocument()
     expect(screen.getByTestId('about-privacy')).toHaveTextContent('Your data stays on this device')
+    // The offline fact moved here from the app bar.
+    expect(screen.getByTestId('about-offline')).toHaveTextContent('Works fully offline. Nothing leaves this device.')
     const licences = screen.getByTestId('about-licences')
     expect(within(licences).getByText('sql.js')).toBeInTheDocument()
     expect(within(licences).getByText('ISC')).toBeInTheDocument()

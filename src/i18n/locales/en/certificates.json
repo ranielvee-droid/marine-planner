@@ -32,7 +32,8 @@
     "company_training": "Company training",
     "familiarisation": "Familiarisation",
     "contract": "Employment contract",
-    "unknown": "Document"
+    "unknown": "Document",
+    "custom": "Custom document"
   },
   "categories": {
     "identity": "Identity and travel",
@@ -59,7 +60,7 @@
     "valid": "Valid"
   },
   "workflow": {
-    "none": "No action",
+    "none": "None",
     "in_renewal": "In renewal",
     "submitted_to_agency": "Submitted to agency"
   },
@@ -98,17 +99,17 @@
   },
   "screen": {
     "title": "Documents",
-    "nextContractTitle": "Contract check",
-    "loadError": "The register could not be read. Your documents are still saved.",
+    "nextContractTitle": "Next-contract check",
+    "loadError": "Your documents could not be read. They are still saved.",
     "retry": "Try again",
-    "notFound": "This document is no longer in the register.",
+    "notFound": "This document no longer exists. It may have been deleted.",
     "backToList": "Show all documents",
-    "noPerson": "Set up your profile first. Documents belong to a person."
+    "noPerson": "Set up your profile first. Documents belong to a person.",
+    "notFoundTitle": "Document not found"
   },
   "list": {
-    "heading": "Register",
     "searchLabel": "Search documents",
-    "searchPlaceholder": "Search type, number, authority, notes",
+    "searchPlaceholder": "Search documents",
     "resultCount_one": "{{count}} document",
     "resultCount_other": "{{count}} documents",
     "statusFilterLabel": "Filter by status",
@@ -119,19 +120,34 @@
     "sortExpiry": "Expiry date",
     "noExpiry": "No expiry",
     "noDate": "No expiry date",
-    "expires": "Exp. {{date}}",
     "add": "Add document",
-    "nextContractLink": "Documents for next contract",
-    "groupCount_one": "{{count}} document",
-    "groupCount_other": "{{count}} documents",
+    "nextContractLink": "Next-contract check",
     "emptyTitle": "No documents yet",
     "emptyBody": "Keep your passport, seaman's book, COC, training and medical certificates here. The app warns you before each one expires and checks them against your next contract.",
     "emptyAction": "Add your first document",
     "noMatchTitle": "No documents match",
-    "noMatchBody": "Nothing in the register matches this search and these filters.",
+    "noMatchBody": "No document matches this search and these filters.",
     "clearFilters": "Clear search and filters",
     "chooseTitle": "Choose a document",
-    "chooseBody": "Pick a document in the list to see its details and scans."
+    "chooseBody": "Pick a document in the list to see its details and scans.",
+    "title": "Documents",
+    "filter": "Filter",
+    "filterActive_one": "Filter, {{count}} choice on",
+    "filterActive_other": "Filter, {{count}} choices on",
+    "sortUrgentHint": "Needs attention first, then the rest by category.",
+    "sortExpiryHint": "One list, the soonest expiry first.",
+    "attention": "Needs attention",
+    "byExpiry": "By expiry date",
+    "expiresOn": "Expires {{date}}",
+    "expiredOn": "Expired {{date}}",
+    "numberShort": "No.",
+    "numberEnding": "Number ending {{last}}",
+    "numberHidden": "Number hidden",
+    "nextContractOk": "All documents last until {{date}}",
+    "nextContractFail_one": "{{count}} document needs attention before {{date}}",
+    "nextContractFail_other": "{{count}} documents need attention before {{date}}",
+    "nextContractNoDate": "No sign-off or joining date to check against yet",
+    "searchPlaceholderShort": "Search"
   },
   "filters": {
     "expired": "Expired",
@@ -187,7 +203,7 @@
     "issueDate": "Date of issue",
     "issueRequired": "Enter the date of issue.",
     "expiryDate": "Expiry date",
-    "expiryRequired": "Enter the expiry date, or turn on \"No expiry\".",
+    "expiryRequired": "Enter the expiry date, or tick \"No expiry\".",
     "expiryBeforeIssue": "The expiry date is before the date of issue. Pick a later date.",
     "revalidation": "Revalidation or refresher due",
     "revalidationHint": "Only where it applies",
@@ -202,24 +218,23 @@
     "fromIssueHint": "Quick picks count from the date of issue",
     "notSet": "Not set",
     "originalNote": "Where exactly",
-    "originalNoteHint": "For example a relative's house or the ship's office"
+    "originalNoteHint": "For example a relative's house or the ship's office",
+    "noExpiry": "No expiry"
   },
   "detail": {
     "status": "Status",
-    "workflow": "Action in progress",
-    "workflowHint": "Shown beside the status in the register",
+    "workflow": "Renewal progress",
+    "workflowHint": "Shown beside the status in the list.",
     "originalLocation": "Original kept",
     "details": "Details",
     "course": "Course",
     "dates": "Dates",
     "scans": "Scans",
-    "actions": "Actions",
     "renew": "Renew",
-    "renewHint": "Start the new version from this one. This one is kept under Renewal history.",
+    "renewHint": "Renew starts the new version from this one and keeps this one here.",
     "delete": "Delete document",
     "history": "Renewal history",
-    "historyEmpty": "No older versions. When you renew this document, the old one is kept here.",
-    "historyRow": "{{from}} to {{to}}",
+    "historyEmpty": "No older versions yet.",
     "oldVersionTitle": "Older version",
     "oldVersionBody": "Replaced by a newer version. It is kept read-only for your records and raises no alerts.",
     "openCurrent": "Open the current version",
@@ -230,7 +245,11 @@
     "expires": "Expires",
     "number": "Number",
     "nextContractTitle": "Not enough for your next contract",
-    "nextContractLink": "Open the check"
+    "nextContractLink": "Open the next-contract check",
+    "deleteVersion": "Delete this version",
+    "historyTo": "to",
+    "historyRowNoExpiry": "{{date}}, no expiry",
+    "historyEmptyOld": "No versions older than this one."
   },
   "create": {
     "title": "New document",
@@ -240,7 +259,10 @@
     "submit": "Create document",
     "failed": "The document could not be created. Try again.",
     "created": "{{label}} added",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "scanFirst": "Add a scan first",
+    "scanFirstHint": "Type the details while you look at the document.",
+    "scansFailed": "The document was added, but a scan could not be saved. Add it again on the document."
   },
   "typePicker": {
     "title": "Document type",
@@ -261,14 +283,16 @@
   },
   "delete": {
     "title": "Delete {{label}}?",
-    "body": "This deletes the record and its scans from this device. It cannot be undone.",
-    "bodyScans_one": "This deletes the record and its {{count}} scan from this device. It cannot be undone.",
-    "bodyScans_other": "This deletes the record and its {{count}} scans from this device. It cannot be undone.",
-    "bodyHistory": "The previous version in Renewal history becomes the current one again.",
-    "confirm": "Delete",
+    "body": "This deletes the document and its scans from this device. It cannot be undone.",
+    "bodyScans_one": "This deletes the document and its {{count}} scan from this device. It cannot be undone.",
+    "bodyScans_other": "This deletes the document and its {{count}} scans from this device. It cannot be undone.",
     "done": "{{label}} deleted",
     "failed": "The document could not be deleted. It is still saved.",
-    "filesLeft": "Some scan files could not be removed now. They will be cleaned up at the next start."
+    "filesLeft": "Some scan files could not be removed now. They will be cleaned up at the next start.",
+    "olderTitle": "Delete this older version?",
+    "olderBody": "This removes this older version and its scans from the renewal history. The current document stays as it is.",
+    "currentWithHistoryBody": "This deletes the document and its scans. The previous version, which expires on {{date}}, becomes the current document again.",
+    "currentWithHistoryBodyNoDate": "This deletes the document and its scans. The previous version becomes the current document again."
   },
   "scans": {
     "front": "Front",
@@ -294,9 +318,14 @@
     "fullScreen": "Full screen",
     "pages": "Scan pages",
     "showImage": "Show image",
-    "nightHidden": "Hidden in Night to protect night vision",
+    "nightHidden": "Hidden in Night theme",
     "kb": "{{value}} KB",
-    "mb": "{{value}} MB"
+    "mb": "{{value}} MB",
+    "previewEmptyNew": "Add a scan of the document to type its details while you look at it.",
+    "addFront": "Add the front",
+    "replaceSide": "Replace {{side}}",
+    "removeSide": "Remove {{side}}",
+    "fullScreenNamed": "Show the {{side}} full screen"
   },
   "nextCheck": {
     "intro": "Checks every current document against the date it must last until. Passports and visas need 6 months left on that date.",
@@ -319,12 +348,13 @@
     "inProgressEmpty": "No documents are in renewal or with the agency.",
     "fail": "Fails",
     "ok": "OK",
-    "openRegister": "Open the register",
-    "expiredOn": "Expired {{date}}",
-    "expiresOn": "Expires {{date}}"
+    "openRegister": "Show all documents",
+    "sixMonthNote": "Passports and visas need 6 months left on that date.",
+    "revalidationDue": "Revalidation due {{date}}",
+    "revalidationWasDue": "Revalidation was due {{date}}"
   },
   "summary": {
-    "title": "Certificates and documents",
+    "title": "Documents",
     "expired_one": "{{count}} expired",
     "expired_other": "{{count}} expired",
     "expiring_one": "{{count}} expiring soon",
@@ -332,11 +362,25 @@
     "valid_one": "{{count}} valid",
     "valid_other": "{{count}} valid",
     "empty": "No documents yet. Add your passport and certificates to track their expiry.",
-    "nextOk": "Documents for next contract: all last until {{date}}",
-    "nextFail_one": "Documents for next contract: {{count}} needs attention before {{date}}",
-    "nextFail_other": "Documents for next contract: {{count}} need attention before {{date}}",
-    "nextNoDate": "Documents for next contract: no sign-off or joining date yet",
-    "open": "Open the register",
+    "nextOk": "Next-contract check: all last until {{date}}",
+    "nextFail_one": "Next-contract check: {{count}} needs attention before {{date}}",
+    "nextFail_other": "Next-contract check: {{count}} need attention before {{date}}",
+    "nextNoDate": "Next-contract check: no sign-off or joining date yet",
+    "open": "Open Documents",
     "loadError": "The document counts could not be read."
+  },
+  "workflowOption": {
+    "none": "None",
+    "in_renewal": "In renewal",
+    "submitted_to_agency": "Submitted to agency"
+  },
+  "filterSheet": {
+    "title": "Filter documents",
+    "status": "Status",
+    "workflow": "Renewal progress",
+    "category": "Category",
+    "reset": "Reset",
+    "show_one": "Show {{count}} document",
+    "show_other": "Show {{count}} documents"
   }
 }

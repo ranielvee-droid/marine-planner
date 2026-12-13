@@ -7,17 +7,19 @@ import { PanelLayout } from '@/app/shell/PanelLayout'
 import { usePanelCapacity } from '@/app/shell/panels'
 import { reportError } from '@/data/platform/errorReporting'
 import { getCertificate } from '@/data/repositories'
-import { Button, Card, EmptyState, InlineNotice, Skeleton } from '@/design/components'
+import { Button, Card, EmptyState, InlineNotice, PageContainer, Skeleton } from '@/design/components'
 import { formatYmdDisplay } from '@/design/dates'
 import { ArrowLeft, FileText, RotateCcw } from '@/design/icons'
 import type { Certificate } from '@/domain/types'
 
 import { CertificateDetail } from './CertificateDetail'
 import { CreateCertificate } from './CreateCertificate'
-import { applyFilters, filtersFromSearch, filtersToSearch, toEntry, type RegisterFilters } from './model'
+import { TALL_WINDOW_QUERY, useMediaQuery } from './layoutHooks'
+import { applyFilters, filtersFromSearch, filtersToSearch, listSections, presetTypeLabel, toEntry, type RegisterFilters } from './model'
 import { checkDate, defaultBasis, nextContractIssues, useNextContractData } from './nextContract'
 import { RegisterList } from './RegisterList'
 import { ScanPreviewPanel } from './ScanPreviewPanel'
+import { usePendingScans } from './usePendingScans'
 import { useEntries, useRegisterData, useStatusContext } from './useRegisterData'
 import { useScans } from './useScans'
 
@@ -31,8 +33,9 @@ const BASE = '/me/certificates'
 /**
  * The certificate and document register: /me/certificates (list), /me/certificates/new (create step)
  * and /me/certificates/:certId (detail). Phone: one panel, list then detail behind Back. Tablet: the
- * list beside the detail; from 1200 dp a third panel previews the selected document's scans so the
- * officer can edit while reading it (owner's request).
+ * list beside the detail, with the scan pinned at the top of the detail on a medium tablet; from
+ * 1200 dp a third panel previews the selected document's scans so the officer can edit while reading
+ * it (owner's request).
  */
 export default function RegisterScreen({ autosaveDelay }: RegisterScreenProps = {}) {
   const { t, i18n } = useTranslation('certificates')
@@ -43,6 +46,8 @@ export default function RegisterScreen({ autosaveDelay }: RegisterScreenProps = 
   const isNew = useMatch(`${BASE}/new`) !== null
   const [searchParams] = useSearchParams()
   const capacity = usePanelCapacity()
+  const tall = useMediaQuery(TALL_WINDOW_QUERY)
+  const scansLayout = capacity === 3 ? 'panel' : capacity === 2 && tall ? 'pinned' : 'inline'
   const { load, reload, upsert, remove } = useRegisterData()
   const { today, alerts } = useStatusContext()
   const certificates = useMemo(() => (load.state === 'ready' ? load.data.certificates : []), [load])
@@ -69,7 +74,20 @@ export default function RegisterScreen({ autosaveDelay }: RegisterScreenProps = 
     }
   }, [db, certId, isNew, load.state, inList])
 
-  const shownEntries = useMemo(() => applyFilters(entries, filters), [entries, filters])
+  // The next-contract check: which documents fail it (they go into "Needs attention") and its date.
+  const { load: contractLoad } = useNextContractData(today)
+  const contractUntil = contractLoad.state === 'ready' ? checkDate(defaultBasis(contractLoad.data.dates), contractLoad.data.dates) : null
+  const failingIds = useMemo(() => new Set(nextContractIssues(certificates, contractUntil, today).map((i) => i.certificate.id)), [certificates, contractUntil, today])
+  const nextContract = useMemo(
+    () => (contractLoad.state === 'ready' ? { failing: failingIds.size, date: contractUntil ? formatYmdDisplay(contractUntil, i18n.language) : null } : null),
+    [contractLoad.state, failingIds, contractUntil, i18n.language],
+  )
+
+  // What the officer last opened in this screen (a row, a history entry, a new record). The detail heading
+  // takes focus when it changes, so a DeX keyboard lands in the record; a document opened by URL does not.
+  const [openedKey, setOpenedKey] = useState<string | null>(null)
+
+  const shownEntries = useMemo(() => listSections(applyFilters(entries, filters), filters.sort, failingIds).flatMap((section) => section.entries), [entries, filters, failingIds])
   const { t: tAll } = useTranslation()
   const selected = useMemo(() => {
     if (isNew) return null
@@ -84,10 +102,14 @@ export default function RegisterScreen({ autosaveDelay }: RegisterScreenProps = 
   const missing = Boolean(certId && !isNew && load.state === 'ready' && !inList && extra?.id === certId && extra.cert === null)
 
   const scans = useScans(selected?.cert.id ?? null)
+  // Scans taken on the create step before the record exists; dropped when the step is left.
+  const pending = usePendingScans()
+  const clearPending = pending.clear
+  useEffect(() => {
+    if (!isNew) clearPending()
+  }, [isNew, clearPending])
 
-  // The "Documents for next contract" result of the open record, shown in its status card.
-  const { load: contractLoad } = useNextContractData(today)
-  const contractUntil = contractLoad.state === 'ready' ? checkDate(defaultBasis(contractLoad.data.dates), contractLoad.data.dates) : null
+  // The next-contract result of the open record, shown in its status card.
   const contractIssue = useMemo(() => {
     if (!selected || !contractUntil || selected.cert.supersededById) return null
     const issue = nextContractIssues([selected.cert], contractUntil, today)[0]
@@ -118,7 +140,7 @@ export default function RegisterScreen({ autosaveDelay }: RegisterScreenProps = 
   if (load.state === 'loading') return <RegisterSkeleton />
   if (load.state === 'error') {
     return (
-      <div className="p-4 medium:p-6">
+      <PageContainer>
         <InlineNotice
           kind="error"
           action={
@@ -129,15 +151,15 @@ export default function RegisterScreen({ autosaveDelay }: RegisterScreenProps = 
         >
           {t('screen.loadError')}
         </InlineNotice>
-      </div>
+      </PageContainer>
     )
   }
   const person = load.data.person
   if (!person) {
     return (
-      <div className="p-4 medium:p-6">
+      <PageContainer>
         <InlineNotice kind="info">{t('screen.noPerson')}</InlineNotice>
-      </div>
+      </PageContainer>
     )
   }
 
@@ -147,9 +169,19 @@ export default function RegisterScreen({ autosaveDelay }: RegisterScreenProps = 
       filters={filters}
       onFiltersChange={setFilters}
       selectedId={capacity > 1 ? (selected?.cert.id ?? null) : null}
-      onSelect={(id) => go(`${BASE}/${id}`, capacity > 1)}
-      onAdd={() => go(`${BASE}/new`, capacity > 1 && Boolean(certId))}
-      addPlacement={capacity > 1 ? 'top' : 'bottom'}
+      revealId={capacity > 1 && certId && !isNew ? certId : null}
+      onSelect={(id) => {
+        setOpenedKey(id)
+        go(`${BASE}/${id}`, capacity > 1)
+      }}
+      onAdd={() => {
+        setOpenedKey('new')
+        go(`${BASE}/new`, capacity > 1 && Boolean(certId))
+      }}
+      layout={capacity > 1 ? 'panel' : 'phone'}
+      failingIds={failingIds}
+      nextContract={nextContract}
+      today={today}
     />
   )
 
@@ -161,10 +193,13 @@ export default function RegisterScreen({ autosaveDelay }: RegisterScreenProps = 
         today={today}
         initialType={searchParams.get('type')}
         onCreated={(cert) => {
+          setOpenedKey(cert.id)
           upsert(cert)
           go(`${BASE}/${cert.id}`, true)
         }}
         onCancel={() => (capacity > 1 || window.history.length <= 1 ? go(BASE, true) : void navigate(-1))}
+        pending={pending}
+        scansLayout={scansLayout}
       />
     )
   } else if (selected) {
@@ -173,7 +208,7 @@ export default function RegisterScreen({ autosaveDelay }: RegisterScreenProps = 
         key={selected.cert.id}
         entry={selected}
         scans={scans}
-        showScans={capacity < 3}
+        scansLayout={scansLayout}
         today={today}
         autosaveDelay={autosaveDelay}
         onSaved={(cert) => {
@@ -181,6 +216,7 @@ export default function RegisterScreen({ autosaveDelay }: RegisterScreenProps = 
           else upsert(cert)
         }}
         onRenewed={(current, previous) => {
+          setOpenedKey(current.id)
           upsert(current)
           upsert(previous)
           go(`${BASE}/${current.id}`, true)
@@ -190,63 +226,86 @@ export default function RegisterScreen({ autosaveDelay }: RegisterScreenProps = 
           reload()
           go(BASE, true)
         }}
-        onOpen={(id) => go(`${BASE}/${id}`)}
+        onOpen={(id) => {
+          setOpenedKey(id)
+          go(`${BASE}/${id}`)
+        }}
         contractIssue={contractIssue}
       />
     )
   } else if (missing) {
     detail = (
-      <div className="flex flex-col gap-3 p-4 medium:p-6" data-testid="cert-missing">
+      <PageContainer className="flex flex-col gap-3" data-testid="cert-missing">
+        <h2 className="visually-hidden" data-detail-heading>
+          {t('screen.notFoundTitle')}
+        </h2>
         <InlineNotice kind="info">{t('screen.notFound')}</InlineNotice>
         <div>
           <Button variant="tonal" leadingIcon={ArrowLeft} onClick={() => go(BASE, true)}>
             {t('screen.backToList')}
           </Button>
         </div>
-      </div>
+      </PageContainer>
     )
   } else if (certId) {
     detail = <DetailSkeleton />
   } else if (capacity > 1 && entries.length > 0) {
     detail = (
-      <div className="flex min-h-full items-center justify-center p-6">
+      <PageContainer className="flex min-h-full items-center">
         <EmptyState icon={FileText} title={t('list.chooseTitle')} body={t('list.chooseBody')} />
-      </div>
+      </PageContainer>
     )
   }
 
-  const tool =
-    capacity === 3 && !isNew && (selected || entries.length > 0) ? (
-      <ScanPreviewPanel key={selected?.cert.id ?? 'none'} label={selected?.label ?? null} api={selected ? scans : null} readOnly={Boolean(selected?.cert.supersededById)} />
-    ) : undefined
+  let tool: ReactNode = undefined
+  if (capacity === 3 && isNew) {
+    tool = <ScanPreviewPanel key="new" label={t('create.title')} shareLabel={t('types.custom')} api={pending} creating />
+  } else if (capacity === 3 && (selected || entries.length > 0)) {
+    tool = (
+      <ScanPreviewPanel
+        key={selected?.cert.id ?? 'none'}
+        label={selected?.label ?? null}
+        shareLabel={selected ? presetTypeLabel(selected.cert, (k) => t(k)) : t('types.custom')}
+        api={selected ? scans : null}
+        readOnly={Boolean(selected?.cert.supersededById)}
+      />
+    )
+  }
 
   return (
     <div className="contents" data-testid="cert-register" data-panels={capacity}>
-      <PanelLayout list={list} detail={detail} tool={tool} compactPanel={isNew || certId ? 'detail' : 'list'} />
+      <PanelLayout
+        list={list}
+        detail={detail}
+        tool={tool}
+        compactPanel={isNew || certId ? 'detail' : 'list'}
+        detailKey={openedKey}
+        focusDetailOnChange
+      />
     </div>
   )
 }
 
 function RegisterSkeleton() {
   return (
-    <div className="flex flex-col gap-3 p-4 medium:p-6" aria-hidden data-testid="cert-loading">
+    <PageContainer variant="dashboard" className="flex flex-col gap-3" aria-hidden data-testid="cert-loading">
       <Skeleton height={56} />
       <Skeleton height={48} width="70%" />
       {Array.from({ length: 5 }, (_, i) => (
         <Skeleton key={i} height={72} />
       ))}
-    </div>
+    </PageContainer>
   )
 }
 
 function DetailSkeleton() {
   return (
-    <div className="flex flex-col gap-4 p-4 medium:p-6" aria-hidden>
+    <PageContainer className="flex flex-col gap-4" aria-hidden>
       <Skeleton width="40%" height={32} />
       <Card className="flex flex-col gap-3">
         <Skeleton height={32} width="30%" />
         <Skeleton height={48} />
       </Card>
-    </div>
+    </PageContainer>
   )
 }

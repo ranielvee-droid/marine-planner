@@ -2,10 +2,11 @@
  * The seafarer's CV: one A4 page a manning agency can file.
  *
  *   Name (large) · rank · personal and contact details          [photo, optional]
+ *   Particulars (one line)       crew ID · height · weight · coverall · boilersuit · shoes
+ *   Next of kin (one line)       name (relationship) · phones · e-mail · address (optional, off by default)
  *   Certificates and documents   type · number · issued · expires · issuing authority
  *   Sea service                  vessel · type · GRT / kW · rank · from – to · duration
- *   Totals by rank
- *   Next of kin                  (optional, off by default)
+ *   Totals by rank               rank · days · duration (same table style as above)
  *
  * Only current documents that are valid today are listed (renewed versions and expired ones are
  * left out). Bank details are never printed: they are not part of `ExportData`.
@@ -16,8 +17,9 @@
  * says it continues).
  */
 import { createPdf, type PdfBuilder } from '@/lib/pdf'
-import { daysToMonths, seaServiceTotals } from '@/domain/seaService'
+import { seaServiceTotals } from '@/domain/seaService'
 import { certificateTypeLabel } from '@/domain/certificatePresets'
+import { formatServiceDuration } from '@/features/me/contract'
 
 import type { CvOptions, ExportContext, ExportData, ExportResult } from '../model'
 import { dateCell, generatedOn, pdfFooter, textCell } from './pdfShared'
@@ -48,13 +50,27 @@ function present(value: string | null | undefined): value is string {
 }
 
 /**
- * Row durations use the same day count → months rule as the totals below them (days / 30.4375), so a
- * single contract never shows one figure in its row and another in the totals.
+ * The app's one duration rule (`formatServiceDuration`: years, months of 30.4375 d, days, leading zero
+ * units left out), for the rows and the totals alike, so the CV reads like the Sea service screen.
  */
 function duration(days: number | null, ctx: ExportContext): string {
   if (days === null) return '–'
-  const m = daysToMonths(days)
-  return ctx.t('exports:cv.duration', { months: m.months, days: m.days })
+  return formatServiceDuration(days, { years: ctx.t('exports:cv.units.years'), months: ctx.t('exports:cv.units.months'), days: ctx.t('exports:cv.units.days') })
+}
+
+/** "Crew ID 0000 · 172 cm · 70 kg · Coverall L · Boilersuit L · Shoes EU 42"; empty when none is set. */
+function particulars(p: ExportData['profile'], ctx: ExportContext): string {
+  if (!p) return ''
+  const { t } = ctx
+  const parts: string[] = []
+  if (present(p.crewId)) parts.push(`${t('exports:cv.crewId')} ${p.crewId}`)
+  // Height and weight are told apart by their units, so they need no labels: "172 cm · 70 kg".
+  if (p.heightCm !== null) parts.push(`${ctx.formatNumber(p.heightCm)} ${t('exports:cv.cm')}`)
+  if (p.weightKg !== null) parts.push(`${ctx.formatNumber(p.weightKg)} ${t('exports:cv.kg')}`)
+  if (present(p.coverallSize)) parts.push(`${t('exports:cv.coverall')} ${p.coverallSize}`)
+  if (present(p.boilersuitSize)) parts.push(`${t('exports:cv.boilersuit')} ${p.boilersuitSize}`)
+  if (present(p.shoeSize)) parts.push(`${t('exports:cv.shoes')} ${p.shoeSize}`)
+  return parts.join(' · ')
 }
 
 function tonnage(grt: number | null, kw: number | null, ctx: ExportContext): string {
@@ -88,7 +104,7 @@ async function build(data: ExportData, options: CvOptions, ctx: ExportContext, l
     } else photoSkipped = true
   }
   if (photoPlaced) pdf.margins.right = MARGINS.right + PHOTO.width + PHOTO.gap
-  pdf.text(t('exports:cv.documentTitle'), { size: 8.5, tone: 'muted', after: 3 })
+  // No label above the name (DESIGN.md bans eyebrows); "Seafarer's CV" stays as the PDF title metadata.
   pdf.text(present(data.person.fullName) ? data.person.fullName : t('exports:cv.noName'), { size: level.name, bold: true, after: 2 })
   if (present(data.person.rank)) pdf.text(data.person.rank, { size: level.body + 3, tone: 'muted', after: level.body * 0.8 })
   const p = data.profile
@@ -107,6 +123,22 @@ async function build(data: ExportData, options: CvOptions, ctx: ExportContext, l
     const used = startRemaining - pdf.remaining
     if (used < PHOTO.height + 8) pdf.spacer(PHOTO.height + 8 - used)
   }
+  // Full-width lines under the photo, on the same label column as the details beside it (which were
+  // set on a narrower measure): the particulars, and the next of kin only when asked for (default
+  // off; primary contact only).
+  const lines: [string, string][] = []
+  const particularsLine = particulars(p, ctx)
+  if (particularsLine) lines.push([t('exports:cv.particulars'), particularsLine])
+  const kin = data.nextOfKin[0]
+  if (options.includeNextOfKin && kin) {
+    const who = present(kin.relationship) ? `${kin.name} (${kin.relationship})` : kin.name
+    lines.push([t('exports:cv.nextOfKin'), [who, kin.phone, kin.phoneAlt, kin.email, kin.address].filter(present).join(' · ')])
+  }
+  if (lines.length > 0) {
+    const full = pdf.contentWidth
+    const labelFraction = photoPlaced ? (0.27 * (full - PHOTO.width - PHOTO.gap)) / full : 0.27
+    pdf.keyValues(lines, { columns: 1, labelFraction, size: level.body })
+  }
 
   // Certificates and documents: valid, current records only.
   pdf.heading(t('exports:cv.certificates'), 2)
@@ -115,6 +147,7 @@ async function build(data: ExportData, options: CvOptions, ctx: ExportContext, l
   else {
     pdf.table({
       size: level.table,
+      zebra: true,
       columns: [
         { header: t('exports:columns.type'), width: 3.2 },
         { header: t('exports:columns.number'), width: 2 },
@@ -142,6 +175,7 @@ async function build(data: ExportData, options: CvOptions, ctx: ExportContext, l
   else {
     pdf.table({
       size: level.table,
+      zebra: true,
       columns: [
         { header: t('exports:columns.vessel'), width: 2.3 },
         { header: t('exports:columns.vesselType'), width: 1.8 },
@@ -161,31 +195,27 @@ async function build(data: ExportData, options: CvOptions, ctx: ExportContext, l
     })
     const totals = seaServiceTotals(data.seaService, data.seaServiceSettings)
     if (totals.byRank.length > 0) {
-      const span = (days: number): string => {
-        const m = daysToMonths(days)
-        return t('exports:cv.totalValue', { count: days, months: m.months, days: m.days })
-      }
-      pdf.heading(t('exports:cv.totalsByRank'), 3)
-      pdf.keyValues([...totals.byRank.map((r): [string, string] => [r.rank || '–', span(r.days)]), [t('exports:cv.totalAll'), span(totals.totalDays)]], {
-        columns: 1,
-        labelFraction: 0.27,
-        size: level.body,
+      // The same table style as the two above (header fill, rules, zebra), half the width; the first
+      // column header names it, so it needs no heading of its own.
+      const right = pdf.margins.right
+      pdf.margins.right = right + pdf.contentWidth / 2
+      pdf.table({
+        size: level.table,
+        zebra: true,
+        columns: [
+          { header: t('exports:cv.totalsByRank'), width: 2.3 },
+          { header: t('exports:columns.days'), width: 0.9, align: 'right' },
+          { header: t('exports:columns.duration'), width: 1.4, align: 'right' },
+        ],
+        rows: [
+          ...totals.byRank.map((r) => [textCell(r.rank), ctx.formatNumber(r.days), duration(r.days, ctx)]),
+          [t('exports:cv.totalAll'), ctx.formatNumber(totals.totalDays), duration(totals.totalDays, ctx)],
+        ],
       })
+      pdf.margins.right = right
     }
   }
 
-  // Next of kin: only when asked for (default off), primary contact only.
-  const kin = data.nextOfKin[0]
-  if (options.includeNextOfKin && kin) {
-    pdf.heading(t('exports:cv.nextOfKin'), 2)
-    const pairs: [string, string][] = [[t('exports:cv.kinName'), kin.name]]
-    if (present(kin.relationship)) pairs.push([t('exports:cv.kinRelationship'), kin.relationship])
-    const phones = [kin.phone, kin.phoneAlt].filter(present).join(', ')
-    if (phones) pairs.push([t('exports:cv.kinPhone'), phones])
-    if (present(kin.email)) pairs.push([t('exports:cv.email'), kin.email])
-    if (present(kin.address)) pairs.push([t('exports:cv.address'), kin.address])
-    pdf.keyValues(pairs, { columns: 2, labelFraction: 0.32, size: level.body })
-  }
   return { pdf, photoSkipped }
 }
 

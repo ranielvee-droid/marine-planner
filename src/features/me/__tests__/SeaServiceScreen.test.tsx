@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { SqlJsDatabase } from '@/data/db/sqljs'
 import { createSeaServiceEntry, getAllSettings, getSetting, listSeaServiceEntries, patchSetting, updateAssignment } from '@/data/repositories'
+import { addDaysYmd } from '@/domain/ymd'
+import { todayYmd } from '@/lib/dates'
 import { makeTestDb, seedAssignment, seedPerson } from '@/test/utils'
 
 import { renderMe } from './renderMe'
@@ -39,7 +41,8 @@ describe('Sea service', () => {
     expect(ranks[1]).toHaveTextContent('10d')
     const list = screen.getByTestId('me-service-list')
     expect(within(list).getByText('MV Sample Trader')).toBeInTheDocument()
-    expect(within(list).getByText('32500')).toBeInTheDocument()
+    // Grouped figures before their units, never "GRT 32500 9480kW".
+    expect(within(list).getByTestId('me-period-measures')).toHaveTextContent('32,500 GRT · 9,480 kW')
     expect(within(list).getByText('Added by hand')).toBeInTheDocument()
   })
 
@@ -91,6 +94,34 @@ describe('Sea service', () => {
     expect(chips[0]!.closest('[data-status="due"]')?.querySelector('svg')).not.toBeNull()
     // Counted once: 31 + 10 + (5 Feb − 1 Feb + 1 = 5) = 46.
     expect(screen.getByTestId('me-service-total')).toHaveTextContent('46')
+  })
+
+  it('adds service from the "Service periods" header', async () => {
+    await pastService()
+    await renderMe(db, '/me/sea-service')
+    const add = await screen.findByTestId('me-service-add')
+    expect(add).toHaveAttribute('data-variant', 'tonal')
+    expect(add.closest('section')).toHaveAccessibleName('Service periods')
+  })
+
+  it('says "Not started yet" for a contract that starts after today, and counts nothing for it', async () => {
+    const start = addDaysYmd(todayYmd((await getAllSettings(db)).time.zoneOffsetMinutes), 20)!
+    await seedAssignment(db, { signOnDate: start, contractMonths: 6 })
+    await renderMe(db, '/me/sea-service')
+    const row = await screen.findByTestId('me-period-assignment')
+    expect(row).toHaveTextContent('Not started yet')
+    expect(screen.getByTestId('me-service-total')).toHaveTextContent('0')
+  })
+
+  it("rejects a sign-off after today with the domain's rule", async () => {
+    const person = await seedPerson(db)
+    const today = todayYmd((await getAllSettings(db)).time.zoneOffsetMinutes)
+    const entry = await createSeaServiceEntry(db, { personId: person.id, vesselName: 'MV Future Sample', rank: 'Third Officer', signOnDate: addDaysYmd(today, -10)!, signOffDate: addDaysYmd(today, 5)! })
+    await renderMe(db, '/me/sea-service')
+    fireEvent.click(await screen.findByText('MV Future Sample'))
+    const sheet = await screen.findByTestId('me-entry-sheet')
+    expect(within(sheet).getByText("Sign-off can't be after today.")).toBeInTheDocument()
+    expect(entry.id).toBeTruthy()
   })
 
   it('adds a manual past entry and the totals change', async () => {

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { Segmented, Toggle } from '@/design/components'
+import { Card, Segmented, SettingRow } from '@/design/components'
 import { Download, HardDrive, Usb } from '@/design/icons'
 
 import { REMINDER_DAY_CHOICES, type ReminderDays } from '../model'
@@ -19,9 +19,9 @@ export function BackupStep({ draft, update, headingId }: StepProps) {
         <FactRow icon={Download} title={t('backup.manualTitle')} body={t('backup.manual')} />
         <FactRow icon={Usb} title={t('backup.usbTitle')} body={t('backup.usb')} />
       </ul>
-      <div className="rounded-card border border-border bg-surface p-1 shadow-(--shadow-1)">
-        <Toggle label={t('backup.autoToggle')} description={t('backup.autoToggleDescription')} checked={backup.autoDaily} onChange={(autoDaily) => set({ autoDaily })} />
-      </div>
+      <Card padding="none">
+        <SettingRow title={t('backup.autoToggle')} description={t('backup.autoToggleDescription')} toggle={{ checked: backup.autoDaily, onChange: (autoDaily) => set({ autoDaily }) }} />
+      </Card>
       <div className="flex flex-col gap-2">
         <span className="text-label font-strong text-text-muted">{t('backup.reminder')}</span>
         <Segmented<`${ReminderDays}`>

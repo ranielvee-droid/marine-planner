@@ -1,6 +1,8 @@
 {
   "title": "Exports",
   "intro": "Make files for your manning agency or principal. Everything is made on this device and nothing is sent anywhere.",
+  "sharedFolderNote": "Exports are saved in Documents › SeafarerAssistant › Exports. Other apps that can open your files can read them, and they stay after you uninstall the app.",
+  "sharedFolderDelete": "Delete them in the Files app when you no longer need them.",
   "hubCard": {
     "title": "Exports",
     "supporting": "CV and certificate register as PDF or CSV"
@@ -89,7 +91,7 @@
     "label": "Creating the export"
   },
   "result": {
-    "savedTo": "Saved to Documents/SeafarerAssistant/Exports",
+    "savedTo": "Saved to Documents › SeafarerAssistant › Exports",
     "downloaded": "Downloaded",
     "pages_one": "{{count}} page",
     "pages_other": "{{count}} pages",
@@ -123,6 +125,7 @@
     "vesselType": "Type",
     "grtKw": "GRT / kW",
     "rank": "Rank",
+    "days": "Days",
     "fromTo": "From – to",
     "duration": "Duration"
   },
@@ -140,22 +143,26 @@
     "mobile": "Mobile",
     "email": "E-mail",
     "address": "Address",
+    "particulars": "Particulars",
+    "crewId": "Crew ID",
+    "cm": "cm",
+    "kg": "kg",
+    "coverall": "Coverall",
+    "boilersuit": "Boilersuit",
+    "shoes": "Shoes",
     "certificates": "Certificates and documents",
     "noCertificates": "No valid documents recorded.",
     "seaService": "Sea service",
     "noSeaService": "No sea service recorded.",
     "present": "present",
-    "duration": "{{months}} mo {{days}} d",
-    "days_one": "{{count}} day",
-    "days_other": "{{count}} days",
+    "units": {
+      "years": "y",
+      "months": "mo",
+      "days": "d"
+    },
     "totalsByRank": "Totals by rank",
     "totalAll": "Total sea service",
-    "totalValue_one": "{{count}} day ({{months}} mo {{days}} d)",
-    "totalValue_other": "{{count}} days ({{months}} mo {{days}} d)",
-    "nextOfKin": "Next of kin",
-    "kinName": "Name",
-    "kinRelationship": "Relationship",
-    "kinPhone": "Phone"
+    "nextOfKin": "Next of kin"
   },
   "register": {
     "title": "Certificate register",

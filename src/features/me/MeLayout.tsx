@@ -5,7 +5,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router'
 import { useSettings } from '@/app/providers'
 import { PanelLayout } from '@/app/shell/PanelLayout'
 import { usePanelCapacity } from '@/app/shell/panels'
-import { Button, Card, InlineNotice, ListGroup, ListItem, Skeleton } from '@/design/components'
+import { Button, Card, InlineNotice, ListGroup, ListItem, PageContainer, Skeleton } from '@/design/components'
 import { RotateCcw } from '@/design/icons'
 import { todayYmd } from '@/lib/dates'
 
@@ -33,6 +33,7 @@ export default function MeLayout({ autosaveDelay }: MeLayoutProps = {}) {
   const language = i18n.language
   const besideList = capacity > 1
   const section = sectionForPath(location.pathname)
+  const sectionKey = ME_SECTIONS.find((s) => s.id === section)?.key ?? 'overview'
 
   const context = useMemo<MeContext | null>(
     () => (load.state === 'ready' ? { data: load.data, reload, patch, today, language, autosaveDelay, besideList } : null),
@@ -40,25 +41,27 @@ export default function MeLayout({ autosaveDelay }: MeLayoutProps = {}) {
   )
 
   const nav = (
-    <nav aria-labelledby="me-sections-title" className="flex flex-col gap-3 p-4 medium:p-6" data-testid="me-sections">
+    <nav aria-labelledby="me-sections-title" data-testid="me-sections">
       <h2 id="me-sections-title" className="visually-hidden">
         {t('sections.title')}
       </h2>
-      <ListGroup label={t('sections.title')}>
-        {ME_SECTIONS.map((s) => (
-          <ListItem
-            key={s.id}
-            leadingIcon={s.icon}
-            title={t(`sections.${s.key}.title`)}
-            supporting={t(`sections.${s.key}.supporting`)}
-            selected={s.id === section}
-            aria-current={s.id === section ? 'page' : undefined}
-            chevron={s.id !== section}
-            onSelect={() => void navigate(s.path)}
-            data-testid={`me-section-${s.id}`}
-          />
-        ))}
-      </ListGroup>
+      <PageContainer variant="dashboard">
+        <ListGroup label={t('sections.title')}>
+          {ME_SECTIONS.map((s) => (
+            <ListItem
+              key={s.id}
+              leadingIcon={s.icon}
+              title={t(`sections.${s.key}.title`)}
+              supporting={t(`sections.${s.key}.supporting`)}
+              selected={s.id === section}
+              aria-current={s.id === section ? 'page' : undefined}
+              chevron={s.id !== section}
+              onSelect={() => void navigate(s.path)}
+              data-testid={`me-section-${s.id}`}
+            />
+          ))}
+        </ListGroup>
+      </PageContainer>
     </nav>
   )
 
@@ -66,7 +69,7 @@ export default function MeLayout({ autosaveDelay }: MeLayoutProps = {}) {
   if (load.state === 'loading') detail = <MeSkeleton />
   else if (load.state === 'error' || !context) {
     detail = (
-      <div className="p-4 medium:p-6">
+      <PageContainer>
         <InlineNotice
           kind="error"
           action={
@@ -77,28 +80,37 @@ export default function MeLayout({ autosaveDelay }: MeLayoutProps = {}) {
         >
           {t('loadError')}
         </InlineNotice>
-      </div>
+      </PageContainer>
     )
   } else {
     detail = (
-      <Suspense fallback={<MeSkeleton />}>
-        <Outlet context={context} />
-      </Suspense>
+      <>
+        {/* Beside the list, the detail panel's landing point for focus when the section changes. */}
+        {besideList ? (
+          <h2 data-detail-heading className="visually-hidden">
+            {t(`sections.${sectionKey}.title`)}
+          </h2>
+        ) : null}
+        <Suspense fallback={<MeSkeleton />}>
+          <Outlet context={context} />
+        </Suspense>
+      </>
     )
   }
 
   if (!besideList) return detail
-  return <PanelLayout list={nav} detail={detail} />
+  // detailKey: a new section moves focus to its heading when list and detail sit side by side (DeX).
+  return <PanelLayout list={nav} detail={detail} detailKey={section} focusDetailOnChange />
 }
 
 function MeSkeleton() {
   return (
-    <div className="flex flex-col gap-4 p-4 medium:p-6" aria-hidden data-testid="me-loading">
+    <PageContainer aria-hidden data-testid="me-loading">
       <Card className="flex flex-col gap-4">
         <Skeleton width="30%" height={28} />
         <Skeleton height={56} />
         <Skeleton height={56} />
       </Card>
-    </div>
+    </PageContainer>
   )
 }

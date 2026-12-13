@@ -84,3 +84,31 @@ export function yearsMonthsDays(days: number): { years: number; months: number; 
   }
   return { years: Math.floor(months / 12), months: months % 12, days: rest }
 }
+
+export interface DurationUnits {
+  years: string
+  months: string
+  days: string
+}
+
+/**
+ * The one duration rule for the app and the CV: years, months (30.4375 d) and days from
+ * `yearsMonthsDays`, leading zero units left out ("1 y 8 mo 17 d", "10 mo 16 d", "5 d").
+ */
+export function formatServiceDuration(days: number, units: DurationUnits): string {
+  const split = yearsMonthsDays(days)
+  const parts: string[] = []
+  if (split.years > 0) parts.push(`${split.years} ${units.years}`)
+  if (split.years > 0 || split.months > 0) parts.push(`${split.months} ${units.months}`)
+  parts.push(`${split.days} ${units.days}`)
+  return parts.join(' ')
+}
+
+/** GRT and kW with the locale's thousands separator ("32,000"); up to two decimals when entered. */
+export function formatWhole(value: number, language: string): string {
+  try {
+    return new Intl.NumberFormat(language, { maximumFractionDigits: 2 }).format(value)
+  } catch {
+    return new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(value)
+  }
+}

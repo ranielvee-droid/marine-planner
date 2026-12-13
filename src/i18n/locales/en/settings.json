@@ -108,8 +108,8 @@
     "summaryUtc": "Times shown in UTC",
     "summaryZone": "Times shown in ship time, {{offset}}",
     "previewUtc": "UTC",
-    "retard": "Retard 1 h",
-    "advance": "Advance 1 h"
+    "retard": "Retard 1 h",
+    "advance": "Advance 1 h"
   },
   "alerts": {
     "monthsLabel": "Mark items as due",
@@ -156,6 +156,7 @@
     "version": "Version",
     "build": "Build",
     "platform": "Platform",
+    "offline": "Works fully offline. Nothing leaves this device.",
     "privacyTitle": "Your data stays on this device",
     "privacy1": "Seafarer Assistant works without an internet connection. It has no account, no cloud and no tracking. Nothing leaves this device unless you copy or share it yourself.",
     "privacy2": "Your profile, photo, certificates and their scans, bank details and next of kin are kept in the app's private storage on this device. Photos are taken with your phone's own camera app.",

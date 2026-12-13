@@ -73,6 +73,9 @@ describe('SecuritySettingsSection', () => {
     await show()
     const setRow = screen.getByTestId('security-set-pin')
     expect(within(setRow).getByText('No PIN set')).toBeInTheDocument()
+    // A configuration fact: the neutral tag, never the amber Due placard.
+    expect(within(setRow).getByText('No PIN set').closest('[data-tag]')).not.toBeNull()
+    expect(setRow.querySelector('[data-status]')).toBeNull()
     // The PIN row comes before the lock switches in reading order.
     expect(setRow.compareDocumentPosition(toggle('App lock')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(toggle('App lock')).toHaveAttribute('aria-disabled', 'true')
@@ -84,7 +87,7 @@ describe('SecuritySettingsSection', () => {
   it('sets a PIN from the PIN row, then the lock switches can be turned on', async () => {
     pinMock.hasPin.mockResolvedValue(false)
     const { db } = await show()
-    fireEvent.click(within(screen.getByTestId('security-set-pin')).getByRole('button'))
+    fireEvent.click(screen.getByTestId('security-set-pin'))
     const sheet = await screen.findByRole('dialog', { name: 'Set a PIN' })
     typePin('3947', sheet)
     fireEvent.click(within(sheet).getByTestId('pin-submit'))

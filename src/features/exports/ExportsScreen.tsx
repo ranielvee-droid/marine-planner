@@ -8,8 +8,9 @@ import { isNative } from '@/data/platform/capacitor'
 import { reportError } from '@/data/platform/errorReporting'
 import { type SavedExport, saveExportFile, shareExportFile } from '@/data/platform/files'
 import { haptics } from '@/data/platform/haptics'
-import { toast } from '@/design/components'
-import { formatYmd, todayYmd } from '@/lib/dates'
+import { InlineNotice, PageContainer, toast } from '@/design/components'
+import { formatYmdDisplay } from '@/design/dates'
+import { todayYmd } from '@/lib/dates'
 
 import { ExportCard, type RunState } from './ExportCard'
 import { ExportOptionsDialog } from './ExportOptionsDialog'
@@ -39,7 +40,8 @@ function defaultShare(file: ExportFile, dialogTitle: string): Promise<boolean> {
 /**
  * `/me/exports` (inside the Me lock): one card per export. "Create" opens the options, then the
  * file is made on the device, saved (Android: Documents/SeafarerAssistant/Exports; web: a
- * download) and can be shared. Phone: one column; tablets: two or three columns.
+ * download) and can be shared. One column at the form width; from about 600 dp of card the
+ * contents list sits beside the action.
  */
 export default function ExportsScreen({ native = isNative(), save = saveExportFile, share = defaultShare, store, now = () => new Date() }: ExportsScreenProps = {}) {
   const { t, i18n } = useTranslation('exports')
@@ -96,7 +98,7 @@ export default function ExportsScreen({ native = isNative(), save = saveExportFi
         chosen,
         {
           t: toTranslate(i18n),
-          formatDate: (ymd) => formatYmd(ymd, language),
+          formatDate: (ymd) => formatYmdDisplay(ymd, language),
           formatNumber: (n) => numberFormat.format(n),
           now,
           today: todayYmd(settings.time.zoneOffsetMinutes, now()),
@@ -131,9 +133,13 @@ export default function ExportsScreen({ native = isNative(), save = saveExportFi
   }
 
   return (
-    <div className="flex flex-col gap-4 p-4 medium:gap-5 medium:p-6" data-testid="exports-screen">
-      <p className="max-w-prose text-body text-text-muted">{t('intro')}</p>
-      <div className="grid grid-cols-1 items-start gap-4 expanded:grid-cols-2 wide:grid-cols-3">
+    <PageContainer className="flex flex-col gap-4 medium:gap-5" data-testid="exports-screen">
+      <p className="max-w-[68ch] text-body text-text-muted">{t('intro')}</p>
+      <InlineNotice kind="caution" compact data-testid="exports-shared-folder">
+        {t('sharedFolderNote')} {t('sharedFolderDelete')}
+      </InlineNotice>
+      {/* One column at the form width on every device: each card puts what it contains beside its action. */}
+      <div className="flex flex-col gap-4 medium:gap-5">
         {EXPORT_KINDS.map((kind) => (
           <ExportCard
             key={kind}
@@ -156,6 +162,6 @@ export default function ExportsScreen({ native = isNative(), save = saveExportFi
           onCreate={(chosen) => void create(openKind, chosen)}
         />
       ) : null}
-    </div>
+    </PageContainer>
   )
 }

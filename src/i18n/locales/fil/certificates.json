@@ -11,7 +11,7 @@
     "no_expiry": "Walang expiry"
   },
   "workflow": {
-    "none": "Walang aksyon",
+    "none": "Wala",
     "in_renewal": "Nire-renew",
     "submitted_to_agency": "Naisumite sa ahensya"
   },
@@ -36,7 +36,10 @@
     "sortUrgent": "Pinakamadalian",
     "noExpiry": "Walang expiry",
     "allCategories": "Lahat",
-    "noMatchTitle": "Walang tumutugmang dokumento"
+    "noMatchTitle": "Walang tumutugmang dokumento",
+    "title": "Mga dokumento",
+    "searchPlaceholder": "Maghanap ng dokumento",
+    "attention": "Kailangang asikasuhin"
   },
   "filters": {
     "expired": "Expired na",
@@ -55,5 +58,13 @@
   },
   "detail": {
     "renew": "I-renew"
+  },
+  "workflowOption": {
+    "none": "Wala",
+    "in_renewal": "Nire-renew",
+    "submitted_to_agency": "Naisumite sa ahensya"
+  },
+  "summary": {
+    "title": "Mga dokumento"
   }
 }

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { InlineNotice, Toggle } from '@/design/components'
+import { Card, InlineNotice, SettingRow } from '@/design/components'
 
 import { ChoiceChips } from '../ChoiceChips'
 import { Field, SectionFrame } from '../SectionFrame'
@@ -33,7 +33,14 @@ export function AlertsSection({ delay = 0 }: { delay?: number }) {
           }
         />
       </Field>
-      <Toggle checked={value.onDay} onChange={(onDay) => setValue((prev) => ({ ...prev, onDay }))} label={t('alerts.onDay')} description={t('alerts.onDayDescription')} />
+      <Card padding="none">
+        <SettingRow
+          title={t('alerts.onDay')}
+          description={t('alerts.onDayDescription')}
+          toggle={{ checked: value.onDay, onChange: (onDay) => setValue((prev) => ({ ...prev, onDay })) }}
+          data-testid="alerts-on-day"
+        />
+      </Card>
       <InlineNotice kind="info">{t('alerts.phase2')}</InlineNotice>
     </SectionFrame>
   )

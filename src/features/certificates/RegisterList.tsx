@@ -1,27 +1,36 @@
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import { Button, EmptyState, FilterChipGroup, ListGroup, ListItem, PillGroup, SearchField } from '@/design/components'
-import { ChevronRight, FileText, ICON_SIZES, ICON_STROKE, ListChecks, Plus, Search } from '@/design/icons'
+import { Button, EmptyState, FilterChipGroup, FilterPill, IconButton, ListGroup, PageContainer, SearchField, useToastStore } from '@/design/components'
+import { cn } from '@/design/cn'
+import { Calendar, Check, ChevronRight, CircleAlert, FileText, ICON_SIZES, ICON_STROKE, ListChecks, Plus, Search } from '@/design/icons'
 import { categoryLabelKey } from '@/domain/certificatePresets'
-import { CERTIFICATE_CATEGORIES } from '@/domain/types'
+import type { Ymd } from '@/domain/types'
 
 import { CATEGORY_ICONS } from './categoryIcons'
+import { FilterSheet } from './FilterSheet'
+import { SHORT_WINDOW_QUERY, useHiddenOnScrollDown, useMediaQuery } from './layoutHooks'
 import {
-  type CategoryFilter,
   DEFAULT_FILTERS,
+  HEALTH_FILTERS,
+  type ListSection,
   type RegisterEntry,
   type RegisterFilters,
-  STATUS_FILTERS,
-  type SortMode,
   type StatusFilter,
+  WORKFLOW_FILTERS,
   applyFilters,
-  categoryCounts,
-  groupByCategory,
-  maskNumber,
+  listSections,
+  sheetFilterCount,
   statusCounts,
 } from './model'
-import { CertificateStatusChip, DateText, WorkflowTag } from './parts'
+import { CertificateStatusChip, ExpiryLine, MaskedNumberLine, WorkflowTag } from './parts'
+
+/** The next-contract result for the entry row: how many fail, and the date they must last until. */
+export interface NextContractSummary {
+  failing: number
+  date: string | null
+}
 
 export interface RegisterListProps {
   entries: readonly RegisterEntry[]
@@ -30,186 +39,280 @@ export interface RegisterListProps {
   selectedId: string | null
   onSelect: (id: string) => void
   onAdd: () => void
-  /** bottom: a 56 dp button kept in thumb reach (phone); top: beside the search (list beside the detail). */
-  addPlacement?: 'bottom' | 'top'
+  /** phone: the extended FAB "Add document" (hides on scroll down); panel: a filled button in the list header. */
+  layout?: 'phone' | 'panel'
+  /** Records failing the next-contract check (they go into "Needs attention"). */
+  failingIds?: ReadonlySet<string>
+  nextContract?: NextContractSummary | null
+  /** A document opened by URL: its row is scrolled into view in the list. */
+  revealId?: string | null
+  today: Ymd
 }
 
-/** Pills always offered; the others appear only while they have matches or are selected. */
-const ALWAYS: ReadonlySet<StatusFilter> = new Set(['expired', 'expiring_soon', 'valid', 'no_expiry'])
-
-/** The register list: search, status and category filters, order, then the rows grouped by category. */
-export function RegisterList({ entries, filters, onFiltersChange, selectedId, onSelect, onAdd, addPlacement = 'bottom' }: RegisterListProps) {
+/**
+ * The register list: search, one scrolling row of status pills with counts, a Filter pill (renewal
+ * progress, category, order in a sheet), then the rows. Most urgent order puts "Needs attention" first
+ * and groups the rest by category; Expiry date order is one flat list.
+ */
+export function RegisterList({ entries, filters, onFiltersChange, selectedId, onSelect, onAdd, layout = 'phone', failingIds, nextContract, revealId = null, today }: RegisterListProps) {
   const { t } = useTranslation('certificates')
-  const shown = applyFilters(entries, filters)
-  const groups = groupByCategory(shown)
-  const sCounts = statusCounts(entries, filters)
-  const cCounts = categoryCounts(entries, filters)
-  const set = (patch: Partial<RegisterFilters>): void => onFiltersChange({ ...filters, ...patch })
+  const short = useMediaQuery(SHORT_WINDOW_QUERY)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const phone = layout === 'phone'
+  const fabHidden = useHiddenOnScrollDown(rootRef, phone && entries.length > 0)
+  // A snackbar sits where the FAB is (16 above the bar): the FAB steps aside while one shows.
+  const toastShowing = useToastStore((s) => s.toasts.length > 0)
+
+  // A document opened by URL (or from the next-contract check) is scrolled into view in the list.
+  useEffect(() => {
+    if (!revealId) return
+    const rows = rootRef.current?.querySelectorAll<HTMLElement>('[data-cert-id]') ?? []
+    const row = Array.from(rows).find((node) => node.dataset.certId === revealId)
+    row?.scrollIntoView?.({ block: 'nearest' })
+  }, [revealId])
 
   if (entries.length === 0) {
     return (
-      <div className="flex min-h-full flex-col p-4 medium:p-6" data-testid="cert-list">
-        <EmptyState
-          data-testid="cert-empty"
-          icon={FileText}
-          title={t('list.emptyTitle')}
-          body={t('list.emptyBody')}
-          action={
-            <Button variant="primary" size="lg" leadingIcon={Plus} onClick={onAdd} data-testid="cert-add-first">
-              {t('list.emptyAction')}
-            </Button>
-          }
-        />
+      <div className="relative flex min-h-full flex-col" data-testid="cert-list">
+        <PageContainer variant="dashboard" className="flex flex-1 flex-col justify-center">
+          <EmptyState
+            data-testid="cert-empty"
+            icon={FileText}
+            title={t('list.emptyTitle')}
+            body={t('list.emptyBody')}
+            action={
+              <Button variant="primary" size="lg" leadingIcon={Plus} onClick={onAdd} data-testid="cert-add-first">
+                {t('list.emptyAction')}
+              </Button>
+            }
+          />
+        </PageContainer>
       </div>
     )
   }
 
-  const statusOptions = STATUS_FILTERS.filter((s) => ALWAYS.has(s) || sCounts[s] > 0 || filters.statuses.includes(s)).map((s) => ({
-    value: s,
-    label: t(`filters.${s}`),
-    count: sCounts[s],
-  }))
-  const categoryOptions = (['all', ...CERTIFICATE_CATEGORIES] as const)
-    .filter((c) => c === 'all' || cCounts[c] > 0 || filters.category === c)
-    .map((c) => ({ value: c, label: c === 'all' ? t('list.allCategories') : t(categoryLabelKey(c)), count: cCounts[c] }))
+  const shown = applyFilters(entries, filters)
+  const sections = listSections(shown, filters.sort, failingIds)
+  const sCounts = statusCounts(entries, filters)
+  const health = filters.statuses.filter((s) => (HEALTH_FILTERS as readonly string[]).includes(s))
+  const workflow = filters.statuses.filter((s) => (WORKFLOW_FILTERS as readonly string[]).includes(s))
+  // Short windows keep only the chosen status pills on screen (so a filter is never hidden); the rest are in the sheet.
+  const statusValues = HEALTH_FILTERS.filter((s) => (short ? health.includes(s) : s !== 'no_date' || sCounts[s] > 0 || health.includes(s)))
+  const sheetCount = sheetFilterCount(filters) + (short ? health.length : 0)
 
-  return (
-    <div className="flex min-h-full flex-col gap-3 p-4 medium:p-6" data-testid="cert-list">
-      {addPlacement === 'top' ? (
-        <div>
-          <Button variant="primary" leadingIcon={Plus} onClick={onAdd} data-testid="cert-add">
-            {t('list.add')}
-          </Button>
-        </div>
-      ) : null}
-      <SearchField
-        label={t('list.searchLabel')}
-        placeholder={t('list.searchPlaceholder')}
-        value={filters.query}
-        onChange={(query) => set({ query })}
-        resultCount={shown.length}
-        formatResultCount={(count) => t('list.resultCount', { count })}
-        slashShortcut
-        data-testid="cert-search"
-      />
+  const search = (
+    <SearchField
+      label={t('list.searchLabel')}
+      placeholder={short ? t('list.searchPlaceholderShort') : t('list.searchPlaceholder')}
+      value={filters.query}
+      onChange={(query) => onFiltersChange({ ...filters, query })}
+      resultCount={shown.length}
+      formatResultCount={(count) => t('list.resultCount', { count })}
+      slashShortcut
+      containerClassName="min-w-0 flex-1"
+      data-testid="cert-search"
+    />
+  )
+  const filterPill = (
+    <FilterPill
+      label={t('list.filter')}
+      selected={false}
+      count={sheetCount > 0 ? sheetCount : undefined}
+      aria-haspopup="dialog"
+      aria-label={sheetCount > 0 ? t('list.filterActive', { count: sheetCount }) : t('list.filter')}
+      onClick={() => setSheetOpen(true)}
+      className="shrink-0"
+      data-testid="cert-filter-open"
+    />
+  )
+  const statusRow =
+    statusValues.length > 0 ? (
       <FilterChipGroup<StatusFilter>
         multiple
+        layout="scroll"
         label={t('list.statusFilterLabel')}
-        options={statusOptions}
-        value={filters.statuses}
-        onChange={(statuses) => set({ statuses })}
+        options={statusValues.map((s) => ({ value: s, label: t(`filters.${s}`), count: sCounts[s] }))}
+        value={health}
+        onChange={(next) => onFiltersChange({ ...filters, statuses: [...next, ...workflow] })}
         testId="cert-status-filter"
-        layout="scroll"
+        className="min-w-0 flex-1"
       />
-      <FilterChipGroup<CategoryFilter>
-        label={t('list.categoryFilterLabel')}
-        options={categoryOptions}
-        value={filters.category}
-        onChange={(category) => set({ category })}
-        testId="cert-category-filter"
-        layout="scroll"
-      />
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <div className="flex items-center gap-2">
-          <span id="cert-sort-label" className="text-label font-strong text-text-muted">
-            {t('list.sortLabel')}
-          </span>
-          <PillGroup<SortMode>
-            labelledBy="cert-sort-label"
-            label={t('list.sortLabel')}
-            options={[
-              { value: 'urgent', label: t('list.sortUrgent') },
-              { value: 'expiry', label: t('list.sortExpiry') },
-            ]}
-            value={filters.sort}
-            onChange={(sort) => set({ sort })}
-            testId="cert-sort"
-          />
-        </div>
-      </div>
-      <Link
-        to="/me/certificates/next-contract"
-        data-testid="cert-next-contract-link"
-        className="flex min-h-12 items-center gap-3 rounded-card border border-border bg-surface px-4 py-2 text-body font-strong text-text shadow-(--shadow-1) transition-colors duration-(--duration-1) ease-out hover:bg-state-hover active:bg-state-pressed"
-      >
-        <ListChecks aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-muted" />
-        <span className="min-w-0 flex-1">{t('list.nextContractLink')}</span>
-        <ChevronRight aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-faint" />
-      </Link>
+    ) : null
 
-      {shown.length === 0 ? (
-        <EmptyState
-          data-testid="cert-no-match"
-          icon={Search}
-          title={t('list.noMatchTitle')}
-          body={t('list.noMatchBody')}
-          action={
-            <Button variant="tonal" onClick={() => onFiltersChange({ ...DEFAULT_FILTERS, sort: filters.sort })} data-testid="cert-clear-filters">
-              {t('list.clearFilters')}
+  const nextContractRow = <NextContractRow summary={nextContract ?? null} />
+
+  return (
+    <div ref={rootRef} className="relative flex min-h-full flex-col" data-testid="cert-list" data-short={short || undefined}>
+      <PageContainer variant="dashboard" className={cn('flex flex-col gap-3', phone && 'pb-24')}>
+        {phone || short ? null : (
+          // The list header on tablets: the one filled Add (the app bar already names the screen).
+          <div className="flex">
+            <Button variant="primary" leadingIcon={Plus} onClick={onAdd} data-testid="cert-add">
+              {t('list.add')}
             </Button>
-          }
-        />
-      ) : (
-        <div className="flex flex-col gap-4" data-testid="cert-groups">
-          {groups.map((group) => {
-            const Icon = CATEGORY_ICONS[group.category]
-            const headingId = `cert-group-${group.category}`
-            return (
-              <section key={group.category} aria-labelledby={headingId} data-testid={`cert-group-${group.category}`}>
-                <h2 id={headingId} className="mb-2 flex items-center gap-2 text-label font-strong text-text-muted">
-                  <Icon aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
-                  <span>{t(categoryLabelKey(group.category))}</span>
-                  <span className="numerals">{group.entries.length}</span>
-                </h2>
-                <ListGroup label={t(categoryLabelKey(group.category))} inset={false}>
-                  {group.entries.map((entry) => (
-                    <CertificateRow key={entry.cert.id} entry={entry} selected={entry.cert.id === selectedId} onSelect={() => onSelect(entry.cert.id)} />
-                  ))}
-                </ListGroup>
-              </section>
-            )
-          })}
-        </div>
-      )}
+          </div>
+        )}
+        {short ? (
+          // Short windows (phone landscape): one line holds search, Filter and, beside a list panel, Add.
+          <div className="flex items-center gap-2">
+            {search}
+            {filterPill}
+            {phone ? null : <IconButton icon={Plus} variant="filled" label={t('list.add')} onClick={onAdd} className="shrink-0" data-testid="cert-add" />}
+          </div>
+        ) : (
+          search
+        )}
+        {short ? (
+          statusRow
+        ) : (
+          <div className="flex min-w-0 items-center gap-2">
+            {filterPill}
+            {statusRow}
+          </div>
+        )}
+        {short ? null : nextContractRow}
 
-      {addPlacement === 'bottom' ? (
-        // In thumb reach at the bottom of the list, over the content (DESIGN.md: primary action 56 dp).
-        <div className="pointer-events-none sticky bottom-0 mt-auto flex justify-end pt-2 pb-4">
-          <Button variant="primary" size="lg" leadingIcon={Plus} onClick={onAdd} className="pointer-events-auto rounded-fab shadow-(--shadow-2)" data-testid="cert-add">
+        {shown.length === 0 ? (
+          <EmptyState
+            data-testid="cert-no-match"
+            icon={Search}
+            title={t('list.noMatchTitle')}
+            body={t('list.noMatchBody')}
+            action={
+              <Button variant="tonal" onClick={() => onFiltersChange({ ...DEFAULT_FILTERS, sort: filters.sort })} data-testid="cert-clear-filters">
+                {t('list.clearFilters')}
+              </Button>
+            }
+          />
+        ) : (
+          <div className="mt-1 flex flex-col gap-5" data-testid="cert-groups">
+            {sections.map((section) => (
+              <Section key={section.key} section={section} selectedId={selectedId} onSelect={onSelect} today={today} />
+            ))}
+          </div>
+        )}
+        {short ? <div className="mt-2">{nextContractRow}</div> : null}
+      </PageContainer>
+
+      {phone ? (
+        // Extended FAB (DESIGN.md: the register's Add on phone): 16 above the bottom bar, hidden while the list scrolls down.
+        <div
+          className={cn(
+            'fixed right-[calc(var(--spacing)*4+var(--safe-right))] bottom-[calc(var(--spacing)*20+var(--safe-bottom))] z-30 transition-[translate,opacity] duration-(--duration-2) ease-out motion-reduce:transition-none',
+            (fabHidden || toastShowing) && 'pointer-events-none translate-y-[calc(100%+var(--spacing)*24)] opacity-0',
+          )}
+          aria-hidden={fabHidden || toastShowing || undefined}
+        >
+          <Button
+            variant="primary"
+            size="lg"
+            leadingIcon={Plus}
+            onClick={onAdd}
+            tabIndex={fabHidden || toastShowing ? -1 : undefined}
+            className="rounded-fab shadow-(--shadow-2)"
+            data-testid="cert-add"
+          >
             {t('list.add')}
           </Button>
         </div>
       ) : null}
+
+      <FilterSheet open={sheetOpen} onClose={() => setSheetOpen(false)} entries={entries} filters={filters} onChange={onFiltersChange} withStatus={short} />
     </div>
   )
 }
 
-function CertificateRow({ entry, selected, onSelect }: { entry: RegisterEntry; selected: boolean; onSelect: () => void }) {
+function Section({ section, selectedId, onSelect, today }: { section: ListSection; selectedId: string | null; onSelect: (id: string) => void; today: Ymd }) {
   const { t } = useTranslation('certificates')
-  const c = entry.cert
-  const masked = c.number ? maskNumber(c.number) : ''
+  const Icon = section.key === 'attention' ? CircleAlert : section.key === 'all' ? Calendar : CATEGORY_ICONS[section.key]
+  const title = section.key === 'attention' ? t('list.attention') : section.key === 'all' ? t('list.byExpiry') : t(categoryLabelKey(section.key))
+  const headingId = `cert-group-${section.key}-title`
   return (
-    <ListItem
-      data-testid="cert-row"
-      data-cert-id={c.id}
-      title={entry.label}
-      supporting={
-        <span className="flex flex-col items-start gap-1">
-          <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-            {masked ? (
-              <span className="numerals whitespace-nowrap">
-                <span className="sr-only">{t('detail.number')} </span>
-                {masked}
+    <section aria-labelledby={headingId} data-testid={`cert-group-${section.key}`}>
+      <h2 id={headingId} className={cn('mb-2 flex items-center gap-2 text-label font-strong', section.key === 'attention' ? 'text-text' : 'text-text-muted')}>
+        <Icon aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
+        <span>{title}</span>
+        <span className="numerals font-figure">{section.entries.length}</span>
+      </h2>
+      <ListGroup label={title} inset={false}>
+        {section.entries.map((entry) => (
+          <CertificateRow key={entry.cert.id} entry={entry} selected={entry.cert.id === selectedId} onSelect={() => onSelect(entry.cert.id)} today={today} />
+        ))}
+      </ListGroup>
+    </section>
+  )
+}
+
+/**
+ * One document: the title with the status placard (sm) on the right, wrapping under the title when the
+ * row is narrow; "Expires 13 Aug 2027" (mono date); "No. •••• 000A" small and muted, with the workflow tag.
+ */
+function CertificateRow({ entry, selected, onSelect, today }: { entry: RegisterEntry; selected: boolean; onSelect: () => void; today: Ymd }) {
+  const c = entry.cert
+  const onKey = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      onSelect()
+    }
+  }
+  return (
+    <li className="list-none" data-testid="cert-row" data-cert-id={c.id}>
+      <div
+        role="button"
+        tabIndex={0}
+        aria-current={selected ? 'true' : undefined}
+        onClick={onSelect}
+        onKeyDown={onKey}
+        className={cn(
+          // relative: the visually hidden number text is positioned inside the row, never against the page.
+          'relative flex min-h-18 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors duration-(--duration-1) ease-out',
+          selected ? 'bg-selection night:ring-2 night:ring-inset night:ring-selection-edge' : 'hover:bg-state-hover active:bg-state-pressed',
+        )}
+      >
+        <div className="@container/row min-w-0 flex-1">
+          <div className="grid grid-cols-1 gap-y-1 @min-[20rem]/row:grid-cols-[minmax(0,1fr)_auto] @min-[20rem]/row:gap-x-3">
+            <span className={cn('min-w-0 text-body-lg font-strong break-words', selected ? 'text-accent-text' : 'text-text')}>{entry.label}</span>
+            <span className="flex items-start @min-[20rem]/row:justify-end @min-[20rem]/row:pt-0.5">
+              <CertificateStatusChip entry={entry} size="sm" />
+            </span>
+            <span className="block text-body text-text @min-[20rem]/row:col-span-2" data-testid="cert-row-expiry">
+              <ExpiryLine cert={c} today={today} />
+            </span>
+            {c.number || c.workflow !== 'none' ? (
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 @min-[20rem]/row:col-span-2">
+                {c.number ? (
+                  <span className="text-label text-text-muted" data-testid="cert-row-number">
+                    <MaskedNumberLine number={c.number} />
+                  </span>
+                ) : null}
+                <WorkflowTag workflow={c.workflow} size="sm" />
               </span>
             ) : null}
-            {c.noExpiry ? <span>{t('list.noExpiry')}</span> : <DateText ymd={c.expiryDate} empty={t('list.noDate')} />}
-          </span>
-          <WorkflowTag workflow={c.workflow} size="sm" />
-        </span>
-      }
-      trailing={<CertificateStatusChip entry={entry} size="sm" />}
-      selected={selected}
-      onSelect={onSelect}
-    />
+          </div>
+        </div>
+        {selected ? <Check aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0 text-accent-text" /> : null}
+      </div>
+    </li>
+  )
+}
+
+/** The entry to the next-contract check, with its result in one line. */
+function NextContractRow({ summary }: { summary: NextContractSummary | null }) {
+  const { t } = useTranslation('certificates')
+  const line = !summary || !summary.date ? t('list.nextContractNoDate') : summary.failing === 0 ? t('list.nextContractOk', { date: summary.date }) : t('list.nextContractFail', { count: summary.failing, date: summary.date })
+  return (
+    <Link
+      to="/me/certificates/next-contract"
+      data-testid="cert-next-contract-link"
+      className="flex min-h-16 items-center gap-3 rounded-card border border-border bg-surface px-4 py-2 text-text shadow-(--shadow-1) transition-colors duration-(--duration-1) ease-out hover:bg-state-hover active:bg-state-pressed"
+    >
+      <ListChecks aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-muted" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-body font-strong">{t('list.nextContractLink')}</span>
+        <span className="block text-label text-text-muted">{line}</span>
+      </span>
+      <ChevronRight aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-faint" />
+    </Link>
   )
 }

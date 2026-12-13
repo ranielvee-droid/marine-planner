@@ -34,15 +34,25 @@ describe('Me hub', () => {
     }
   })
 
-  it('shows the next of kin with a tel: link and opens the profile', async () => {
+  it('makes every hub card one target named by its title, with no controls inside', async () => {
     const a = await seedAssignment(db)
     await createNextOfKin(db, { personId: a.personId, name: 'Sample Relative', relationship: 'Mother', phone: '+63 900 000 0001' })
     const { router } = await renderMe(db, '/me')
     const kin = await screen.findByTestId('me-hub-kin')
+    expect(kin).toHaveAttribute('role', 'button')
+    expect(kin).toHaveAccessibleName('Next of kin')
     expect(within(kin).getByText('Sample Relative')).toBeInTheDocument()
-    expect(within(kin).getByRole('link', { name: /Call Sample Relative/ })).toHaveAttribute('href', 'tel:+639000000001')
-    fireEvent.click(within(screen.getByTestId('me-profile')).getByRole('button', { name: 'Profile' }))
+    expect(within(kin).getByTestId('me-hub-kin-phone')).toHaveTextContent('+63 900 000 0001')
+    for (const id of ['me-profile', 'me-service', 'me-hub-contract', 'me-hub-kin', 'me-hub-employers', 'me-hub-bank', 'me-hub-sizes', 'me-exports']) {
+      const card = screen.getByTestId(id)
+      expect(card).toHaveAttribute('role', 'button')
+      expect(card.querySelector('a, button, [role="button"]')).toBeNull()
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Profile' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/me/profile'))
+    await router.navigate('/me')
+    fireEvent.click(await screen.findByRole('button', { name: 'Next of kin' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/me/next-of-kin'))
   })
 
   it('marks the current contract with a neutral badge, not the OK status', async () => {

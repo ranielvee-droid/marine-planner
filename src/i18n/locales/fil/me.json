@@ -19,7 +19,7 @@
   },
   "delete": {
     "action": "Burahin",
-    "cancel": "Huwag burahin"
+    "cancel": "Kanselahin"
   },
   "edit": {
     "action": "I-edit"

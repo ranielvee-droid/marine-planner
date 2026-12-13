@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { reportError } from '@/data/platform/errorReporting'
-import { shareExportFile } from '@/data/platform/files'
+import { safeExportFileName, shareExportFile } from '@/data/platform/files'
 import { haptics } from '@/data/platform/haptics'
 import { Button, ImageViewer, toast, type ViewerPage } from '@/design/components'
 import { Share2 } from '@/design/icons'
@@ -11,8 +11,12 @@ import { CERTIFICATE_SCAN_KINDS, type CertificateScanKind } from '@/domain/types
 import { formatSize } from './model'
 import type { ScansApi } from './useScans'
 
-/** The full-screen viewer over a record's scans, with "Open" (share / download) for the PDF. */
-export function useScanViewer(label: string, api: ScansApi): { open: (kind: CertificateScanKind) => void; element: ReactNode } {
+/**
+ * The full-screen viewer over a record's scans, with "Open" (share / download) for the PDF. The shared
+ * copy is named from the preset type (`shareLabel`, "Passport" or "Custom document"), never from the
+ * officer's own text or the original file name, so nothing personal travels in the name.
+ */
+export function useScanViewer(label: string, shareLabel: string, api: ScansApi): { open: (kind: CertificateScanKind) => void; element: ReactNode } {
   const { t } = useTranslation('certificates')
   const [state, setState] = useState<{ open: boolean; index: number }>({ open: false, index: 0 })
   const pages: (ViewerPage & { scanKind: CertificateScanKind })[] = CERTIFICATE_SCAN_KINDS.filter((k) => api.scans[k].attachment).map((kind) => {
@@ -34,7 +38,8 @@ export function useScanViewer(label: string, api: ScansApi): { open: (kind: Cert
     try {
       const found = await api.read('pdf')
       if (!found) throw new Error('PDF scan missing')
-      await shareExportFile(found.attachment.fileName, found.bytes, found.attachment.mime || 'application/pdf', { title: label, dialogTitle: label })
+      const name = safeExportFileName(`${shareLabel} ${t('scans.pdf')}.pdf`)
+      await shareExportFile(name, found.bytes, found.attachment.mime || 'application/pdf', { title: shareLabel, dialogTitle: shareLabel })
     } catch (err) {
       reportError(err, { source: 'certificates.openPdf' })
       void haptics.error()

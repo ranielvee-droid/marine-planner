@@ -164,3 +164,45 @@ describe('OnboardingScreen', () => {
     expect(screen.getByRole('button', { name: 'Go to Home' })).toBeInTheDocument()
   })
 })
+
+describe('OnboardingScreen polish', () => {
+  it('shows no "Saved" in the header until an answer is typed (a step change alone is not an answer)', async () => {
+    const { db } = await open('/onboarding')
+    fireEvent.click(await screen.findByRole('button', { name: /Get started/ }))
+    await screen.findByRole('heading', { level: 2, name: 'About you' })
+    // The step change is written at once; still nothing to report to the officer.
+    await waitFor(async () => expect((await loadDraft<OnboardingDraft>(db, DRAFT_KEY))?.step).toBe('profile'))
+    expect(screen.queryByText('Saved')).toBeNull()
+    fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Test Officer' } })
+    expect(await screen.findByText('Saved', {}, { timeout: 2000 })).toBeInTheDocument()
+  })
+
+  it('security without a PIN: the footer offers Skip for now and Set a PIN, the step has no button of its own', async () => {
+    const { makeTestDb } = await import('@/test/utils')
+    const db = await makeTestDb()
+    await saveDraft(db, DRAFT_KEY, draftAt('security', 6))
+    await open('/onboarding', db)
+    await screen.findByRole('heading', { level: 2, name: 'Security' })
+    const setPin = await screen.findByTestId('onboarding-set-pin')
+    expect(setPin).toHaveTextContent('Set a PIN')
+    expect(screen.getByTestId('onboarding-next')).toHaveTextContent('Skip for now')
+    expect(screen.getAllByRole('button', { name: /Set a PIN/ })).toHaveLength(1)
+    await waitFor(() => expect(setPin).toBeEnabled())
+    fireEvent.click(setPin)
+    expect(await screen.findByTestId('set-pin-flow')).toBeInTheDocument()
+  })
+
+  it('the contract step offers Today as a quick chip and shows "months" only beside a figure', async () => {
+    const { makeTestDb } = await import('@/test/utils')
+    const db = await makeTestDb()
+    await saveDraft(db, DRAFT_KEY, draftAt('contract', 3))
+    await open('/onboarding', db)
+    await screen.findByRole('heading', { level: 2, name: 'Contract' })
+    const months = screen.getByLabelText('Contract length')
+    expect(months.parentElement).not.toHaveTextContent('months')
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }))
+    expect(screen.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.change(months, { target: { value: '6' } })
+    expect(months.parentElement).toHaveTextContent('months')
+  })
+})

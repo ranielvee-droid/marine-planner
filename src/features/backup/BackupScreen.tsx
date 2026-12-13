@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useTranslation } from 'react-i18next'
 
 import { useDb, useSettings } from '@/app/providers'
-import { PanelLayout } from '@/app/shell/PanelLayout'
 import type { BackupService } from '@/data/backup'
 import { createBackupService } from '@/data/backup'
 import { isNative, platform } from '@/data/platform/capacitor'
@@ -20,9 +19,11 @@ import {
   InlineNotice,
   ListGroup,
   ListItem,
+  PageContainer,
   SectionHeader,
   Skeleton,
   StatusChip,
+  Tag,
   toast,
 } from '@/design/components'
 import { CircleCheck, Download, FolderOpen, HardDrive, ICON_SIZES, ICON_STROKE, Lock, RotateCcw, Save, Share2, Trash2, Usb } from '@/design/icons'
@@ -206,91 +207,89 @@ export default function BackupScreen({
   const backups = load.state === 'ready' ? load.backups : []
   const latest = backups[0] ?? null
 
-  const list = (
-    <div className="flex flex-col gap-4 p-4 medium:p-6" data-testid="backup-hub">
-      {load.state === 'loading' ? (
-        <StatusSkeleton />
-      ) : (
-        <StatusCard backups={backups} autoDaily={settings.backup.autoDaily} now={now()} time={time} language={language} error={load.state === 'error'} />
-      )}
-      <div className="flex flex-col gap-2">
-        <Button variant="primary" size="lg" fullWidth leadingIcon={Save} onClick={() => gated('backupNow', openBackupNow)} data-testid="backup-now">
-          {t('actions.backupNow')}
+  const actions = (
+    <>
+      <Button variant="primary" leadingIcon={Save} onClick={() => gated('backupNow', openBackupNow)} className="grow basis-44" data-testid="backup-now">
+        {t('actions.backupNow')}
+      </Button>
+      {native && latest ? (
+        <Button variant="secondary" leadingIcon={Share2} onClick={() => gated('share', () => void shareOrDownload(latest))} className="grow basis-44" data-testid="backup-share-latest">
+          {t('actions.shareLatest')}
         </Button>
-        {native && latest ? (
-          <Button variant="secondary" fullWidth leadingIcon={Share2} onClick={() => gated('share', () => void shareOrDownload(latest))} data-testid="backup-share-latest">
-            {t('actions.shareLatest')}
-          </Button>
-        ) : null}
-        <Button
-          variant="secondary"
-          fullWidth
-          leadingIcon={FolderOpen}
-          loading={flow.state.step === 'picking'}
-          onClick={() => gated('restore', () => void flow.start())}
-          data-testid="backup-restore"
-        >
-          {t('actions.restore')}
-        </Button>
-      </div>
-      <UsbCard native={native} />
-    </div>
+      ) : null}
+      <Button
+        variant="secondary"
+        leadingIcon={FolderOpen}
+        loading={flow.state.step === 'picking'}
+        onClick={() => gated('restore', () => void flow.start())}
+        className="grow basis-44"
+        data-testid="backup-restore"
+      >
+        {t('actions.restore')}
+      </Button>
+    </>
   )
 
-  const detail = (
-    <div className="flex max-w-3xl flex-col gap-6 p-4 medium:p-6" data-testid="backup-detail">
-      <section aria-labelledby="backup-list-title" className="flex flex-col gap-3">
-        <SectionHeader as="h2" title={<span id="backup-list-title">{t('list.title')}</span>} description={t('list.description', { count: keep })} />
-        {load.state === 'loading' ? (
-          <ListSkeleton />
-        ) : load.state === 'error' ? (
-          <InlineNotice
-            kind="error"
-            action={
-              <Button variant="ghost" leadingIcon={RotateCcw} onClick={reload}>
-                {t('retry')}
-              </Button>
-            }
-          >
-            {t('loadError')}
-          </InlineNotice>
-        ) : backups.length === 0 ? (
-          <Card>
-            <EmptyState
-              data-testid="backup-empty"
-              icon={HardDrive}
-              title={t('list.emptyTitle')}
-              body={t('list.emptyBody')}
-              action={
-                <Button variant="tonal" leadingIcon={Save} onClick={() => gated('backupNow', openBackupNow)}>
-                  {t('actions.backupNow')}
-                </Button>
-              }
+  const stored = (
+    <section aria-labelledby="backup-list-title" className="flex flex-col gap-3" data-testid="backup-detail">
+      <SectionHeader as="h2" title={<span id="backup-list-title">{t('list.title')}</span>} description={t('list.description', { count: keep })} />
+      {load.state === 'loading' ? (
+        <ListSkeleton />
+      ) : load.state === 'error' ? (
+        <InlineNotice
+          kind="error"
+          action={
+            <Button variant="ghost" leadingIcon={RotateCcw} onClick={reload}>
+              {t('retry')}
+            </Button>
+          }
+        >
+          {t('loadError')}
+        </InlineNotice>
+      ) : backups.length === 0 ? (
+        // No second "Back up now" here: the one primary action sits in the status card above.
+        <Card>
+          <EmptyState data-testid="backup-empty" icon={HardDrive} title={t('list.emptyTitle')} body={t('list.emptyBody')} />
+        </Card>
+      ) : (
+        <ListGroup label={t('list.title')} data-testid="backup-list" data-has-encrypted={backups.some((b) => b.encrypted)}>
+          {backups.map((backup) => (
+            <BackupRow
+              key={backup.fileName}
+              backup={backup}
+              time={time}
+              language={language}
+              native={native}
+              onShare={() => gated('share', () => void shareOrDownload(backup))}
+              onDelete={() => setToDelete(backup)}
             />
-          </Card>
-        ) : (
-          <ListGroup label={t('list.title')} data-testid="backup-list" data-has-encrypted={backups.some((b) => b.encrypted)}>
-            {backups.map((backup) => (
-              <BackupRow
-                key={backup.fileName}
-                backup={backup}
-                time={time}
-                language={language}
-                native={native}
-                onShare={() => gated('share', () => void shareOrDownload(backup))}
-                onDelete={() => setToDelete(backup)}
-              />
-            ))}
-          </ListGroup>
-        )}
-      </section>
-      <BackupSettingsCard delay={autosaveDelay} onKeepChange={setKeep} />
-    </div>
+          ))}
+        </ListGroup>
+      )}
+    </section>
   )
 
   return (
     <>
-      <PanelLayout list={list} detail={detail} stackOnCompact={['list', 'detail']} />
+      {/*
+        One page on every size (PageContainer, dashboard width). Phone: one column, status with the
+        actions first. From 840 dp: two columns that size to their content, the status and the files
+        on the left, the automatic-backup settings and the copy-off steps on the right.
+      */}
+      <PageContainer variant="dashboard" className="grid grid-cols-1 items-start gap-4 pb-24 medium:gap-6 medium:pb-24 expanded:grid-cols-2" data-testid="backup-hub">
+        <div className="flex min-w-0 flex-col gap-4 medium:gap-6">
+          {load.state === 'loading' ? (
+            <StatusSkeleton />
+          ) : (
+            <StatusCard backups={backups} autoDaily={settings.backup.autoDaily} now={now()} time={time} language={language} error={load.state === 'error'} actions={actions} />
+          )}
+          {stored}
+        </div>
+        <div className="flex min-w-0 flex-col gap-4 medium:gap-6">
+          <BackupSettingsCard delay={autosaveDelay} onKeepChange={setKeep} />
+          <UsbCard native={native} />
+        </div>
+      </PageContainer>
       <BackupNowSheet
         key={`now-${sheetKey}`}
         open={nowOpen}
@@ -335,6 +334,8 @@ export default function BackupScreen({
 }
 
 interface StatusCardProps {
+  /** The screen's actions (Back up now filled, the others outlined), in the card footer. */
+  actions: ReactNode
   backups: readonly StoredBackup[]
   autoDaily: boolean
   now: string
@@ -343,19 +344,19 @@ interface StatusCardProps {
   error: boolean
 }
 
-function StatusCard({ backups, autoDaily, now, time, language, error }: StatusCardProps) {
+function StatusCard({ actions, backups, autoDaily, now, time, language, error }: StatusCardProps) {
   const { t } = useTranslation('backup')
   const lastAt = error ? null : newestBackupAt(backups)
   const status = deriveBackupStatus(lastAt, now)
   const ago = status.daysAgo === null ? '' : status.daysAgo === 0 ? t('status.agoToday') : t('status.agoDays', { count: status.daysAgo })
   return (
-    <Card as="section" aria-labelledby="backup-status-title" data-testid="backup-status" data-freshness={status.freshness}>
+    <Card as="section" aria-labelledby="backup-status-title" data-testid="backup-status" data-freshness={status.freshness} className="@container">
       <CardHeader trailing={error ? null : <StatusChip kind={status.kind} label={t(status.labelKey)} />}>
         <CardTitle as="h2" id="backup-status-title">
           {t('status.title')}
         </CardTitle>
       </CardHeader>
-      <dl className="m-0 mt-2 flex flex-col">
+      <dl className="m-0 mt-2 grid grid-cols-1 @lg:grid-cols-2 @lg:gap-x-6 @lg:[&>*:nth-child(2)]:border-t-0">
         <StatusRow label={t('status.lastBackup')}>
           {lastAt ? (
             <>
@@ -370,11 +371,14 @@ function StatusCard({ backups, autoDaily, now, time, language, error }: StatusCa
         <StatusRow label={t('status.stored')}>{error ? '—' : <span className="numerals text-numeral-fg">{formatNumeral(backups.length)}</span>}</StatusRow>
         <StatusRow label={t('status.location.label')}>{t(storageLocationKey(platform()))}</StatusRow>
       </dl>
+      <div className="mt-2 flex flex-wrap gap-2 border-t border-divider pt-4" data-testid="backup-actions">
+        {actions}
+      </div>
     </Card>
   )
 }
 
-/** Label above value: the status card sits in a 360 dp panel on tablets, too narrow for two columns. */
+/** Label above value; two rows side by side once the card is wide (container query on the card). */
 function StatusRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-h-12 flex-col justify-center gap-0.5 border-divider py-2 not-first:border-t">
@@ -405,7 +409,7 @@ function BackupRow({ backup, time, language, native, onShare, onDelete }: Backup
           <span className="font-body text-caption break-all">{backup.fileName}</span>
           <span className="flex flex-wrap items-center gap-2">
             <span className="numerals">{formatSize(backup.sizeBytes)}</span>
-            {backup.encrypted ? <StatusChip kind="info" size="sm" icon={Lock} label={t('list.encrypted')} /> : null}
+            {backup.encrypted ? <Tag size="sm" icon={Lock} label={t('list.encrypted')} /> : null}
           </span>
         </span>
       }

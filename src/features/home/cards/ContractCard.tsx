@@ -1,12 +1,11 @@
 import { memo, type CSSProperties } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
-import { Button, Card, CardHeader, CardTitle, EmptyState, Numeral, ProgressBar, StatusChip } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, Numeral, ProgressBar, StatusChip, Tag, TAG_ICONS } from '@/design/components'
 import { cn } from '@/design/cn'
-import { ChevronRight, Plus, Ship as ShipIcon } from '@/design/icons'
+import { Plus } from '@/design/icons'
 import type { Ship, ShipAssignment, Ymd } from '@/domain/types'
 import { formatYmd } from '@/lib/dates'
-import { CurrentBadge } from '@/features/ship/CurrentBadge'
 
 import { contractSummary } from '../dashboard'
 
@@ -32,17 +31,13 @@ export const ContractCard = memo(function ContractCard({ assignment, ship, today
             {t('contract.title')}
           </CardTitle>
         </CardHeader>
-        <EmptyState
-          className="py-4"
-          icon={ShipIcon}
-          title={t('contract.emptyTitle')}
-          body={t('contract.emptyBody')}
-          action={
-            <Button variant="tonal" leadingIcon={Plus} onClick={onOpenShip}>
-              {t('contract.emptyAction')}
-            </Button>
-          }
-        />
+        <div className="mt-2 flex flex-col items-start gap-1">
+          <h3 className="text-body font-strong text-text">{t('contract.emptyTitle')}</h3>
+          <p className="text-body text-text-muted">{t('contract.emptyBody')}</p>
+          <Button variant="tonal" leadingIcon={Plus} onClick={onOpenShip} className="mt-2">
+            {t('contract.emptyAction')}
+          </Button>
+        </div>
       </Card>
     )
   }
@@ -53,78 +48,102 @@ export const ContractCard = memo(function ContractCard({ assignment, ship, today
     days === null
       ? t('contract.statusUnknown')
       : days < 0
-        ? t('contract.statusOverdue', { count: -days })
-        : days === 0
-          ? t('contract.statusToday')
-          : summary.status === 'due'
-            ? t('contract.statusDue', { count: days })
-            : t('contract.statusOk')
+      ? t('contract.statusOverdue', { count: -days })
+      : days === 0
+      ? t('contract.statusToday')
+      : summary.status === 'due'
+      ? t('contract.statusDue', { count: days })
+      : t('contract.statusOk')
   const notSet = t('contract.notSet')
 
   return (
-    <Card as="section" aria-labelledby="home-contract-title" data-testid="home-contract" style={style} className={cn('flex flex-col gap-3', className)}>
-      <CardHeader trailing={summary.status === 'ok' ? <CurrentBadge size="md" data-testid="home-contract-on" label={chipLabel} /> : <StatusChip kind={summary.status} label={chipLabel} />}>
-        <CardTitle id="home-contract-title" as="h2">
-          {t('contract.title')}
-        </CardTitle>
-        <p className="mt-1 text-body-lg font-strong text-text">{ship?.name || notSet}</p>
-        <p className="text-body text-text-muted">{assignment.rank || notSet}</p>
-      </CardHeader>
-
-      {days === null ? (
-        <p className="text-body text-text-muted">{t('contract.noSignOff')}</p>
-      ) : (
-        <Numeral
-          data-testid="home-contract-days"
-          size="xl"
-          value={Math.abs(days)}
-          qualifier={days < 0 ? t('contract.daysOver') : t('contract.daysLeft')}
-        />
-      )}
-
-      {summary.totalDays !== null && summary.contractDay !== null ? (
-        <div className="flex flex-col gap-1.5">
-          <ProgressBar
-            label={t('contract.progress')}
-            value={summary.contractDay}
-            max={summary.totalDays}
-            tone={summary.status === 'overdue' ? 'overdue' : summary.status === 'due' ? 'due' : 'accent'}
-            valueText={t('contract.progressValue', { percent: Math.round((summary.contractDay / summary.totalDays) * 100) })}
-          />
-          <p data-testid="home-contract-day" className="text-label text-text-muted">
-            <Trans
-              t={t}
-              i18nKey="contract.dayOf"
-              values={{ day: summary.contractDay, total: summary.totalDays }}
-              components={{ n: <span className="numerals text-numeral-fg" /> }}
-            />
-          </p>
-        </div>
-      ) : summary.contractDay === null && assignment.signOnDate ? (
-        <p className="text-label text-text-muted">{t('contract.beforeSignOn')}</p>
-      ) : null}
-
-      <dl className="grid grid-cols-2 gap-3">
-        <div className="min-w-0">
-          <dt className="text-label font-strong text-text-muted">{t('contract.signOn')}</dt>
-          <dd className="mt-0.5">{assignment.signOnDate ? <Numeral value={formatYmd(assignment.signOnDate, language)} /> : <span className="text-body text-text-muted">{notSet}</span>}</dd>
-        </div>
-        <div className="min-w-0">
-          <dt className="text-label font-strong text-text-muted">{t('contract.plannedSignOff')}</dt>
-          <dd className="mt-0.5">
-            {assignment.plannedSignOffDate ? (
-              <Numeral value={formatYmd(assignment.plannedSignOffDate, language)} />
+    // Open grammar: the whole card opens the Ship tab (no footer link repeating the title).
+    <Card
+      as="section"
+      interactive
+      onClick={onOpenShip}
+      aria-labelledby="home-contract-title"
+      aria-describedby="home-contract-open"
+      data-testid="home-contract"
+      style={style}
+      className={className}
+    >
+      <div className="flex flex-col gap-3">
+        <span id="home-contract-open" className="sr-only">
+          {`${ship?.name || notSet}, ${chipLabel}. ${t('contract.open')}`}
+        </span>
+        <CardHeader
+          trailing={
+            summary.status === 'ok' ? (
+              <Tag icon={TAG_ICONS.current} data-testid="home-contract-on" label={chipLabel} />
             ) : (
-              <span className="text-body text-text-muted">{notSet}</span>
-            )}
-          </dd>
+              <StatusChip kind={summary.status} label={chipLabel} />
+            )
+          }
+        >
+          <CardTitle id="home-contract-title" as="h2">
+            {t('contract.title')}
+          </CardTitle>
+        </CardHeader>
+        <div className="-mt-2">
+          <p className="text-body-lg font-strong text-text">{ship?.name || notSet}</p>
+          <p className="text-body text-text-muted">{assignment.rank || notSet}</p>
         </div>
-      </dl>
 
-      <div className="mt-auto flex justify-end">
-        <Button variant="ghost" trailingIcon={ChevronRight} onClick={onOpenShip}>
-          {t('contract.open')}
-        </Button>
+        {days === null ? (
+          <p className="text-body text-text-muted">{t('contract.noSignOff')}</p>
+        ) : (
+          <Numeral data-testid="home-contract-days" size="xl" value={Math.abs(days)} qualifier={days < 0 ? t('contract.daysOver') : t('contract.daysLeft')} />
+        )}
+
+        {summary.totalDays !== null && summary.contractDay !== null ? (
+          <div className="flex flex-col gap-1.5">
+            <ProgressBar
+              label={t('contract.progress')}
+              value={summary.contractDay}
+              max={summary.totalDays}
+              tone={summary.status === 'overdue' ? 'overdue' : summary.status === 'due' ? 'due' : 'accent'}
+              valueText={t('contract.progressValue', {
+                percent: Math.round((summary.contractDay / summary.totalDays) * 100),
+              })}
+            />
+            <p data-testid="home-contract-day" className="text-label text-text-muted">
+              <Trans
+                t={t}
+                i18nKey="contract.dayOf"
+                values={{ day: summary.contractDay, total: summary.totalDays }}
+                components={{
+                  n: <span className="numerals text-numeral-fg" />,
+                }}
+              />
+            </p>
+          </div>
+        ) : summary.contractDay === null && assignment.signOnDate ? (
+          <p className="text-label text-text-muted">{t('contract.beforeSignOn')}</p>
+        ) : null}
+
+        <dl className="grid grid-cols-2 gap-3">
+          <div className="min-w-0">
+            <dt className="text-label font-strong text-text-muted">{t('contract.signOn')}</dt>
+            <dd className="mt-0.5">
+              {assignment.signOnDate ? (
+                <Numeral value={formatYmd(assignment.signOnDate, language)} />
+              ) : (
+                <span className="text-body text-text-muted">{notSet}</span>
+              )}
+            </dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-label font-strong text-text-muted">{t('contract.plannedSignOff')}</dt>
+            <dd className="mt-0.5">
+              {assignment.plannedSignOffDate ? (
+                <Numeral value={formatYmd(assignment.plannedSignOffDate, language)} />
+              ) : (
+                <span className="text-body text-text-muted">{notSet}</span>
+              )}
+            </dd>
+          </div>
+        </dl>
       </div>
     </Card>
   )

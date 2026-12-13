@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 
 import { appVersion, platform, type AppVersionInfo } from '@/data/platform/capacitor'
 import { Card, CardHeader, CardTitle, KeyValue, ListGroup, ListItem, Skeleton } from '@/design/components'
-import { ICON_SIZES, ICON_STROKE, Palette, ShieldCheck } from '@/design/icons'
+import { CloudOff, ICON_SIZES, ICON_STROKE, Palette, ShieldCheck } from '@/design/icons'
 
 import { LICENCES } from '../licences'
 import { SectionFrame } from '../SectionFrame'
@@ -41,6 +41,11 @@ export function AboutSection({ showGallery = import.meta.env.DEV, getVersion = a
           <CardTitle as="h3" id="about-app-title">
             {t('common:app.name')}
           </CardTitle>
+          {/* The app bar no longer carries an offline pill: the fact lives here, once. */}
+          <p className="mt-1 flex items-start gap-2 text-body text-text-muted" data-testid="about-offline">
+            <CloudOff aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0" />
+            <span>{t('about.offline')}</span>
+          </p>
         </CardHeader>
         {version ? (
           <KeyValue

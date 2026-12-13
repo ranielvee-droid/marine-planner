@@ -42,8 +42,8 @@ describe('DashboardScreen', () => {
     expect(await screen.findByTestId('home-overdue-ok')).toHaveTextContent('OK')
     expect(screen.getByTestId('home-expiring-ok')).toHaveTextContent('OK')
     expect(screen.queryByTestId('home-overdue-count')).toBeNull()
-    expect(screen.getByText('No certificates or tasks overdue')).toBeInTheDocument()
-    expect(screen.getByText('No certificates or tasks due in the next 3 months')).toBeInTheDocument()
+    expect(screen.getByText('No documents expired')).toBeInTheDocument()
+    expect(screen.getByText('No documents expire in the next 3 months')).toBeInTheDocument()
     expect(within(screen.getByTestId('home-later')).getByText('Rest hours')).toBeInTheDocument()
     expect(screen.getByText('No current contract')).toBeInTheDocument()
     expect(screen.getByText('No watch schedule')).toBeInTheDocument()
@@ -62,13 +62,23 @@ describe('DashboardScreen', () => {
     expect(screen.getByTestId('home-contract-day')).toHaveTextContent('Day 11 of 30 (sign-on day counted)')
   })
 
-  it('shows "On contract" as a neutral Anchor badge, not a green OK placard', async () => {
+  it('shows "On contract" as a neutral Tag, not a green OK placard, and the whole card opens Ship', async () => {
     await seedAssignment(db, { signOnDate: addDaysYmd(today, -45)!, contractMonths: null, plannedSignOffDate: addDaysYmd(today, 137)! })
-    await renderWithProviders(<DashboardScreen />, { db })
+    const { router } = await renderWithProviders(<DashboardScreen />, { db })
     const badge = await screen.findByTestId('home-contract-on')
     expect(badge).toHaveTextContent('On contract')
     expect(badge.getAttribute('data-status')).toBeNull()
+    expect(badge).toHaveAttribute('data-tag')
     expect(screen.getByTestId('home-contract-day')).toHaveTextContent('Day 46 of 182')
+    // Open grammar: no footer link repeating the title; the card itself is the one target.
+    const card = screen.getByTestId('home-contract')
+    expect(within(card).queryByRole('button', { name: 'Ship details' })).toBeNull()
+    expect(card).toHaveAttribute('role', 'button')
+    // The progress label sets only its figures in mono.
+    const value = within(card).getByTestId('progress-value')
+    expect(value.querySelector('.numerals')?.textContent).toMatch(/^\d+$/)
+    fireEvent.click(card)
+    await waitFor(() => expect(router.state.location.pathname).toBe('/ship'))
   })
 
   it('tags the next watch and changes ship time from the Ship time readout', async () => {
@@ -79,8 +89,14 @@ describe('DashboardScreen', () => {
     const watches = await screen.findByTestId('home-watches')
     const block = watches.querySelector('li')!
     expect(block.hasAttribute('data-active') || block.hasAttribute('data-next')).toBe(true)
+    // "Next" is a neutral Tag (never the dashed-circle neutral placard).
+    if (block.hasAttribute('data-next')) expect(within(block).getByText('Next').closest('[data-tag]')).not.toBeNull()
+    expect(watches.querySelector('[data-status="neutral"]')).toBeNull()
 
-    fireEvent.click(screen.getByTestId('home-ship-time'))
+    const edit = screen.getByTestId('home-ship-time')
+    expect(edit.tagName).toBe('BUTTON')
+    expect(edit).toHaveAccessibleName(/^Change ship time, now /)
+    fireEvent.click(edit)
     const sheet = await screen.findByTestId('ship-time-sheet')
     expect(within(sheet).getByTestId('ship-time-offset')).toHaveTextContent('UTC+00:00')
     fireEvent.click(within(sheet).getByRole('button', { name: 'Retard 1 h' }))
@@ -94,7 +110,11 @@ describe('DashboardScreen', () => {
     await seedPerson(db)
     backupNow.mockResolvedValue({})
     await renderWithProviders(<DashboardScreen />, { db })
-    fireEvent.click(await screen.findByTestId('home-backup-now'))
+    const button = await screen.findByTestId('home-backup-now')
+    // One primary per view: Back up now is tonal on Home.
+    expect(button).toHaveAttribute('data-variant', 'tonal')
+    expect(document.querySelectorAll('[data-testid="dashboard"] [data-variant="primary"]')).toHaveLength(0)
+    fireEvent.click(button)
     await waitFor(() => expect(backupNow).toHaveBeenCalledTimes(1))
     await waitFor(() => expect(useToastStore.getState().toasts[0]).toMatchObject({ kind: 'success', message: 'Backup saved' }))
   })

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Card, CardHeader, CardTitle } from '@/design/components'
 import { cn } from '@/design/cn'
-import { Clock, ICON_SIZES, ICON_STROKE } from '@/design/icons'
+import { CalendarDays, ICON_SIZES, ICON_STROKE } from '@/design/icons'
 
 /**
  * Later-phase features folded into one quiet row at the bottom of Home, so the cards with data
@@ -20,7 +20,7 @@ export const ComingSoonCard = memo(function ComingSoonCard({ className, style }:
       </CardHeader>
       <ul className="flex flex-col">
         <li className="flex items-start gap-3" data-testid="home-later-rest">
-          <Clock aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0 text-text-faint" />
+          <CalendarDays aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0 text-text-muted" />
           <div className="min-w-0">
             <p className="text-body font-strong text-text">{t('later.restTitle')}</p>
             <p className="text-body text-text-muted">{t('later.restBody')}</p>

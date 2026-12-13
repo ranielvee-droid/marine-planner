@@ -6,8 +6,8 @@ import { useDb, useRepos } from '@/app/providers'
 import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
 import type { EmployerPatch } from '@/data/repositories'
-import { Button, Card, CardDescription, CardHeader, CardTitle, KeyValue, ListGroup, ListItem, toast } from '@/design/components'
-import { Building2, Pencil, Plus, Trash2 } from '@/design/icons'
+import { Button, Card, CardHeader, CardTitle, KeyValue, ListGroup, ListItem, SectionHeader, toast } from '@/design/components'
+import { Building2, Pencil, Plus } from '@/design/icons'
 import type { Employer, EmployerKind } from '@/domain/types'
 
 import { readEmail, readOptional, readPhone, readRequired } from './fields'
@@ -71,66 +71,82 @@ export default function EmployersScreen() {
   return (
     <SectionPage testId="me-employers-screen" className="@container">
       <SectionIntro description={t('employers.description')} />
-      <div className="grid grid-cols-1 gap-4 @min-[720px]:grid-cols-2 medium:gap-5">
+      <div className="grid grid-cols-1 items-start gap-x-5 gap-y-6 @min-[720px]:grid-cols-2">
         {KINDS.map((kind) => {
           const list = ofKind(kind)
           const current = list[0] ?? null
           const earlier = list.slice(1)
           const kindLabel = t(`employers.${kind}`)
+          const name = current ? current.name || t('employers.noName') : ''
           return (
-            <Card as="section" key={kind} aria-labelledby={`me-employer-${kind}`} className="flex flex-col gap-3" data-testid={`me-employer-${kind}`}>
-              <CardHeader>
-                <CardTitle id={`me-employer-${kind}`} as="h2">
-                  {kindLabel}
-                </CardTitle>
-                <CardDescription>{t(`employers.${kind}Hint`)}</CardDescription>
-              </CardHeader>
-              {current ? (
-                <>
-                  <p className="text-body-lg font-strong break-words text-text">{current.name || t('employers.noName')}</p>
-                  <KeyValue
-                    rows={[
-                      { label: t('employers.contactPerson'), value: current.contactPerson ?? '' },
-                      { label: t('employers.email'), value: current.email ?? '' },
-                      { label: t('employers.address'), value: current.address ?? '' },
-                    ]}
-                    emptyText={t('notSet')}
-                  />
-                  {current.phone ? (
-                    <div>
-                      <CallLink phone={current.phone} label={t('employers.call', { name: current.name || kindLabel, phone: current.phone })} />
+            <section key={kind} aria-labelledby={`me-employer-${kind}`} className="flex min-w-0 flex-col" data-testid={`me-employer-${kind}`}>
+              <SectionHeader
+                title={<span id={`me-employer-${kind}`}>{kindLabel}</span>}
+                description={t(`employers.${kind}Hint`)}
+                action={
+                  <Button variant="tonal" leadingIcon={Plus} onClick={() => setEditing({ id: null, kind, key: nextSheetKey() })} data-testid={`me-employer-${kind}-add`}>
+                    {t(`employers.${kind}Add`)}
+                  </Button>
+                }
+              />
+              <Card as="article" aria-label={current ? name : undefined} className="flex flex-col gap-3">
+                {current ? (
+                  <>
+                    <CardHeader>
+                      <CardTitle as="h3" className="break-words">
+                        {name}
+                      </CardTitle>
+                    </CardHeader>
+                    <KeyValue
+                      rows={[
+                        { label: t('employers.contactPerson'), value: current.contactPerson ?? '' },
+                        { label: t('employers.email'), value: current.email ?? '' },
+                        { label: t('employers.address'), value: current.address ?? '' },
+                      ]}
+                      emptyText={t('notSet')}
+                    />
+                    {current.phone ? (
+                      <div>
+                        <CallLink phone={current.phone} label={t('employers.call', { name: current.name || kindLabel, phone: current.phone })} />
+                      </div>
+                    ) : null}
+                    <div className="-mx-2 flex flex-wrap justify-end gap-2">
+                      <Button variant="danger-ghost" onClick={() => setDeleting(current)} aria-label={t('delete.named', { name })}>
+                        {t('delete.action')}
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        leadingIcon={Pencil}
+                        onClick={() => setEditing({ id: current.id, kind, key: nextSheetKey() })}
+                        aria-label={t('edit.named', { name })}
+                        data-testid={`me-employer-${kind}-edit`}
+                      >
+                        {t('edit.action')}
+                      </Button>
                     </div>
-                  ) : null}
-                  <div className="-mx-2 flex flex-wrap justify-end gap-2">
-                    <Button variant="ghost" leadingIcon={Trash2} onClick={() => setDeleting(current)} aria-label={t('delete.named', { name: current.name || kindLabel })}>
-                      {t('delete.action')}
-                    </Button>
-                    <Button variant="secondary" leadingIcon={Pencil} onClick={() => setEditing({ id: current.id, kind, key: nextSheetKey() })} data-testid={`me-employer-${kind}-edit`}>
-                      {t('edit.action')}
-                    </Button>
-                  </div>
-                </>
-              ) : (
-                <div className="flex flex-col items-start gap-3">
+                    {earlier.length > 0 ? (
+                      <div className="flex flex-col gap-1 border-t border-divider pt-3">
+                        <h4 className="text-label font-strong text-text-muted">{t('employers.earlier')}</h4>
+                        <ListGroup variant="plain" label={t('employers.earlier')}>
+                          {earlier.map((e) => (
+                            <ListItem
+                              key={e.id}
+                              leadingIcon={Building2}
+                              title={e.name || t('employers.noName')}
+                              supporting={e.contactPerson ?? undefined}
+                              chevron
+                              onSelect={() => setEditing({ id: e.id, kind, key: nextSheetKey() })}
+                            />
+                          ))}
+                        </ListGroup>
+                      </div>
+                    ) : null}
+                  </>
+                ) : (
                   <p className="text-body text-text-muted">{t(`employers.${kind}Empty`)}</p>
-                </div>
-              )}
-              {earlier.length > 0 ? (
-                <div className="flex flex-col gap-2">
-                  <h3 className="text-label font-strong text-text-muted">{t('employers.earlier')}</h3>
-                  <ListGroup variant="plain" label={t('employers.earlier')}>
-                    {earlier.map((e) => (
-                      <ListItem key={e.id} leadingIcon={Building2} title={e.name || t('employers.noName')} supporting={e.contactPerson ?? undefined} chevron onSelect={() => setEditing({ id: e.id, kind, key: nextSheetKey() })} />
-                    ))}
-                  </ListGroup>
-                </div>
-              ) : null}
-              <div className="mt-auto -mx-2">
-                <Button variant="tonal" leadingIcon={Plus} onClick={() => setEditing({ id: null, kind, key: nextSheetKey() })} data-testid={`me-employer-${kind}-add`}>
-                  {current ? t('employers.addAnother') : t(`employers.${kind}Add`)}
-                </Button>
-              </div>
-            </Card>
+                )}
+              </Card>
+            </section>
           )
         })}
       </div>
@@ -206,7 +222,7 @@ function EmployerSheet({
       save={(p) => save(p as EmployerPatch)}
       extraAction={
         onDelete ? (
-          <Button variant="ghost" leadingIcon={Trash2} onClick={onDelete}>
+          <Button variant="danger-ghost" onClick={onDelete}>
             {t('delete.action')}
           </Button>
         ) : undefined

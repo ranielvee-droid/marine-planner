@@ -58,6 +58,7 @@
     "emptyTitle": "Walang naitalang error"
   },
   "about": {
+    "offline": "Gumagana nang buo kahit walang internet. Walang lumalabas sa device na ito.",
     "privacyTitle": "Nananatili sa device na ito ang iyong data",
     "platforms": {
       "android": "Android",

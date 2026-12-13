@@ -177,7 +177,7 @@
     "meLockTitle": "Me lock",
     "meLockBody": "Protects only your personal section: documents, contracts and pay details.",
     "pinPrivate": "Your PIN stays on this device and is never part of a backup.",
-    "setUp": "Set up a PIN",
+    "setUp": "Set a PIN",
     "pinSet": "A PIN is set on this device.",
     "appLockToggle": "Lock the app",
     "appLockToggleDescription": "Asks for the PIN when the app opens.",

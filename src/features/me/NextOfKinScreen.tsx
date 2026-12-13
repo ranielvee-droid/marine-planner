@@ -6,13 +6,13 @@ import { useDb, useRepos } from '@/app/providers'
 import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
 import type { NextOfKinPatch } from '@/data/repositories'
-import { Button, Card, CardHeader, CardTitle, EmptyState, KeyValue, Tag, toast } from '@/design/components'
-import { Flag, Pencil, Plus, Trash2, Users } from '@/design/icons'
+import { Button, Card, CardHeader, CardTitle, EmptyState, KeyValue, SectionHeader, Tag, toast } from '@/design/components'
+import { Flag, Pencil, Plus, Users } from '@/design/icons'
 import type { NextOfKin } from '@/domain/types'
 
 import { readEmail, readOptional, readPhone, readRequired } from './fields'
 import { RecordSheet, type RecordField } from './RecordSheet'
-import { CallLink, ConfirmDelete, NoProfile, SectionIntro, SectionPage } from './ui'
+import { CallLink, ConfirmDelete, NoProfile, SectionPage } from './ui'
 import { nextSheetKey, upsertById, useMe } from './useMeData'
 import { useLazyRecord } from './useSaveStatus'
 
@@ -64,27 +64,30 @@ export default function NextOfKinScreen() {
 
   return (
     <SectionPage testId="me-kin-screen">
-      <SectionIntro
-        description={t('nextOfKin.description')}
-        action={
-          <Button variant="tonal" leadingIcon={Plus} onClick={() => setEditing({ id: null, key: nextSheetKey() })} data-testid="me-kin-add">
-            {t('nextOfKin.add')}
-          </Button>
-        }
-      />
-      {data.kin.length === 0 ? (
-        <Card>
-          <EmptyState className="py-4" icon={Users} title={t('nextOfKin.emptyTitle')} body={t('nextOfKin.emptyBody')} />
-        </Card>
-      ) : (
-        <ul className="m-0 flex list-none flex-col gap-4 p-0" data-testid="me-kin-list">
-          {data.kin.map((kin) => (
-            <li key={kin.id}>
-              <KinCard kin={kin} showPrimary={data.kin.length > 1} onEdit={() => setEditing({ id: kin.id, key: nextSheetKey() })} onDelete={() => setDeleting(kin)} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="flex flex-col">
+        <SectionHeader
+          title={t('nextOfKin.listTitle')}
+          description={t('nextOfKin.description')}
+          action={
+            <Button variant="tonal" leadingIcon={Plus} onClick={() => setEditing({ id: null, key: nextSheetKey() })} data-testid="me-kin-add">
+              {t('nextOfKin.add')}
+            </Button>
+          }
+        />
+        {data.kin.length === 0 ? (
+          <Card>
+            <EmptyState className="py-4" icon={Users} title={t('nextOfKin.emptyTitle')} body={t('nextOfKin.emptyBody')} />
+          </Card>
+        ) : (
+          <ul className="m-0 flex list-none flex-col gap-4 p-0" data-testid="me-kin-list">
+            {data.kin.map((kin) => (
+              <li key={kin.id}>
+                <KinCard kin={kin} showPrimary={data.kin.length > 1} onEdit={() => setEditing({ id: kin.id, key: nextSheetKey() })} onDelete={() => setDeleting(kin)} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       {editing ? (
         <KinSheet
           key={editing.key}
@@ -136,7 +139,7 @@ function KinCard({ kin, showPrimary, onEdit, onDelete }: { kin: NextOfKin; showP
         <p className="text-body text-text-muted">{t('nextOfKin.noPhone')}</p>
       )}
       <div className="-mx-2 flex flex-wrap justify-end gap-2">
-        <Button variant="ghost" leadingIcon={Trash2} onClick={onDelete} aria-label={t('delete.named', { name })}>
+        <Button variant="danger-ghost" onClick={onDelete} aria-label={t('delete.named', { name })}>
           {t('delete.action')}
         </Button>
         <Button variant="secondary" leadingIcon={Pencil} onClick={onEdit} aria-label={t('edit.named', { name })} data-testid="me-kin-edit">
@@ -191,7 +194,7 @@ function KinSheet({
       save={(p) => save(p as NextOfKinPatch)}
       extraAction={
         onDelete ? (
-          <Button variant="ghost" leadingIcon={Trash2} onClick={onDelete}>
+          <Button variant="danger-ghost" onClick={onDelete}>
             {t('delete.action')}
           </Button>
         ) : undefined

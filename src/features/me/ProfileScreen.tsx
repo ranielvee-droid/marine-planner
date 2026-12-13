@@ -19,7 +19,7 @@ import {
   Segmented,
   toast,
 } from '@/design/components'
-import { Camera, Image as ImageIcon, Trash2 } from '@/design/icons'
+import { Camera, Image as ImageIcon } from '@/design/icons'
 import type { Person, PersonProfile } from '@/domain/types'
 import { addMonthsYmd } from '@/domain/ymd'
 import { SUPPORTED_LANGUAGES, type LanguageCode } from '@/i18n'
@@ -434,7 +434,7 @@ function PhotoControls({ personId, photoId }: { personId: string; photoId: strin
           </Button>
         ) : null}
         {photoId ? (
-          <Button variant="ghost" leadingIcon={Trash2} disabled={busy} onClick={() => setConfirmRemove(true)}>
+          <Button variant="danger-ghost" disabled={busy} onClick={() => setConfirmRemove(true)} data-testid="me-photo-remove">
             {t('photo.remove')}
           </Button>
         ) : null}
@@ -453,7 +453,15 @@ function PhotoControls({ personId, photoId }: { personId: string; photoId: strin
           if (file) void readPickedFile(file).then(store)
         }}
       />
-      <ConfirmDelete open={confirmRemove} title={t('photo.removeTitle')} body={t('photo.removeBody')} busy={busy} onCancel={() => setConfirmRemove(false)} onConfirm={() => void remove()} />
+      <ConfirmDelete
+        open={confirmRemove}
+        title={t('photo.removeTitle')}
+        body={t('photo.removeBody')}
+        confirmLabel={t('photo.removeConfirm')}
+        busy={busy}
+        onCancel={() => setConfirmRemove(false)}
+        onConfirm={() => void remove()}
+      />
     </div>
   )
 }

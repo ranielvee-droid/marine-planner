@@ -7,10 +7,12 @@
     "onWatch": "Naka-watch"
   },
   "overdue": {
-    "title": "Lampas na"
+    "title": "Lampas na",
+    "placard": "Lampas na"
   },
   "expiring": {
-    "title": "Malapit nang mag-expire"
+    "title": "Malapit nang mag-expire",
+    "placard": "Malapit nang mag-expire"
   },
   "contract": {
     "title": "Kontrata",
@@ -23,5 +25,9 @@
     "saved": "Na-save ang backup",
     "reminderDone": "Tapos na",
     "reminderLater": "Mamaya"
+  },
+  "items": {
+    "noneTitle": "Wala pang dokumento",
+    "addFirst": "Idagdag ang unang dokumento"
   }
 }

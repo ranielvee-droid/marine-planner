@@ -1,11 +1,12 @@
+import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { StatusChip, Tag, WORKFLOW_TAG_ICONS } from '@/design/components'
 import { formatYmdDisplay } from '@/design/dates'
 import { toKitWorkflow } from '@/domain/expiry'
-import type { CertificateWorkflow } from '@/domain/types'
+import type { Certificate, CertificateWorkflow, Ymd } from '@/domain/types'
 
-import { type RegisterEntry, explainStatus, statusChip } from './model'
+import { type RegisterEntry, explainStatus, maskNumber, statusChip } from './model'
 
 /** The neutral workflow tag ("In renewal", "Submitted to agency"), or nothing for 'none'. */
 export function WorkflowTag({ workflow, size = 'md' }: { workflow: CertificateWorkflow; size?: 'sm' | 'md' }) {
@@ -22,20 +23,14 @@ export function CertificateStatusChip({ entry, size = 'md' }: { entry: RegisterE
   return <StatusChip kind={chip.kind} label={chip.label} size={size} data-testid="cert-status" />
 }
 
-/** Status placard, workflow tag and the sentence that explains the status. */
-export function StatusBlock({ entry }: { entry: RegisterEntry }) {
+/** The sentence that explains the status ("Expires in 20 days, within your 1-month alert."). */
+export function StatusExplain({ entry }: { entry: RegisterEntry }) {
   const { t, i18n } = useTranslation()
   const text = explainStatus(entry, (k, o) => t(k, o ?? {}), (ymd) => formatYmdDisplay(ymd, i18n.language))
   return (
-    <div className="flex flex-col gap-2" data-testid="cert-status-block">
-      <div className="flex flex-wrap items-center gap-2">
-        <CertificateStatusChip entry={entry} />
-        <WorkflowTag workflow={entry.cert.workflow} />
-      </div>
-      <p className="text-body text-text" data-testid="cert-status-explain">
-        {text}
-      </p>
-    </div>
+    <p className="text-body text-text" data-testid="cert-status-explain">
+      {text}
+    </p>
   )
 }
 
@@ -44,4 +39,53 @@ export function DateText({ ymd, empty }: { ymd: string | null; empty: string }) 
   const { i18n } = useTranslation()
   const shown = ymd ? formatYmdDisplay(ymd, i18n.language) : ''
   return shown ? <span className="numerals whitespace-nowrap">{shown}</span> : <span>{empty}</span>
+}
+
+/** Placeholder the translated sentence carries where the figure goes; split out again below. */
+const SLOT = '␟'
+
+/**
+ * A translated data line with one figure in it ("Expires {{date}}"): the words stay in the UI face and
+ * only the figure takes the numeral face (DESIGN.md mono rule), whatever the word order of the language.
+ */
+export function FigureLine({ i18nKey, figure, values }: { i18nKey: string; figure: ReactNode; values?: Record<string, unknown> }) {
+  const { t } = useTranslation('certificates')
+  const parts = t(i18nKey, { ...values, date: SLOT, value: SLOT }).split(SLOT)
+  return (
+    <>
+      {parts.map((part, index) => (
+        <Fragment key={index}>
+          {part}
+          {index < parts.length - 1 ? figure : null}
+        </Fragment>
+      ))}
+    </>
+  )
+}
+
+/** "Expires 13 Aug 2027" / "Expired 01 Dec 2026" / "No expiry" / "No expiry date": the row's date line. */
+export function ExpiryLine({ cert, today }: { cert: Pick<Certificate, 'noExpiry' | 'expiryDate'>; today: Ymd }) {
+  const { t, i18n } = useTranslation('certificates')
+  if (cert.noExpiry) return <>{t('list.noExpiry')}</>
+  if (!cert.expiryDate) return <>{t('list.noDate')}</>
+  const date = <span className="numerals whitespace-nowrap">{formatYmdDisplay(cert.expiryDate, i18n.language)}</span>
+  return <FigureLine i18nKey={cert.expiryDate < today ? 'list.expiredOn' : 'list.expiresOn'} figure={date} />
+}
+
+/**
+ * "No. •••• 000A": the number masked to its last four. The dots are hidden from screen readers, which
+ * hear "Number ending 000A" instead of "bullet bullet bullet bullet".
+ */
+export function MaskedNumberLine({ number }: { number: string }) {
+  const { t } = useTranslation('certificates')
+  const masked = maskNumber(number)
+  const tail = masked.split(' ')[1] ?? ''
+  return (
+    <>
+      <span aria-hidden>
+        {t('list.numberShort')} <span className="numerals whitespace-nowrap">{masked}</span>
+      </span>
+      <span className="visually-hidden">{tail ? t('list.numberEnding', { last: tail }) : t('list.numberHidden')}</span>
+    </>
+  )
 }

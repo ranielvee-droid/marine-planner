@@ -1,41 +1,38 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Button, Card, CardDescription, CardHeader, CardTitle, Dialog, EmptyState } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, Dialog, EmptyState, PageContainer } from '@/design/components'
 import { cn } from '@/design/cn'
-import { ChevronRight, ICON_SIZES, ICON_STROKE, Smartphone, Trash2, UserRound } from '@/design/icons'
+import { ICON_SIZES, ICON_STROKE, Smartphone, Trash2, UserRound } from '@/design/icons'
 
 import { telHref } from './fields'
 
 export interface HubCardProps {
   id: string
   title: string
-  description?: ReactNode
   trailing?: ReactNode
   children?: ReactNode
-  /** The footer link ("Open sea service"). */
-  openLabel?: string
-  onOpen?: () => void
+  /** The whole card opens the section (the open grammar: one target, chevron in the header). */
+  onOpen: () => void
   className?: string
   'data-testid'?: string
 }
 
-/** A hub card: title, a short summary, and one "Open" text button at the bottom right. */
-export function HubCard({ id, title, description, trailing, children, openLabel, onOpen, className, 'data-testid': testId }: HubCardProps) {
+/**
+ * A hub card: the whole card is one target (`Card interactive`), named by its title, with the
+ * summary as its description. No footer link and no other controls inside (no call link, no eye).
+ */
+export function HubCard({ id, title, trailing, children, onOpen, className, 'data-testid': testId }: HubCardProps) {
   return (
-    <Card as="section" aria-labelledby={`${id}-title`} data-testid={testId} className={cn('flex flex-col gap-3', className)}>
+    <Card interactive onClick={onOpen} aria-labelledby={`${id}-title`} aria-describedby={children ? `${id}-body` : undefined} data-testid={testId} className={className}>
       <CardHeader trailing={trailing}>
         <CardTitle id={`${id}-title`} as="h2">
           {title}
         </CardTitle>
-        {description ? <CardDescription>{description}</CardDescription> : null}
       </CardHeader>
-      {children}
-      {openLabel && onOpen ? (
-        <div className="mt-auto -mr-2 flex justify-end">
-          <Button variant="ghost" trailingIcon={ChevronRight} onClick={onOpen}>
-            {openLabel}
-          </Button>
+      {children ? (
+        <div id={`${id}-body`} className="mt-3 flex flex-col gap-3">
+          {children}
         </div>
       ) : null}
     </Card>
@@ -60,12 +57,15 @@ export function CallLink({ phone, label, className, 'data-testid': testId }: { p
   )
 }
 
-/** Screen frame for a Me section: padding, gap, an optional heading row with an action. */
-export function SectionPage({ children, testId, className }: { children: ReactNode; testId: string; className?: string }) {
+/**
+ * Screen frame for a Me section: the PageContainer width rule (`form` for every sub-screen, left on
+ * the title gutter, never centred; `dashboard` for the hub's card grid) and the section rhythm.
+ */
+export function SectionPage({ children, testId, className, variant = 'form' }: { children: ReactNode; testId: string; className?: string; variant?: 'form' | 'dashboard' }) {
   return (
-    <div className={cn('flex flex-col gap-4 p-4 medium:gap-5 medium:p-6', className)} data-testid={testId}>
+    <PageContainer variant={variant} className={cn('flex flex-col gap-4 medium:gap-5', className)} data-testid={testId}>
       {children}
-    </div>
+    </PageContainer>
   )
 }
 
@@ -89,8 +89,28 @@ export function NoProfile({ onStart }: { onStart: () => void }) {
   )
 }
 
-/** Delete confirmation (alertdialog): names what goes, primary destructive action last. */
-export function ConfirmDelete({ open, title, body, busy, onCancel, onConfirm }: { open: boolean; title: string; body: string; busy?: boolean; onCancel: () => void; onConfirm: () => void }) {
+/**
+ * Delete confirmation (alertdialog): names what goes, "Cancel" then the destructive verb last. The verb
+ * repeats the button that opened it ("Delete" confirms Delete, "Remove" confirms Remove photo).
+ */
+export function ConfirmDelete({
+  open,
+  title,
+  body,
+  busy,
+  confirmLabel,
+  onCancel,
+  onConfirm,
+}: {
+  open: boolean
+  title: string
+  body: string
+  busy?: boolean
+  /** The verb on the destructive button (default "Delete"). */
+  confirmLabel?: string
+  onCancel: () => void
+  onConfirm: () => void
+}) {
   const { t } = useTranslation('me')
   return (
     <Dialog
@@ -105,7 +125,7 @@ export function ConfirmDelete({ open, title, body, busy, onCancel, onConfirm }: 
             {t('delete.cancel')}
           </Button>
           <Button variant="danger" leadingIcon={Trash2} loading={busy} onClick={onConfirm} data-testid="me-confirm-delete">
-            {t('delete.confirm')}
+            {confirmLabel ?? t('delete.confirm')}
           </Button>
         </>
       }
@@ -114,14 +134,9 @@ export function ConfirmDelete({ open, title, body, busy, onCancel, onConfirm }: 
 }
 
 /**
- * The line under the app-bar title of a section: one sentence and the section's main action.
- * No second title: the app bar already names the screen (Phase 1 finding A-F19).
+ * The line under the app-bar title of a section: one sentence. No second title (the app bar already
+ * names the screen) and no action here: "Add …" sits in the SectionHeader `action` slot of the list.
  */
-export function SectionIntro({ description, action }: { description: ReactNode; action?: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <p className="max-w-[68ch] min-w-0 flex-1 basis-64 text-body text-text-muted">{description}</p>
-      {action ? <div className="shrink-0">{action}</div> : null}
-    </div>
-  )
+export function SectionIntro({ description }: { description: ReactNode }) {
+  return <p className="max-w-[68ch] text-body text-text-muted">{description}</p>
 }

@@ -47,6 +47,21 @@ async function pickDate(page: Page, container: Locator, ymd: string): Promise<vo
   await expect(page.getByRole('textbox', { name: 'Or type a date' })).toHaveCount(0)
 }
 
+/**
+ * Turns a status filter on or off: the pill in the list's status row, or, on short windows (phone
+ * landscape) where only chosen pills stay on screen, the same pill inside the Filter sheet.
+ */
+async function toggleStatus(page: Page, name: RegExp): Promise<void> {
+  const pill = page.getByTestId('cert-status-filter').getByRole('button', { name })
+  if ((await pill.count()) > 0) {
+    await pill.click()
+    return
+  }
+  await page.getByTestId('cert-filter-open').click()
+  await page.getByTestId('cert-sheet-status').getByRole('button', { name }).click()
+  await page.getByTestId('cert-filter-done').click()
+}
+
 function row(page: Page, title: string): Locator {
   return page.getByTestId('cert-row').filter({ has: page.getByText(title, { exact: true }) })
 }
@@ -56,14 +71,20 @@ test('filter, open the passport, set the workflow, renew it and read the history
   await page.goto('/me/certificates?seed=demo')
   await expect(page.getByTestId('cert-groups')).toBeVisible()
 
+  // "Needs attention" comes first in Most urgent order.
+  await expect(page.getByTestId('cert-groups').locator('section').first()).toHaveAttribute('data-testid', 'cert-group-attention')
+
   // Filter: Expiring soon.
-  await page.getByTestId('cert-status-filter').getByRole('button', { name: /Expiring soon/ }).click()
+  await toggleStatus(page, /Expiring soon/)
   await expect(page).toHaveURL(/status=expiring_soon/)
   await expect(page.getByTestId('cert-row')).toHaveCount(2)
   await expect(row(page, 'Medical certificate (PEME)')).toBeVisible()
   await expect(row(page, 'Passport')).toHaveCount(0)
-  await page.getByTestId('cert-status-filter').getByRole('button', { name: /Expiring soon/ }).click()
+  await toggleStatus(page, /Expiring soon/)
   await expect(page.getByTestId('cert-row')).toHaveCount(14)
+
+  // The page itself never scrolls: only the shell's content and the panels do.
+  expect(await page.evaluate('document.documentElement.scrollHeight <= window.innerHeight')).toBe(true)
 
   // Open the passport.
   await row(page, 'Passport').click()
@@ -122,25 +143,38 @@ test('adds a new document, then its front scan and a PDF', async ({ page }) => {
   await expect(page.getByTestId('cert-detail-title')).toHaveText('Ship security officer (SSO)')
   await expect(page).toHaveURL(/\/me\/certificates\/[0-9a-f-]{36}/)
 
+  // From 1200 dp the scans live in the preview panel (page tiles); below it, in the form's slots.
+  const panel = page.getByTestId('cert-preview')
+  const inPanel = (await panel.count()) > 0
+  const scans = inPanel ? panel : page.getByTestId('cert-scans').first()
+
   // Front: "Choose an image" opens the file picker (web).
-  const scans = page.getByTestId('cert-scans').first()
-  await scans.getByRole('button', { name: /Add front scan/i }).click()
+  if (inPanel) await panel.getByTestId('cert-preview-add-front').click()
+  else await scans.getByRole('button', { name: /Add front scan/i }).click()
   const chooser = page.waitForEvent('filechooser')
   await page.getByTestId('scan-source-image').click()
   await (await chooser).setFiles({ name: 'front.png', mimeType: 'image/png', buffer: PNG })
-  await expect(scans.getByTestId('cert-scan-front')).toHaveAttribute('data-filled', 'true')
+  if (inPanel) await expect(panel.getByTestId('cert-preview-page-front')).toBeVisible()
+  else await expect(scans.getByTestId('cert-scan-front')).toHaveAttribute('data-filled', 'true')
 
   // PDF.
   const pdfChooser = page.waitForEvent('filechooser')
-  await scans.getByRole('button', { name: /Add PDF scan/i }).click()
+  if (inPanel) await panel.getByTestId('cert-preview-add-pdf').click()
+  else await scans.getByRole('button', { name: /Add PDF scan/i }).click()
   await (await pdfChooser).setFiles({ name: 'certificate.pdf', mimeType: 'application/pdf', buffer: PDF })
-  await expect(scans.getByTestId('cert-scan-pdf')).toHaveAttribute('data-filled', 'true')
+  if (inPanel) await expect(panel.getByTestId('cert-preview-page-pdf')).toBeVisible()
+  else await expect(scans.getByTestId('cert-scan-pdf')).toHaveAttribute('data-filled', 'true')
 
   // Both survive a reload (stored rows and files). The web build persists its database image to
   // IndexedDB on a 300 ms debounce (Android writes SQLite at once): let that save run first.
   await page.waitForTimeout(1000)
   await page.reload()
-  await expect(page.getByTestId('cert-scans').first().getByTestId('cert-scan-front')).toHaveAttribute('data-filled', 'true')
-  await expect(page.getByTestId('cert-scans').first().getByTestId('cert-scan-pdf')).toHaveAttribute('data-filled', 'true')
+  if (inPanel) {
+    await expect(page.getByTestId('cert-preview').getByTestId('cert-preview-page-front')).toBeVisible()
+    await expect(page.getByTestId('cert-preview').getByTestId('cert-preview-page-pdf')).toBeVisible()
+  } else {
+    await expect(page.getByTestId('cert-scans').first().getByTestId('cert-scan-front')).toHaveAttribute('data-filled', 'true')
+    await expect(page.getByTestId('cert-scans').first().getByTestId('cert-scan-pdf')).toHaveAttribute('data-filled', 'true')
+  }
   expectClean(w)
 })

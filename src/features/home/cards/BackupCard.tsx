@@ -53,7 +53,9 @@ export const BackupCard = memo(function BackupCard({
     <Card as="section" aria-labelledby="home-backup-title" data-testid="home-backup" style={style} className={cn('flex flex-col gap-3', className)}>
       <CardHeader
         trailing={
-          last.state === 'ready' ? <StatusChip data-testid="home-backup-status" kind={kind} tone={kind === 'overdue' ? 'solid' : 'tint'} label={chipLabel} /> : null
+          last.state === 'ready' ? (
+            <StatusChip data-testid="home-backup-status" kind={kind} tone={kind === 'overdue' ? 'solid' : 'tint'} label={chipLabel} />
+          ) : null
         }
       >
         <CardTitle id="home-backup-title" as="h2">
@@ -73,12 +75,18 @@ export const BackupCard = memo(function BackupCard({
           <p className="text-label font-strong text-text-muted">{t('backup.last')}</p>
           <p className="mt-0.5 flex flex-wrap gap-x-3" data-testid="home-backup-last">
             <Numeral value={formatYmd(todayYmd(offset, entry.at), language)} />
-            <Numeral value={formatIsoTime(entry.at, { use24h: time.use24h, display: time.display, zoneOffsetMinutes: time.zoneOffsetMinutes })} />
+            <Numeral
+              value={formatIsoTime(entry.at, {
+                use24h: time.use24h,
+                display: time.display,
+                zoneOffsetMinutes: time.zoneOffsetMinutes,
+              })}
+            />
           </p>
         </div>
       ) : (
         <div className="flex items-start gap-3">
-          <HardDrive aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0 text-text-faint" />
+          <HardDrive aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0 text-text-muted" />
           <p className="text-body text-text-muted">{t('backup.neverBody')}</p>
         </div>
       )}
@@ -107,8 +115,8 @@ export const BackupCard = memo(function BackupCard({
         ) : null}
       </AnimatePresence>
 
-      <div className="mt-auto flex">
-        <Button variant="primary" leadingIcon={HardDrive} loading={backingUp} onClick={onBackup} className="w-full medium:w-auto" data-testid="home-backup-now">
+      <div className="flex">
+        <Button variant="tonal" leadingIcon={HardDrive} loading={backingUp} onClick={onBackup} className="w-full medium:w-auto" data-testid="home-backup-now">
           {t('backup.backUpNow')}
         </Button>
       </div>

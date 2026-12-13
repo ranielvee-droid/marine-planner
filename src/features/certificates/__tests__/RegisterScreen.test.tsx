@@ -10,7 +10,14 @@ import type { Person } from '@/domain/types'
 import { makeTestDb, renderWithProviders, seedPerson } from '@/test/utils'
 
 import { cancelAlertsReschedule } from '../alerts'
+import type * as CaptureModule from '../capture'
 import RegisterScreen from '../RegisterScreen'
+
+const PDF_BYTES = new TextEncoder().encode('%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n')
+vi.mock('../capture', async (importOriginal) => {
+  const actual = await importOriginal<typeof CaptureModule>()
+  return { ...actual, captureScan: vi.fn(async () => ({ bytes: PDF_BYTES, fileName: 'sample.pdf', mime: 'application/pdf' })) }
+})
 
 let db: SqlJsDatabase
 let person: Person
@@ -77,19 +84,62 @@ describe('Register list', () => {
     expect(await screen.findByTestId('cert-create')).toBeInTheDocument()
   })
 
-  it('groups rows by category, most urgent first, with the number masked and status as icon + word', async () => {
+  it('puts "Needs attention" first, then the rest by category; each row has its date line, the masked number and the status as icon + word', async () => {
     await seedRegister()
     await show('/me/certificates')
     await screen.findAllByTestId('cert-row')
-    expect(rowTitles()).toEqual(['Passport', 'Advanced fire fighting (AFF)', 'Medical certificate (PEME)'])
-    const passportRow = screen.getAllByTestId('cert-row')[0] as HTMLElement
-    expect(passportRow).toHaveTextContent('•••• 000A')
+    expect(within(screen.getByTestId('cert-group-attention')).getByRole('heading')).toHaveTextContent('Needs attention2')
+    expect(rowTitles()).toEqual(['Advanced fire fighting (AFF)', 'Medical certificate (PEME)', 'Passport'])
+    expect(within(screen.getByTestId('cert-group-identity')).getAllByTestId('cert-row')).toHaveLength(1)
+
+    const passportRow = screen.getAllByTestId('cert-row')[2] as HTMLElement
+    expect(within(passportRow).getByTestId('cert-row-expiry')).toHaveTextContent(/^Expires \d{2} [A-Z][a-z]{2} \d{4}$/)
+    expect(within(passportRow).getByTestId('cert-row-expiry').querySelector('.numerals')).not.toBeNull()
+    const number = within(passportRow).getByTestId('cert-row-number')
+    expect(number).toHaveTextContent('No. •••• 000A')
+    // The dots are hidden from screen readers, which hear "Number ending 000A".
+    expect(number.querySelector('[aria-hidden="true"]')).toHaveTextContent('•••• 000A')
+    expect(within(number).getByText('Number ending 000A')).toHaveClass('visually-hidden')
     expect(passportRow).not.toHaveTextContent('P0000000A')
-    const affRow = screen.getAllByTestId('cert-row')[1] as HTMLElement
+
+    const affRow = screen.getAllByTestId('cert-row')[0] as HTMLElement
+    expect(within(affRow).getByTestId('cert-row-expiry')).toHaveTextContent(/^Expired /)
     const chip = within(affRow).getByTestId('cert-status')
     expect(chip).toHaveTextContent('Expired')
     expect(within(chip).getByTestId('status-icon')).toBeInTheDocument()
     expect(within(affRow).getByTestId('cert-workflow-tag')).toHaveTextContent('In renewal')
+  })
+
+  it('"Expiry date" order (from the Filter sheet, kept in the URL) lists everything flat by date', async () => {
+    await seedRegister()
+    const { router } = await show('/me/certificates')
+    await screen.findAllByTestId('cert-row')
+    fireEvent.click(screen.getByTestId('cert-filter-open'))
+    const sheet = await screen.findByTestId('cert-filter-sheet')
+    fireEvent.click(within(within(sheet).getByTestId('cert-sort')).getByRole('radio', { name: 'Expiry date' }))
+    await waitFor(() => expect(router.state.location.search).toContain('sort=expiry'))
+    expect(screen.queryByTestId('cert-group-attention')).toBeNull()
+    expect(screen.getByTestId('cert-group-all')).toBeInTheDocument()
+    expect(rowTitles()).toEqual(['Advanced fire fighting (AFF)', 'Medical certificate (PEME)', 'Passport'])
+    // The Filter pill counts the choice made in the sheet.
+    expect(screen.getByTestId('cert-filter-open')).toHaveAccessibleName('Filter, 1 choice on')
+  })
+
+  it('keeps in renewal and the category in the Filter sheet, read from and written to the URL', async () => {
+    await seedRegister()
+    const { router } = await show('/me/certificates?status=in_renewal')
+    await screen.findAllByTestId('cert-row')
+    expect(rowTitles()).toEqual(['Advanced fire fighting (AFF)'])
+    // One row of health pills only; the workflow filter is a sheet choice.
+    expect(within(screen.getByTestId('cert-status-filter')).queryByRole('button', { name: /In renewal/ })).toBeNull()
+    fireEvent.click(screen.getByTestId('cert-filter-open'))
+    const sheet = await screen.findByTestId('cert-filter-sheet')
+    expect(within(within(sheet).getByTestId('cert-workflow-filter')).getByRole('button', { name: /In renewal/ })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(within(within(sheet).getByTestId('cert-workflow-filter')).getByRole('button', { name: /In renewal/ }))
+    fireEvent.click(within(within(sheet).getByTestId('cert-category-filter')).getByRole('radio', { name: /Identity and travel/ }))
+    await waitFor(() => expect(router.state.location.search).toBe('?category=identity'))
+    expect(rowTitles()).toEqual(['Passport'])
+    expect(screen.getByTestId('cert-filter-done')).toHaveTextContent('Show 1 document')
   })
 
   it('filters by status and searches type, number, authority and notes; a no-match state clears the filters', async () => {
@@ -127,7 +177,7 @@ describe('Create step', () => {
     expect(await screen.findByText('Choose a document type, or enter your own.')).toBeInTheDocument()
     expect(screen.getByText('Enter the document number.')).toBeInTheDocument()
     expect(screen.getByText('Enter the date of issue.')).toBeInTheDocument()
-    expect(screen.getByText('Enter the expiry date, or turn on "No expiry".')).toBeInTheDocument()
+    expect(screen.getByText('Enter the expiry date, or tick "No expiry".')).toBeInTheDocument()
     expect(await listCertificates(db, person.id)).toHaveLength(0)
 
     fireEvent.click(screen.getByTestId('cert-create-type'))
@@ -144,6 +194,27 @@ describe('Create step', () => {
     expect(await screen.findByTestId('cert-detail-title')).toHaveTextContent('Passport')
   })
 
+  it('"Add a scan first" holds the scan in memory and saves it on the new record', async () => {
+    const { router } = await show('/me/certificates/new')
+    await screen.findByTestId('cert-create')
+    fireEvent.click(within(screen.getByTestId('cert-create-scan-first')).getByRole('button', { name: 'Add a scan first' }))
+    fireEvent.click(await screen.findByTestId('scan-source-image'))
+    await waitFor(() => expect(screen.getByTestId('cert-scan-front')).toHaveAttribute('data-filled', 'true'))
+    expect(store.files.size).toBe(0)
+
+    fireEvent.click(screen.getByTestId('cert-create-type'))
+    fireEvent.click(await screen.findByTestId('type-passport'))
+    fireEvent.change(screen.getByTestId('cert-create-number'), { target: { value: 'P0000000A' } })
+    await pickDate('cert-create-issue', '2026-06-13')
+    await pickDate('cert-create-expiry', '2036-06-12')
+    fireEvent.click(screen.getByRole('button', { name: 'Create document' }))
+    await waitFor(async () => expect(await listCertificates(db, person.id)).toHaveLength(1))
+    const [created] = await listCertificates(db, person.id)
+    await waitFor(async () => expect((await listCertificateScans(db, created?.id as string)).map((a) => a.kind)).toEqual(['front']))
+    expect(store.files.size).toBe(1)
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/me/certificates/${created?.id}`))
+  })
+
   it('accepts your own type label with a category and "No expiry"', async () => {
     await show('/me/certificates/new')
     fireEvent.click(await screen.findByTestId('cert-create-type'))
@@ -152,10 +223,9 @@ describe('Create step', () => {
     fireEvent.click(screen.getByTestId('type-custom-use'))
     fireEvent.change(screen.getByTestId('cert-create-number'), { target: { value: 'END-1' } })
     await pickDate('cert-create-issue', '2026-01-10')
-    fireEvent.click(within(screen.getByTestId('cert-create-expiry')).getByRole('button'))
-    const dialog = await screen.findByRole('dialog')
-    fireEvent.click(within(dialog).getByRole('switch', { name: /No expiry/ }))
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Set date' }))
+    // The visible "No expiry" checkbox under the field (the same flag as the switch in the date sheet).
+    fireEvent.click(screen.getByRole('checkbox', { name: 'No expiry' }))
+    expect(within(screen.getByTestId('cert-create-expiry')).getByRole('button')).toHaveTextContent('No expiry')
     fireEvent.click(screen.getByRole('button', { name: 'Create document' }))
     await waitFor(async () => expect(await listCertificates(db, person.id)).toHaveLength(1))
     expect((await listCertificates(db, person.id))[0]).toMatchObject({ typeKey: null, customType: 'Sample endorsement', category: 'competency', noExpiry: true, expiryDate: null })
@@ -231,12 +301,58 @@ describe('Detail', () => {
     const dialog = await screen.findByRole('alertdialog')
     expect(dialog).toHaveTextContent('Delete Passport?')
     expect(dialog).toHaveTextContent('its 1 scan')
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }))
+    // The confirm repeats the verb of the button that was tapped.
+    expect(within(dialog).getAllByRole('button').map((b) => b.textContent)).toEqual(['Cancel', 'Delete document'])
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete document' }))
     await waitFor(async () => expect(await getCertificate(db, passport.id)).toBeNull())
     expect(await listCertificateScans(db, passport.id)).toHaveLength(0)
     expect(store.files.size).toBe(0)
     await waitFor(() => expect(router.state.location.pathname).toBe('/me/certificates'))
     await waitFor(() => expect(useToastStore.getState().toasts.some((toast) => toast.message === 'Passport deleted')).toBe(true))
+  })
+
+  it('puts Renew beside the placard when the document needs it, and under Renewal history when it does not', async () => {
+    const { aff, passport } = await seedRegister()
+    await show(`/me/certificates/${aff.id}`)
+    const status = await screen.findByTestId('cert-status-card')
+    expect(within(status).getByTestId('cert-renew')).toHaveTextContent('Renew')
+    cleanup()
+    await show(`/me/certificates/${passport.id}`)
+    await screen.findByTestId('cert-status-card')
+    expect(within(screen.getByTestId('cert-status-card')).queryByTestId('cert-renew')).toBeNull()
+    expect(within(screen.getByTestId('cert-history')).getByTestId('cert-renew')).toBeInTheDocument()
+    // Change type lives in the Details card; the heading is where focus lands when a row opens.
+    expect(screen.getByTestId('cert-type-row')).toContainElement(screen.getByTestId('cert-change-type'))
+    expect(screen.getByTestId('cert-detail-title')).toHaveAttribute('data-detail-heading')
+  })
+
+  it('names what a delete does: the current document with history, then an older version', async () => {
+    const { passport } = await seedRegister()
+    const { router } = await show(`/me/certificates/${passport.id}`)
+    fireEvent.click(await screen.findByTestId('cert-renew'))
+    await screen.findByTestId('renew-sheet')
+    await pickDate('renew-issue', '2026-12-01')
+    await pickDate('renew-expiry', '2036-11-30')
+    fireEvent.click(screen.getByTestId('renew-submit'))
+    await waitFor(async () => expect((await getCertificate(db, passport.id))?.supersededById).not.toBeNull())
+    const newId = (await getCertificate(db, passport.id))?.supersededById as string
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/me/certificates/${newId}`))
+    await screen.findByTestId('cert-history-row')
+
+    fireEvent.click(screen.getByTestId('cert-delete'))
+    let dialog = await screen.findByRole('alertdialog')
+    expect(dialog).toHaveTextContent(/The previous version, which expires on \d{2} [A-Z][a-z]{2} \d{4}, becomes the current document again\./)
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+
+    fireEvent.click(within(screen.getByTestId('cert-history-row')).getByRole('button'))
+    await waitFor(() => expect(screen.getByTestId('cert-detail')).toHaveAttribute('data-readonly', 'true'))
+    expect(screen.getByTestId('cert-delete')).toHaveTextContent('Delete this version')
+    fireEvent.click(screen.getByTestId('cert-delete'))
+    dialog = await screen.findByRole('alertdialog')
+    expect(dialog).toHaveTextContent('Delete this older version?')
+    expect(dialog).toHaveTextContent('This removes this older version and its scans from the renewal history. The current document stays as it is.')
+    expect(within(dialog).getAllByRole('button').map((b) => b.textContent)).toEqual(['Cancel', 'Delete this version'])
   })
 
   it('cancelling the delete keeps everything', async () => {

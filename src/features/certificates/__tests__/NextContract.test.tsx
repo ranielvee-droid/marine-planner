@@ -31,15 +31,17 @@ async function seedDocs() {
   await createCertificate(db, { personId: contract.personId, typeKey: 'coe', number: 'COE-1', issueDate: m(today, -10), expiryDate: m(signOff, 24), workflow: 'submitted_to_agency' })
 }
 
-describe('Documents for next contract', () => {
-  it('lists what fails at the planned sign-off with the reason, and what is already in progress', async () => {
+describe('Next-contract check', () => {
+  it('lists what fails at the planned sign-off with its own date and a placard carrying the shortfall, and what is already in progress', async () => {
     await seedDocs()
     await renderWithProviders(<NextContractScreen />, { db, route: '/me/certificates/next-contract' })
     const result = await screen.findByTestId('next-result')
     expect(result).toHaveAttribute('data-failing', '1')
     const issue = within(result).getByTestId('next-issue')
     expect(issue).toHaveTextContent('Passport')
-    expect(issue).toHaveTextContent(/Under 6 months left on/)
+    expect(within(issue).getByTestId('next-issue-date')).toHaveTextContent(/^Expires \d{2} [A-Z][a-z]{2} \d{4}$/)
+    expect(within(issue).getByTestId('next-issue-chip')).toHaveTextContent(/^\d+ days short$/)
+    expect(issue).toHaveTextContent('Passports and visas need 6 months left on that date.')
     expect(within(issue).getByRole('link')).toHaveAttribute('href', expect.stringMatching(/^\/me\/certificates\//))
     expect(screen.getByTestId('next-in-progress')).toHaveTextContent('Flag endorsement (COE)')
     expect(screen.getByTestId('next-in-progress')).toHaveTextContent('Submitted to agency')
@@ -71,12 +73,13 @@ describe('Documents for next contract', () => {
 })
 
 describe('CertificatesSummaryCard', () => {
-  it('shows the counts as placards and the next-contract result, and links to the register', async () => {
+  it('shows the counts as placards and the next-contract result, and the whole card opens Documents', async () => {
     await seedDocs()
     await renderWithProviders(<CertificatesSummaryCard />, { db })
     const card = await screen.findByTestId('cert-summary')
     await waitFor(() => expect(within(card).getByTestId('cert-summary-counts')).toHaveTextContent('3 valid'))
-    expect(card).toHaveAttribute('href', '/me/certificates')
+    expect(card).toHaveAttribute('role', 'button')
+    expect(card).toHaveAccessibleName('Documents')
     expect(within(card).getByTestId('cert-summary-next')).toHaveTextContent(/1 needs attention before/)
     expect(within(card).getAllByTestId('status-icon').length).toBeGreaterThan(0)
   })

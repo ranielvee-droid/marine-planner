@@ -58,7 +58,8 @@ export function VerifyMessage({ phase, attemptsLeft, remainingSeconds }: VerifyM
     case 'wrong':
       return (
         <StatusLine kind="error" testId="pin-wrong">
-          <Trans ns="lock" i18nKey="screen.wrong" count={attemptsLeft} components={{ num: <span className="numerals" /> }} />
+          {/* A sentence: the count stays in the UI face (its figures are tabular already; mono rule). */}
+          <Trans ns="lock" i18nKey="screen.wrong" count={attemptsLeft} components={{ num: <span /> }} />
         </StatusLine>
       )
     case 'cooldown':

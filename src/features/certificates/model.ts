@@ -2,7 +2,7 @@
  * Pure helpers for the certificate register: status per record, search, filters, sorting,
  * grouping, counts, number masking and the status explanation. No React, no database.
  */
-import { certificateTypeLabel } from '@/domain/certificatePresets'
+import { certificateTypeLabel, getCertificatePreset } from '@/domain/certificatePresets'
 import { type AlertSettings, type CertificateStatus, certificateStatus } from '@/domain/expiry'
 import { CERTIFICATE_CATEGORIES, type Certificate, type CertificateCategory, type Ymd } from '@/domain/types'
 import type { StatusKind } from '@/design/components'
@@ -35,6 +35,16 @@ type T = (key: string, options?: Record<string, unknown>) => string
 
 export function toEntry(cert: Certificate, today: Ymd, alerts: AlertSettings, t: (key: string) => string): RegisterEntry {
   return { cert, status: certificateStatus(cert, today, alerts), label: certificateTypeLabel(cert, t) }
+}
+
+/**
+ * The type's preset label ("Passport"), or "Custom document" for the officer's own type: for anything that
+ * leaves the app (shared file names), where the officer's own wording must not travel.
+ */
+export function presetTypeLabel(cert: Pick<Certificate, 'typeKey' | 'customType'>, t: (key: string) => string): string {
+  const preset = getCertificatePreset(cert.typeKey)
+  if (preset) return t(preset.labelKey)
+  return t('certificates:types.custom')
 }
 
 /** The health bucket of a record (a missing or unreadable date is its own bucket, never "valid"). */
@@ -115,6 +125,45 @@ export interface RegisterGroup {
 /** Groups in the fixed category order, empty groups left out; order inside a group is kept. */
 export function groupByCategory(entries: readonly RegisterEntry[]): RegisterGroup[] {
   return CERTIFICATE_CATEGORIES.map((category) => ({ category, entries: entries.filter((e) => e.cert.category === category) })).filter((g) => g.entries.length > 0)
+}
+
+/** True when a record belongs in "Needs attention": expired, expiring soon, no date, or failing the next-contract check. */
+export function needsAttention(entry: RegisterEntry, failingIds: ReadonlySet<string>): boolean {
+  const bucket = healthBucket(entry.status)
+  return bucket === 'expired' || bucket === 'expiring_soon' || bucket === 'no_date' || failingIds.has(entry.cert.id)
+}
+
+/** A section of the register list: "Needs attention", a category, or the whole flat list ("Expiry date" order). */
+export type ListSectionKey = 'attention' | 'all' | CertificateCategory
+
+export interface ListSection {
+  key: ListSectionKey
+  entries: RegisterEntry[]
+}
+
+/**
+ * The register's sections for the order chosen. Most urgent: "Needs attention" first (expired, expiring
+ * soon, no date, failing the next-contract check), then the category groups with the rest. Expiry date:
+ * one flat list by date. `entries` must already be filtered and sorted.
+ */
+export function listSections(entries: readonly RegisterEntry[], sort: SortMode, failingIds: ReadonlySet<string> = new Set()): ListSection[] {
+  if (entries.length === 0) return []
+  if (sort === 'expiry') return [{ key: 'all', entries: [...entries] }]
+  const attention = entries.filter((e) => needsAttention(e, failingIds))
+  const rest = entries.filter((e) => !needsAttention(e, failingIds))
+  const sections: ListSection[] = attention.length > 0 ? [{ key: 'attention', entries: attention }] : []
+  for (const group of groupByCategory(rest)) sections.push({ key: group.category, entries: group.entries })
+  return sections
+}
+
+/** Status pills shown in the list's one scrolling row (health only; the workflow flags live in the Filter sheet). */
+export const HEALTH_FILTERS = ['expired', 'expiring_soon', 'valid', 'no_expiry', 'no_date'] as const satisfies readonly StatusFilter[]
+/** The renewal-progress options of the Filter sheet. */
+export const WORKFLOW_FILTERS = ['in_renewal', 'submitted_to_agency'] as const satisfies readonly StatusFilter[]
+
+/** How many choices inside the Filter sheet differ from the default (the count on the Filter pill). */
+export function sheetFilterCount(filters: RegisterFilters): number {
+  return (filters.category !== 'all' ? 1 : 0) + (filters.sort !== 'urgent' ? 1 : 0) + filters.statuses.filter((s) => (WORKFLOW_FILTERS as readonly string[]).includes(s)).length
 }
 
 /** Counts per status pill, over the records the search and category already let through. */

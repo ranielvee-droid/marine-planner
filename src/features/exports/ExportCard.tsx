@@ -32,7 +32,12 @@ function optionsSummary(kind: ExportKind, options: CvOptions | RegisterOptions, 
   return parts
 }
 
-/** One export: what it contains, the options in use, Create, progress, then where it went and Share. */
+/**
+ * One export: what it contains, then the action column (the options in use, Create, progress, where
+ * it went and Share). Create is outlined: the filled primary is the options sheet's Create, so the
+ * screen never shows three filled buttons side by side. From about 600 dp of card the two sit side
+ * by side.
+ */
 export function ExportCard<K extends ExportKind>({ kind, options, run, native, onCreate, onShare }: ExportCardProps<K>) {
   const { t, i18n } = useTranslation('exports')
   // Widened from K: template-literal keys over a generic confuse i18next's key types.
@@ -44,10 +49,10 @@ export function ExportCard<K extends ExportKind>({ kind, options, run, native, o
   const lines = ['line1', 'line2', 'line3'].map((line) => t(`kinds.${id}.contains.${line}`))
 
   return (
-    <Card as="section" aria-labelledby={titleId} data-testid={`export-card-${kind}`} data-phase={run.phase} className="flex flex-col gap-4">
+    <Card as="section" aria-labelledby={titleId} data-testid={`export-card-${kind}`} data-phase={run.phase} className="@container">
       <CardHeader>
         <div className="flex items-start gap-3">
-          <Icon aria-hidden size={ICON_SIZES.xl} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0 text-accent-text" />
+          <Icon aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0 text-text-muted" />
           <div className="min-w-0">
             <CardTitle id={titleId} as="h2">
               {t(`kinds.${id}.title`)}
@@ -57,51 +62,55 @@ export function ExportCard<K extends ExportKind>({ kind, options, run, native, o
         </div>
       </CardHeader>
 
-      <ul className="flex list-disc flex-col gap-1 pl-5 text-body text-text marker:text-text-faint">
-        {lines.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-      {kind === 'cv' ? (
-        <div className="flex flex-col gap-2">
-          <p className="text-label text-text-muted">{t('kinds.cv.fitNote')}</p>
-          <p className="flex items-start gap-2 text-label font-strong text-text-muted">
-            <ShieldCheck aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0" />
-            <span>{t('kinds.cv.never')}</span>
-          </p>
+      <div className="mt-4 grid grid-cols-1 gap-4 @min-[600px]:grid-cols-[minmax(0,1fr)_minmax(15rem,18rem)] @min-[600px]:gap-8">
+        <div className="flex min-w-0 flex-col gap-3">
+          <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-body text-text marker:text-text-faint">
+            {lines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          {kind === 'cv' ? (
+            <>
+              <p className="text-label text-text-muted">{t('kinds.cv.fitNote')}</p>
+              <p className="flex items-start gap-2 text-label font-strong text-text-muted">
+                <ShieldCheck aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
+                <span>{t('kinds.cv.never')}</span>
+              </p>
+            </>
+          ) : null}
         </div>
-      ) : null}
 
-      <p className="text-label text-text-muted" data-testid={`export-summary-${kind}`}>
-        {optionsSummary(kind, options, t).join(' · ')}
-      </p>
+        <div className="flex min-w-0 flex-col gap-3">
+          <p className="text-label text-text-muted" data-testid={`export-summary-${kind}`}>
+            {optionsSummary(kind, options, t).join(' · ')}
+          </p>
+          <Button variant="secondary" leadingIcon={Icon} loading={working} disabled={working} onClick={onCreate} fullWidth data-testid={`export-create-${kind}`}>
+            {csv ? t('actions.createCsv') : t('actions.createPdf')}
+          </Button>
 
-      <Button variant="primary" leadingIcon={Icon} loading={working} disabled={working} onClick={onCreate} fullWidth data-testid={`export-create-${kind}`}>
-        {csv ? t('actions.createCsv') : t('actions.createPdf')}
-      </Button>
-
-      <div aria-live="polite" className="flex flex-col gap-3 empty:hidden">
-        {run.phase === 'working' ? (
-          <div className="flex flex-col gap-2" data-testid={`export-progress-${kind}`}>
-            <p className="text-label font-strong text-text">{t(`progress.${run.step}`)}</p>
-            <ProgressBar label={t('progress.label')} valueText={t(`progress.${run.step}`)} />
+          <div aria-live="polite" className="flex flex-col gap-3 empty:hidden">
+            {run.phase === 'working' ? (
+              <div data-testid={`export-progress-${kind}`}>
+                <ProgressBar label={t('progress.label')} valueText={t(`progress.${run.step}`)} />
+              </div>
+            ) : null}
+            {run.phase === 'done' ? <ExportResultView file={run.file} native={native} onShare={onShare} language={i18n.language} /> : null}
+            {run.phase === 'error' ? (
+              <InlineNotice
+                kind="error"
+                action={
+                  run.noPerson ? undefined : (
+                    <Button variant="ghost" leadingIcon={RotateCcw} onClick={onCreate}>
+                      {t('retry')}
+                    </Button>
+                  )
+                }
+              >
+                {run.noPerson ? t('noPerson') : t('result.failed')}
+              </InlineNotice>
+            ) : null}
           </div>
-        ) : null}
-        {run.phase === 'done' ? <ExportResultView file={run.file} native={native} onShare={onShare} language={i18n.language} /> : null}
-        {run.phase === 'error' ? (
-          <InlineNotice
-            kind="error"
-            action={
-              run.noPerson ? undefined : (
-                <Button variant="ghost" leadingIcon={RotateCcw} onClick={onCreate}>
-                  {t('retry')}
-                </Button>
-              )
-            }
-          >
-            {run.noPerson ? t('noPerson') : t('result.failed')}
-          </InlineNotice>
-        ) : null}
+        </div>
       </div>
     </Card>
   )
@@ -124,7 +133,7 @@ function ExportResultView({ file, native, onShare, language }: { file: ExportFil
         </div>
       </div>
       {file.fit === 'shrunk' ? <p className="text-label text-text-muted">{t('result.shrunk')}</p> : null}
-      {file.fit === 'continued' ? <InlineNotice kind="warning">{t('result.continued')}</InlineNotice> : null}
+      {file.fit === 'continued' ? <InlineNotice kind="caution">{t('result.continued')}</InlineNotice> : null}
       {file.photoSkipped ? <InlineNotice kind="info">{t('result.photoSkipped')}</InlineNotice> : null}
       <Button variant="secondary" leadingIcon={native ? Share2 : Download} onClick={() => onShare(file)} fullWidth data-testid={`export-share-${file.kind}`}>
         {native ? t('actions.share') : t('actions.downloadAgain')}

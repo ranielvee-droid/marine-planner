@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router'
 
 import { useSettings } from '@/app/providers'
 import { PanelLayout } from '@/app/shell/PanelLayout'
-import { ListGroup, ListItem } from '@/design/components'
+import { ListGroup, ListItem, PageContainer } from '@/design/components'
 import { useThemeStore } from '@/design/theme'
 import { useWindowClass } from '@/lib/layout'
 
@@ -49,9 +49,10 @@ export default function SettingsScreen({ section: sectionProp, delay = 0 }: Sett
 
   const list = <SettingsHub selected={compact ? undefined : selected} onOpen={open} />
   const detail = selected ? (
-    <div className="flex w-full max-w-3xl flex-col p-4 pb-24 medium:p-6 medium:pb-24" key={selected} data-testid="settings-detail">
+    // The form width (left-aligned on the title gutter); bottom room so a toast never covers the last row.
+    <PageContainer key={selected} padY={false} className="flex flex-col pt-4 pb-24 medium:pt-6" data-testid="settings-detail">
       {renderSection(selected, delay)}
-    </div>
+    </PageContainer>
   ) : undefined
 
   return <PanelLayout list={list} detail={detail} compactPanel={fromUrl ? 'detail' : 'list'} />
@@ -83,28 +84,30 @@ export function SettingsHub({ selected, onOpen }: { selected?: InlineSectionId; 
   const { t } = useTranslation('settings')
   const summary = useSummaries()
   return (
-    <nav aria-label={t('hubLabel')} className="flex flex-col gap-6 p-4 pb-24 medium:p-6 medium:pb-24" data-testid="settings-hub">
-      {SETTINGS_GROUPS.map((group) => (
-        <section key={group.id} aria-labelledby={`settings-group-${group.id}`} className="flex flex-col gap-2">
-          <h2 id={`settings-group-${group.id}`} className="px-1 text-label font-strong text-text-muted">
-            {t(`groups.${group.id}`)}
-          </h2>
-          <ListGroup label={t(`groups.${group.id}`)}>
-            {group.sections.map((section) => (
-              <ListItem
-                key={section.id}
-                leadingIcon={section.icon}
-                title={t(`sections.${section.id}.title`)}
-                supporting={summary[section.id]}
-                chevron={selected !== section.id}
-                selected={selected === section.id}
-                onSelect={() => onOpen(section)}
-                data-testid={`settings-row-${section.id}`}
-              />
-            ))}
-          </ListGroup>
-        </section>
-      ))}
+    <nav aria-label={t('hubLabel')} data-testid="settings-hub">
+      <PageContainer variant="dashboard" padY={false} className="flex flex-col gap-6 pt-4 pb-24 medium:pt-6">
+        {SETTINGS_GROUPS.map((group) => (
+          <section key={group.id} aria-labelledby={`settings-group-${group.id}`} className="flex flex-col gap-2">
+            <h2 id={`settings-group-${group.id}`} className="px-1 text-label font-strong text-text-muted">
+              {t(`groups.${group.id}`)}
+            </h2>
+            <ListGroup label={t(`groups.${group.id}`)}>
+              {group.sections.map((section) => (
+                <ListItem
+                  key={section.id}
+                  leadingIcon={section.icon}
+                  title={t(`sections.${section.id}.title`)}
+                  supporting={summary[section.id]}
+                  chevron={selected !== section.id}
+                  selected={selected === section.id}
+                  onSelect={() => onOpen(section)}
+                  data-testid={`settings-row-${section.id}`}
+                />
+              ))}
+            </ListGroup>
+          </section>
+        ))}
+      </PageContainer>
     </nav>
   )
 }

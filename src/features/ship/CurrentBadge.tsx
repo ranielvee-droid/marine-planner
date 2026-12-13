@@ -1,5 +1,4 @@
-import { cn } from '@/design/cn'
-import { Anchor, ICON_SIZES, ICON_STROKE } from '@/design/icons'
+import { Tag, TAG_ICONS } from '@/design/components'
 
 export interface CurrentBadgeProps {
   /** The word, always shown ("Current", "On contract"). */
@@ -10,25 +9,10 @@ export interface CurrentBadgeProps {
   'data-testid'?: string
 }
 
-const SIZE = {
-  sm: { box: 'min-h-6 gap-1 px-2 py-0.5 text-caption', icon: 16 },
-  md: { box: 'min-h-8 gap-1.5 px-2.5 py-1 text-label', icon: ICON_SIZES.sm },
-} as const
-
 /**
- * Marks the current ship / contract: always the Anchor plus the word, one object on Ship, Me and
- * Home. "Current" is a fact, not a status and not a selection, so it is a plain outlined chip in
- * the neutral tier: green stays for OK, and teal stays for action, selection, focus and progress
- * (DESIGN.md section 1).
+ * @deprecated Use the kit `Tag` with `TAG_ICONS.current` (DESIGN.md: three chip shapes only). Kept as a
+ * thin wrapper so the Me screens that still import it render the same Tag; Ship and Home use Tag directly.
  */
 export function CurrentBadge({ label, size = 'sm', className, 'data-testid': testId = 'current-badge' }: CurrentBadgeProps) {
-  return (
-    <span
-      data-testid={testId}
-      className={cn('inline-flex shrink-0 items-center rounded-chip border border-border-strong font-strong text-text', SIZE[size].box, className)}
-    >
-      <Anchor aria-hidden size={SIZE[size].icon} strokeWidth={ICON_STROKE} className="shrink-0" />
-      <span className="whitespace-nowrap">{label}</span>
-    </span>
-  )
+  return <Tag icon={TAG_ICONS.current} label={label} size={size} className={className} data-testid={testId} />
 }

@@ -26,6 +26,7 @@
     "mmsiHint": "Nine digits",
     "grt": "Gross tonnage (GRT)",
     "grtHint": "As on the tonnage certificate, e.g. 32000",
+    "grtUnit": "GRT",
     "kw": "Main engine power",
     "kwHint": "Total main engine output",
     "kwUnit": "kW"

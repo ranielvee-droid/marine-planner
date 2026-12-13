@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { SqlJsDatabase } from '@/data/db/sqljs'
 import { createCertificate, getAllSettings, listHomeLeavePlans } from '@/data/repositories'
 import { addDaysYmd, addMonthsYmd } from '@/domain/ymd'
+import { formatYmdDisplay } from '@/design/dates'
 import { contractSummary } from '@/features/home/dashboard'
 import { todayYmd } from '@/lib/dates'
 import { makeTestDb, seedAssignment } from '@/test/utils'
@@ -69,8 +70,19 @@ describe('Home-leave planner', () => {
     expect(within(docs).getAllByRole('listitem')).toHaveLength(2)
     expect(docs).toHaveTextContent(/Medical/)
     expect(docs).toHaveTextContent(/Passport/)
-    expect(docs).toHaveTextContent('Under 6 months left')
+    expect(docs).toHaveTextContent('under 6 months left when you join')
+    // The document's own expiry, with a leading zero, not "Expires before".
+    expect(docs).toHaveTextContent(`Expires ${formatYmdDisplay(addDaysYmd(today, 20)!, 'en')}`)
+    expect(docs).not.toHaveTextContent('Expires before')
     expect(docs).not.toHaveTextContent(/Basic training/i)
+    // Status words are the document words; "Renew" is a separate action that opens the document.
+    expect(within(docs).getAllByText('Expiring soon')).toHaveLength(2)
+    const renew = within(docs).getAllByRole('button', { name: /^Renew/ })
+    expect(renew).toHaveLength(2)
+    fireEvent.click(renew[0]!)
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/me\/certificates\/[^/]+$/))
+    await router.navigate('/me/contract')
+    await screen.findByTestId('me-leave-doc-list')
     expect(screen.getByTestId('me-leave-joining')).toHaveAttribute('data-value', joining)
     fireEvent.click(screen.getByTestId('me-leave-docs-link'))
     await waitFor(() => expect(router.state.location.pathname).toBe('/me/certificates/next-contract'))

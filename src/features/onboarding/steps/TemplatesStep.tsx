@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { InlineNotice, Toggle } from '@/design/components'
+import { Card, InlineNotice, SettingRow } from '@/design/components'
 import { FileText, LifeBuoy, ListChecks } from '@/design/icons'
 
 import { FactRow, StepHeader } from '../parts'
@@ -16,14 +16,13 @@ export function TemplatesStep({ draft, update, headingId }: StepProps) {
         <FactRow icon={LifeBuoy} title={t('templates.items.lsa')} />
         <FactRow icon={ListChecks} title={t('templates.items.tasks')} />
       </ul>
-      <div className="rounded-card border border-border bg-surface p-1 shadow-(--shadow-1)">
-        <Toggle
-          label={t('templates.toggle')}
+      <Card padding="none">
+        <SettingRow
+          title={t('templates.toggle')}
           description={t('templates.toggleDescription')}
-          checked={draft.templates.load}
-          onChange={(load) => update((d) => ({ ...d, templates: { load } }))}
+          toggle={{ checked: draft.templates.load, onChange: (load) => update((d) => ({ ...d, templates: { load } })) }}
         />
-      </div>
+      </Card>
       <InlineNotice kind="info">{t('templates.note')}</InlineNotice>
     </div>
   )

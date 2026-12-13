@@ -18,14 +18,16 @@ export function StepHeader({ title, intro, id }: { title: string; intro?: ReactN
   )
 }
 
-/** A short explanatory row: icon in a 40 slot, a title and one sentence. Not interactive. */
+/**
+ * A short explanatory row: a bare 24 dp glyph in `text-muted` on the first text line (never a tinted
+ * disc), a title and one sentence. Not interactive.
+ */
 export function FactRow({ icon: Icon, title, body }: { icon: LucideIcon; title: ReactNode; body?: ReactNode }) {
   return (
-    <li className="flex items-start gap-4 py-3">
-      <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-accent-muted text-accent-text">
-        <Icon size={ICON_SIZES.md} strokeWidth={ICON_STROKE} />
-      </span>
-      <span className="flex min-w-0 flex-col gap-0.5 pt-1.5">
+    <li className="flex items-start gap-4 py-2.5">
+      {/* body-lg (26) or body (24) first line: nudge the 24 glyph onto its centre. */}
+      <Icon aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className={body ? 'mt-px shrink-0 text-text-muted' : 'shrink-0 text-text-muted'} />
+      <span className="flex min-w-0 flex-col gap-0.5">
         <span className={body ? 'text-body-lg font-strong text-text' : 'text-body text-text'}>{title}</span>
         {body ? <span className="text-body text-text-muted">{body}</span> : null}
       </span>

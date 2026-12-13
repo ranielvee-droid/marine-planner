@@ -122,6 +122,18 @@ describe('BackupScreen status and list', () => {
   })
 })
 
+describe('BackupScreen layout', () => {
+  it('puts Back up now (the only filled button) and Restore in the status card footer', async () => {
+    await show(mockService())
+    const status = screen.getByTestId('backup-status')
+    expect(within(status).getByTestId('backup-now')).toHaveAttribute('data-variant', 'primary')
+    expect(within(status).getByTestId('backup-restore')).toHaveAttribute('data-variant', 'secondary')
+    expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1)
+    // "Backups to keep" names the count; no helper line repeats the chosen number.
+    expect(screen.queryByText('7 backups')).toBeNull()
+  })
+})
+
 describe('Back up now', () => {
   it('backs up with no password and confirms with a toast', async () => {
     const service = mockService()
@@ -314,9 +326,10 @@ describe('BackupScreen: PIN before backup, share and restore when a lock is on',
     expect(screen.queryByRole('dialog', { name: 'Enter your PIN to restore' })).toBeNull()
   })
 
-  it('says plainly that automatic backups are not encrypted', async () => {
+  it('says plainly that automatic backups are not encrypted, as neutral advice (not the amber due notice)', async () => {
     await show(mockService())
     expect(screen.getByTestId('backup-auto-plain')).toHaveTextContent('Automatic backups are not encrypted')
+    expect(screen.getByTestId('backup-auto-plain')).toHaveAttribute('data-notice', 'caution')
   })
 })
 

@@ -34,22 +34,30 @@
   },
   "overdue": {
     "title": "Overdue",
-    "count": "{{count}} overdue",
+    "placard": "Overdue",
     "emptyChip": "OK",
-    "emptyBody": "No certificates or tasks overdue",
-    "daysOver": "{{count}} d over",
+    "emptyBody": "No documents expired",
+    "noneBody": "Expired documents show here once you add them.",
     "more": "{{count}} more"
   },
   "expiring": {
     "title": "Expiring soon",
-    "count": "{{count}} due",
+    "placard": "Expiring soon",
     "emptyChip": "OK",
-    "emptyBody": "No certificates or tasks due in the next {{months}} months",
-    "daysLeft": "In {{count}} d",
+    "emptyBody": "No documents expire in the next {{months}} months",
+    "noneBody": "Documents that expire in the next {{months}} months show here.",
     "more": "{{count}} more"
   },
   "items": {
-    "error": "These items could not be read. They are still saved."
+    "error": "These items could not be read. They are still saved.",
+    "noneTitle": "No documents yet",
+    "addFirst": "Add your first document",
+    "expired": "Expired · {{count}} d",
+    "expiresToday": "Expires today",
+    "expiresIn": "In {{count}} d",
+    "overdue": "Overdue {{count}} d",
+    "dueToday": "Due today",
+    "dueIn": "Due in {{count}} d"
   },
   "contract": {
     "title": "Contract",

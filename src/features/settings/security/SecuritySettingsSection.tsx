@@ -7,21 +7,8 @@ import { haptics } from '@/data/platform/haptics'
 import { reportError } from '@/data/platform/errorReporting'
 import { authenticateBiometric, clearPin, hasPin, lockStore } from '@/data/security'
 import type { Settings } from '@/domain/settings'
-import {
-  AutosaveIndicator,
-  Button,
-  InlineNotice,
-  ListGroup,
-  ListItem,
-  SectionHeader,
-  Segmented,
-  Sheet,
-  Skeleton,
-  StatusChip,
-  toast,
-  Toggle,
-} from '@/design/components'
-import { ICON_SIZES, ICON_STROKE, Info, KeyRound, Trash2 } from '@/design/icons'
+import { Button, Card, InlineNotice, SectionHeader, Segmented, SettingRow, Sheet, Skeleton, StatusChip, Tag, toast } from '@/design/components'
+import { Fingerprint, HardDrive, ICON_STROKE, Info, KeyRound, Lock, RotateCcw, Trash2, UserRound } from '@/design/icons'
 import { biometricErrorKey, biometricUnavailableKey, useBiometricAvailability } from '@/features/lock/biometric'
 import { SetPinFlow, type SetPinResult } from '@/features/lock/SetPinFlow'
 import { VerifyPinSheet } from '@/features/lock/VerifyPinSheet'
@@ -173,19 +160,23 @@ export default function SecuritySettingsSection({ headingLevel = 'h2', hideTitle
   return (
     <section data-testid="security-settings" aria-label={t('settings.title')} className="@container flex flex-col gap-6">
       {hideTitle ? (
-        <div className="flex items-start justify-between gap-3">
-          <p className="text-body text-text-muted">{t('settings.intro')}</p>
-          <AutosaveIndicator status={autosave.status} onRetry={() => void autosave.retry()} />
-        </div>
+        <p className="max-w-[68ch] text-body text-text-muted">{t('settings.intro')}</p>
       ) : (
-        <SectionHeader
-          as={headingLevel}
-          title={t('settings.title')}
-          description={t('settings.intro')}
-          action={<AutosaveIndicator status={autosave.status} onRetry={() => void autosave.retry()} />}
-        />
+        <SectionHeader as={headingLevel} title={t('settings.title')} description={t('settings.intro')} />
       )}
-      {autosave.status === 'error' ? <InlineNotice kind="error">{t('settings.saveError')}</InlineNotice> : null}
+      {/* The switches are the state: only a failed save is shown, with Retry. */}
+      {autosave.status === 'error' ? (
+        <InlineNotice
+          kind="error"
+          action={
+            <Button variant="ghost" leadingIcon={RotateCcw} onClick={() => void autosave.retry()}>
+              {t('common:actions.retry')}
+            </Button>
+          }
+        >
+          {t('settings.saveError')}
+        </InlineNotice>
+      ) : null}
 
       <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-2 @3xl:items-start">
         {/* PIN first (every lock needs it), then the locks */}
@@ -211,114 +202,109 @@ export default function SecuritySettingsSection({ headingLevel = 'h2', hideTitle
             ) : pinState === 'loading' ? (
               <Skeleton height={72} aria-hidden />
             ) : hasAPin ? (
-              <ListGroup label={t('settings.pinGroup')}>
-                <ListItem
-                  leadingIcon={KeyRound}
+              <Card padding="none">
+                <SettingRow
+                  icon={KeyRound}
                   title={t('settings.changePin')}
-                  supporting={t('settings.changePinDescription')}
-                  trailing={<StatusChip kind="ok" size="sm" label={t('settings.pinSet')} />}
-                  chevron
+                  description={t('settings.changePinDescription')}
+                  value={<Tag size="sm" icon={KeyRound} label={t('settings.pinSet')} />}
                   onSelect={() => setSheet({ kind: 'change' })}
                   data-testid="security-change-pin"
                 />
-                <ListItem
-                  leadingIcon={Trash2}
+                <SettingRow
+                  icon={Trash2}
                   title={t('settings.removePin')}
-                  supporting={t('settings.removePinDescription')}
-                  chevron
+                  description={t('settings.removePinDescription')}
                   onSelect={() => setSheet({ kind: 'verify', purpose: 'remove' })}
                   data-testid="security-remove-pin"
                 />
-              </ListGroup>
+              </Card>
             ) : (
-              <ListGroup label={t('settings.pinGroup')}>
-                <ListItem
-                  leadingIcon={KeyRound}
+              <Card padding="none">
+                <SettingRow
+                  icon={KeyRound}
                   title={t('settings.setPin')}
-                  supporting={t('settings.setPinDescription')}
-                  trailing={<StatusChip kind="due" size="sm" label={t('settings.pinMissing')} />}
-                  chevron
+                  description={t('settings.setPinDescription')}
+                  // A configuration fact, not a due date: a neutral tag (never the amber Due placard).
+                  value={<Tag size="sm" icon={KeyRound} label={t('settings.pinMissing')} />}
                   onSelect={() => setSheet({ kind: 'set' })}
                   data-testid="security-set-pin"
                 />
-              </ListGroup>
+              </Card>
             )}
           </div>
           <div className="flex flex-col gap-3">
             <SectionHeader as="h3" title={t('settings.lockGroup')} />
             {pinState === 'loading' ? (
               <div className="flex flex-col gap-2" aria-hidden data-testid="security-loading">
-                <Skeleton height={64} />
-                <Skeleton height={64} />
-                <Skeleton height={64} />
+                <Skeleton height={72} />
+                <Skeleton height={72} />
+                <Skeleton height={72} />
               </div>
             ) : (
-              <ListGroup inset={false} label={t('settings.lockGroup')}>
-                <li>
-                  <Toggle
-                    checked={security.appLock}
-                    onChange={(checked) => onLockToggle('appLock', checked)}
-                    label={t('settings.appLock')}
-                    description={needsPin ? undefined : security.appLock ? t('settings.appLockOn') : t('settings.appLockOff')}
+              <>
+                <Card padding="none" role="group" aria-label={t('settings.lockGroup')}>
+                  <SettingRow
+                    icon={Lock}
+                    title={t('settings.appLock')}
+                    description={needsPin ? <NeedsPinReason text={t('settings.lockNeedsPin')} testId="applock-reason" /> : security.appLock ? t('settings.appLockOn') : t('settings.appLockOff')}
+                    toggle={{ checked: security.appLock, onChange: (checked) => onLockToggle('appLock', checked) }}
                     disabled={!hasAPin}
                   />
-                  {needsPin ? <NeedsPinReason text={t('settings.lockNeedsPin')} testId="applock-reason" /> : null}
-                </li>
-                <li>
-                  <Toggle
-                    checked={security.meLock}
-                    onChange={(checked) => onLockToggle('meLock', checked)}
-                    label={t('settings.meLock')}
-                    description={needsPin ? undefined : t('settings.meLockDescription')}
+                  <SettingRow
+                    icon={UserRound}
+                    title={t('settings.meLock')}
+                    description={needsPin ? <NeedsPinReason text={t('settings.lockNeedsPin')} testId="melock-reason" /> : t('settings.meLockDescription')}
+                    toggle={{ checked: security.meLock, onChange: (checked) => onLockToggle('meLock', checked) }}
                     disabled={!hasAPin}
                   />
-                  {needsPin ? <NeedsPinReason text={t('settings.lockNeedsPin')} testId="melock-reason" /> : null}
-                </li>
-                <li>
-                  <Toggle
-                    checked={security.biometric && bioAvailable}
-                    onChange={(checked) => void onBiometric(checked)}
-                    label={t('settings.fingerprint')}
-                    description={bioReasonVisible ? undefined : bioDescription}
+                  <SettingRow
+                    icon={Fingerprint}
+                    title={t('settings.fingerprint')}
+                    description={bioReasonVisible ? <NeedsPinReason text={bioDescription} testId="fingerprint-reason" /> : bioDescription}
+                    toggle={{ checked: security.biometric && bioAvailable, onChange: (checked) => void onBiometric(checked) }}
                     disabled={bioDisabled}
                   />
-                  {bioReasonVisible ? <NeedsPinReason text={bioDescription} testId="fingerprint-reason" /> : null}
-                </li>
-                <li className="flex flex-col gap-3 px-3 py-4">
-                  <div>
-                    <p id="autolock-label" className="text-body-lg text-text">
-                      {t('settings.autoLock')}
-                    </p>
-                    <p className="text-label text-text-muted">{t('settings.autoLockDescription')}</p>
+                  {/* Same card: the delay belongs to the locks above it (a radio list when the four choices do not fit one row). */}
+                  <div className="flex flex-col gap-3 border-t border-divider px-4 py-4 medium:px-5" data-testid="security-autolock">
+                    <div>
+                      <p id="autolock-label" className="text-body-lg text-text">
+                        {t('settings.autoLock')}
+                      </p>
+                      <p className="mt-0.5 text-label text-text-muted">{t('settings.autoLockDescription')}</p>
+                    </div>
+                    <Segmented
+                      label={t('settings.autoLock')}
+                      options={autoLockOptions}
+                      value={String(security.autoLockMinutes)}
+                      onChange={(value) => update({ autoLockMinutes: Number(value) })}
+                      fullWidth
+                    />
                   </div>
-                  <Segmented
-                    label={t('settings.autoLock')}
-                    options={autoLockOptions}
-                    value={String(security.autoLockMinutes)}
-                    onChange={(value) => update({ autoLockMinutes: Number(value) })}
-                    fullWidth
-                  />
-                </li>
-              </ListGroup>
+                </Card>
+              </>
             )}
             <div aria-live="polite">{bioMessage ? <InlineNotice kind="warning">{bioMessage}</InlineNotice> : null}</div>
           </div>
         </div>
 
         {/* Stored data */}
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-3">
-            <SectionHeader as="h3" title={t('settings.dataGroup')} />
-            <ListGroup inset={false} label={t('settings.dataGroup')}>
-              <li>
-                <Toggle checked={false} onChange={() => undefined} disabled label={t('settings.dbEncryption')} />
-                <div className="-mt-1 px-3 pb-3">
+        <div className="flex flex-col gap-3">
+          <SectionHeader as="h3" title={t('settings.dataGroup')} />
+          <Card padding="none" role="group" aria-label={t('settings.dataGroup')}>
+            <SettingRow
+              icon={HardDrive}
+              title={t('settings.dbEncryption')}
+              description={
+                <span className="mt-1 flex">
                   <StatusChip kind="info" size="sm" label={t('settings.dbEncryptionStatus')} />
-                </div>
-              </li>
-            </ListGroup>
-            <InlineNotice kind="info">{t('settings.dbEncryptionNotice')}</InlineNotice>
-          </div>
+                </span>
+              }
+              toggle={{ checked: false, onChange: () => undefined }}
+              disabled
+            />
+          </Card>
+          <InlineNotice kind="info">{t('settings.dbEncryptionNotice')}</InlineNotice>
         </div>
       </div>
 
@@ -349,12 +335,15 @@ export default function SecuritySettingsSection({ headingLevel = 'h2', hideTitle
   )
 }
 
-/** Why a switch is off limits. Essential, so it is not drawn in the faint disabled colour the Toggle uses. */
+/**
+ * Why a switch is off limits, as the row's supporting line. Essential, so it keeps `text-muted`
+ * instead of the faint disabled colour the rest of a disabled row takes.
+ */
 function NeedsPinReason({ text, testId }: { text: string; testId: string }) {
   return (
-    <p data-testid={testId} className="-mt-2 flex items-start gap-2 px-3 pb-3 text-label text-text-muted">
-      <Info aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0" />
+    <span data-testid={testId} className="flex items-start gap-1.5 text-text-muted">
+      <Info aria-hidden size={16} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0" />
       <span>{text}</span>
-    </p>
+    </span>
   )
 }

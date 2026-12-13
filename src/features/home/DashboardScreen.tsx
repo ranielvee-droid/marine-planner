@@ -7,7 +7,7 @@ import { useShellStore } from '@/app/shellStore'
 import { createBackupService, shouldShowReminder } from '@/data/backup'
 import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
-import { Button, Card, CardHeader, CardTitle, InlineNotice, Skeleton, toast } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, InlineNotice, PageContainer, Skeleton, toast } from '@/design/components'
 import { cn } from '@/design/cn'
 import { RotateCcw } from '@/design/icons'
 import { todayYmd } from '@/lib/dates'
@@ -18,17 +18,21 @@ import { ComingSoonCard } from './cards/ComingSoonCard'
 import { ContractCard } from './cards/ContractCard'
 import { StatusCountCard } from './cards/StatusCountCard'
 import { TodayCard } from './cards/TodayCard'
-import { AREA_STYLE, EXPIRING_WINDOW_MONTHS, GRID_STYLE, chooseLayout, type DashboardArea } from './layout'
+import { AREA_STYLE, EXPIRING_WINDOW_MONTHS, GRID_STYLE, chooseLayout, tileRows, type DashboardArea } from './layout'
 import { useDashboardItems } from './statusProvider'
 import { useMinuteClock } from './useClock'
 import { useDashboardData, useLastBackup } from './useDashboardData'
 
-function useContainerSize(ref: RefObject<HTMLElement | null>): { width: number; height: number } {
+function useContainerSize(ref: RefObject<HTMLElement | null>): {
+  width: number
+  height: number
+} {
   const [size, setSize] = useState({ width: 0, height: 0 })
   useEffect(() => {
     const host = ref.current?.closest('main') ?? ref.current?.parentElement
     if (!host) return
-    const read = (): void => setSize((prev) => (prev.width === host.clientWidth && prev.height === host.clientHeight ? prev : { width: host.clientWidth, height: host.clientHeight }))
+    const read = (): void =>
+      setSize((prev) => (prev.width === host.clientWidth && prev.height === host.clientHeight ? prev : { width: host.clientWidth, height: host.clientHeight }))
     read()
     if (typeof ResizeObserver === 'undefined') {
       window.addEventListener('resize', read)
@@ -40,6 +44,9 @@ function useContainerSize(ref: RefObject<HTMLElement | null>): { width: number; 
   }, [ref])
   return size
 }
+
+/** Where "Add your first document" goes when the register is empty. */
+const ADD_DOCUMENT_HREF = '/me/certificates/new'
 
 /** The Dashboard (Home tab). Order: what has data first, later-phase features last. */
 export default function DashboardScreen() {
@@ -85,7 +92,11 @@ export default function DashboardScreen() {
       } catch (err) {
         reportError(err, { source: 'home.backupNow' })
         void haptics.error()
-        toast({ message: t('backup.failed'), kind: 'error', action: { label: t('retry'), onAction: () => void run() } })
+        toast({
+          message: t('backup.failed'),
+          kind: 'error',
+          action: { label: t('retry'), onAction: () => void run() },
+        })
       } finally {
         busyRef.current = false
         setBackingUp(false)
@@ -99,7 +110,9 @@ export default function DashboardScreen() {
     setReminderHidden(true)
     useShellStore.getState().setBackupReminder(false)
     try {
-      await patchSetting('backup', { lastReminderAt: new Date().toISOString() })
+      await patchSetting('backup', {
+        lastReminderAt: new Date().toISOString(),
+      })
       void haptics.success()
     } catch (err) {
       reportError(err, { source: 'home.reminder' })
@@ -119,19 +132,8 @@ export default function DashboardScreen() {
   const ready = data.state === 'ready' ? data.data : null
 
   return (
-    <div
-      ref={rootRef}
-      data-testid="dashboard"
-      data-layout={layout}
-      className="flex flex-col gap-4 p-4 medium:gap-5 medium:p-6"
-      // Tablet: the grid fills the window (no blank lower third); its rows share the spare height.
-      style={grid && size.height > 0 ? { minHeight: size.height } : undefined}
-    >
-      <div
-        data-testid="dashboard-grid"
-        className={cn(grid ? 'grid flex-1 gap-4 medium:gap-5' : 'flex flex-col gap-4')}
-        style={grid ? GRID_STYLE[layout] : undefined}
-      >
+    <PageContainer ref={rootRef} variant="dashboard" data-testid="dashboard" data-layout={layout}>
+      <div data-testid="dashboard-grid" className={cn(grid ? 'grid gap-4 medium:gap-5' : 'flex flex-col gap-4')} style={grid ? GRID_STYLE[layout] : undefined}>
         {ready ? (
           <TodayCard
             style={area('today')}
@@ -150,25 +152,23 @@ export default function DashboardScreen() {
         )}
 
         {ready ? (
-          <ContractCard
-            style={area('contract')}
-            assignment={ready.assignment}
-            ship={ready.ship}
-            today={shipToday}
-            language={language}
-            onOpenShip={goShip}
-          />
+          <ContractCard style={area('contract')} assignment={ready.assignment} ship={ready.ship} today={shipToday} language={language} onOpenShip={goShip} />
         ) : data.state === 'error' ? (
           <LoadErrorCard testId="home-contract-error" title={t('contract.title')} style={area('contract')} onRetry={reload} />
         ) : (
           <CardSkeleton style={area('contract')} rows={4} />
         )}
 
-        {/* Overdue and expiring sit side by side on wider phones; both tiles share one top line. */}
-        <div className={cn(grid ? 'contents' : 'grid grid-cols-1 gap-4 min-[400px]:grid-cols-2')}>
-          <StatusCountCard variant="overdue" items={items} windowMonths={EXPIRING_WINDOW_MONTHS} style={area('overdue')} tile={grid} />
-          <StatusCountCard variant="expiring" items={items} windowMonths={EXPIRING_WINDOW_MONTHS} style={area('expiring')} tile={grid} />
-        </div>
+        {/* Phone: one column (side by side, names wrapped one word per line under the placards). */}
+        <StatusCountCard
+          variant="overdue"
+          items={items}
+          windowMonths={EXPIRING_WINDOW_MONTHS}
+          maxRows={tileRows(layout)}
+          addHref={ADD_DOCUMENT_HREF}
+          style={area('overdue')}
+        />
+        <StatusCountCard variant="expiring" items={items} windowMonths={EXPIRING_WINDOW_MONTHS} maxRows={tileRows(layout)} style={area('expiring')} />
 
         <BackupCard
           style={area('backup')}
@@ -185,12 +185,24 @@ export default function DashboardScreen() {
 
         <ComingSoonCard style={area('later')} />
       </div>
-    </div>
+    </PageContainer>
   )
 }
 
 /** A card whose data could not be read: its title, the error and Retry (no endless skeleton). */
-function LoadErrorCard({ title, testId, className, style, onRetry }: { title: string; testId: string; className?: string; style?: CSSProperties; onRetry: () => void }) {
+function LoadErrorCard({
+  title,
+  testId,
+  className,
+  style,
+  onRetry,
+}: {
+  title: string
+  testId: string
+  className?: string
+  style?: CSSProperties
+  onRetry: () => void
+}) {
   const { t } = useTranslation('home')
   return (
     <Card as="section" data-testid={testId} className={cn('flex flex-col gap-3', className)} style={style}>

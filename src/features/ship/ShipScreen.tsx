@@ -14,8 +14,11 @@ import {
   ListGroup,
   ListItem,
   Numeral,
+  PageContainer,
   SectionHeader,
   Skeleton,
+  Tag,
+  TAG_ICONS,
   toast,
 } from '@/design/components'
 import { Anchor, Plus, RotateCcw, Ship as ShipIcon } from '@/design/icons'
@@ -26,9 +29,9 @@ import { assignmentSpan } from '@/features/me/seaService'
 
 import { AddShipSheet } from './AddShipSheet'
 import { AssignmentCard } from './AssignmentCard'
-import { CurrentBadge } from './CurrentBadge'
 import { ShipParticularsCard } from './ShipParticularsCard'
 import { SignOffDialog } from './SignOffDialog'
+import { ShipFactsLine } from './ShipFactsLine'
 import { createShipWithAssignment, signOffAssignment, type NewShipInput } from './shipActions'
 import { pickShipId, useShipData, type ShipData } from './useShipData'
 
@@ -58,9 +61,20 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
     setAddOpen(true)
   }, [])
 
-  const onShipSaved = useCallback((ship: Ship) => patch((d) => ({ ...d, ships: d.ships.map((s) => (s.id === ship.id ? ship : s)) })), [patch])
+  const onShipSaved = useCallback(
+    (ship: Ship) =>
+      patch((d) => ({
+        ...d,
+        ships: d.ships.map((s) => (s.id === ship.id ? ship : s)),
+      })),
+    [patch],
+  )
   const onAssignmentSaved = useCallback(
-    (a: ShipAssignment) => patch((d) => ({ ...d, assignments: d.assignments.map((x) => (x.id === a.id ? a : x)) })),
+    (a: ShipAssignment) =>
+      patch((d) => ({
+        ...d,
+        assignments: d.assignments.map((x) => (x.id === a.id ? a : x)),
+      })),
     [patch],
   )
   const onScheduleSaved = useCallback((schedule: WatchSchedule) => patch((d) => ({ ...d, schedule })), [patch])
@@ -68,7 +82,7 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
   if (load.state === 'loading') return <ShipSkeleton />
   if (load.state === 'error') {
     return (
-      <div className="p-4 medium:p-6">
+      <PageContainer>
         <InlineNotice
           kind="error"
           action={
@@ -79,7 +93,7 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
         >
           {t('loadError')}
         </InlineNotice>
-      </div>
+      </PageContainer>
     )
   }
 
@@ -100,7 +114,11 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
       onAssignmentSaved(updated)
       setSignOffOpen(false)
       void haptics.success()
-      toast({ message: t('signOff.done', { ship: ship.name }), kind: 'success', action: { label: t('signOff.addNew'), onAction: openAdd } })
+      toast({
+        message: t('signOff.done', { ship: ship.name }),
+        kind: 'success',
+        action: { label: t('signOff.addNew'), onAction: openAdd },
+      })
     } catch (err) {
       reportError(err, { source: 'ship.signOff' })
       void haptics.error()
@@ -113,10 +131,16 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
   const submitAdd = async (input: Omit<NewShipInput, 'personId'>): Promise<void> => {
     setBusy(true)
     try {
-      const { ship: created } = await createShipWithAssignment(db, { ...input, personId: data.person?.id ?? null })
+      const { ship: created } = await createShipWithAssignment(db, {
+        ...input,
+        personId: data.person?.id ?? null,
+      })
       setAddOpen(false)
       void haptics.success()
-      toast({ message: t('add.done', { ship: created.name }), kind: 'success' })
+      toast({
+        message: t('add.done', { ship: created.name }),
+        kind: 'success',
+      })
       reload()
       void navigate(`/ship/${created.id}`)
     } catch (err) {
@@ -134,7 +158,7 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
         key={`add-${formKey}`}
         open={addOpen}
         defaultRank={data.person?.rank ?? ''}
-        openContractShip={openContract ? (data.ships.find((s) => s.id === openContract.shipId)?.name ?? t('list.title')) : null}
+        openContractShip={openContract ? data.ships.find((s) => s.id === openContract.shipId)?.name ?? t('list.title') : null}
         today={today}
         language={language}
         busy={busy}
@@ -159,7 +183,7 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
 
   if (!ship) {
     return (
-      <div className="flex min-h-full items-center justify-center p-4 medium:p-6">
+      <PageContainer>
         <EmptyState
           data-testid="ship-empty"
           icon={ShipIcon}
@@ -172,17 +196,21 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
           }
         />
         {sheets}
-      </div>
+      </PageContainer>
     )
   }
 
   const list = <ShipList data={data} selectedId={ship.id} onSelect={(id) => void navigate(`/ship/${id}`)} onAdd={openAdd} />
 
   const detail = (
-    <div className="flex flex-col gap-4 p-4 medium:gap-5 medium:p-6" data-testid="ship-detail">
-      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <h2 className="min-w-0 text-headline font-strong text-balance text-text">{ship.name}</h2>
-        {current ? <CurrentBadge label={t('list.current')} /> : null}
+    // Form width, left on the title gutter; a named container so the cards' fields go two-up from 45 rem.
+    <PageContainer className="@container/page flex flex-col gap-4 medium:gap-5" data-testid="ship-detail">
+      <header className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h2 className="min-w-0 text-headline font-strong text-balance text-text">{ship.name}</h2>
+          {current ? <Tag icon={TAG_ICONS.current} size="md" data-testid="current-badge" label={t('list.current')} /> : null}
+        </div>
+        <ShipFactsLine ship={ship} language={language} />
       </header>
       <ShipParticularsCard key={`p-${ship.id}`} ship={ship} onSaved={onShipSaved} delay={autosaveDelay} />
       {current ? (
@@ -221,7 +249,7 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
           </ListGroup>
         )}
       </section>
-    </div>
+    </PageContainer>
   )
 
   return (
@@ -250,7 +278,7 @@ function ContractRow({ assignment, today, language }: { assignment: ShipAssignme
 function ShipList({ data, selectedId, onSelect, onAdd }: { data: ShipData; selectedId: string; onSelect: (id: string) => void; onAdd: () => void }) {
   const { t } = useTranslation('ship')
   return (
-    <div className="flex flex-col gap-3 p-4 medium:p-6" data-testid="ship-list">
+    <PageContainer className="flex flex-col gap-3" data-testid="ship-list">
       <SectionHeader as="h2" title={t('list.title')} />
       <ListGroup label={t('list.title')}>
         {data.ships.map((ship) => {
@@ -262,7 +290,13 @@ function ShipList({ data, selectedId, onSelect, onAdd }: { data: ShipData; selec
               leadingIcon={ShipIcon}
               title={ship.name}
               supporting={
-                isCurrent ? <CurrentBadge label={t('list.current')} /> : contracts.length > 0 ? t('list.previous') : t('list.noContract')
+                isCurrent ? (
+                  <Tag icon={TAG_ICONS.current} size="sm" label={t('list.current')} className="mt-0.5" />
+                ) : contracts.length > 0 ? (
+                  t('list.previous')
+                ) : (
+                  t('list.noContract')
+                )
               }
               selected={ship.id === selectedId}
               onSelect={() => onSelect(ship.id)}
@@ -275,19 +309,19 @@ function ShipList({ data, selectedId, onSelect, onAdd }: { data: ShipData; selec
           {t('list.add')}
         </Button>
       </div>
-    </div>
+    </PageContainer>
   )
 }
 
 function ShipSkeleton() {
   return (
-    <div className="flex flex-col gap-4 p-4 medium:p-6" aria-hidden data-testid="ship-loading">
+    <PageContainer className="flex flex-col gap-4" aria-hidden data-testid="ship-loading">
       <Card className="flex flex-col gap-4">
         <Skeleton width="30%" height={28} />
         {Array.from({ length: 4 }, (_, i) => (
           <Skeleton key={i} height={56} />
         ))}
       </Card>
-    </div>
+    </PageContainer>
   )
 }

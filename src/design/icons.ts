@@ -23,6 +23,7 @@ export {
   Moon,
   MoonStar,
   // Shell and actions
+  ClipboardList,
   ListChecks,
   Plus,
   Search,

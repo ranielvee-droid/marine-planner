@@ -13,22 +13,24 @@ import {
   CardTitle,
   DateField,
   EmptyState,
+  Figures,
   KeyValue,
   ListGroup,
   ListItem,
   Numeral,
   ProgressBar,
   StatusChip,
+  Tag,
+  TAG_ICONS,
 } from '@/design/components'
+import { formatYmdDisplay } from '@/design/dates'
 import { ChevronRight, FileText, Pencil, Plus, Ship as ShipIcon } from '@/design/icons'
 import { certificateTypeLabel } from '@/domain/certificatePresets'
 import { documentsForNextContract } from '@/domain/expiry'
 import type { HomeLeavePlan, Ymd } from '@/domain/types'
 import { addDaysYmd, compareYmd } from '@/domain/ymd'
-import { formatYmd } from '@/lib/dates'
 import { contractSummary } from '@/features/home/dashboard'
 import { AutosaveField } from '@/features/ship/AutosaveField'
-import { CurrentBadge } from '@/features/ship/CurrentBadge'
 
 import { currentContract, daysFromEnd, endFromDays, leavePlanFor, leaveSummary, type CurrentContract } from './contract'
 import { readWhole, showNumber } from './fields'
@@ -57,8 +59,9 @@ export default function ContractScreen() {
 
   const contract = currentContract(data)
   return (
-    <SectionPage testId="me-contract-screen" className="@container">
-      <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-2 medium:gap-5">
+    <SectionPage testId="me-contract-screen">
+      {/* Cards size to their content: never stretched to a neighbour's height. */}
+      <div className="grid grid-cols-1 items-start gap-4 medium:gap-5">
         {contract ? (
           <ContractCard contract={contract} />
         ) : (
@@ -108,7 +111,7 @@ function ContractCard({ contract }: { contract: CurrentContract }) {
 
   return (
     <Card as="section" aria-labelledby="me-contract-title" className="flex flex-col gap-3" data-testid="me-contract">
-      <CardHeader trailing={chip ? <StatusChip kind={chip.kind} label={chip.label} /> : <CurrentBadge size="md" label={t('service.current')} />}>
+      <CardHeader trailing={chip ? <StatusChip kind={chip.kind} label={chip.label} /> : <Tag icon={TAG_ICONS.current} size="md" label={t('service.current')} data-testid="current-badge" />}>
         <CardTitle id="me-contract-title" as="h2">
           {t('contract.title')}
         </CardTitle>
@@ -144,20 +147,12 @@ function ContractCard({ contract }: { contract: CurrentContract }) {
 
       <KeyValue
         rows={[
-          { label: t('contract.signOn'), value: assignment.signOnDate ? formatYmd(assignment.signOnDate, language) : '', numeric: true },
+          { label: t('contract.signOn'), value: assignment.signOnDate ? formatYmdDisplay(assignment.signOnDate, language) : '', numeric: true },
           {
             label: t('contract.length'),
-            value:
-              assignment.contractMonths === null ? (
-                ''
-              ) : (
-                <span className="inline-flex items-baseline gap-1.5">
-                  <Numeral value={assignment.contractMonths} />
-                  {t('contract.monthsWord', { count: assignment.contractMonths })}
-                </span>
-              ),
+            value: assignment.contractMonths === null ? '' : <Figures text={t('contract.lengthValue', { count: assignment.contractMonths })} />,
           },
-          { label: t('contract.planned'), value: assignment.plannedSignOffDate ? formatYmd(assignment.plannedSignOffDate, language) : '', numeric: true },
+          { label: t('contract.planned'), value: assignment.plannedSignOffDate ? formatYmdDisplay(assignment.plannedSignOffDate, language) : '', numeric: true },
         ]}
         emptyText={notSet}
       />
@@ -320,28 +315,51 @@ function HomeLeaveCard({ data, contract }: { data: MeData; contract: CurrentCont
         ) : issues.length === 0 ? (
           <div className="flex flex-wrap items-center gap-2">
             <StatusChip kind="ok" label={t('leave.docsOk')} />
-            <span className="text-body text-text-muted">{t('leave.docsOkBody', { date: formatYmd(summary.documentsCheckDate, language) })}</span>
+            <span className="text-body text-text-muted">{t('leave.docsOkBody', { date: formatYmdDisplay(summary.documentsCheckDate, language) })}</span>
           </div>
         ) : (
           <>
-            <p className="text-body text-text-muted">{t('leave.docsBody', { count: issues.length, date: formatYmd(summary.documentsCheckDate, language) })}</p>
+            <p className="text-body text-text-muted">{t('leave.docsBody', { count: issues.length, date: formatYmdDisplay(summary.documentsCheckDate, language) })}</p>
             <ListGroup label={t('leave.docsTitle')} data-testid="me-leave-doc-list">
-              {issues.map((issue) => (
-                <ListItem
-                  key={issue.certificate.id}
-                  leadingIcon={FileText}
-                  title={certificateTypeLabel(issue.certificate, (key) => t(key))}
-                  supporting={t(`certificates:nextContract.${issue.reason}`, { date: issue.dueDate ? formatYmd(issue.dueDate, language) : '' })}
-                  trailing={
-                    <StatusChip
-                      size="sm"
-                      kind={issue.reason === 'expired' ? 'overdue' : issue.reason === 'missing_date' ? 'neutral' : 'due'}
-                      label={issue.reason === 'expired' ? t('leave.docExpired') : issue.reason === 'missing_date' ? t('leave.docNoDate') : t('leave.docRenew')}
-                    />
-                  }
-                  onSelect={() => void navigate(`/me/certificates/${issue.certificate.id}`)}
-                />
-              ))}
+              {issues.map((issue) => {
+                const name = certificateTypeLabel(issue.certificate, (key) => t(key))
+                const open = (): void => void navigate(`/me/certificates/${issue.certificate.id}`)
+                const date = issue.dueDate ? formatYmdDisplay(issue.dueDate, language) : ''
+                const status =
+                  issue.reason === 'expired'
+                    ? { kind: 'overdue' as const, label: t('leave.docExpired') }
+                    : issue.reason === 'missing_date'
+                      ? { kind: 'neutral' as const, label: t('leave.docNoDate') }
+                      : { kind: 'due' as const, label: t('leave.docExpiringSoon') }
+                const action = issue.reason === 'missing_date' ? t('leave.docAddDate') : t('leave.docRenew')
+                return (
+                  <ListItem
+                    key={issue.certificate.id}
+                    leadingIcon={FileText}
+                    title={name}
+                    supporting={
+                      // The document's own expiry, then its status word (the placard) and, apart from it, the
+                      // action that opens the document. Below the title so the name keeps the row's width.
+                      <span className="flex flex-col items-start gap-1">
+                        <span>
+                          {issue.reason === 'missing_date' || !date ? (
+                            t('leave.docLine.missing_date')
+                          ) : (
+                            <Trans t={t} i18nKey={`leave.docLine.${issue.reason}`} values={{ date }} components={{ n: <span className="numerals whitespace-nowrap" /> }} />
+                          )}
+                        </span>
+                        <span className="flex flex-wrap items-center gap-x-4">
+                          <StatusChip size="sm" kind={status.kind} label={status.label} />
+                          <Button variant="ghost" className="-my-2 min-w-12! px-0! whitespace-nowrap" onClick={open} aria-label={t('leave.docOpenNamed', { action, name })}>
+                            {action}
+                          </Button>
+                        </span>
+                      </span>
+                    }
+                    data-testid="me-leave-doc"
+                  />
+                )
+              })}
             </ListGroup>
           </>
         )}

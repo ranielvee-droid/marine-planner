@@ -12,7 +12,10 @@ import {
   filtersToSearch,
   groupByCategory,
   healthTotals,
+  listSections,
   maskNumber,
+  presetTypeLabel,
+  sheetFilterCount,
   statusChip,
   statusCounts,
   toEntry,
@@ -125,6 +128,42 @@ describe('register filtering, search and order', () => {
 
   it('totals for the summary card', () => {
     expect(healthTotals(all)).toEqual({ expired: 1, expiring: 1, valid: 3, noDate: 0 })
+  })
+})
+
+describe('list sections', () => {
+  it('Most urgent: "Needs attention" (expired, expiring soon, failing the next-contract check) first, then the rest by category', () => {
+    const sorted = applyFilters(all, DEFAULT_FILTERS)
+    const sections = listSections(sorted, 'urgent', new Set([passport.id]))
+    expect(sections.map((s) => s.key)).toEqual(['attention', 'competency', 'medical'])
+    expect(sections[0]?.entries.map((e) => e.label)).toEqual(['Basic training (BT)', 'Medical certificate (PEME)', 'Passport'])
+    expect(sections[2]?.entries.map((e) => e.label)).toEqual(['Yellow card'])
+  })
+
+  it('without anything needing attention there is no such section', () => {
+    const fine = [passport, coc].map(entry)
+    expect(listSections(applyFilters(fine, DEFAULT_FILTERS), 'urgent').map((s) => s.key)).toEqual(['identity', 'competency'])
+  })
+
+  it('Expiry date: one flat list by date', () => {
+    const sorted = applyFilters(all, { ...DEFAULT_FILTERS, sort: 'expiry' })
+    const sections = listSections(sorted, 'expiry', new Set([passport.id]))
+    expect(sections).toHaveLength(1)
+    expect(sections[0]?.key).toBe('all')
+    expect(sections[0]?.entries.map((e) => e.label)).toEqual(['Basic training (BT)', 'Medical certificate (PEME)', 'Passport', 'Certificate of competency (COC)', 'Yellow card'])
+  })
+
+  it('counts the Filter sheet choices that differ from the default', () => {
+    expect(sheetFilterCount(DEFAULT_FILTERS)).toBe(0)
+    expect(sheetFilterCount({ ...DEFAULT_FILTERS, statuses: ['expired'] })).toBe(0)
+    expect(sheetFilterCount({ ...DEFAULT_FILTERS, statuses: ['expired', 'in_renewal'], category: 'stcw', sort: 'expiry' })).toBe(3)
+  })
+
+  it('shared file names use the preset label, never the officer\'s own text', () => {
+    const t = (key: string): string => ({ 'certificates:types.passport': 'Passport', 'certificates:types.custom': 'Custom document' })[key] ?? key
+    expect(presetTypeLabel({ typeKey: 'passport', customType: null }, t)).toBe('Passport')
+    expect(presetTypeLabel({ typeKey: 'passport', customType: 'My old passport' }, t)).toBe('Passport')
+    expect(presetTypeLabel({ typeKey: null, customType: 'Panama endorsement' }, t)).toBe('Custom document')
   })
 })
 

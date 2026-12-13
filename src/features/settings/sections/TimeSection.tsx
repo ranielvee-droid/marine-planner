@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Button, Segmented, SelectField, Toggle } from '@/design/components'
+import { Button, Card, Segmented, SelectField, SettingRow } from '@/design/components'
 import { Minus, Plus } from '@/design/icons'
 import { nowIso } from '@/domain/ids'
 import { formatIsoTime } from '@/lib/dates'
 
-import { Field, SectionFrame } from '../SectionFrame'
+import { Field, SectionFrame, SegmentedFrame } from '../SectionFrame'
 import { useSettingAutosave } from '../useSettingAutosave'
 import { zoneName, zoneOptions } from '../zoneOffset'
 
@@ -42,18 +42,20 @@ export function TimeSection({ delay = 0, now = nowIso }: TimeSectionProps) {
   return (
     <SectionFrame id="time" title={t('sections.time.title')} status={autosave.status} onRetry={() => void autosave.retry()}>
       <Field label={t('time.display')}>
-        <Segmented
-          label={t('time.display')}
-          options={[
-            { value: 'utc', label: t('time.utc') },
-            { value: 'zone', label: t('time.zone') },
-          ]}
-          value={value.display}
-          onChange={(display) => setValue((prev) => ({ ...prev, display }))}
-          fullWidth
-        />
+        <SegmentedFrame>
+          <Segmented
+            label={t('time.display')}
+            options={[
+              { value: 'utc', label: t('time.utc') },
+              { value: 'zone', label: t('time.zone') },
+            ]}
+            value={value.display}
+            onChange={(display) => setValue((prev) => ({ ...prev, display }))}
+            fullWidth
+          />
+        </SegmentedFrame>
       </Field>
-      <div className="flex flex-col gap-2" data-testid="zone-offset">
+      <div className="@container flex flex-col gap-2" data-testid="zone-offset">
         <SelectField
           label={t('time.offset')}
           hint={t('time.offsetHint')}
@@ -61,7 +63,8 @@ export function TimeSection({ delay = 0, now = nowIso }: TimeSectionProps) {
           value={String(offset)}
           onChange={(minutes) => setValue((prev) => ({ ...prev, zoneOffsetMinutes: Number(minutes) }))}
         />
-        <div className="grid grid-cols-2 gap-2">
+        {/* Side by side once both labels fit on one line each; stacked on the narrowest phones. */}
+        <div className="grid grid-cols-1 gap-2 @[22rem]:grid-cols-2">
           <Button variant="secondary" leadingIcon={Minus} onClick={() => step(-60)} disabled={offset - 60 < MIN_OFFSET} data-testid="zone-retard">
             {t('time.retard')}
           </Button>
@@ -78,12 +81,14 @@ export function TimeSection({ delay = 0, now = nowIso }: TimeSectionProps) {
         <span aria-hidden>·</span>
         <span className="numerals text-text">{utcTime}</span>
       </p>
-      <Toggle
-        checked={value.use24h}
-        onChange={(use24h) => setValue((prev) => ({ ...prev, use24h }))}
-        label={t('time.use24h')}
-        description={t('time.use24hDescription')}
-      />
+      <Card padding="none">
+        <SettingRow
+          title={t('time.use24h')}
+          description={t('time.use24hDescription')}
+          toggle={{ checked: value.use24h, onChange: (use24h) => setValue((prev) => ({ ...prev, use24h })) }}
+          data-testid="time-24h"
+        />
+      </Card>
     </SectionFrame>
   )
 }

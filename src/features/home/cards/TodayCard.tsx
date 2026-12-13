@@ -1,10 +1,10 @@
-import { Fragment, memo, useState, type CSSProperties } from 'react'
+import { Fragment, memo, useState, type CSSProperties, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 
-import { Button, Card, CardHeader, CardTitle, EmptyState, Numeral, StatusChip } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, IconButton, Numeral, StatusChip, Tag, TAG_ICONS } from '@/design/components'
 import { cn } from '@/design/cn'
-import { CalendarDays, ICON_STROKE, Pencil, Ship } from '@/design/icons'
+import { CalendarDays, Pencil, Ship } from '@/design/icons'
 import { useMotionVariants, fade } from '@/design/motion'
 import type { Settings } from '@/domain/settings'
 import type { WatchSchedule } from '@/domain/types'
@@ -36,7 +36,7 @@ function ClockFace({
   meta,
   testId,
   large,
-  editable,
+  action,
 }: {
   label: string
   value: string
@@ -44,13 +44,14 @@ function ClockFace({
   meta?: string
   testId: string
   large?: boolean
-  editable?: boolean
+  /** A 48 dp control beside the label (ship time: the Pencil). Pulled into the label line, so it adds no height. */
+  action?: ReactNode
 }) {
   return (
     <>
-      <span className="flex items-center gap-1.5 text-label font-strong text-text-muted">
+      <span className="flex min-h-5 items-center text-label font-strong text-text-muted">
         {label}
-        {editable ? <Pencil aria-hidden size={16} strokeWidth={ICON_STROKE} className="shrink-0 text-accent-text" /> : null}
+        {action ? <span className="-my-3.5 -ml-1">{action}</span> : null}
       </span>
       <Numeral data-testid={testId} size={large ? 'xl' : 'l'} value={value} maxChars={5} qualifier={period} className="mt-1" />
       {meta ? <span className="numerals mt-1 block text-label text-text-muted">{meta}</span> : null}
@@ -109,14 +110,7 @@ export const TodayCard = memo(function TodayCard({ time, schedule, hasContract, 
           <div className="min-w-0">
             <ClockFace testId="home-clock-utc" label={t('today.utc')} value={utc.time} period={utc.period} large={large} />
           </div>
-          <button
-            type="button"
-            data-testid="home-ship-time"
-            aria-haspopup="dialog"
-            aria-label={t('today.shipTimeChange', { time: `${ship.time}${ship.period ? ` ${ship.period}` : ''}`, offset: offsetText })}
-            onClick={() => setSheetOpen(true)}
-            className="-mx-2 -my-1 block min-h-12 min-w-0 rounded-button border border-border px-2 py-1 text-left hover:bg-state-hover active:bg-state-pressed"
-          >
+          <div className="min-w-0">
             <ClockFace
               testId="home-clock-ship"
               label={t('today.shipTime')}
@@ -124,9 +118,20 @@ export const TodayCard = memo(function TodayCard({ time, schedule, hasContract, 
               period={ship.period}
               meta={offsetText}
               large={large}
-              editable
+              action={
+                <IconButton
+                  icon={Pencil}
+                  data-testid="home-ship-time"
+                  aria-haspopup="dialog"
+                  label={t('today.shipTimeChange', {
+                    time: `${ship.time}${ship.period ? ` ${ship.period}` : ''}`,
+                    offset: offsetText,
+                  })}
+                  onClick={() => setSheetOpen(true)}
+                />
+              }
             />
-          </button>
+          </div>
         </div>
 
         <div className="min-h-0">
@@ -134,22 +139,18 @@ export const TodayCard = memo(function TodayCard({ time, schedule, hasContract, 
             schedule?.pattern === 'none' ? (
               <p className="text-body text-text-muted">{t('today.dayWorker')}</p>
             ) : (
-              <EmptyState
-                className="py-2"
-                icon={CalendarDays}
-                title={t('today.noScheduleTitle')}
-                body={t('today.noScheduleBody')}
-                action={
-                  <Button variant="tonal" leadingIcon={hasContract ? CalendarDays : Ship} onClick={onSetWatch}>
-                    {t('today.noScheduleAction')}
-                  </Button>
-                }
-              />
+              <div className="flex flex-col items-start gap-1">
+                <h3 className="text-body font-strong text-text">{t('today.noScheduleTitle')}</h3>
+                <p className="text-body text-text-muted">{t('today.noScheduleBody')}</p>
+                <Button variant="tonal" leadingIcon={hasContract ? CalendarDays : Ship} onClick={onSetWatch} className="mt-2">
+                  {t('today.noScheduleAction')}
+                </Button>
+              </div>
             )
           ) : (
             <>
               <h3 className="text-label font-strong text-text-muted">{t('today.watches')}</h3>
-              <ul className="mt-2 flex flex-wrap gap-2" data-testid="home-watches">
+              <ul className="mt-1 flex flex-col divide-y divide-divider" data-testid="home-watches">
                 {blocks.map((block, index) => {
                   const isActive = index === active
                   const isNext = next?.index === index
@@ -158,10 +159,7 @@ export const TodayCard = memo(function TodayCard({ time, schedule, hasContract, 
                       key={`${block.startMin}-${block.endMin}`}
                       data-active={isActive || undefined}
                       data-next={isNext || undefined}
-                      className={cn(
-                        'inline-flex min-h-12 flex-wrap items-center gap-3 rounded-chip px-3 py-1',
-                        isActive ? 'bg-selection night:ring-2 night:ring-inset night:ring-selection-edge' : 'bg-bg-sunken'
-                      )}
+                      className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1"
                     >
                       <Numeral
                         size="m"
@@ -178,7 +176,7 @@ export const TodayCard = memo(function TodayCard({ time, schedule, hasContract, 
                           </motion.span>
                         ) : isNext ? (
                           <motion.span key="next" variants={chipVariants} initial="initial" animate="animate" exit="exit">
-                            <StatusChip kind="neutral" size="sm" label={t('today.next')} />
+                            <Tag icon={TAG_ICONS.next} size="sm" label={t('today.next')} />
                           </motion.span>
                         ) : null}
                       </AnimatePresence>
@@ -187,7 +185,7 @@ export const TodayCard = memo(function TodayCard({ time, schedule, hasContract, 
                 })}
               </ul>
               {next ? (
-                <p className="mt-2 flex flex-wrap items-baseline gap-x-1.5 text-label font-strong text-text-muted" data-testid="home-next-watch">
+                <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-label font-strong text-text-muted" data-testid="home-next-watch">
                   <span>{t('today.nextWatchLabel')}</span>
                   <Duration minutes={next.minutes} />
                 </p>

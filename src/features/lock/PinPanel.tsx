@@ -43,8 +43,11 @@ export interface PinPanelProps {
   'data-testid'?: string
 }
 
-/** Minimum number of dot slots: six slots whatever the PIN length, so the screen never tells the length. */
-export const DOT_SLOTS = 6
+/**
+ * Dots grow with the digits typed, from this minimum: four empty slots at rest (the shortest PIN),
+ * one more for each digit past four. The row never shows the stored PIN's length in advance.
+ */
+export const MIN_DOT_SLOTS = 4
 
 const SHAKE = { x: [0, -10, 10, -6, 6, 0] }
 
@@ -151,7 +154,7 @@ export function PinPanel({
           transition={{ duration: 0.24, ease: 'easeOut' }}
           className="flex min-h-12 items-center justify-center"
         >
-          <PinDots length={pin.length} max={Math.max(DOT_SLOTS, Math.min(pin.length, PIN_MAX_LENGTH))} label={dotsLabel} error={error} />
+          <PinDots length={pin.length} max={Math.max(MIN_DOT_SLOTS, Math.min(pin.length, PIN_MAX_LENGTH))} label={dotsLabel} error={error} />
         </motion.div>
         <div aria-live="polite" className="flex min-h-12 w-full flex-col items-center justify-center" data-testid="pin-message">
           {message}

@@ -8,7 +8,7 @@ import { useToastStore } from '@/design/components'
 import { makeTestDb, renderWithProviders, seedAssignment, seedPerson } from '@/test/utils'
 
 import DashboardScreen from '../DashboardScreen'
-import { GRID_STYLE, chooseLayout } from '../layout'
+import { GRID_STYLE, chooseLayout, tileRows } from '../layout'
 
 let db: SqlJsDatabase
 
@@ -40,19 +40,25 @@ describe('Dashboard load failure', () => {
 })
 
 describe('tablet grid sizing', () => {
-  it('fills the window: auto rows share the spare height (no blank lower third), content still scrolls', () => {
+  it('cards size to their content: min-content rows packed at the top, never stretched to the window', () => {
     expect(chooseLayout('expanded', 1152, 1880)).toEqual({ layout: 'grid2' })
     expect(chooseLayout('expanded', 1893, 1152)).toEqual({ layout: 'grid3' })
     for (const style of [GRID_STYLE.grid2, GRID_STYLE.grid3]) {
-      expect(style.gridAutoRows).toBe('auto')
-      expect(style.alignContent).toBe('stretch')
+      expect(style.gridAutoRows).toBe('min-content')
+      expect(style.alignContent).toBe('start')
       expect(style.gridTemplateRows).toBeUndefined()
     }
   })
 
+  it('lists 3 rows per status tile on phone and 5 on tablet', () => {
+    expect(tileRows('stack')).toBe(3)
+    expect(tileRows('grid2')).toBe(5)
+    expect(tileRows('grid3')).toBe(5)
+  })
+
   it('reads in data order: today, contract, overdue/expiring, backup, then later-phase (no quick actions card)', () => {
     expect(GRID_STYLE.grid2.gridTemplateAreas).toBe('"today today" "contract contract" "overdue expiring" "backup later"')
-    expect(GRID_STYLE.grid3.gridTemplateAreas).toBe('"today today contract" "overdue expiring contract" "backup later later"')
+    expect(GRID_STYLE.grid3.gridTemplateAreas).toBe('"today today contract" "overdue expiring backup" "later later later"')
     for (const style of [GRID_STYLE.grid2, GRID_STYLE.grid3]) expect(String(style.gridTemplateAreas)).not.toContain('quick')
   })
 

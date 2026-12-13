@@ -66,7 +66,12 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
   const changeWatch = async (pattern: WatchPattern): Promise<void> => {
     setWatchStatus('saving')
     try {
-      onScheduleSaved(await repos.watchSchedules.upsert(db, { assignmentId: assignment.id, pattern }))
+      onScheduleSaved(
+        await repos.watchSchedules.upsert(db, {
+          assignmentId: assignment.id,
+          pattern,
+        }),
+      )
       setWatchStatus('saved')
       void haptics.tap()
     } catch (err) {
@@ -78,19 +83,27 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
 
   const currentPattern = schedule?.pattern ?? null
   const patterns = currentPattern === 'custom' ? [...PATTERNS, 'custom' as const] : PATTERNS
-  const watchOptions: SelectOption<WatchPattern>[] = patterns.map((p) => ({ value: p, label: t(`assignment.watchOptions.${p}`), description: t(`assignment.watchTimes.${p}`) }))
+  const watchOptions: SelectOption<WatchPattern>[] = patterns.map((p) => ({
+    value: p,
+    label: t(`assignment.watchOptions.${p}`),
+    description: t(`assignment.watchTimes.${p}`),
+  }))
   const dateHint = (value: string | null): string => (value ? t('dateReads', { date: formatYmd(value, language) }) : t('dateHint'))
-  const common = { delay, formatError: (key: string) => t(`errors.${key}`), source: 'ship.assignment' }
+  const common = {
+    delay,
+    formatError: (key: string) => t(`errors.${key}`),
+    source: 'ship.assignment',
+  }
 
   return (
-    <Card as="section" aria-labelledby="ship-assignment-title" data-testid="ship-assignment" className="@container">
+    <Card as="section" aria-labelledby="ship-assignment-title" data-testid="ship-assignment">
       <CardHeader>
         <CardTitle id="ship-assignment-title" as="h2">
           {t('assignment.title')}
         </CardTitle>
         <CardDescription>{t('assignment.descriptionCurrent')}</CardDescription>
       </CardHeader>
-      <div className="mt-4 grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 @min-[45rem]/page:grid-cols-2">
         <AutosaveField
           {...common}
           label={t('assignment.rank')}
@@ -158,7 +171,9 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
           {derived && !plannedIsDerived ? (
             <div>
               <Button variant="ghost" onClick={() => void applyDerived()} data-testid="ship-use-derived">
-                {t('assignment.useDerived', { date: formatYmd(derived, language) })}
+                {t('assignment.useDerived', {
+                  date: formatYmd(derived, language),
+                })}
               </Button>
             </div>
           ) : null}

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { useSettings } from '@/app/providers'
-import { Button, NumberField, Numeral, Toggle } from '@/design/components'
+import { Card, FilterPill, NumberField, Numeral, SettingRow } from '@/design/components'
 import { isValidYmd } from '@/domain/ymd'
 import { formatYmd, todayYmd } from '@/lib/dates'
 
@@ -25,7 +25,7 @@ export function ContractStep({ draft, update, errorFor, touch, headingId }: Step
   return (
     <div className="flex flex-col gap-6">
       <StepHeader id={headingId} title={t('contract.title')} intro={t('contract.intro')} />
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         <DateField
           label={t('contract.signOn')}
           hint={t('contract.signOnHint')}
@@ -36,10 +36,9 @@ export function ContractStep({ draft, update, errorFor, touch, headingId }: Step
           error={errorFor('signOnDate')}
           enterKeyHint="next"
         />
-        <div>
-          <Button variant="ghost" onClick={() => set({ signOnDate: today })}>
-            {t('actions.today')}
-          </Button>
+        {/* A quick chip like the date sheet's, on the field's left edge (the months pills below match). */}
+        <div className="flex flex-wrap gap-2">
+          <FilterPill label={t('actions.today')} selected={contract.signOnDate === today} aria-pressed={contract.signOnDate === today} onClick={() => set({ signOnDate: today })} />
         </div>
       </div>
       <div className="flex flex-col gap-3">
@@ -47,7 +46,8 @@ export function ContractStep({ draft, update, errorFor, touch, headingId }: Step
           {...FIELD_ATTR}
           label={t('contract.months')}
           hint={t('contract.monthsHint')}
-          unit={t('contract.monthsUnit')}
+          // The unit only beside a figure: an empty field with a floating "months" reads as a value.
+          unit={contract.months.trim() ? t('contract.monthsUnit') : undefined}
           mode="numeric"
           maxLength={3}
           value={contract.months}
@@ -64,40 +64,41 @@ export function ContractStep({ draft, update, errorFor, touch, headingId }: Step
         />
       </div>
 
-      <section aria-labelledby={`${headingId}-planned`} className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4 shadow-(--shadow-1) medium:p-5">
-        <h3 id={`${headingId}-planned`} className="text-label font-strong text-text-muted">
-          {t('contract.plannedSignOff')}
-        </h3>
-        {/* The readout is the date as people say it (DD Mon YYYY); ISO is only what is typed in a field. */}
-        {planned ? (
-          <>
-            <Numeral data-testid="planned-sign-off" value={formatYmd(planned, i18n.language)} size="l" />
-            <p className="text-label text-text-muted">{overriding ? t('contract.setByHand') : t('contract.derivedFrom', { count: months ?? 0 })}</p>
-          </>
-        ) : (
-          <p className="text-body text-text-muted">{t('contract.plannedEmpty')}</p>
-        )}
-        <div className="-mx-3 mt-1">
-          <Toggle
-            label={t('contract.override')}
-            description={t('contract.overrideDescription')}
-            checked={overriding}
-            onChange={(on) => set({ plannedOverride: on ? (derived ?? '') : null })}
-          />
+      <Card as="section" padding="none" aria-labelledby={`${headingId}-planned`}>
+        <div className="flex flex-col gap-2 px-4 py-4 medium:px-5">
+          <h3 id={`${headingId}-planned`} className="text-label font-strong text-text-muted">
+            {t('contract.plannedSignOff')}
+          </h3>
+          {/* The readout is the date as people say it (DD Mon YYYY); ISO is only what is typed in a field. */}
+          {planned ? (
+            <>
+              <Numeral data-testid="planned-sign-off" value={formatYmd(planned, i18n.language)} size="l" />
+              <p className="text-label text-text-muted">{overriding ? t('contract.setByHand') : t('contract.derivedFrom', { count: months ?? 0 })}</p>
+            </>
+          ) : (
+            <p className="text-body text-text-muted">{t('contract.plannedEmpty')}</p>
+          )}
         </div>
+        <SettingRow
+          title={t('contract.override')}
+          description={t('contract.overrideDescription')}
+          toggle={{ checked: overriding, onChange: (on) => set({ plannedOverride: on ? (derived ?? '') : null }) }}
+        />
         {overriding ? (
-          <DateField
-            label={t('contract.overrideField')}
-            placeholder={t('contract.datePlaceholder')}
-            value={contract.plannedOverride ?? ''}
-            onValueChange={(plannedOverride) => set({ plannedOverride })}
-            onBlur={() => touch('plannedOverride')}
-            error={errorFor('plannedOverride')}
-            hint={derived && isValidYmd(derived) ? t('contract.calculated', { date: formatYmd(derived, i18n.language) }) : undefined}
-            enterKeyHint="done"
-          />
+          <div className="border-t border-divider px-4 py-4 medium:px-5">
+            <DateField
+              label={t('contract.overrideField')}
+              placeholder={t('contract.datePlaceholder')}
+              value={contract.plannedOverride ?? ''}
+              onValueChange={(plannedOverride) => set({ plannedOverride })}
+              onBlur={() => touch('plannedOverride')}
+              error={errorFor('plannedOverride')}
+              hint={derived && isValidYmd(derived) ? t('contract.calculated', { date: formatYmd(derived, i18n.language) }) : undefined}
+              enterKeyHint="done"
+            />
+          </div>
         ) : null}
-      </section>
+      </Card>
     </div>
   )
 }

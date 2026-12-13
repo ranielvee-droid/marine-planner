@@ -20,7 +20,7 @@
       "supporting": "Photo, personal details, contact, sizes"
     },
     "certificates": {
-      "title": "Certificates",
+      "title": "Documents",
       "supporting": "Documents, expiry and scans"
     },
     "seaService": {
@@ -53,14 +53,7 @@
     }
   },
   "hub": {
-    "openProfile": "Profile",
-    "openService": "Sea service",
-    "contractTitle": "Contract and home leave",
-    "openContract": "Contract and leave",
-    "openKin": "Next of kin",
-    "openEmployers": "Employers",
-    "openBank": "Bank details",
-    "openSizes": "Edit sizes"
+    "contractTitle": "Contract and home leave"
   },
   "sheet": {
     "done": "Done",
@@ -73,7 +66,7 @@
   "delete": {
     "action": "Delete",
     "named": "Delete {{name}}",
-    "cancel": "Keep",
+    "cancel": "Cancel",
     "confirm": "Delete",
     "failed": "It could not be deleted. Try again."
   },
@@ -113,6 +106,7 @@
     "remove": "Remove photo",
     "removeTitle": "Remove your photo?",
     "removeBody": "The photo is deleted from this device. You can add another at any time.",
+    "removeConfirm": "Remove",
     "saved": "Photo saved",
     "errors": {
       "too_large": "This photo is too large. Choose a smaller one.",
@@ -183,6 +177,7 @@
     "now": "now",
     "current": "Current",
     "unknownLength": "Length unknown",
+    "notStarted": "Not started yet",
     "unknownShip": "Ship not named",
     "fromShip": "Contract on the Ship tab",
     "manual": "Added by hand",
@@ -214,6 +209,7 @@
     "signOff": "Sign-off date",
     "inclusive": "Both days count as sea service.",
     "reversed": "The sign-off is before the sign-on. Change one of the dates.",
+    "future": "Sign-off can't be after today.",
     "notes": "Notes"
   },
   "target": {
@@ -264,14 +260,14 @@
     "noPlanned": "Add a sign-on date and contract length on the Ship tab to start the countdown.",
     "signOn": "Signed on",
     "length": "Contract length",
+    "lengthValue_one": "{{count}} month",
+    "lengthValue_other": "{{count}} months",
     "planned": "Planned sign-off",
     "edit": "Edit on the Ship tab",
     "none": "No current contract. Add your ship on the Ship tab.",
     "noneTitle": "No current contract",
     "noneBody": "Add your ship and sign-on date on the Ship tab, and the countdown shows here.",
-    "openShip": "Open Ship tab",
-    "monthsWord_one": "month",
-    "monthsWord_other": "months"
+    "openShip": "Open Ship tab"
   },
   "leave": {
     "title": "Home leave",
@@ -310,10 +306,20 @@
     "docExpired": "Expired",
     "docRenew": "Renew",
     "docNoDate": "No date",
-    "docsLink": "Documents for next contract"
+    "docsLink": "Documents for next contract",
+    "docExpiringSoon": "Expiring soon",
+    "docAddDate": "Add date",
+    "docOpenNamed": "{{action}}: {{name}}",
+    "docLine": {
+      "expired": "Expired <n>{{date}}</n>",
+      "expires_before": "Expires <n>{{date}}</n>",
+      "six_month_rule": "Expires <n>{{date}}</n>, under 6 months left when you join",
+      "missing_date": "No expiry date entered"
+    }
   },
   "nextOfKin": {
     "title": "Next of kin",
+    "listTitle": "Contacts",
     "description": "Who the company contacts for you. Tap a number to call it.",
     "add": "Add contact",
     "addTitle": "Add next of kin",
@@ -344,12 +350,11 @@
     "agency": "Manning agency",
     "agencyHint": "The agency that hires you",
     "agencyEmpty": "No manning agency yet.",
-    "agencyAdd": "Add manning agency",
+    "agencyAdd": "Add agency",
     "principal": "Principal / company",
     "principalHint": "The ship owner or manager you sail for",
     "principalEmpty": "No principal or company yet.",
     "principalAdd": "Add principal",
-    "addAnother": "Add another",
     "earlier": "Earlier",
     "name": "Name",
     "noName": "Name not set",
@@ -367,6 +372,7 @@
   },
   "bank": {
     "title": "Bank and allotment",
+    "listTitle": "Accounts",
     "description": "Account numbers stay masked to the last 4 digits. Tap the eye to see one; it hides again by itself.",
     "add": "Add account",
     "addTitle": "Add bank account",
@@ -376,6 +382,8 @@
     "accountName": "Account name",
     "accountNumber": "Account number",
     "accountNumberHint": "Shown in full only while you edit it here.",
+    "endsIn": "{{label}} ending {{last}}",
+    "maskedOnly": "{{label}}, hidden",
     "branch": "Branch",
     "swift": "SWIFT/BIC",
     "swiftHint": "8 or 11 letters or digits",

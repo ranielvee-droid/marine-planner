@@ -2,12 +2,13 @@ import { motion } from 'motion/react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { AppMark } from '@/app/AppMark'
 import { haptics } from '@/data/platform/haptics'
 import { reportError } from '@/data/platform/errorReporting'
 import { authenticateBiometric, PIN_MAX_LENGTH, PIN_MIN_LENGTH, setPin } from '@/data/security'
 import { Button, toast } from '@/design/components'
 import { useMotionVariants, fade } from '@/design/motion'
-import { Fingerprint, ICON_SIZES, ICON_STROKE, KeyRound } from '@/design/icons'
+import { Fingerprint, ICON_SIZES, ICON_STROKE } from '@/design/icons'
 
 import { biometricErrorKey, useBiometricAvailability } from './biometric'
 import { StatusLine, VerifyMessage } from './PinMessage'
@@ -148,9 +149,7 @@ export function SetPinFlow({ mode = 'set', onDone, onSaved, onCancel, offerBiome
   if (step === 'biometric') {
     body = (
       <div data-testid="setpin-biometric" className="mx-auto flex w-full max-w-sm flex-col items-center gap-6 text-center">
-        <span className="flex size-14 items-center justify-center rounded-pill bg-accent-muted text-accent-text">
-          <Fingerprint aria-hidden size={ICON_SIZES.lg} strokeWidth={ICON_STROKE} />
-        </span>
+        <Fingerprint aria-hidden size={ICON_SIZES.xl} strokeWidth={ICON_STROKE} className="text-text-muted" />
         <div className="flex flex-col gap-2">
           <Heading className="text-headline font-strong text-balance text-text">{t('setPin.biometricTitle')}</Heading>
           <p className="text-body text-text-muted">{t('setPin.biometricBody')}</p>
@@ -255,12 +254,9 @@ export function SetPinFlow({ mode = 'set', onDone, onSaved, onCancel, offerBiome
   )
 }
 
+/** The app mark, as on the lock screens (inside a Sheet the panel leaves it out: the sheet title names the task). */
 function StepMark() {
-  return (
-    <span className="flex size-14 items-center justify-center rounded-pill bg-accent-muted text-accent-text">
-      <KeyRound aria-hidden size={ICON_SIZES.lg} strokeWidth={ICON_STROKE} />
-    </span>
-  )
+  return <AppMark size={56} />
 }
 
 function CancelButton({ onCancel, disabled = false }: { onCancel: () => void; disabled?: boolean }) {

@@ -67,6 +67,12 @@ export async function loadExportData(db: Executor, options: LoadExportOptions): 
           address: profile.address,
           mobile: profile.mobile,
           email: profile.email,
+          crewId: profile.crewId,
+          heightCm: profile.heightCm,
+          weightKg: profile.weightKg,
+          coverallSize: profile.coverallSize,
+          boilersuitSize: profile.boilersuitSize,
+          shoeSize: profile.shoeSize,
         }
       : null,
     nextOfKin: nextOfKin.map((k) => ({ name: k.name, relationship: k.relationship, address: k.address, phone: k.phone, phoneAlt: k.phoneAlt, email: k.email })),

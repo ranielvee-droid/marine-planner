@@ -42,7 +42,10 @@ describe('Next of kin', () => {
     await renderMe(db, '/me/next-of-kin')
     fireEvent.click(await screen.findByRole('button', { name: 'Delete Sample Relative' }))
     const dialog = await screen.findByRole('alertdialog')
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Keep' }))
+    // "Cancel" plus the verb of the button that opened it; the entry point is the red danger-ghost.
+    expect(screen.getByRole('button', { name: 'Delete Sample Relative' })).toHaveAttribute('data-variant', 'danger-ghost')
+    expect(within(dialog).getByTestId('me-confirm-delete')).toHaveTextContent('Delete')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
     expect(await listNextOfKin(db, person.id)).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'Delete Sample Relative' }))
     fireEvent.click(await screen.findByTestId('me-confirm-delete'))

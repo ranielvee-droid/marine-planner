@@ -15,7 +15,7 @@
     "valid": "May bisa lamang"
   },
   "result": {
-    "savedTo": "Na-save sa Documents/SeafarerAssistant/Exports"
+    "savedTo": "Na-save sa Documents › SeafarerAssistant › Exports"
   },
   "pdf": {
     "page": "Pahina {{page}} ng {{count}}"

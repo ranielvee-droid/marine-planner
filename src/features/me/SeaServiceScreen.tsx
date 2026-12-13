@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { Fragment, useCallback, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
@@ -13,24 +13,25 @@ import {
   CardHeader,
   CardTitle,
   EmptyState,
+  Figures,
   InlineNotice,
   ListGroup,
   ListItem,
   Numeral,
   ProgressBar,
+  SectionHeader,
   StatusChip,
   Tag,
+  TAG_ICONS,
   toast,
 } from '@/design/components'
-import { Anchor, Check, Gauge, Pencil, Plus, Ship as ShipIcon, Trash2 } from '@/design/icons'
-import type { SeaServiceRecord, SeaServiceTotals } from '@/domain/seaService'
+import { cn } from '@/design/cn'
+import { formatYmdDisplay } from '@/design/dates'
+import { Check, Gauge, History, Pencil, Plus, Ship as ShipIcon } from '@/design/icons'
+import { seaServiceDatesError, type SeaServiceRecord, type SeaServiceTotals } from '@/domain/seaService'
 import type { SeaServiceEntry } from '@/domain/types'
-import { compareYmd } from '@/domain/ymd'
-import { formatYmd } from '@/lib/dates'
-import { CurrentBadge } from '@/features/ship/CurrentBadge'
 
-import { serviceView, yearsMonthsDays } from './contract'
-import { DateRange } from './DateRange'
+import { formatServiceDuration, formatWhole, serviceView } from './contract'
 import { readMeasure, readOptional, readRequired, showNumber } from './fields'
 import { RecordSheet, type RecordField } from './RecordSheet'
 import { TargetSheet } from './TargetSheet'
@@ -100,25 +101,19 @@ export default function SeaServiceScreen() {
     void navigate(shipId ? `/ship/${shipId}` : '/ship')
   }
 
+  const numberFormat = (n: number): string => formatWhole(n, language)
   const vesselName = (key: string): string => byKey.get(key)?.vesselName || t('service.unknownShip')
 
   return (
     <SectionPage testId="me-sea-service" className="@container">
-      <SectionIntro
-        description={t('service.description')}
-        action={
-          <Button variant="tonal" leadingIcon={Plus} onClick={() => setEditing({ id: null, key: nextSheetKey() })} data-testid="me-service-add">
-            {t('service.add')}
-          </Button>
-        }
-      />
-      <div className="grid grid-cols-1 gap-4 @min-[720px]:grid-cols-2 medium:gap-5">
+      <SectionIntro description={t('service.description')} />
+      <div className="grid grid-cols-1 items-start gap-4 @min-[720px]:grid-cols-2 medium:gap-5">
         <TotalsCard totals={totals} periods={records.length} />
         <TargetCard totals={totals} onEdit={() => setTargetOpen(true)} />
       </div>
 
       {totals.overlaps.length > 0 ? (
-        <InlineNotice kind="warning" title={t('service.overlapTitle')} data-testid="me-service-overlaps">
+        <InlineNotice kind="caution" title={t('service.overlapTitle')} data-testid="me-service-overlaps">
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {totals.overlaps.map((o) => (
               <li key={`${o.a}-${o.b}`}>
@@ -126,8 +121,8 @@ export default function SeaServiceScreen() {
                   a: vesselName(o.a),
                   b: vesselName(o.b),
                   count: o.days,
-                  from: formatYmd(o.from, language),
-                  to: formatYmd(o.to, language),
+                  from: formatYmdDisplay(o.from, language),
+                  to: formatYmdDisplay(o.to, language),
                 })}
               </li>
             ))}
@@ -138,10 +133,15 @@ export default function SeaServiceScreen() {
 
       {totals.byRank.length > 0 ? <RankCard totals={totals} /> : null}
 
-      <section aria-labelledby="me-periods-title" className="flex flex-col gap-2">
-        <h2 id="me-periods-title" className="text-title font-strong text-text">
-          {t('service.periods')}
-        </h2>
+      <section aria-labelledby="me-periods-title" className="flex flex-col">
+        <SectionHeader
+          title={<span id="me-periods-title">{t('service.periods')}</span>}
+          action={
+            <Button variant="tonal" leadingIcon={Plus} onClick={() => setEditing({ id: null, key: nextSheetKey() })} data-testid="me-service-add">
+              {t('service.add')}
+            </Button>
+          }
+        />
         {records.length === 0 ? (
           <Card>
             <EmptyState
@@ -159,7 +159,7 @@ export default function SeaServiceScreen() {
         ) : (
           <ListGroup label={t('service.periods')} data-testid="me-service-list">
             {records.map((r) => (
-              <PeriodRow key={r.key} record={r} overlaps={overlapKeys.has(r.key)} language={language} onOpen={() => openRecord(r)} />
+              <PeriodRow key={r.key} record={r} overlaps={overlapKeys.has(r.key)} language={language} numberFormat={numberFormat} onOpen={() => openRecord(r)} />
             ))}
           </ListGroup>
         )}
@@ -190,17 +190,11 @@ export default function SeaServiceScreen() {
   )
 }
 
-/** "1 y 3 mo 12 d" with the figures in the numeral face. */
-function YearsMonthsDays({ days, testId }: { days: number; testId?: string }) {
+/** "1 y 3 mo 12 d" (the one duration rule, shared with the CV): figures mono, units in the UI face. */
+function YearsMonthsDays({ days, testId, className }: { days: number; testId?: string; className?: string }) {
   const { t } = useTranslation('me')
-  const split = yearsMonthsDays(days)
-  return (
-    <span className="inline-flex flex-wrap items-baseline gap-x-2 text-body-lg" data-testid={testId}>
-      <Numeral value={split.years} unit={t('units.years')} />
-      <Numeral value={split.months} unit={t('units.months')} />
-      <Numeral value={split.days} unit={t('units.days')} />
-    </span>
-  )
+  const text = formatServiceDuration(days, { years: t('units.years'), months: t('units.months'), days: t('units.days') })
+  return <Figures text={text} className={cn('whitespace-nowrap', className)} data-testid={testId} />
 }
 
 function TotalsCard({ totals, periods }: { totals: SeaServiceTotals; periods: number }) {
@@ -211,7 +205,7 @@ function TotalsCard({ totals, periods }: { totals: SeaServiceTotals; periods: nu
         {t('service.total')}
       </h2>
       <Numeral data-testid="me-service-total" size="xl" value={totals.totalDays} qualifier={t('service.totalUnit')} className="mt-1" />
-      <YearsMonthsDays days={totals.totalDays} testId="me-service-split" />
+      <YearsMonthsDays days={totals.totalDays} testId="me-service-split" className="text-body-lg text-text" />
       <div aria-hidden className="my-2 h-px bg-divider" />
       <p className="text-caption text-text-muted">{t('service.periodsMeta', { count: periods })}</p>
     </Card>
@@ -272,15 +266,12 @@ function TargetCard({ totals, onEdit }: { totals: SeaServiceTotals; onEdit: () =
 function RankCard({ totals }: { totals: SeaServiceTotals }) {
   const { t } = useTranslation('me')
   return (
-    <section aria-labelledby="me-rank-title" className="flex flex-col gap-2">
-      <h2 id="me-rank-title" className="text-title font-strong text-text">
-        {t('service.byRank')}
-      </h2>
+    <section aria-labelledby="me-rank-title" className="flex flex-col">
+      <SectionHeader title={<span id="me-rank-title">{t('service.byRank')}</span>} />
       <ListGroup label={t('service.byRank')} data-testid="me-service-ranks">
         {totals.byRank.map((r) => (
           <ListItem
             key={r.rank || '-'}
-            leadingIcon={Anchor}
             title={r.rank || t('service.noRank')}
             supporting={
               <span className="flex flex-col items-start gap-1">
@@ -288,7 +279,7 @@ function RankCard({ totals }: { totals: SeaServiceTotals }) {
                 {r.countsTowardTarget ? <Tag icon={Check} size="sm" label={t('target.counts')} /> : null}
               </span>
             }
-            trailing={<Numeral size="m" value={r.days} unit={t('units.days')} />}
+            trailing={<Numeral size="m" value={r.days} qualifier={t('units.days')} />}
             data-testid="me-rank-row"
           />
         ))}
@@ -297,13 +288,27 @@ function RankCard({ totals }: { totals: SeaServiceTotals }) {
   )
 }
 
-function PeriodRow({ record: r, overlaps, language, onOpen }: { record: SeaServiceRecord; overlaps: boolean; language: string; onOpen: () => void }) {
+function PeriodRow({
+  record: r,
+  overlaps,
+  language,
+  numberFormat,
+  onOpen,
+}: {
+  record: SeaServiceRecord
+  overlaps: boolean
+  language: string
+  numberFormat: (n: number) => string
+  onOpen: () => void
+}) {
   const { t } = useTranslation('me')
-  const from = r.signOnDate ? formatYmd(r.signOnDate, language) : t('notSet')
-  const to = r.signOffDate ? formatYmd(r.signOffDate, language) : r.isCurrent ? t('service.now') : t('notSet')
+  const from = r.signOnDate ? formatYmdDisplay(r.signOnDate, language) : t('notSet')
+  const to = r.signOffDate ? formatYmdDisplay(r.signOffDate, language) : r.isCurrent ? t('service.now') : t('notSet')
+  // "32,000 GRT · 9,000 kW": grouped figures (mono) before their units (UI face); a measure never breaks.
+  const measures = [r.grt !== null ? `${numberFormat(r.grt)} ${t('service.grt')}` : null, r.kw !== null ? `${numberFormat(r.kw)} ${t('service.kwUnit')}` : null].filter((m): m is string => m !== null)
   return (
     <ListItem
-      leadingIcon={r.source === 'assignment' ? ShipIcon : Anchor}
+      leadingIcon={r.source === 'assignment' ? ShipIcon : History}
       title={r.vesselName || t('service.unknownShip')}
       supporting={
         <span className="flex flex-col gap-0.5">
@@ -311,28 +316,33 @@ function PeriodRow({ record: r, overlaps, language, onOpen }: { record: SeaServi
             {r.rank || t('service.noRank')}
             {r.vesselType ? ` · ${r.vesselType}` : ''}
           </span>
-          {r.grt !== null || r.kw !== null ? (
-            <span className="inline-flex flex-wrap gap-x-3">
-              {r.grt !== null ? (
-                <span>
-                  {t('service.grt')} <Numeral value={showNumber(r.grt)} />
-                </span>
-              ) : null}
-              {r.kw !== null ? (
-                <span>
-                  <Numeral value={showNumber(r.kw)} unit={t('service.kwUnit')} />
-                </span>
-              ) : null}
+          {measures.length > 0 ? (
+            <span data-testid="me-period-measures">
+              {measures.map((m, i) => (
+                <Fragment key={m}>
+                  {i > 0 ? ' · ' : null}
+                  <Figures text={m} className="whitespace-nowrap" />
+                </Fragment>
+              ))}
             </span>
           ) : null}
-          <DateRange from={from} to={to} joiner={t('service.rangeTo')} />
+          <span>
+            <span className="numerals whitespace-nowrap">{from}</span> {t('service.rangeTo')}{' '}
+            {r.signOffDate ? <span className="numerals whitespace-nowrap">{to}</span> : to}
+          </span>
           <span>{r.source === 'assignment' ? t('service.fromShip') : t('service.manual')}</span>
         </span>
       }
       trailing={
         <span className="flex flex-col items-end gap-1">
-          {r.days !== null ? <Numeral size="body" value={r.days} unit={t('units.days')} /> : <span className="text-label text-text-muted">{t('service.unknownLength')}</span>}
-          {r.isCurrent ? <CurrentBadge label={t('service.current')} /> : null}
+          {r.days === null ? (
+            <span className="text-label text-text-muted">{t('service.unknownLength')}</span>
+          ) : r.days === 0 ? (
+            <span className="text-label text-text-muted">{t('service.notStarted')}</span>
+          ) : (
+            <Numeral size="body" value={r.days} qualifier={t('units.days')} />
+          )}
+          {r.isCurrent ? <Tag icon={TAG_ICONS.current} size="sm" label={t('service.current')} data-testid="current-badge" /> : null}
           {overlaps ? <StatusChip kind="due" size="sm" label={t('service.overlapShort')} /> : null}
         </span>
       }
@@ -380,7 +390,10 @@ function EntrySheet({
       label: t('entry.signOff'),
       required: true,
       hint: t('entry.inclusive'),
-      error: (v) => (typeof v.signOnDate === 'string' && typeof v.signOffDate === 'string' && compareYmd(v.signOffDate, v.signOnDate) < 0 ? t('entry.reversed') : undefined),
+      error: (v) => {
+        const problem = seaServiceDatesError(typeof v.signOnDate === 'string' ? v.signOnDate : null, typeof v.signOffDate === 'string' ? v.signOffDate : null, today)
+        return problem === 'reversed' ? t('entry.reversed') : problem === 'future' ? t('entry.future') : undefined
+      },
     },
     { key: 'notes', label: t('entry.notes'), parse: readOptional(4000) },
   ]
@@ -396,7 +409,7 @@ function EntrySheet({
       save={(p) => save(p as SeaServiceEntryPatch)}
       extraAction={
         onDelete ? (
-          <Button variant="ghost" leadingIcon={Trash2} onClick={onDelete}>
+          <Button variant="danger-ghost" onClick={onDelete}>
             {t('delete.action')}
           </Button>
         ) : undefined

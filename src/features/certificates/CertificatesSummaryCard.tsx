@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { useNavigate } from 'react-router'
 
-import { InlineNotice, Skeleton, StatusChip } from '@/design/components'
-import { cn } from '@/design/cn'
-import { ChevronRight, FileText, ICON_SIZES, ICON_STROKE, ListChecks } from '@/design/icons'
+import { Card, CardHeader, CardTitle, InlineNotice, Skeleton, StatusChip } from '@/design/components'
+import { ICON_SIZES, ICON_STROKE, ListChecks } from '@/design/icons'
 import { formatYmdDisplay } from '@/design/dates'
 import { certificateTypeLabel } from '@/domain/certificatePresets'
 import { certificateStatus } from '@/domain/expiry'
@@ -19,13 +18,14 @@ export interface CertificatesSummaryCardProps {
 }
 
 /**
- * Me screen summary of the register: expired / expiring soon / valid as status placards, and the
- * "Documents for next contract" result in one line. The whole card opens /me/certificates.
+ * Me screen summary of Documents: expired / expiring soon / valid as status placards, and the
+ * next-contract check's result in one line. The whole card opens /me/certificates.
  */
 export function CertificatesSummaryCard({ personId, className }: CertificatesSummaryCardProps) {
   const { t, i18n } = useTranslation('certificates')
   const { today, alerts } = useStatusContext()
   const { load } = useNextContractData(today, personId)
+  const navigate = useNavigate()
 
   let body
   if (load.state === 'loading') {
@@ -69,21 +69,24 @@ export function CertificatesSummaryCard({ personId, className }: CertificatesSum
     )
   }
 
+  // The Me hub's open grammar: the whole card is one target (Card interactive) with the chevron in its header.
   return (
-    <Link
-      to="/me/certificates"
+    <Card
+      interactive
+      onClick={() => void navigate('/me/certificates')}
+      aria-labelledby="cert-summary-title"
+      aria-describedby="cert-summary-body"
       data-testid="cert-summary"
-      className={cn(
-        'flex flex-col gap-3 rounded-card border border-border bg-surface p-4 text-text shadow-(--shadow-1) transition-colors duration-(--duration-1) ease-out hover:bg-state-hover active:bg-state-pressed medium:p-5',
-        className,
-      )}
+      className={className}
     >
-      <span className="flex items-center gap-3">
-        <FileText aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-muted" />
-        <span className="min-w-0 flex-1 text-title font-strong">{t('summary.title')}</span>
-        <ChevronRight aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-faint" />
-      </span>
-      {body}
-    </Link>
+      <CardHeader>
+        <CardTitle id="cert-summary-title" as="h2">
+          {t('summary.title')}
+        </CardTitle>
+      </CardHeader>
+      <div id="cert-summary-body" className="mt-3 flex flex-col gap-3">
+        {body}
+      </div>
+    </Card>
   )
 }

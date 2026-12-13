@@ -7,8 +7,8 @@ import { useDb, useSettings } from '@/app/providers'
 import { saveDraft, useAutosave } from '@/data/autosave'
 import { haptics } from '@/data/platform/haptics'
 import { reportError } from '@/data/platform/errorReporting'
-import { AutosaveIndicator, Button, InlineNotice, KeyValue, toast } from '@/design/components'
-import { ArrowLeft, Check, ChevronRight } from '@/design/icons'
+import { AutosaveIndicator, Button, InlineNotice, KeyValue, PageContainer, toast } from '@/design/components'
+import { ArrowLeft, Check, ChevronRight, KeyRound } from '@/design/icons'
 import { transitions, useReducedMotion } from '@/design/motion'
 import { isValidYmd } from '@/domain/ymd'
 import { formatYmd } from '@/lib/dates'
@@ -35,7 +35,7 @@ import { StepDots, StepsList } from './StepsList'
 import { BackupStep } from './steps/BackupStep'
 import { ContractStep } from './steps/ContractStep'
 import { ProfileStep } from './steps/ProfileStep'
-import { SecurityStep } from './steps/SecurityStep'
+import { SecurityStep, type SecurityPinState } from './steps/SecurityStep'
 import { ShipStep } from './steps/ShipStep'
 import { TemplatesStep } from './steps/TemplatesStep'
 import { WatchStep } from './steps/WatchStep'
@@ -56,9 +56,9 @@ export interface OnboardingFlowProps {
 }
 
 export function OnboardingFlow({ initialDraft, resumed = false, preview = false }: OnboardingFlowProps) {
-  const { t } = useTranslation('onboarding')
+  const { t, i18n } = useTranslation('onboarding')
   const db = useDb()
-  const { settings, setSetting, patchSetting } = useSettings()
+  const { setSetting, patchSetting } = useSettings()
   const navigate = useNavigate()
   const location = useLocation()
   const params = useParams()
@@ -77,6 +77,8 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
   const [attempted, setAttempted] = useState<ReadonlySet<StepId>>(new Set())
   const [finishing, setFinishing] = useState(false)
   const [finishFailed, setFinishFailed] = useState(false)
+  const [pinSheetOpen, setPinSheetOpen] = useState(false)
+  const [securityPin, setSecurityPin] = useState<SecurityPinState>('loading')
   const finishedRef = useRef(false)
   // Synchronous guard: two submits in one frame (double tap, Enter + click) must not both finish.
   const finishingRef = useRef(false)
@@ -91,6 +93,13 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
   )
   const autosave = useAutosave({ value: draft, save })
   const { flush: flushAutosave } = autosave
+  // "Saved" is about answers: a step change also writes the draft, but that is not something the
+  // officer typed, so the header stays quiet until an answer differs from what the flow opened with.
+  // (The indicator's own `showOnlyAfterChange` latches on a rendered "saving", which a fast local
+  // save can skip in one batched render; this latch reads the answers themselves.)
+  const answersAtOpen = useRef(answersKey(initialDraft))
+  const [answered, setAnswered] = useState(false)
+  if (!answered && answersKey(draft) !== answersAtOpen.current) setAnswered(true)
   // A step change is a commit point: save it now instead of after the debounce, so an app kill or
   // reload right after Next/Back still resumes on the step the user saw (and keeps what was typed).
   useEffect(() => {
@@ -268,15 +277,49 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
   const stepProps: StepProps = { draft, update, errorFor, touch, headingId }
   const stepNames = STEPS.map((id) => t(`steps.${id}`))
   const isLast = index === STEPS.length - 1
-  // Security without a PIN: "Set up a PIN" in the step is the primary action, so moving on is the
-  // quiet "Skip for now" text button here (one primary per screen).
-  const skipping = step === 'security' && !settings.security.appLock
-  const nextLabel = index === 0 ? t('actions.getStarted') : isLast ? t('actions.finish') : skipping ? t('actions.skip') : t('actions.next')
-  const showSummary = wide && step !== 'welcome'
+  // Security without a PIN: the footer offers Skip for now (outlined, moves on) and Set a PIN
+  // (filled, opens the PIN sheet): one primary, and every way forward sits in the footer.
+  const offerPin = step === 'security' && securityPin !== 'set'
+  const nextLabel = index === 0 ? t('actions.getStarted') : isLast ? t('actions.finish') : offerPin ? t('actions.skip') : t('actions.next')
+  const summary = summaryRows(draft, t, i18n.language)
+  // The summary appears once it has something to show: seven "Not set" rows are noise.
+  const showSummary = wide && step !== 'welcome' && summary.some((row) => row.value !== '')
   const showFixNotice = attempted.has(step) && hasErrors(errors)
 
+  const back =
+    index > 0 ? (
+      <Button variant="secondary" size="lg" leadingIcon={ArrowLeft} onClick={goBack} className="shrink-0">
+        {t('actions.back')}
+      </Button>
+    ) : null
+  const next = (
+    <Button
+      type="submit"
+      variant={offerPin ? 'secondary' : 'primary'}
+      size="lg"
+      trailingIcon={isLast ? Check : offerPin ? undefined : ChevronRight}
+      loading={finishing}
+      className={compact ? 'min-w-0 flex-1' : 'min-w-40'}
+      data-testid="onboarding-next"
+    >
+      {nextLabel}
+    </Button>
+  )
+  const setPin = offerPin ? (
+    <Button
+      size="lg"
+      leadingIcon={KeyRound}
+      onClick={() => setPinSheetOpen(true)}
+      disabled={securityPin === 'loading'}
+      className={compact ? 'w-full' : 'min-w-40'}
+      data-testid="onboarding-set-pin"
+    >
+      {t('security.setUp')}
+    </Button>
+  ) : null
+
   return (
-    <OnboardingFrame autosave={<AutosaveIndicator status={autosave.status} onRetry={() => void autosave.retry()} />}>
+    <OnboardingFrame autosave={<AutosaveIndicator status={answered ? autosave.status : 'idle'} onRetry={() => void autosave.retry()} />}>
       {compact ? (
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
           <p aria-hidden className="min-w-0 truncate text-label font-strong text-text">
@@ -301,57 +344,54 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
             className="flex min-h-full flex-col"
             data-testid={`onboarding-step-${step}`}
           >
-            <div className={showSummary ? 'mx-auto flex w-full max-w-272 flex-1 items-start gap-10 px-8 py-8' : 'contents'}>
-            <motion.div
-              key={step}
-              initial={firstRender.current || reduced ? false : { opacity: 0, x: 24 * direction.current }}
-              animate={{ opacity: 1, x: 0, transition: transitions.slow }}
-              className={
-                showSummary
-                  ? '@container flex min-w-0 max-w-160 flex-1 flex-col gap-6'
-                  : '@container mx-auto flex w-full max-w-160 flex-1 flex-col gap-6 px-4 py-6 medium:px-8 medium:py-8'
-              }
-            >
-              {step === 'welcome' ? <WelcomeStep headingId={headingId} /> : null}
-              {step === 'profile' ? <ProfileStep {...stepProps} /> : null}
-              {step === 'ship' ? <ShipStep {...stepProps} /> : null}
-              {step === 'contract' ? <ContractStep {...stepProps} /> : null}
-              {step === 'watch' ? <WatchStep {...stepProps} /> : null}
-              {step === 'templates' ? <TemplatesStep {...stepProps} /> : null}
-              {step === 'security' ? <SecurityStep headingId={headingId} /> : null}
-              {step === 'backup' ? <BackupStep {...stepProps} /> : null}
-              {showFixNotice ? <InlineNotice kind="warning">{t('errors.fixBelow')}</InlineNotice> : null}
-              {finishFailed ? (
-                <InlineNotice kind="error" title={t('finish.failedTitle')}>
-                  {t('finish.failedBody')}
-                </InlineNotice>
-              ) : null}
-            </motion.div>
-            {showSummary ? <SetupSummary draft={draft} /> : null}
-            </div>
-            <div className="sticky bottom-0 border-t border-border bg-bg pb-safe">
-              <div className={showSummary ? 'mx-auto flex w-full max-w-272 gap-10 px-8 py-3' : 'contents'}>
-              <div className={showSummary ? 'flex min-w-0 max-w-160 flex-1 items-center gap-3' : 'mx-auto flex w-full max-w-160 items-center gap-3 px-4 py-3 medium:px-8'}>
-                {index > 0 ? (
-                  <Button variant="secondary" size="lg" leadingIcon={ArrowLeft} onClick={goBack} className={compact ? 'shrink-0' : undefined}>
-                    {t('actions.back')}
-                  </Button>
+            {/* Left-aligned on the frame's gutter (never centred): the step column, then the summary once it has answers. */}
+            <PageContainer variant="dashboard" padY={false} className="flex flex-1 items-start gap-10 py-6 medium:py-8">
+              <motion.div
+                key={step}
+                initial={firstRender.current || reduced ? false : { opacity: 0, x: 24 * direction.current }}
+                animate={{ opacity: 1, x: 0, transition: transitions.slow }}
+                className="@container flex w-full max-w-2xl min-w-0 flex-col gap-6"
+              >
+                {step === 'welcome' ? <WelcomeStep headingId={headingId} /> : null}
+                {step === 'profile' ? <ProfileStep {...stepProps} /> : null}
+                {step === 'ship' ? <ShipStep {...stepProps} /> : null}
+                {step === 'contract' ? <ContractStep {...stepProps} /> : null}
+                {step === 'watch' ? <WatchStep {...stepProps} /> : null}
+                {step === 'templates' ? <TemplatesStep {...stepProps} /> : null}
+                {step === 'security' ? <SecurityStep headingId={headingId} sheetOpen={pinSheetOpen} onSheetOpenChange={setPinSheetOpen} onPinStateChange={setSecurityPin} /> : null}
+                {step === 'backup' ? <BackupStep {...stepProps} /> : null}
+                {showFixNotice ? <InlineNotice kind="error">{t('errors.fixBelow')}</InlineNotice> : null}
+                {finishFailed ? (
+                  <InlineNotice kind="error" title={t('finish.failedTitle')}>
+                    {t('finish.failedBody')}
+                  </InlineNotice>
                 ) : null}
-                <Button
-                  type="submit"
-                  variant={skipping ? 'ghost' : 'primary'}
-                  size="lg"
-                  trailingIcon={isLast ? Check : skipping ? undefined : ChevronRight}
-                  loading={finishing}
-                  className={compact ? 'min-w-0 flex-1' : 'ml-auto min-w-40'}
-                  data-testid="onboarding-next"
-                >
-                  {nextLabel}
-                </Button>
-              </div>
-              {/* Keeps Back / Next under the form column, not under the summary. */}
-              {showSummary ? <div aria-hidden className="w-88 shrink-0" /> : null}
-              </div>
+              </motion.div>
+              {showSummary ? <SetupSummary draft={draft} rows={summary} /> : null}
+            </PageContainer>
+            {/*
+              The footer spans the whole content area: Back on the left gutter, the way forward on the
+              right. In short windows (phone landscape, under 500 dp tall) it joins the scroll instead of
+              sticking, so the form keeps the height.
+            */}
+            <div className="sticky bottom-0 border-t border-border bg-bg pb-safe [@media(max-height:499px)]:static">
+              {compact && offerPin ? (
+                <div className="flex flex-col gap-3 px-4 py-3">
+                  <div className="flex items-center gap-3">
+                    {back}
+                    {next}
+                  </div>
+                  {setPin}
+                </div>
+              ) : (
+                <div className="flex w-full items-center gap-3 px-4 py-3 medium:px-6">
+                  {back}
+                  {/* Phone: Next fills the row; wider: Back on the left gutter, the way forward on the right. */}
+                  {compact ? null : <span aria-hidden className="flex-1" />}
+                  {next}
+                  {setPin}
+                </div>
+              )}
             </div>
           </form>
         </main>
@@ -360,16 +400,40 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
   )
 }
 
+/** The draft's answers without the position fields (step, furthest), for the "Saved" latch. */
+function answersKey(draft: OnboardingDraft): string {
+  const { step: _step, furthest: _furthest, ...answers } = draft
+  return JSON.stringify(answers)
+}
+
+interface SummaryRow {
+  id: string
+  label: string
+  value: string
+  numeric?: boolean
+}
+
+function summaryRows(draft: OnboardingDraft, t: (key: string) => string, language: string): SummaryRow[] {
+  const date = (ymd: string | null): string => (ymd && isValidYmd(ymd) ? formatYmd(ymd, language) : '')
+  const shipType = SHIP_TYPES.find((type) => type.value === draft.ship.shipType)
+  return [
+    { id: 'name', label: t('profile.fullName'), value: draft.profile.fullName.trim() },
+    { id: 'rank', label: t('profile.rank'), value: draft.profile.rank.trim() },
+    { id: 'ship', label: t('ship.name'), value: draft.ship.name.trim() },
+    { id: 'type', label: t('ship.shipType'), value: shipType ? t(`ship.types.${shipType.key}`) : '' },
+    { id: 'imo', label: t('ship.imo'), value: draft.ship.imo.trim(), numeric: true },
+    { id: 'signOn', label: t('contract.signOn'), value: date(draft.contract.signOnDate.trim()), numeric: true },
+    { id: 'signOff', label: t('contract.plannedSignOff'), value: date(plannedSignOff(draft.contract)), numeric: true },
+  ]
+}
+
 /**
  * Live summary beside the form on large windows: the answers so far, read straight from the draft,
  * so the officer sees the record take shape (ship, contract dates, the watch strip) while typing.
  * Read-only; every value is changed in its own step.
  */
-function SetupSummary({ draft }: { draft: OnboardingDraft }) {
-  const { t, i18n } = useTranslation('onboarding')
-  const date = (ymd: string | null): string => (ymd && isValidYmd(ymd) ? formatYmd(ymd, i18n.language) : '')
-  const shipType = SHIP_TYPES.find((type) => type.value === draft.ship.shipType)
-  const imo = draft.ship.imo.trim()
+function SetupSummary({ draft, rows }: { draft: OnboardingDraft; rows: readonly SummaryRow[] }) {
+  const { t } = useTranslation('onboarding')
   return (
     <aside
       aria-labelledby="onboarding-summary-title"
@@ -379,19 +443,7 @@ function SetupSummary({ draft }: { draft: OnboardingDraft }) {
       <h2 id="onboarding-summary-title" className="text-title font-strong text-text">
         {t('summary.title')}
       </h2>
-      <KeyValue
-        layout="inline"
-        emptyText={t('summary.notSet')}
-        rows={[
-          { id: 'name', label: t('profile.fullName'), value: draft.profile.fullName.trim() },
-          { id: 'rank', label: t('profile.rank'), value: draft.profile.rank.trim() },
-          { id: 'ship', label: t('ship.name'), value: draft.ship.name.trim() },
-          { id: 'type', label: t('ship.shipType'), value: shipType ? t(`ship.types.${shipType.key}`) : '' },
-          { id: 'imo', label: t('ship.imo'), value: imo, numeric: true },
-          { id: 'signOn', label: t('contract.signOn'), value: date(draft.contract.signOnDate.trim()), numeric: true },
-          { id: 'signOff', label: t('contract.plannedSignOff'), value: date(plannedSignOff(draft.contract)), numeric: true },
-        ]}
-      />
+      <KeyValue layout="inline" emptyText={t('summary.notSet')} rows={[...rows]} />
       <div className="flex flex-col gap-2 border-t border-divider pt-4">
         <p className="flex items-baseline justify-between gap-3">
           <span className="text-label font-strong text-text-muted">{t('steps.watch')}</span>
