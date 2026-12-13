@@ -1,7 +1,8 @@
 import { Children, Fragment, forwardRef, isValidElement, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 
 import { cn } from '../cn'
-import { ChevronRight, ICON_SIZES, ICON_STROKE, Check, type LucideIcon } from '../icons'
+import { ChevronRight, ICON_SIZES, ICON_STROKE, type LucideIcon } from '../icons'
+import { CheckMark } from './MotionGlyph'
 
 export interface ListItemProps extends Omit<HTMLAttributes<HTMLLIElement>, 'title'> {
   leadingIcon?: LucideIcon
@@ -37,7 +38,8 @@ export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(function ListIt
         {supporting ? <span className={cn('mt-0.5 block text-label font-body', disabled ? 'text-disabled-fg' : 'text-text-muted')}>{supporting}</span> : null}
       </span>
       {trailing ? <span className="flex shrink-0 items-center gap-2">{trailing}</span> : null}
-      {selected ? <Check aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0 text-accent-text" /> : null}
+      {/* Rich tier: the Check draws when the row becomes selected (list-detail on tablets). */}
+      <CheckMark shown={selected} aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0 text-accent-text" />
       {chevron ? <ChevronRight aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-faint" /> : null}
     </>
   )

@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 
-import { Button, Card, CardHeader, CardTitle, InlineNotice, ProgressBar } from '@/design/components'
-import { CircleCheck, Download, FileSpreadsheet, FileText, ICON_SIZES, ICON_STROKE, RotateCcw, Share2, ShieldCheck } from '@/design/icons'
+import { Button, Card, CardHeader, CardTitle, InlineNotice, ProgressBar, SuccessCheck } from '@/design/components'
+import { useSuccessFlash } from '@/design/motionHooks'
+import { Download, FileSpreadsheet, FileText, ICON_SIZES, ICON_STROKE, RotateCcw, Share2, ShieldCheck } from '@/design/icons'
 
 import { type CvOptions, type ExportKind, type ExportOptionsByKind, type RegisterOptions, exportFormat, formatFileSize } from './model'
 import type { ExportFile, ExportStep } from './runExport'
@@ -46,6 +47,8 @@ export function ExportCard<K extends ExportKind>({ kind, options, run, native, o
   const Icon = csv ? FileSpreadsheet : FileText
   const titleId = `export-${kind}-title`
   const working = run.phase === 'working'
+  // Tablets (rich tier): Create → Creating… → Done for a moment, then Create again. Phones: unchanged.
+  const doneFlash = useSuccessFlash(run.phase === 'done' ? run.file : null)
   const lines = ['line1', 'line2', 'line3'].map((line) => t(`kinds.${id}.contains.${line}`))
 
   return (
@@ -84,7 +87,18 @@ export function ExportCard<K extends ExportKind>({ kind, options, run, native, o
           <p className="text-label text-text-muted" data-testid={`export-summary-${kind}`}>
             {optionsSummary(kind, options, t).join(' · ')}
           </p>
-          <Button variant="secondary" leadingIcon={Icon} loading={working} disabled={working} onClick={onCreate} fullWidth data-testid={`export-create-${kind}`}>
+          <Button
+            variant="secondary"
+            leadingIcon={Icon}
+            loading={working}
+            disabled={working}
+            onClick={onCreate}
+            fullWidth
+            busyLabel={t('actions.creating')}
+            successLabel={t('common:actions.done')}
+            success={doneFlash}
+            data-testid={`export-create-${kind}`}
+          >
             {csv ? t('actions.createCsv') : t('actions.createPdf')}
           </Button>
 
@@ -123,7 +137,8 @@ function ExportResultView({ file, native, onShare, language }: { file: ExportFil
   return (
     <div className="flex flex-col gap-3" data-testid={`export-result-${file.kind}`}>
       <div className="flex items-start gap-3 rounded-card border border-status-ok-border bg-status-ok-bg p-3">
-        <CircleCheck aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0 text-status-ok-fg" />
+        {/* Tablets: the check draws as the result appears (the words below say it was saved). */}
+        <SuccessCheck size={ICON_SIZES.md} className="mt-0.5 shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="text-label font-strong text-status-ok-fg">{file.saved.downloaded ? t('result.downloaded') : t('result.savedTo')}</p>
           <p className="font-numeral text-body break-all text-text" data-testid={`export-file-name-${file.kind}`}>

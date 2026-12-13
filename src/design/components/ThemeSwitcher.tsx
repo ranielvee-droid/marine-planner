@@ -6,6 +6,7 @@ import { haptics } from '@/data/platform/haptics'
 import { cn } from '../cn'
 import { ICON_SIZES, ICON_STROKE } from '../icons'
 import { THEMES, useThemeStore, type Theme } from '../theme'
+import { SwapIcon } from './MotionGlyph'
 import { Segmented } from './Segmented'
 import { THEME_ICONS } from './themeIcons'
 
@@ -133,7 +134,8 @@ function VerticalThemeSwitcher({ value, onSelect, label, className }: { value: T
                 : 'text-text-muted hover:bg-state-hover active:bg-state-pressed day:text-text',
             )}
           >
-            <Icon aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
+            {/* Rich tier: the chosen theme's glyph pops (the colours still cut instantly). */}
+            <SwapIcon icon={Icon} popWhen={checked} aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
             <span>{t(`theme.short.${theme}`)}</span>
           </button>
         )

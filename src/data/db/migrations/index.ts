@@ -7,14 +7,16 @@ import { AppError, DatabaseError } from '@/domain/errors'
 import { type Database, isValidUserVersion } from '../Database'
 import { initialMigration } from './001_initial'
 import { meRegisterMigration } from './002_me_register'
+import { shipRegisterMigration } from './003_ship_register'
 import type { Migration } from './Migration'
 
 export type { Migration } from './Migration'
 export { SCHEMA_V1_SQL, initialMigration } from './001_initial'
 export { SCHEMA_V2_SQL, meRegisterMigration } from './002_me_register'
+export { SCHEMA_V3_SQL, shipRegisterMigration } from './003_ship_register'
 
-/** Append-only registry. New phases add `002_…` here. */
-export const MIGRATIONS: readonly Migration[] = [initialMigration, meRegisterMigration]
+/** Append-only registry. New phases add `00N_…` here. */
+export const MIGRATIONS: readonly Migration[] = [initialMigration, meRegisterMigration, shipRegisterMigration]
 
 export const LATEST_SCHEMA_VERSION: number = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 0
 

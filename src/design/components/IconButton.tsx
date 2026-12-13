@@ -2,6 +2,7 @@ import { forwardRef, type ButtonHTMLAttributes } from 'react'
 
 import { cn } from '../cn'
 import { ICON_SIZES, ICON_STROKE, type LucideIcon } from '../icons'
+import { SwapIcon } from './MotionGlyph'
 import { disabledLook, transition } from './styles'
 
 export type IconButtonVariant = 'standard' | 'tonal' | 'filled' | 'outlined'
@@ -49,7 +50,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       )}
       {...rest}
     >
-      <Icon aria-hidden size={size === 'lg' ? ICON_SIZES.lg : ICON_SIZES.md} strokeWidth={ICON_STROKE} />
+      {/* Rich tier: a swapped glyph (Eye <-> EyeOff, Copy -> Check) pops in; phones: unchanged. */}
+      <SwapIcon icon={Icon} aria-hidden size={size === 'lg' ? ICON_SIZES.lg : ICON_SIZES.md} strokeWidth={ICON_STROKE} />
     </button>
   )
 })

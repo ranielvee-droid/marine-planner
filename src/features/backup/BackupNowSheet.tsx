@@ -50,7 +50,7 @@ export function BackupNowSheet({ open, busy, errorKey, onCancel, onSubmit }: Bac
           <Button variant="secondary" onClick={onCancel} disabled={busy}>
             {t('now.cancel')}
           </Button>
-          <Button variant="primary" leadingIcon={Save} loading={busy} onClick={() => submit()} data-testid="backup-now-submit">
+          <Button variant="primary" leadingIcon={Save} loading={busy} busyLabel={t('now.backingUp')} onClick={() => submit()} data-testid="backup-now-submit">
             {t('now.start')}
           </Button>
         </>

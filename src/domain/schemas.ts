@@ -12,9 +12,16 @@ import {
   BACKUP_KINDS,
   CERTIFICATE_CATEGORIES,
   CERTIFICATE_WORKFLOWS,
+  CHECKLIST_FREQUENCIES,
+  CHECKLIST_RESULTS,
   EMPLOYER_KINDS,
   ERROR_LEVELS,
+  LSA_CATEGORIES,
+  LSA_DUE_KINDS,
+  LSA_DUE_MODES,
+  LSA_STATUS_OVERRIDES,
   ORIGINAL_LOCATIONS,
+  SURVEY_MODES,
   WATCH_PATTERNS,
 } from './types'
 import { isValidYmd } from './ymd'
@@ -384,6 +391,211 @@ export const homeLeavePlanFormSchema = homeLeavePlanPatchSchema
   .refine((v) => !reversed(v.leaveStartDate, v.targetJoiningDate), { path: ['targetJoiningDate'], message: 'Joining date is before the leave starts' })
 
 // ---------------------------------------------------------------------------
+// Phase 3 (schema v3): the ship's register
+// ---------------------------------------------------------------------------
+
+export const lsaCategorySchema = z.enum(LSA_CATEGORIES)
+export const lsaStatusOverrideSchema = z.enum(LSA_STATUS_OVERRIDES)
+export const lsaDueKindSchema = z.enum(LSA_DUE_KINDS)
+export const lsaDueModeSchema = z.enum(LSA_DUE_MODES)
+export const checklistFrequencySchema = z.enum(CHECKLIST_FREQUENCIES)
+export const checklistResultSchema = z.enum(CHECKLIST_RESULTS)
+export const surveyModeSchema = z.enum(SURVEY_MODES)
+/** Preset keys are lower_snake identifiers (`domain/shipPresets.ts`). */
+export const presetKeySchema = z.string().regex(/^[a-z][a-z0-9_]{0,63}$/, 'Expected a preset key')
+/** Ship's clock time `HH:mm` (24 h). */
+export const hhmmSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Expected a time as HH:mm')
+
+// lsa_due ------------------------------------------------------------------
+
+const lsaDueFields = {
+  kind: lsaDueKindSchema,
+  customLabel: optionalText(100),
+  mode: lsaDueModeSchema.optional(),
+  intervalMonths: z.number().int().min(1).max(240).nullable().optional(),
+  lastDoneDate: optionalYmd,
+  expiryDate: optionalYmd,
+  overrideNextDue: optionalYmd,
+  notes: optionalText(2000),
+}
+
+/** A due given while creating an item (no ids yet). */
+export const lsaDueDraftSchema = z.object(lsaDueFields)
+export type LsaDueDraft = z.infer<typeof lsaDueDraftSchema>
+
+export const lsaDueInputSchema = z.object({ itemId: idSchema, ...lsaDueFields })
+export type LsaDueInput = z.infer<typeof lsaDueInputSchema>
+export const lsaDuePatchSchema = lsaDueInputSchema.omit({ itemId: true }).partial()
+export type LsaDuePatch = z.infer<typeof lsaDuePatchSchema>
+
+export const lsaDueFormSchema = lsaDuePatchSchema
+  .extend({ kind: lsaDueKindSchema, mode: lsaDueModeSchema })
+  .superRefine((v, ctx) => {
+    if (v.kind === 'custom' && !(typeof v.customLabel === 'string' && v.customLabel.trim() !== '')) {
+      ctx.addIssue({ code: 'custom', path: ['customLabel'], message: 'Name this date' })
+    }
+    if (v.mode === 'interval' && !v.intervalMonths) ctx.addIssue({ code: 'custom', path: ['intervalMonths'], message: 'Enter the interval in months' })
+  })
+
+export const markDoneInputSchema = z.object({
+  date: ymdSchema,
+  by: optionalText(200),
+  note: optionalText(2000),
+  /** Fixed-date dues: the new expiry date. */
+  newExpiryDate: optionalYmd,
+  /** When given, a date after it is refused. */
+  today: ymdSchema.optional(),
+})
+export type MarkDoneInput = z.infer<typeof markDoneInputSchema>
+
+// lsa_item -----------------------------------------------------------------
+
+export const lsaItemInputSchema = z.object({
+  shipId: idSchema,
+  category: lsaCategorySchema.optional(),
+  typeKey: presetKeySchema.nullable().optional(),
+  customType: optionalText(200),
+  location: z.string().max(200).optional(),
+  quantity: z.number().int().min(0).max(100_000).optional(),
+  serialNumber: optionalText(100),
+  makeModel: optionalText(200),
+  manufactureDate: optionalYmd,
+  statusOverride: lsaStatusOverrideSchema.optional(),
+  notes: optionalText(4000),
+})
+export type LsaItemInput = z.infer<typeof lsaItemInputSchema>
+export const lsaItemPatchSchema = lsaItemInputSchema.omit({ shipId: true }).partial()
+export type LsaItemPatch = z.infer<typeof lsaItemPatchSchema>
+
+/** A finished item form: a type (preset or custom label) and a location. */
+export const lsaItemFormSchema = lsaItemPatchSchema
+  .extend({ location: z.string().trim().min(1, 'Location is required').max(200), quantity: z.number().int().min(1).max(100_000) })
+  .superRefine((v, ctx) => {
+    const hasPreset = typeof v.typeKey === 'string' && v.typeKey !== ''
+    const hasCustom = typeof v.customType === 'string' && v.customType.trim() !== ''
+    if (!hasPreset && !hasCustom) ctx.addIssue({ code: 'custom', path: ['typeKey'], message: 'Choose a type or enter one' })
+  })
+
+// checklist_template ---------------------------------------------------------
+
+export const checklistTemplateInputSchema = z.object({
+  shipId: idSchema,
+  kind: lsaCategorySchema,
+  frequency: checklistFrequencySchema,
+  title: z.string().trim().min(1).max(200),
+  presetKey: presetKeySchema.nullable().optional(),
+  /** Lines to create with the template, in order. */
+  items: z.array(z.object({ text: z.string().trim().min(1).max(500), linkedTypeKey: presetKeySchema.nullable().optional() })).max(100).optional(),
+})
+export type ChecklistTemplateInput = z.infer<typeof checklistTemplateInputSchema>
+export const checklistTemplatePatchSchema = z
+  .object({ kind: lsaCategorySchema, frequency: checklistFrequencySchema, title: z.string().trim().min(1).max(200), position: z.number().int().min(0).max(10_000) })
+  .partial()
+export type ChecklistTemplatePatch = z.infer<typeof checklistTemplatePatchSchema>
+
+export const checklistTemplateItemInputSchema = z.object({
+  templateId: idSchema,
+  text: z.string().trim().min(1).max(500),
+  linkedTypeKey: presetKeySchema.nullable().optional(),
+  /** Insert at this 0-based position (default: at the end). */
+  position: z.number().int().min(0).max(10_000).optional(),
+})
+export type ChecklistTemplateItemInput = z.infer<typeof checklistTemplateItemInputSchema>
+export const checklistTemplateItemPatchSchema = z
+  .object({ text: z.string().trim().min(1).max(500), linkedTypeKey: presetKeySchema.nullable() })
+  .partial()
+export type ChecklistTemplateItemPatch = z.infer<typeof checklistTemplateItemPatchSchema>
+
+// checklist_record -----------------------------------------------------------
+
+export const checklistRecordItemInputSchema = z.object({
+  /** The template line answered (its text is snapshotted when `text` is not given). */
+  templateItemId: idSchema.nullable().optional(),
+  text: z.string().trim().min(1).max(500).optional(),
+  result: checklistResultSchema,
+  note: optionalText(2000),
+  /** Defects only: the equipment it concerns (same ship). */
+  lsaItemId: idSchema.nullable().optional(),
+  /** Defects only: the defect text (default: the note, else the line's text). */
+  defectDescription: z.string().trim().min(1).max(2000).optional(),
+})
+export type ChecklistRecordItemInput = z.infer<typeof checklistRecordItemInputSchema>
+
+export const checklistRecordInputSchema = z.object({
+  templateId: idSchema,
+  performedDate: ymdSchema,
+  performedTime: hhmmSchema.nullable().optional(),
+  zoneOffsetMinutes: z.number().int().min(-14 * 60).max(14 * 60).optional(),
+  performedBy: z.string().trim().min(1, 'Who did it is required').max(200),
+  notes: optionalText(4000),
+  items: z.array(checklistRecordItemInputSchema).min(1).max(200),
+})
+export type ChecklistRecordInput = z.infer<typeof checklistRecordInputSchema>
+
+// defect -----------------------------------------------------------------------
+
+export const defectInputSchema = z.object({
+  shipId: idSchema,
+  lsaItemId: idSchema.nullable().optional(),
+  checklistRecordItemId: idSchema.nullable().optional(),
+  openedDate: ymdSchema,
+  description: z.string().trim().min(1, 'Describe the defect').max(2000),
+})
+export type DefectInput = z.infer<typeof defectInputSchema>
+export const defectPatchSchema = z
+  .object({
+    lsaItemId: idSchema.nullable(),
+    openedDate: ymdSchema,
+    description: z.string().trim().min(1).max(2000),
+    closedDate: ymdSchema.nullable(),
+    closingNote: z.string().max(2000).nullable(),
+  })
+  .partial()
+export type DefectPatch = z.infer<typeof defectPatchSchema>
+export const closeDefectInputSchema = z.object({ closedDate: ymdSchema, closingNote: z.string().trim().min(1, 'Say how it was put right').max(2000) })
+export type CloseDefectInput = z.infer<typeof closeDefectInputSchema>
+
+// ship_certificate -------------------------------------------------------------
+
+export const surveyWindowOverrideSchema = z
+  .object({ anniversary: ymdSchema.optional(), opens: ymdSchema.optional(), closes: ymdSchema.optional(), doneDate: ymdSchema.optional() })
+  .strict()
+  .refine((v) => !(v.opens && v.closes && v.closes < v.opens), { path: ['closes'], message: 'A window must close after it opens' })
+/** Window index as stored in the overrides map: "1" … "10". */
+export const surveyWindowIndexSchema = z.string().regex(/^([1-9]|10)$/, 'Window index 1–10')
+export const surveyWindowOverridesSchema = z.record(surveyWindowIndexSchema, surveyWindowOverrideSchema)
+
+export const shipCertificateInputSchema = z.object({
+  shipId: idSchema,
+  typeKey: presetKeySchema.nullable().optional(),
+  customName: optionalText(200),
+  number: z.string().max(100).optional(),
+  issuingAuthority: optionalText(200),
+  issueDate: optionalYmd,
+  expiryDate: optionalYmd,
+  noExpiry: z.boolean().optional(),
+  surveyMode: surveyModeSchema.optional(),
+  intermediateYear: z.union([z.literal(2), z.literal(3)]).nullable().optional(),
+  windowOverrides: surveyWindowOverridesSchema.optional(),
+  notes: optionalText(4000),
+})
+export type ShipCertificateInput = z.infer<typeof shipCertificateInputSchema>
+export const shipCertificatePatchSchema = shipCertificateInputSchema.omit({ shipId: true }).partial()
+export type ShipCertificatePatch = z.infer<typeof shipCertificatePatchSchema>
+
+/** A finished ship certificate form: a name (preset or custom), an expiry unless "No expiry", dates in order. */
+export const shipCertificateFormSchema = shipCertificatePatchSchema.superRefine((v, ctx) => {
+  const hasPreset = typeof v.typeKey === 'string' && v.typeKey !== ''
+  const hasCustom = typeof v.customName === 'string' && v.customName.trim() !== ''
+  if (!hasPreset && !hasCustom) ctx.addIssue({ code: 'custom', path: ['typeKey'], message: 'Choose a certificate or enter its name' })
+  if (!v.noExpiry && !v.expiryDate) ctx.addIssue({ code: 'custom', path: ['expiryDate'], message: 'Expiry date is required (or tick "No expiry")' })
+  if (!v.noExpiry && reversed(v.issueDate, v.expiryDate)) ctx.addIssue({ code: 'custom', path: ['expiryDate'], message: 'Expiry date is before the issue date' })
+  if (v.surveyMode === 'annual_intermediate' && v.intermediateYear !== 2 && v.intermediateYear !== 3) {
+    ctx.addIssue({ code: 'custom', path: ['intermediateYear'], message: 'Choose the 2nd or 3rd annual window' })
+  }
+})
+
+// ---------------------------------------------------------------------------
 // rows as stored (backup data.json)
 // ---------------------------------------------------------------------------
 
@@ -571,6 +783,123 @@ export const homeLeavePlanRowSchema = z.object({
   ...timestampsRow,
 })
 
+const intRow = z.number().int()
+
+export const lsaItemRowSchema = z.object({
+  id: idSchema,
+  ship_id: idSchema,
+  category: z.enum(LSA_CATEGORIES),
+  type_key: textOrNull,
+  custom_type: textOrNull,
+  location: z.string(),
+  quantity: intRow,
+  serial_number: textOrNull,
+  make_model: textOrNull,
+  manufacture_date: textOrNull,
+  status_override: z.enum(LSA_STATUS_OVERRIDES),
+  notes: textOrNull,
+  ...timestampsRow,
+})
+export const lsaDueRowSchema = z.object({
+  id: idSchema,
+  ship_id: idSchema,
+  item_id: idSchema,
+  kind: z.enum(LSA_DUE_KINDS),
+  custom_label: textOrNull,
+  mode: z.enum(LSA_DUE_MODES),
+  interval_months: intRow.nullable(),
+  last_done_date: textOrNull,
+  expiry_date: textOrNull,
+  override_next_due: textOrNull,
+  position: intRow,
+  notes: textOrNull,
+  ...timestampsRow,
+})
+export const lsaServiceLogRowSchema = z.object({
+  id: idSchema,
+  ship_id: idSchema,
+  item_id: idSchema,
+  due_id: idSchema,
+  kind: z.enum(LSA_DUE_KINDS),
+  done_date: z.string(),
+  done_by: textOrNull,
+  note: textOrNull,
+  due_date_before: textOrNull,
+  next_due_after: textOrNull,
+  created_at: z.string(),
+})
+export const checklistTemplateRowSchema = z.object({
+  id: idSchema,
+  ship_id: idSchema,
+  kind: z.enum(LSA_CATEGORIES),
+  frequency: z.enum(CHECKLIST_FREQUENCIES),
+  title: z.string(),
+  preset_key: textOrNull,
+  position: intRow,
+  ...timestampsRow,
+})
+export const checklistTemplateItemRowSchema = z.object({
+  id: idSchema,
+  ship_id: idSchema,
+  template_id: idSchema,
+  position: intRow,
+  text: z.string(),
+  linked_type_key: textOrNull,
+  ...timestampsRow,
+})
+export const checklistRecordRowSchema = z.object({
+  id: idSchema,
+  ship_id: idSchema,
+  template_id: textOrNull,
+  template_title: z.string(),
+  kind: z.enum(LSA_CATEGORIES),
+  frequency: z.enum(CHECKLIST_FREQUENCIES),
+  performed_date: z.string(),
+  performed_time: textOrNull,
+  zone_offset_minutes: intRow,
+  performed_by: z.string(),
+  notes: textOrNull,
+  ...timestampsRow,
+})
+export const checklistRecordItemRowSchema = z.object({
+  id: idSchema,
+  ship_id: idSchema,
+  record_id: idSchema,
+  template_item_id: textOrNull,
+  position: intRow,
+  text: z.string(),
+  result: z.enum(CHECKLIST_RESULTS),
+  note: textOrNull,
+  ...timestampsRow,
+})
+export const defectRowSchema = z.object({
+  id: idSchema,
+  ship_id: idSchema,
+  lsa_item_id: textOrNull,
+  checklist_record_item_id: textOrNull,
+  opened_date: z.string(),
+  description: z.string(),
+  closed_date: textOrNull,
+  closing_note: textOrNull,
+  ...timestampsRow,
+})
+export const shipCertificateRowSchema = z.object({
+  id: idSchema,
+  ship_id: idSchema,
+  type_key: textOrNull,
+  custom_name: textOrNull,
+  number: z.string(),
+  issuing_authority: textOrNull,
+  issue_date: textOrNull,
+  expiry_date: textOrNull,
+  no_expiry: flag01,
+  survey_mode: z.enum(SURVEY_MODES),
+  intermediate_year: intRow.nullable(),
+  window_overrides_json: z.string(),
+  notes: textOrNull,
+  ...timestampsRow,
+})
+
 /** Row schemas by table name, in foreign-key insertion order (parents before children). */
 export const rowSchemas = {
   person: personRowSchema,
@@ -586,6 +915,15 @@ export const rowSchemas = {
   certificate: certificateRowSchema,
   sea_service_entry: seaServiceEntryRowSchema,
   home_leave_plan: homeLeavePlanRowSchema,
+  lsa_item: lsaItemRowSchema,
+  lsa_due: lsaDueRowSchema,
+  lsa_service_log: lsaServiceLogRowSchema,
+  checklist_template: checklistTemplateRowSchema,
+  checklist_template_item: checklistTemplateItemRowSchema,
+  checklist_record: checklistRecordRowSchema,
+  checklist_record_item: checklistRecordItemRowSchema,
+  defect: defectRowSchema,
+  ship_certificate: shipCertificateRowSchema,
   error_log: errorLogRowSchema,
   backup_log: backupLogRowSchema,
 } as const

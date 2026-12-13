@@ -4,7 +4,10 @@ import { haptics } from '@/data/platform/haptics'
 
 import { cn } from '../cn'
 import { ICON_SIZES, ICON_STROKE, LoaderCircle, Trash2, type LucideIcon } from '../icons'
+import { useRichMotion } from '../motionTier'
+import { SuccessCheck } from './MotionGlyph'
 import { disabledLook, transition } from './styles'
+import { TextSwap } from './TextSwap'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'tonal' | 'ghost' | 'danger' | 'danger-ghost'
 export type ButtonSize = 'md' | 'lg'
@@ -22,6 +25,18 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Busy: disables, sets aria-busy, swaps the leading icon for LoaderCircle; label and width stay. */
   loading?: boolean
   fullWidth?: boolean
+  /**
+   * Rich tier (tablets) only: the label while `loading` ("Backing up…"). Phones keep the label as is.
+   * The swap rises in (text state swap) and the button reserves the width of every label it can show.
+   */
+  busyLabel?: string
+  /**
+   * Rich tier only: the success step of the swap ("Backed up", "Done"). Shown while `success` is true,
+   * with the leading glyph replaced by a drawn SuccessCheck. Drive `success` with `useSuccessFlash()`.
+   */
+  successLabel?: string
+  /** Rich tier only: show `successLabel` (ignored while `loading`). */
+  success?: boolean
 }
 
 // Night rule 7: the accent survives as shape. Primary = 2 dp action-border (#FF0000) frame on the
@@ -73,10 +88,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     className,
     children,
     onClick,
+    busyLabel,
+    successLabel,
+    success = false,
     ...rest
   },
   ref,
 ) {
+  const rich = useRichMotion()
   // danger-ghost always reads as a delete: Trash2 unless the caller names another glyph.
   const Leading = leadingIcon ?? (variant === 'danger-ghost' ? Trash2 : undefined)
   const inactive = disabled && !loading
@@ -87,6 +106,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     onClick?.(event)
   }
   const spinner = <LoaderCircle aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="spin-busy shrink-0" />
+  // Text state swap (rich tier): Create → Creating… → Done. Only for a plain string label.
+  const swapping = rich && typeof children === 'string' && Boolean(busyLabel || successLabel)
+  const succeeded = swapping && success && !loading && Boolean(successLabel)
+  const label = swapping ? (
+    <TextSwap
+      align="center"
+      text={loading && busyLabel ? busyLabel : succeeded && successLabel ? successLabel : (children as string)}
+      reserve={[children as string, busyLabel, successLabel].filter((text): text is string => Boolean(text))}
+    />
+  ) : (
+    children
+  )
   return (
     <button
       ref={ref}
@@ -108,7 +139,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       )}
       {...rest}
     >
-      {Leading ? (
+      {succeeded ? (
+        // On a fill the glyph keeps the label colour; on an outlined or text button it takes status-ok.
+        <SuccessCheck tone={variant === 'secondary' || variant === 'ghost' ? 'ok' : 'inherit'} size={iconSize} className="shrink-0" />
+      ) : Leading ? (
         loading ? (
           <span className="inline-flex size-6 shrink-0 items-center justify-center">{spinner}</span>
         ) : (
@@ -118,7 +152,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         spinner
       ) : null}
       {/* The label always stays visible (DESIGN.md §7 loading); long labels wrap, never truncate. */}
-      <span className="min-w-0 break-words">{children}</span>
+      <span className="min-w-0 break-words">{label}</span>
       {Trailing ? <Trailing aria-hidden size={iconSize} strokeWidth={ICON_STROKE} className="shrink-0" /> : null}
     </button>
   )

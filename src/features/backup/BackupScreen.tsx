@@ -19,6 +19,7 @@ import {
   InlineNotice,
   ListGroup,
   ListItem,
+  LoadingReveal,
   PageContainer,
   SectionHeader,
   Skeleton,
@@ -27,6 +28,7 @@ import {
   toast,
 } from '@/design/components'
 import { CircleCheck, Download, FolderOpen, HardDrive, ICON_SIZES, ICON_STROKE, Lock, RotateCcw, Save, Share2, Trash2, Usb } from '@/design/icons'
+import { useSuccessFlash } from '@/design/motionHooks'
 import { nowIso } from '@/domain/ids'
 import { VerifyPinSheet } from '@/features/lock/VerifyPinSheet'
 import { formatNumeral } from '@/lib/format'
@@ -90,6 +92,9 @@ export default function BackupScreen({
   const [toDelete, setToDelete] = useState<StoredBackup | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [keep, setKeep] = useState(settings.backup.keep)
+  // Tablets (rich tier): "Back up now" reads "Backed up" with a drawn check for a moment after a backup.
+  const [backupsMade, setBackupsMade] = useState(0)
+  const backedUpFlash = useSuccessFlash(backupsMade)
 
   // With the app lock or the Me lock on, a backup (all personal data in one file) is as private as
   // the locked screens: backing up, sharing / downloading and restoring ask for the PIN first.
@@ -156,6 +161,7 @@ export default function BackupScreen({
       const result = await service.backupNow({ password })
       void haptics.success()
       setNowOpen(false)
+      setBackupsMade((n) => n + 1)
       toast({ message: t('now.done', { name: result.saved.fileName }), kind: 'success' })
       reload()
     } catch (err) {
@@ -209,7 +215,15 @@ export default function BackupScreen({
 
   const actions = (
     <>
-      <Button variant="primary" leadingIcon={Save} onClick={() => gated('backupNow', openBackupNow)} className="grow basis-44" data-testid="backup-now">
+      <Button
+        variant="primary"
+        leadingIcon={Save}
+        onClick={() => gated('backupNow', openBackupNow)}
+        successLabel={t('now.backedUp')}
+        success={backedUpFlash}
+        className="grow basis-44"
+        data-testid="backup-now"
+      >
         {t('actions.backupNow')}
       </Button>
       {native && latest ? (
@@ -233,39 +247,40 @@ export default function BackupScreen({
   const stored = (
     <section aria-labelledby="backup-list-title" className="flex flex-col gap-3" data-testid="backup-detail">
       <SectionHeader as="h2" title={<span id="backup-list-title">{t('list.title')}</span>} description={t('list.description', { count: keep })} />
-      {load.state === 'loading' ? (
-        <ListSkeleton />
-      ) : load.state === 'error' ? (
-        <InlineNotice
-          kind="error"
-          action={
-            <Button variant="ghost" leadingIcon={RotateCcw} onClick={reload}>
-              {t('retry')}
-            </Button>
-          }
-        >
-          {t('loadError')}
-        </InlineNotice>
-      ) : backups.length === 0 ? (
-        // No second "Back up now" here: the one primary action sits in the status card above.
-        <Card>
-          <EmptyState data-testid="backup-empty" icon={HardDrive} title={t('list.emptyTitle')} body={t('list.emptyBody')} />
-        </Card>
-      ) : (
-        <ListGroup label={t('list.title')} data-testid="backup-list" data-has-encrypted={backups.some((b) => b.encrypted)}>
-          {backups.map((backup) => (
-            <BackupRow
-              key={backup.fileName}
-              backup={backup}
-              time={time}
-              language={language}
-              native={native}
-              onShare={() => gated('share', () => void shareOrDownload(backup))}
-              onDelete={() => setToDelete(backup)}
-            />
-          ))}
-        </ListGroup>
-      )}
+      {/* Tablets: the stored list crossfades in over its skeleton. Phones: skeleton, then the list. */}
+      <LoadingReveal loading={load.state === 'loading'} skeleton={<ListSkeleton />}>
+        {load.state === 'error' ? (
+          <InlineNotice
+            kind="error"
+            action={
+              <Button variant="ghost" leadingIcon={RotateCcw} onClick={reload}>
+                {t('retry')}
+              </Button>
+            }
+          >
+            {t('loadError')}
+          </InlineNotice>
+        ) : backups.length === 0 ? (
+          // No second "Back up now" here: the one primary action sits in the status card above.
+          <Card>
+            <EmptyState data-testid="backup-empty" icon={HardDrive} title={t('list.emptyTitle')} body={t('list.emptyBody')} />
+          </Card>
+        ) : (
+          <ListGroup label={t('list.title')} data-testid="backup-list" data-has-encrypted={backups.some((b) => b.encrypted)}>
+            {backups.map((backup) => (
+              <BackupRow
+                key={backup.fileName}
+                backup={backup}
+                time={time}
+                language={language}
+                native={native}
+                onShare={() => gated('share', () => void shareOrDownload(backup))}
+                onDelete={() => setToDelete(backup)}
+              />
+            ))}
+          </ListGroup>
+        )}
+      </LoadingReveal>
     </section>
   )
 
@@ -278,11 +293,9 @@ export default function BackupScreen({
       */}
       <PageContainer variant="dashboard" className="grid grid-cols-1 items-start gap-4 pb-24 medium:gap-6 medium:pb-24 expanded:grid-cols-2" data-testid="backup-hub">
         <div className="flex min-w-0 flex-col gap-4 medium:gap-6">
-          {load.state === 'loading' ? (
-            <StatusSkeleton />
-          ) : (
+          <LoadingReveal loading={load.state === 'loading'} skeleton={<StatusSkeleton />}>
             <StatusCard backups={backups} autoDaily={settings.backup.autoDaily} now={now()} time={time} language={language} error={load.state === 'error'} actions={actions} />
-          )}
+          </LoadingReveal>
           {stored}
         </div>
         <div className="flex min-w-0 flex-col gap-4 medium:gap-6">

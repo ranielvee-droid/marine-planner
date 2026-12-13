@@ -4,6 +4,7 @@ import { haptics } from '@/data/platform/haptics'
 
 import { cn } from '../cn'
 import { Check, ICON_SIZES, ICON_STROKE, type LucideIcon } from '../icons'
+import { CheckMark, SwapIcon } from './MotionGlyph'
 import { layoutFor, type SegmentedLayout as Layout } from './segmentedLayout'
 
 export interface SegmentedOption<V extends string = string> {
@@ -182,7 +183,7 @@ export function Segmented<V extends string>({
             >
               {Leading ? <Leading aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className={cn('shrink-0', !checked && !disabled && 'text-text-muted')} /> : null}
               <span className={cn('min-w-0 flex-1 text-body-lg break-words', checked && 'font-strong')}>{option.label}</span>
-              {checked && !disabled ? <Check aria-hidden data-testid="segmented-check" size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" /> : null}
+              <CheckMark shown={checked && !disabled} aria-hidden data-testid="segmented-check" size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
             </button>
           )
         }
@@ -222,7 +223,8 @@ export function Segmented<V extends string>({
                     ),
             )}
           >
-            {Icon ? <Icon aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" /> : null}
+            {/* Rich tier: the Check draws when a text segment is chosen; glyphs that stay (icon-only, track) pop. */}
+            {Icon ? <SwapIcon icon={Icon} popWhen={checked && !disabled} aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" /> : null}
             {iconOnly ? null : <span className="min-w-0 break-words">{option.label}</span>}
           </button>
         )

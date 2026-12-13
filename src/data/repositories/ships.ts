@@ -2,7 +2,17 @@ import { NotFoundError } from '@/domain/errors'
 import { newId, nowIso } from '@/domain/ids'
 import { type ShipInput, type ShipPatch, shipInputSchema, shipPatchSchema } from '@/domain/schemas'
 import type { Ship, ShipRow } from '@/domain/types'
-import { type Executor, asNumberOrNull, asText, asTextOrNull, buildUpdate, deleteAttachmentsOfAssignments, validateWith, withTransaction } from './_shared'
+import {
+  type Executor,
+  asNumberOrNull,
+  asText,
+  asTextOrNull,
+  buildUpdate,
+  deleteAttachmentsOfAssignments,
+  deleteAttachmentsOfShipRecords,
+  validateWith,
+  withTransaction,
+} from './_shared'
 
 export type { ShipInput, ShipPatch } from '@/domain/schemas'
 
@@ -114,10 +124,16 @@ export async function updateShip(db: Executor, id: string, patch: ShipPatch): Pr
   return requireShip(db, id)
 }
 
-/** Deletes the ship; its assignments and their watch schedules cascade (foreign keys on). */
+/**
+ * Deletes the ship; its assignments, watch schedules and whole register (equipment, dues, service
+ * log, checklists, records, defects, ship certificates) cascade (foreign keys on), with the
+ * attachment metadata of all of them. Files stay until `cleanupOrphans`; `deleteShipAndFiles`
+ * (`@/data/attachments`) removes them at once.
+ */
 export async function deleteShip(db: Executor, id: string): Promise<boolean> {
   return withTransaction(db, async (tx) => {
     await deleteAttachmentsOfAssignments(tx, 'ship_id', id)
+    await deleteAttachmentsOfShipRecords(tx, id)
     const result = await tx.run('DELETE FROM ship WHERE id = ?', [id])
     await tx.run('DELETE FROM attachment WHERE owner_table = ? AND owner_id = ?', ['ship', id])
     return result.changes > 0

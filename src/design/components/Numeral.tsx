@@ -1,6 +1,7 @@
 import type { HTMLAttributes } from 'react'
 
 import { cn } from '../cn'
+import { useChangeCount, useRichMotion } from '../motionTier'
 
 export type NumeralSize = 'body' | 'm' | 'l' | 'xl'
 
@@ -23,12 +24,20 @@ const SIZE: Record<NumeralSize, string> = {
   xl: 'text-numeral-xl font-figure-display',
 }
 
-/** A figure in the numeral face: tabular, slashed zero, never italic, numeral-fg. */
+/**
+ * A figure in the numeral face: tabular, slashed zero, never italic, numeral-fg. Rich tier (tablets):
+ * when the value changes after mount it rolls up into place over 240 ms (the number tick); the text
+ * itself changes at once. Phones: unchanged.
+ */
 export function Numeral({ value, unit, qualifier, size = 'body', maxChars, className, style, ...rest }: NumeralProps) {
+  const rich = useRichMotion()
+  const ticks = useChangeCount(String(value))
+  const tick = rich && ticks > 0
   return (
     <span className={cn('inline-flex items-baseline gap-2', className)} {...rest}>
       <span
-        className={cn('numerals text-numeral-fg', SIZE[size], maxChars && 'inline-block text-right')}
+        key={tick ? ticks : undefined}
+        className={cn('numerals text-numeral-fg', SIZE[size], maxChars && 'inline-block text-right', tick && 'motion-tick')}
         style={maxChars ? { width: `${maxChars}ch`, ...style } : style}
       >
         {value}

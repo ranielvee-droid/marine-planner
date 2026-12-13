@@ -82,6 +82,21 @@ export const certificatesSettingSchema = z.object({
   notifyHour: z.number().int().min(0).max(23),
 })
 
+/**
+ * Ship alerts (Phase 3): separate switches for equipment due dates, ship certificate expiry and
+ * survey-window openings. Same windows (`alerts`), hour (`certificates.notifyHour`) and ship time.
+ */
+export const shipAlertsSettingSchema = z.object({
+  equipment: z.boolean(),
+  certificates: z.boolean(),
+  surveyWindows: z.boolean(),
+})
+
+/** Inspection checklists (Phase 3): show the next due checklists on Home. */
+export const checklistsSettingSchema = z.object({
+  showOnHome: z.boolean(),
+})
+
 export const settingSchemas = {
   theme: themeSchema,
   language: languageSchema,
@@ -96,6 +111,8 @@ export const settingSchemas = {
   haptics: z.boolean(),
   seaService: seaServiceSettingSchema,
   certificates: certificatesSettingSchema,
+  shipAlerts: shipAlertsSettingSchema,
+  checklists: checklistsSettingSchema,
 } as const
 
 export type SettingSchemas = typeof settingSchemas
@@ -123,6 +140,8 @@ export const SETTINGS: Readonly<Settings> = {
   haptics: true,
   seaService: { targetMonths: null, countingRanks: ['Third Officer', '3rd Officer', '3/O'] },
   certificates: { notifyHour: 9 },
+  shipAlerts: { equipment: true, certificates: true, surveyWindows: true },
+  checklists: { showOnHome: true },
 }
 
 /** A fresh copy of the default value (safe to mutate). */

@@ -53,6 +53,8 @@
     "working": "Writing backup",
     "workingValue": "Working…",
     "start": "Back up",
+    "backingUp": "Backing up…",
+    "backedUp": "Backed up",
     "cancel": "Cancel",
     "done": "Backup saved: {{name}}",
     "failed": "Backup failed"

@@ -2,6 +2,7 @@ import type { HTMLAttributes } from 'react'
 
 import { cn } from '../cn'
 import { CircleCheck, ICON_SIZES, ICON_STROKE, Info, TriangleAlert, X, type LucideIcon } from '../icons'
+import { SuccessCheck } from './MotionGlyph'
 import type { ToastAction, ToastKind } from './toastStore'
 
 const ICONS: Record<ToastKind, LucideIcon> = { info: Info, success: CircleCheck, error: TriangleAlert }
@@ -31,7 +32,12 @@ export function Snackbar({ kind = 'info', message, action, onDismiss, dismissLab
       )}
       {...rest}
     >
-      <Icon aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
+      {kind === 'success' ? (
+        // Rich tier: the success glyph draws itself as the toast arrives (in the snackbar's own colour).
+        <SuccessCheck tone="inherit" size={ICON_SIZES.sm} className="shrink-0" />
+      ) : (
+        <Icon aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
+      )}
       <p className="m-0 line-clamp-2 min-w-0 flex-1 py-2">{message}</p>
       {action ? (
         <button

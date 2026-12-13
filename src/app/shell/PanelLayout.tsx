@@ -1,6 +1,8 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 
 import { cn } from '@/design/cn'
+import { DURATIONS_MS, EASINGS_CSS } from '@/design/motion'
+import { getMotionTier } from '@/design/motionTier'
 
 import { focusDetailHeading, PANEL_WIDTH_CLASS, type PanelCapacity, type PanelId, usePanelCapacity, visiblePanels } from './panels'
 
@@ -50,6 +52,34 @@ export function PanelLayout({ list, detail, tool, compactPanel, stackOnCompact, 
     if (!focusDetailOnChange || capacity === 1 || detailKey == null) return
     focusDetailHeading(detailRef.current)
   }, [detailKey, focusDetailOnChange, capacity])
+
+  // Rich tier (tablets): when the selection changes with list and detail side by side, the detail's
+  // content fades in and rises 8 px (240 ms, transform + opacity). A state change, not navigation:
+  // never on first render, never with one panel, interrupted by the next change.
+  const revealKey = useRef(detailKey)
+  const reveal = useRef<Animation[]>([])
+  useLayoutEffect(() => {
+    if (revealKey.current === detailKey) return
+    revealKey.current = detailKey
+    if (capacity === 1 || detailKey == null || getMotionTier() !== 'rich') return
+    const panel = detailRef.current
+    if (!panel) return
+    for (const running of reveal.current) running.cancel()
+    reveal.current = Array.from(panel.children)
+      .filter((child): child is HTMLElement => child instanceof HTMLElement && typeof child.animate === 'function')
+      .map((child) =>
+        child.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], {
+          duration: DURATIONS_MS.slow,
+          easing: EASINGS_CSS.out,
+        }),
+      )
+  }, [detailKey, capacity])
+  useEffect(
+    () => () => {
+      for (const running of reveal.current) running.cancel()
+    },
+    [],
+  )
 
   if (capacity === 1) {
     const ids = stackOnCompact ? stackOnCompact.filter((id) => given[id]) : visiblePanels(1, given, compactPanel)

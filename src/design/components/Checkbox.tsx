@@ -3,7 +3,9 @@ import { forwardRef, useEffect, useId, useImperativeHandle, useRef, type InputHT
 import { haptics } from '@/data/platform/haptics'
 
 import { cn } from '../cn'
-import { Check, ICON_SIZES, ICON_STROKE, Minus, TriangleAlert } from '../icons'
+import { ICON_SIZES, ICON_STROKE, Minus, TriangleAlert } from '../icons'
+import { useErrorShake } from '../motionHooks'
+import { CheckMark } from './MotionGlyph'
 
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange' | 'size'> {
   label: ReactNode
@@ -32,8 +34,10 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     if (inner.current) inner.current.indeterminate = indeterminate
   }, [indeterminate])
   const on = checked || indeterminate
+  // Rich tier: a newly shown error (a skipped required item) shakes the row.
+  const shakeRef = useErrorShake<HTMLDivElement>(error)
   return (
-    <div className={cn('flex flex-col', className)}>
+    <div ref={shakeRef} className={cn('flex flex-col', className)}>
       <label
         htmlFor={inputId}
         className={cn(
@@ -72,9 +76,10 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         >
           {indeterminate ? (
             <Minus size={ICON_SIZES.sm} strokeWidth={3} />
-          ) : checked ? (
-            <Check size={ICON_SIZES.sm} strokeWidth={3} />
-          ) : null}
+          ) : (
+            // Rich tier: the check draws itself when the box is ticked (not when the screen opens ticked).
+            <CheckMark shown={checked} size={ICON_SIZES.sm} strokeWidth={3} />
+          )}
         </span>
         <span className="min-w-0 flex-1">
           <span className={cn('block text-body-lg', disabled ? 'text-disabled-fg' : 'text-text')}>{label}</span>

@@ -2,7 +2,8 @@ import { useEffect, useState, type HTMLAttributes } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '../cn'
-import { Copy, Eye, EyeOff } from '../icons'
+import { Check, Copy, Eye, EyeOff } from '../icons'
+import { useSuccessFlash } from '../motionHooks'
 import { inSentence, lastCharacters } from '../mask'
 import { IconButton } from './IconButton'
 import { toast } from './toastStore'
@@ -38,6 +39,9 @@ export function MaskedValue({ value, label, visibleCount = 4, revealMs = MASK_RE
   const { t } = useTranslation('kit')
   const [revealed, setRevealed] = useState(false)
   const text = value?.trim() ?? ''
+  // Rich tier: Copy turns into a Check for a moment after a copy (the toast still says "copied").
+  const [copies, setCopies] = useState(0)
+  const copiedFlash = useSuccessFlash(copies)
 
   const set = (next: boolean): void => {
     setRevealed(next)
@@ -80,6 +84,7 @@ export function MaskedValue({ value, label, visibleCount = 4, revealMs = MASK_RE
       if (onCopyValue) await onCopyValue(text)
       else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text)
       else throw new Error('clipboard unavailable')
+      setCopies((n) => n + 1)
       toast({ message: t('masked.copied', { label }), kind: 'success' })
     } catch {
       toast({ message: t('masked.copyFailed'), kind: 'error' })
@@ -103,7 +108,7 @@ export function MaskedValue({ value, label, visibleCount = 4, revealMs = MASK_RE
         )}
       </span>
       <IconButton icon={revealed ? EyeOff : Eye} label={revealed ? t('masked.hide', { label: inSentence(label) }) : t('masked.show', { label: inSentence(label) })} onClick={() => set(!revealed)} />
-      {copyable ? <IconButton icon={Copy} label={t('masked.copy', { label: inSentence(label) })} onClick={() => void copy()} /> : null}
+      {copyable ? <IconButton icon={copiedFlash ? Check : Copy} label={t('masked.copy', { label: inSentence(label) })} onClick={() => void copy()} /> : null}
     </div>
   )
 }

@@ -5,6 +5,7 @@ import { useWindowClass } from '@/lib/layout'
 
 import { cn } from '../cn'
 import { Check, ICON_SIZES, ICON_STROKE, type LucideIcon } from '../icons'
+import { useChangeCount, useChangedSinceMount, useRichMotion } from '../motionTier'
 
 export interface FilterPillProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   label: string
@@ -27,6 +28,13 @@ export const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(functio
   ref,
 ) {
   const Glyph = selected ? Check : icon
+  // Rich tier: the Check draws when the pill is chosen (the leading glyph pops back when it is not),
+  // and a changed count rolls in. Never on the first render.
+  const rich = useRichMotion()
+  const toggled = useChangedSinceMount(selected)
+  const glyphMotion = rich && toggled ? (selected ? 'motion-check-draw' : 'motion-pop') : null
+  const counts = useChangeCount(count)
+  const tick = rich && counts > 0
   return (
     <button ref={ref} type={type} className={cn('group/pill flex min-h-12 cursor-pointer items-center', className)} {...rest}>
       <span
@@ -37,12 +45,12 @@ export const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(functio
             : 'border-border-strong bg-surface text-text group-hover/pill:bg-state-hover group-active/pill:bg-state-pressed',
         )}
       >
-        {Glyph ? <Glyph aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" /> : null}
+        {Glyph ? <Glyph aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className={glyphMotion ? cn('shrink-0', glyphMotion) : 'shrink-0'} /> : null}
         <span className={cn('whitespace-nowrap', numeric && 'numerals')}>{label}</span>
         {typeof count === 'number' ? (
           <>
             {' '}
-            <span className="numerals" data-testid="pill-count">
+            <span key={tick ? counts : undefined} className={tick ? 'numerals motion-tick' : 'numerals'} data-testid="pill-count">
               {count}
             </span>
           </>

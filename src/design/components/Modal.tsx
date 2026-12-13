@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useId, useRef, type ReactNode, type RefObject } from 'react'
+import { useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '../cn'
-import { fade, scaleIn, sheetUp, useMotionVariants } from '../motion'
+import { fade, morphIn, scaleIn, sheetUp, useMotionVariants } from '../motion'
+import { useRichMotion } from '../motionTier'
 import { IconButton } from './IconButton'
 import { X } from '../icons'
 import { useModalBehavior } from './useModalBehavior'
@@ -61,11 +62,29 @@ export function Modal({
   const titleId = `${id}-title`
   const descId = `${id}-desc`
   const scrimVariants = useMotionVariants(fade)
-  const panelVariants = useMotionVariants(layout === 'bottom' ? sheetUp : scaleIn)
+  // Rich tier (tablets): a centred sheet, dialog or select grows out of the control that opened it.
+  const morph = useRichMotion() && layout === 'center'
+  const panelVariants = useMotionVariants(layout === 'bottom' ? sheetUp : morph ? morphIn : scaleIn)
   const alert = role === 'alertdialog'
   const closeOnScrim = dismissOnScrim ?? !alert
   const withClose = showClose ?? !alert
   const onKeyDown = useModalBehavior({ open, onClose, panelRef, initialFocusRef: initialFocusRef ?? (withClose ? titleRef : undefined) })
+
+  // Morph origin: the opener still has focus here (useModalBehavior moves it in on the next frame).
+  // transform-origin is set to the opener's centre in the panel's own (unscaled) box, so the entrance
+  // scale reads as the panel growing out of the trigger and the exit as returning to it.
+  useLayoutEffect(() => {
+    if (!open || !morph) return
+    const panel = panelRef.current
+    const opener = document.activeElement
+    if (!panel || !(opener instanceof HTMLElement) || opener === document.body || panel.contains(opener)) return
+    const trigger = opener.getBoundingClientRect()
+    if (trigger.width === 0 && trigger.height === 0) return
+    const box = panel.getBoundingClientRect() // scaled about its centre, so the centre is exact
+    const left = box.left + box.width / 2 - panel.offsetWidth / 2
+    const top = box.top + box.height / 2 - panel.offsetHeight / 2
+    panel.style.transformOrigin = `${Math.round(trigger.left + trigger.width / 2 - left)}px ${Math.round(trigger.top + trigger.height / 2 - top)}px`
+  }, [open, morph])
 
   if (typeof document === 'undefined') return null
   return createPortal(

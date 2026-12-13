@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { cn } from '../cn'
 import { ICON_SIZES, ICON_STROKE, TriangleAlert } from '../icons'
+import { useErrorShake } from '../motionHooks'
 
 export interface FieldFrameProps {
   id: string
@@ -20,11 +21,15 @@ export interface FieldFrameProps {
   labelId?: string
 }
 
-/** Label above, control, then helper or error below (DESIGN.md §7 text field). */
+/**
+ * Label above, control, then helper or error below (DESIGN.md §7 text field). Rich tier (tablets): the
+ * field shakes 6 px once when an error appears or changes; the message still says what to fix.
+ */
 export function FieldFrame({ id, label, hint, error, required, labelAside, hintId, errorId, className, children, labelAs = 'label', labelId }: FieldFrameProps) {
   const LabelTag = labelAs
+  const shakeRef = useErrorShake<HTMLDivElement>(error)
   return (
-    <div className={cn('flex min-w-0 flex-col gap-1', className)}>
+    <div ref={shakeRef} className={cn('flex min-w-0 flex-col gap-1', className)}>
       <div className="flex min-h-5 items-end justify-between gap-3">
         <LabelTag
           id={labelId}

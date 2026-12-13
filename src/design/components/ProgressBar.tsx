@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 
 import { cn } from '../cn'
+import { useChangeCount, useRichMotion } from '../motionTier'
 import { Figures } from './Figures'
 import type { StatusTone } from './styles'
 
@@ -39,6 +40,11 @@ const FILL: Record<NonNullable<ProgressBarProps['tone']>, string> = {
 export function ProgressBar({ value, max = 100, label, valueText, ariaValueText, tone = 'accent', className, ...rest }: ProgressBarProps) {
   const determinate = typeof value === 'number'
   const pct = determinate ? Math.max(0, Math.min(100, (value / max) * 100)) : 0
+  // Rich tier: a new step label on an indeterminate bar ("Reading…" → "Saving…") rises in. A
+  // determinate figure is not animated: the fill already moves, and a tick per update would jitter.
+  const rich = useRichMotion()
+  const steps = useChangeCount(typeof valueText === 'string' ? valueText : null)
+  const swap = rich && !determinate && steps > 0
   return (
     <div className={cn('flex items-center gap-3', className)} {...rest}>
       <div
@@ -60,7 +66,7 @@ export function ProgressBar({ value, max = 100, label, valueText, ariaValueText,
           <div className={cn('progress-indeterminate absolute inset-y-0 left-0 w-2/5 rounded-pill', FILL[tone])} />
         )}
       </div>
-      <span data-testid="progress-value" className="shrink-0 text-label text-text">
+      <span key={swap ? steps : undefined} data-testid="progress-value" className={cn('shrink-0 text-label text-text', swap && 'motion-text-in')}>
         {typeof valueText === 'string' ? <Figures text={valueText} /> : valueText}
       </span>
     </div>

@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 
 import { Button, PinDots, PinKeypad } from '@/design/components'
 import { cn } from '@/design/cn'
-import { useReducedMotion } from '@/design/motion'
+import { EASINGS, SHAKE_X_PX, useReducedMotion } from '@/design/motion'
+import { useRichMotion } from '@/design/motionTier'
 import { PIN_MAX_LENGTH } from '@/data/security'
 
 export type PinPanelLayout = 'screen' | 'inline' | 'sheet'
@@ -50,6 +51,8 @@ export interface PinPanelProps {
 export const MIN_DOT_SLOTS = 4
 
 const SHAKE = { x: [0, -10, 10, -6, 6, 0] }
+/** Tablets (rich tier): the kit's error shake, at most 6 px over 240 ms. Phones keep SHAKE. */
+const RICH_SHAKE = { x: [...SHAKE_X_PX] }
 
 /**
  * Panels that listen to the hardware keyboard, oldest first. Only the newest one handles keys:
@@ -92,6 +95,7 @@ export function PinPanel({
 }: PinPanelProps) {
   const { t } = useTranslation('lock')
   const reduced = useReducedMotion()
+  const rich = useRichMotion()
   const Heading = headingLevel
   const handlers = useRef({ onDigit, onBackspace, onSubmit, disabled })
   useEffect(() => {
@@ -150,8 +154,8 @@ export function PinPanel({
         ) : null}
         <motion.div
           key={shakeKey}
-          animate={shakeKey > 0 && !reduced ? SHAKE : undefined}
-          transition={{ duration: 0.24, ease: 'easeOut' }}
+          animate={shakeKey > 0 && !reduced ? (rich ? RICH_SHAKE : SHAKE) : undefined}
+          transition={rich ? { duration: 0.24, ease: EASINGS.out } : { duration: 0.24, ease: 'easeOut' }}
           className="flex min-h-12 items-center justify-center"
         >
           <PinDots length={pin.length} max={Math.max(MIN_DOT_SLOTS, Math.min(pin.length, PIN_MAX_LENGTH))} label={dotsLabel} error={error} />

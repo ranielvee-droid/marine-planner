@@ -44,6 +44,7 @@
   "actions": {
     "createPdf": "Create PDF",
     "createCsv": "Create CSV",
+    "creating": "Creating…",
     "share": "Share",
     "downloadAgain": "Download again",
     "cancel": "Cancel"

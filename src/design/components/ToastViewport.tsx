@@ -3,7 +3,8 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '../cn'
-import { rise, useMotionVariants } from '../motion'
+import { rise, toastStack, useMotionVariants } from '../motion'
+import { useRichMotion } from '../motionTier'
 import { Snackbar } from './Snackbar'
 import { useToastStore } from './toastStore'
 
@@ -57,8 +58,13 @@ export function ToastViewport({ className }: ToastViewportProps) {
   const owns = useViewportOwnership()
   const { t } = useTranslation('common')
   const current = useToastStore((state) => state.toasts[0])
+  const queued = useToastStore((state) => state.toasts.length - 1)
   const dismiss = useToastStore((state) => state.dismiss)
-  const variants = useMotionVariants(rise)
+  // Rich tier (tablets): toasts stack. The incoming one rises over the outgoing one, which recedes up
+  // and behind (popped out of the layout); a toast waiting in the queue shows as an edge peeking above.
+  const rich = useRichMotion()
+  const variants = useMotionVariants(rich ? toastStack : rise)
+  const presence: 'popLayout' | 'sync' = rich ? 'popLayout' : 'sync'
   // Paused for one toast id; a new toast therefore starts unpaused.
   const [pausedId, setPausedId] = useState<string | null>(null)
   const paused = current !== undefined && pausedId === current.id
@@ -79,7 +85,7 @@ export function ToastViewport({ className }: ToastViewportProps) {
       initial="initial"
       animate="animate"
       exit="exit"
-      className="pointer-events-auto"
+      className={rich ? 'pointer-events-auto relative' : 'pointer-events-auto'}
       onFocus={() => setPaused(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false)
@@ -118,12 +124,20 @@ export function ToastViewport({ className }: ToastViewportProps) {
         className,
       )}
     >
-      <div className="w-full max-w-140">
+      <div className={rich ? 'relative w-full max-w-140' : 'w-full max-w-140'}>
+        {rich && current && queued > 0 ? (
+          // Decoration only: the queued toasts are still announced one at a time when they show.
+          <div
+            aria-hidden
+            data-testid="toast-stack-edge"
+            className="motion-reveal absolute inset-x-3 top-0 h-full -translate-y-1.5 rounded-snackbar bg-surface-inverse night:border night:border-border-strong"
+          />
+        ) : null}
         <div role="status" aria-live="polite" aria-atomic="true">
-          <AnimatePresence>{isError ? null : snackbar}</AnimatePresence>
+          <AnimatePresence mode={presence}>{isError ? null : snackbar}</AnimatePresence>
         </div>
         <div role="alert" aria-live="assertive" aria-atomic="true">
-          <AnimatePresence>{isError ? snackbar : null}</AnimatePresence>
+          <AnimatePresence mode={presence}>{isError ? snackbar : null}</AnimatePresence>
         </div>
       </div>
     </div>

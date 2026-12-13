@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '../cn'
-import { CircleCheck, ICON_SIZES, ICON_STROKE, LoaderCircle, TriangleAlert } from '../icons'
+import { ICON_SIZES, ICON_STROKE, LoaderCircle, TriangleAlert } from '../icons'
+import { useRichMotion } from '../motionTier'
+import { SuccessCheck } from './MotionGlyph'
 
 export type AutosaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
@@ -26,22 +28,26 @@ export function AutosaveIndicator({ status, onRetry, showOnlyAfterChange = false
   // Derived state: latch the first change during render (no effect, no extra frame showing "Saved").
   if (!changed && (status === 'saving' || status === 'error')) setChanged(true)
   const shown: AutosaveStatus = showOnlyAfterChange && !changed ? 'idle' : status
+  // Rich tier (tablets): once the field has changed, each new state's words rise in and "Saved" draws
+  // its check. The words and the live region are the same on every device.
+  const swap = useRichMotion() && changed
+  const words = swap ? 'motion-text-in' : undefined
   return (
     <span role="status" aria-live="polite" className={cn('inline-flex min-h-5 items-center gap-1.5 text-label font-strong', className)}>
       {shown === 'saving' ? (
         <>
           <LoaderCircle aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="spin-busy text-text-muted" />
-          <span className="text-text-muted">{t('autosave.saving')}</span>
+          <span className={cn('text-text-muted', words)}>{t('autosave.saving')}</span>
         </>
       ) : shown === 'saved' ? (
         <>
-          <CircleCheck aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="text-status-ok-fg" />
-          <span className="text-text-muted">{t('autosave.saved')}</span>
+          <SuccessCheck size={ICON_SIZES.sm} animate={swap} />
+          <span className={cn('text-text-muted', words)}>{t('autosave.saved')}</span>
         </>
       ) : shown === 'error' ? (
         <>
           <TriangleAlert aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="text-status-overdue-fg" />
-          <span className="text-status-overdue-fg">{t('autosave.notSaved')}</span>
+          <span className={cn('text-status-overdue-fg', words)}>{t('autosave.notSaved')}</span>
           {onRetry ? (
             <button
               type="button"

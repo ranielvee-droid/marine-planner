@@ -35,6 +35,12 @@ export const EASINGS = {
   in: [0.7, 0, 0.84, 0] as [number, number, number, number],
 } as const
 
+/** The same curves as CSS strings, for the Web Animations API (`element.animate`). */
+export const EASINGS_CSS = {
+  out: 'cubic-bezier(0.16, 1, 0.3, 1)',
+  in: 'cubic-bezier(0.7, 0, 0.84, 0)',
+} as const
+
 export const transitions = {
   fast: { duration: DURATIONS.fast, ease: EASINGS.out },
   base: { duration: DURATIONS.base, ease: EASINGS.out },
@@ -78,6 +84,36 @@ export const listStagger: Variants = {
 export const listItem: Variants = {
   initial: { opacity: 0, y: 4 },
   animate: { opacity: 1, y: 0, transition: transitions.fast },
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Rich tier only (tablets, motion allowed: see motionTier.ts). Phones never get these.
+   --------------------------------------------------------------------------------------------- */
+
+/**
+ * Error shake (rich tier): at most 6 px either way over 240 ms, settling to 0. Paired with the error
+ * haptic the caller already fires. `useShake()` plays it; PinPanel uses it for a wrong PIN.
+ */
+export const SHAKE_X_PX = [0, -6, 6, -4, 4, -2, 0] as const
+
+/**
+ * Centred sheets, dialogs and the select (rich tier): the panel grows out of its trigger. Modal sets
+ * `transform-origin` to the trigger's centre, so the small scale reads as a morph from the control.
+ */
+export const morphIn: Variants = {
+  initial: { opacity: 0, scale: 0.92 },
+  animate: { opacity: 1, scale: 1, transition: transitions.slow },
+  exit: { opacity: 0, scale: 0.96, transition: { duration: DURATIONS.exitSlow, ease: EASINGS.in } },
+}
+
+/**
+ * Toasts (rich tier): rise in with a slight scale; the outgoing toast recedes up and behind the new one
+ * (it is popped out of the layout, so the two stack instead of pushing each other).
+ */
+export const toastStack: Variants = {
+  initial: { opacity: 0, y: 16, scale: 0.98 },
+  animate: { opacity: 1, y: 0, scale: 1, transition: transitions.slow },
+  exit: { opacity: 0, y: -8, scale: 0.94, transition: { duration: DURATIONS.exitSlow, ease: EASINGS.in } },
 }
 
 /** The crossfade every variant collapses to under reduced motion. */

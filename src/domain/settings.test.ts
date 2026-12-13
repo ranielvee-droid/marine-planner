@@ -5,7 +5,7 @@ import { SETTINGS, SETTING_KEYS, defaultSetting, isSettingKey, parseSetting, rep
 
 describe('settings defaults', () => {
   it('has a schema and a valid default for every §4.4 key', () => {
-    expect([...SETTING_KEYS].sort()).toEqual(['alerts', 'backup', 'certificates', 'device', 'haptics', 'language', 'onboarding', 'seaService', 'security', 'theme', 'time', 'units'])
+    expect([...SETTING_KEYS].sort()).toEqual(['alerts', 'backup', 'certificates', 'checklists', 'device', 'haptics', 'language', 'onboarding', 'seaService', 'security', 'shipAlerts', 'theme', 'time', 'units'])
     for (const key of SETTING_KEYS) {
       expect(settingSchemas[key].safeParse(SETTINGS[key]).success, key).toBe(true)
     }

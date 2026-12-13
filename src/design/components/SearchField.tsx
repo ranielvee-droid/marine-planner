@@ -2,6 +2,8 @@ import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState, ty
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '../cn'
+import { DURATIONS_MS } from '../motion'
+import { getMotionTier, useRichMotion } from '../motionTier'
 import { ICON_SIZES, ICON_STROKE, Search, X } from '../icons'
 
 export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'onChange' | 'size' | 'type'> {
@@ -103,7 +105,19 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
     }, debounceMs)
   }
 
+  // Rich tier: the cleared query dissolves (a decorative, aria-hidden copy fades out over the empty
+  // box) while the box is already empty and typing again works at once. Search only: autosaved fields
+  // never get a one-tap clear.
+  const rich = useRichMotion()
+  const [ghost, setGhost] = useState<{ text: string; id: number } | null>(null)
+  useEffect(() => {
+    if (!ghost) return
+    const timer = setTimeout(() => setGhost(null), DURATIONS_MS.base + 40)
+    return () => clearTimeout(timer)
+  }, [ghost])
+
   const clear = (): void => {
+    if (text && getMotionTier() === 'rich') setGhost((prev) => ({ text, id: (prev?.id ?? 0) + 1 }))
     setText('')
     emit('', true)
     inputRef.current?.focus()
@@ -139,6 +153,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
       <div
         className={cn(
           'flex h-14 min-h-14 w-full items-center gap-2 rounded-field border-2 pl-4 transition-colors duration-(--duration-1) ease-out',
+          rich && 'relative',
           hasText ? 'pr-1' : 'pr-4',
           disabled ? 'border-border bg-disabled-bg text-disabled-fg' : 'border-border-strong bg-surface text-text focus-within:border-accent',
           'has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus-ring',
@@ -158,6 +173,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
           placeholder={placeholder ?? t('search.placeholder')}
           aria-describedby={showResultCount && wanted ? countId : undefined}
           onChange={(event) => {
+            if (ghost) setGhost(null)
             setText(event.target.value)
             emit(event.target.value, false)
           }}
@@ -177,10 +193,22 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
           className={cn(
             'h-full min-w-0 flex-1 bg-transparent text-body text-inherit outline-none placeholder:text-text-muted focus-visible:outline-none disabled:cursor-not-allowed',
             '[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none',
+            // The placeholder waits until the dissolving query has gone, so the two never overlap.
+            rich && ghost && 'placeholder:opacity-0',
             className,
           )}
           {...rest}
         />
+        {rich && ghost && !hasText ? (
+          <span
+            key={ghost.id}
+            aria-hidden
+            data-testid="search-dissolve"
+            className="motion-dissolve pointer-events-none absolute inset-y-0 right-4 left-12 flex items-center overflow-hidden text-body whitespace-pre text-text"
+          >
+            {ghost.text}
+          </span>
+        ) : null}
         {hasText && !disabled ? (
           <button
             type="button"
