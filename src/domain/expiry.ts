@@ -10,13 +10,15 @@
  * - `expiring_soon` from the start of the widest alert window (`alerts.monthsBefore`, default
  *   [6, 3, 1]). Passports and visas (`followsSixMonthRule`) are also `expiring_soon` from 6
  *   months before, whatever the windows.
- * - "No expiry" is always valid (`no_expiry`, revalidation ignored). Records without a due date
- *   that are not "No expiry" are `no_expiry` with reason `missing_date` (shown neutral).
+ * - "No expiry" is always valid (`no_expiry`, kind ok, revalidation ignored). Records without a due
+ *   date that are not "No expiry" are `no_expiry` with reason `missing_date` and kind neutral.
  * - Superseded (renewed) records get the computed status but no alerts, and are left out of
  *   "documents for next contract" and the dashboard.
  *
  * Status kinds (`domain/status.ts`): valid → ok, expiring_soon → due, expired → overdue,
- * no_expiry → neutral.
+ * no_expiry → ok ("always valid"); a missing or unreadable date → neutral.
+ * The kit (`src/design/components/certificateStatus.ts`) spells the same four statuses in
+ * camelCase; `toKitHealth` / `toKitWorkflow` convert.
  */
 import { followsSixMonthRule } from './certificatePresets'
 import { type StatusKind, activeWindow, normalizeWindows } from './status'
@@ -85,7 +87,7 @@ export interface AlertDate {
   dueDate: Ymd
 }
 
-/** Map a computed status to the app-wide status token. */
+/** Map a computed status to the app-wide status token ("No expiry" is always valid: ok). */
 export function statusKindOf(status: CertificateComputedStatus): StatusKind {
   switch (status) {
     case 'valid':
@@ -95,8 +97,27 @@ export function statusKindOf(status: CertificateComputedStatus): StatusKind {
     case 'expired':
       return 'overdue'
     case 'no_expiry':
-      return 'neutral'
+      return 'ok'
   }
+}
+
+/** The kit's spelling (`CertificateHealth` in `src/design/components/certificateStatus.ts`). */
+export type KitCertificateHealth = 'expired' | 'expiringSoon' | 'valid' | 'noExpiry'
+
+export function toKitHealth(status: CertificateComputedStatus): KitCertificateHealth {
+  switch (status) {
+    case 'expiring_soon':
+      return 'expiringSoon'
+    case 'no_expiry':
+      return 'noExpiry'
+    default:
+      return status
+  }
+}
+
+/** The kit's workflow tag (`CertificateWorkflow` in the kit), or null for 'none'. */
+export function toKitWorkflow(workflow: CertificateWorkflow): 'inRenewal' | 'submittedToAgency' | null {
+  return workflow === 'in_renewal' ? 'inRenewal' : workflow === 'submitted_to_agency' ? 'submittedToAgency' : null
 }
 
 /** Expiry or revalidation, whichever comes first. Null for "No expiry" or no usable date. */
@@ -139,7 +160,7 @@ export function certificateStatus(cert: ExpiryInput, today: Ymd, alerts: AlertSe
   const superseded = Boolean(cert.supersededById)
   const workflow = cert.workflow ?? 'none'
   const base = { superseded, workflow, windowMonths: null, nextAlertDate: null }
-  if (cert.noExpiry) return { ...base, status: 'no_expiry', kind: 'neutral', reason: 'no_expiry', daysLeft: null, dueDate: null, dueKind: null }
+  if (cert.noExpiry) return { ...base, status: 'no_expiry', kind: 'ok', reason: 'no_expiry', daysLeft: null, dueDate: null, dueKind: null }
   const due = certificateDueDate(cert)
   if (!due || !isValidYmd(today)) {
     const hasBadDate = (cert.expiryDate != null && cert.expiryDate !== '' && !isValidYmd(cert.expiryDate)) || !isValidYmd(today)
@@ -171,7 +192,10 @@ export interface NextContractIssue<C extends ExpiryInput = ExpiryInput> {
   reason: NextContractReason
   dueDate: Ymd | null
   dueKind: 'expiry' | 'revalidation' | null
-  /** Days from the due date to the reference date (how far short it falls); null without a date. */
+  /**
+   * How many days short the record falls: reference date − due date, or for the 6-month rule
+   * (reference date + 6 months) − due date. Positive; null without a date.
+   */
   daysShort: number | null
 }
 
@@ -205,7 +229,7 @@ export function documentsForNextContract<C extends ExpiryInput>(certs: readonly 
     else if (compareYmd(due.date, until) < 0) issues.push({ ...issue, reason: 'expires_before' })
     else if (followsSixMonthRule(certificate)) {
       const needed = addMonthsYmd(until, 6)
-      if (needed && compareYmd(due.date, needed) < 0) issues.push({ ...issue, reason: 'six_month_rule' })
+      if (needed && compareYmd(due.date, needed) < 0) issues.push({ ...issue, reason: 'six_month_rule', daysShort: diffDaysYmd(needed, due.date) })
     }
   }
   return issues.sort((a, b) => {

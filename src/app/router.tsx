@@ -1,5 +1,7 @@
 import { createBrowserRouter, createHashRouter, Outlet, type RouteObject } from 'react-router'
 
+import { routes as certificatesRoutes } from '@/features/certificates/routes'
+import { routes as exportsRoutes } from '@/features/exports/routes'
 import { routes as backupRoutes } from '@/features/backup/routes'
 import { routes as devRoutes } from '@/features/dev/routes'
 import { routes as homeRoutes } from '@/features/home/routes'
@@ -25,7 +27,7 @@ import type { RouteHandle } from './shell/routeHandle'
  *   ├─ shell (id 'shell': app bar + bottom nav / rail)
  *   │   └─ (error boundary keeps the chrome when a screen throws)
  *   │       ├─ /            home          ├─ /ship/*      ship
- *   │       ├─ /planner     planner       ├─ /me/*        me (behind MeGate)
+ *   │       ├─ /planner     planner       ├─ /me/*        me, certificates, exports (behind MeGate)
  *   │       ├─ /navigation  navigation    ├─ /settings/*  settings
  *   │       ├─ /backup/*    backup        └─ *            not found
  *   ├─ /onboarding/*  full page
@@ -56,7 +58,7 @@ export function buildRoutes(): RouteObject[] {
                       <Outlet />
                     </MeGate>
                   ),
-                  children: meRoutes,
+                  children: [...meRoutes, ...certificatesRoutes, ...exportsRoutes],
                 },
                 ...settingsRoutes,
                 ...backupRoutes,

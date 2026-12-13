@@ -203,7 +203,8 @@ export async function rescheduleCertificateAlerts(db: Executor, deps: Certificat
         id: p.id,
         title: p.title,
         body: p.body,
-        schedule: { at: p.at, allowWhileIdle: true },
+        // Inexact on purpose, like the backup reminder: a day-level alert does not justify the exact-alarm permission.
+        schedule: { at: p.at, allowWhileIdle: false },
         smallIcon: NOTIFICATION_SMALL_ICON,
         autoCancel: true,
         extra: { kind: 'certificate-alert', certificateId: p.certificateId },
