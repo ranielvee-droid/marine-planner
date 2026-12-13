@@ -138,6 +138,15 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
+      # The merged manifest includes what every plugin library adds. The app must never ask for
+      # the internet; list all permissions in the log so new ones are visible.
+      - name: Check the merged manifest permissions
+        run: |
+          MERGED=$(find android/app/build/intermediates -path '*debug*' -name AndroidManifest.xml | grep -i merged | head -1)
+          echo "Merged manifest: $MERGED"
+          grep -o 'uses-permission[^>]*android:name="[^"]*"' "$MERGED" | sed 's/.*android:name=//' | sort -u
+          if grep -q 'android.permission.INTERNET' "$MERGED"; then echo "::error::INTERNET permission found in the merged manifest"; exit 1; fi
+
       - name: Name the APK after the commit
         run: |
           mkdir -p out

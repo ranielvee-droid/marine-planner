@@ -23,10 +23,30 @@ export interface SaveAttachmentInput extends Omit<AttachmentInput, 'sizeBytes' |
   bytes: Uint8Array
 }
 
+/**
+ * Files written in this session in the last minute. `cleanupOrphans` never removes these: the row of a
+ * file just written may not be inserted (or its transaction committed) yet, and without this guard a
+ * clean-up running at the same moment would delete a scan the user just saved.
+ */
+const RECENT_WRITE_MS = 60_000
+const recentWrites = new Map<string, number>()
+
+function markRecentWrite(id: string, now: number = Date.now()): void {
+  recentWrites.set(id, now)
+  for (const [key, at] of recentWrites) if (now - at > RECENT_WRITE_MS) recentWrites.delete(key)
+}
+
+/** True while a file written in this session is younger than a minute (exported for tests). */
+export function isRecentWrite(id: string, now: number = Date.now()): boolean {
+  const at = recentWrites.get(id)
+  return at !== undefined && now - at <= RECENT_WRITE_MS
+}
+
 /** Writes the file and its metadata (size and SHA-256 computed here). Returns the row. */
 export async function saveAttachmentFile(db: Executor, store: AttachmentFileStore, input: SaveAttachmentInput): Promise<Attachment> {
   const id = input.id ?? newId()
   const sha256 = await sha256Hex(input.bytes)
+  markRecentWrite(id)
   await store.write(id, input.bytes)
   try {
     return await addAttachment(db, { ...input, id, sizeBytes: input.bytes.length, sha256 })
@@ -63,6 +83,8 @@ export async function verifyAttachmentFile(db: Executor, store: AttachmentFileSt
 async function removeFiles(store: AttachmentFileStore, ids: readonly string[]): Promise<string[]> {
   const failed: string[] = []
   for (const id of ids) {
+    // Deliberately removed: no longer protected as a fresh write.
+    recentWrites.delete(id)
     try {
       await store.remove(id)
     } catch {
@@ -143,7 +165,7 @@ export async function findOrphans(db: Executor, store: AttachmentFileStore): Pro
   const fileSet = new Set(fileIds)
   return {
     rowsWithoutOwner,
-    filesWithoutRow: fileIds.filter((id) => SAFE_ID_PATTERN.test(id) && !rowIds.has(id)),
+    filesWithoutRow: fileIds.filter((id) => SAFE_ID_PATTERN.test(id) && !rowIds.has(id) && !isRecentWrite(id)),
     rowsWithoutFile: rows.map((r) => r.id).filter((id) => !fileSet.has(id)),
   }
 }

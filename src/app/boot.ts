@@ -107,13 +107,21 @@ export function initialRedirect(pathname: string, startRoute: StartRoute): strin
   return null
 }
 
-/** `?seed=demo` asks for the fictional sample data (screenshots, demos). Anything else is inert. */
-export function isSeedRequested(search: string): boolean {
+/**
+ * `?seed=demo` asks for the fictional sample data (screenshots, demos). `?seed=fresh` asks for a
+ * fictional person, ship and contract only (onboarding done, empty registers). Anything else is inert.
+ */
+export function seedVariant(search: string): 'demo' | 'fresh' | null {
   try {
-    return new URLSearchParams(search).get('seed') === 'demo'
+    const value = new URLSearchParams(search).get('seed')
+    return value === 'demo' || value === 'fresh' ? value : null
   } catch {
-    return false
+    return null
   }
+}
+
+export function isSeedRequested(search: string): boolean {
+  return seedVariant(search) !== null
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -333,7 +341,8 @@ async function defaultOpenDatabase(options: { backend: DatabaseBackend }): Promi
 
 async function defaultSeed(db: Database): Promise<void> {
   const { isDemoLockRequested, seedDemo, seedDemoPin } = await import('./seed')
-  await seedDemo(db)
+  const variant = typeof location === 'undefined' ? 'demo' : (seedVariant(location.search) ?? 'demo')
+  await seedDemo(db, undefined, { meData: variant === 'demo' })
   if (typeof location !== 'undefined' && isDemoLockRequested(location.search)) await seedDemoPin()
 }
 

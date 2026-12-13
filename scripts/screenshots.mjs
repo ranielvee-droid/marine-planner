@@ -199,7 +199,9 @@ async function main() {
   const blocked = new Set()
   try {
     browser = await chromium.launch()
-    for (const theme of themes) {
+    // A route marked "isolated" (its own seed, e.g. ?seed=fresh) gets a new browser context per shot,
+    // because data persists per context and the first seed of a context wins.
+    const openContext = async (theme) => {
       const context = await browser.newContext({ deviceScaleFactor: 2, isMobile: true, hasTouch: true, viewport: { width: 412, height: 915 }, reducedMotion: 'reduce', locale: 'en-GB', timezoneId: 'UTC' })
       await context.route('**/*', (route) => {
         const url = route.request().url()
@@ -212,20 +214,37 @@ async function main() {
       const page = await context.newPage()
       const pageErrors = []
       page.on('pageerror', (e) => pageErrors.push(String(e)))
+      return { context, page, pageErrors }
+    }
+    const shoot = async ({ page, pageErrors }, route, vp, theme) => {
+      const errorsBefore = pageErrors.length
+      await page.goto(base + route.path, { waitUntil: 'networkidle' })
+      if (route.waitFor) await page.waitForSelector(route.waitFor, { timeout: 15_000 })
+      await page.evaluate(() => document.fonts?.ready)
+      await page.waitForTimeout(350)
+      const file = fileNameFor(route, vp, theme)
+      await page.screenshot({ path: join(outDir, file), fullPage: false })
+      shots.push({ file, route: route.name, viewport: vp.name, theme, pageErrors: pageErrors.length - errorsBefore })
+    }
+    for (const theme of themes) {
+      const shared = await openContext(theme)
       for (const vp of viewports) {
-        await page.setViewportSize({ width: vp.width, height: vp.height })
+        await shared.page.setViewportSize({ width: vp.width, height: vp.height })
         for (const route of routes) {
-          const errorsBefore = pageErrors.length
-          await page.goto(base + route.path, { waitUntil: 'networkidle' })
-          if (route.waitFor) await page.waitForSelector(route.waitFor, { timeout: 15_000 })
-          await page.evaluate(() => document.fonts?.ready)
-          await page.waitForTimeout(350)
-          const file = fileNameFor(route, vp, theme)
-          await page.screenshot({ path: join(outDir, file), fullPage: false })
-          shots.push({ file, route: route.name, viewport: vp.name, theme, pageErrors: pageErrors.length - errorsBefore })
+          if (route.isolated) {
+            const own = await openContext(theme)
+            await own.page.setViewportSize({ width: vp.width, height: vp.height })
+            try {
+              await shoot(own, route, vp, theme)
+            } finally {
+              await own.context.close()
+            }
+          } else {
+            await shoot(shared, route, vp, theme)
+          }
         }
       }
-      await context.close()
+      await shared.context.close()
     }
   } finally {
     if (browser) await browser.close()

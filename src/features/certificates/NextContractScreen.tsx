@@ -125,10 +125,10 @@ export default function NextContractScreen() {
                       <span className="min-w-0 flex-1">
                         <span className="block text-body-lg text-text">{label(c)}</span>
                         <span className="mt-0.5 block text-label text-text-muted">
-                          {t(`nextContract.${issue.reason}`, { date: dateText })}
+                          {issue.reason === 'expired' ? null : t(`nextContract.${issue.reason}`, { date: dateText })}
                           {issue.dueDate && issue.reason !== 'missing_date' ? (
                             <>
-                              {' · '}
+                              {issue.reason === 'expired' ? null : ' · '}
                               <span className="numerals whitespace-nowrap">
                                 {t(issue.reason === 'expired' ? 'nextCheck.expiredOn' : 'nextCheck.expiresOn', { date: formatYmdDisplay(issue.dueDate, i18n.language) })}
                               </span>

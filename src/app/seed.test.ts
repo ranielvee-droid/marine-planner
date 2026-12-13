@@ -90,3 +90,17 @@ describe('demo seed (Phase 2)', () => {
     expect((await listAllAttachments(db)).length).toBe(files.files.size)
   })
 })
+
+describe('fresh variant (?seed=fresh)', () => {
+  it('creates the person, ship and contract but no documents, scans or Me records', async () => {
+    const fresh = await makeTestDb()
+    const store = new MemoryAttachmentStore()
+    expect(await seedDemo(fresh, () => NOW, { attachmentStore: store, meData: false })).toEqual({ seeded: true })
+    const person = await getFirstPerson(fresh)
+    expect(person?.fullName).toBe('Sample Officer')
+    expect(await listCertificates(fresh, person!.id, { includeSuperseded: true })).toEqual([])
+    expect(await listAllAttachments(fresh)).toEqual([])
+    expect(store.files.size).toBe(0)
+    await fresh.close()
+  })
+})

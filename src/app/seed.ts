@@ -55,6 +55,8 @@ export interface SeedResult {
 export interface SeedDeps {
   /** Where the placeholder scans go (default: the platform attachment store). `null` = no files. */
   attachmentStore?: AttachmentFileStore | null
+  /** false = person, ship and contract only (`?seed=fresh`: empty registers). Default true. */
+  meData?: boolean
 }
 
 /** Fictional profile (Phase 2). */
@@ -201,7 +203,8 @@ async function seedMe(tx: Executor, personId: string, assignmentId: string, toda
 
 export async function seedDemo(db: Database, now: () => string = nowIso, deps: SeedDeps = {}): Promise<SeedResult> {
   if (await getFirstPerson(db)) return { seeded: false }
-  const store = deps.attachmentStore === undefined ? getDefaultAttachmentStore() : deps.attachmentStore
+  const meData = deps.meData !== false
+  const store = !meData ? null : deps.attachmentStore === undefined ? getDefaultAttachmentStore() : deps.attachmentStore
   // Files first, rows second: a failed transaction leaves only orphan files (cleanupOrphans removes them).
   const scans = new Map<string, { id: string; bytes: Uint8Array; sha256: string }>()
   const scanSpecs: Array<[string, string[]]> = [['photo', ['PHOTO', 'SAMPLE']]]
@@ -223,7 +226,7 @@ export async function seedDemo(db: Database, now: () => string = nowIso, deps: S
       isCurrent: true,
     })
     await watchSchedulesRepo.upsert(tx, { assignmentId: assignment.id, pattern: '4-8' })
-    await seedMe(tx, person.id, assignment.id, today, scans)
+    if (meData) await seedMe(tx, person.id, assignment.id, today, scans)
     await settingsRepo.patch(tx, 'onboarding', { completedAt: now() })
     // Keep the theme the page was opened with (screenshot runs set the localStorage mirror).
     const mirror = readInitialTheme()

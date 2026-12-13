@@ -16,7 +16,7 @@
  * says it continues).
  */
 import { createPdf, type PdfBuilder } from '@/lib/pdf'
-import { daysToMonths, seaServiceTotals, serviceSpan } from '@/domain/seaService'
+import { daysToMonths, seaServiceTotals } from '@/domain/seaService'
 import { certificateTypeLabel } from '@/domain/certificatePresets'
 
 import type { CvOptions, ExportContext, ExportData, ExportResult } from '../model'
@@ -47,10 +47,14 @@ function present(value: string | null | undefined): value is string {
   return typeof value === 'string' && value.trim() !== ''
 }
 
-function duration(days: number | null, signOn: string | null, endDate: string | null, ctx: ExportContext): string {
+/**
+ * Row durations use the same day count → months rule as the totals below them (days / 30.4375), so a
+ * single contract never shows one figure in its row and another in the totals.
+ */
+function duration(days: number | null, ctx: ExportContext): string {
   if (days === null) return '–'
-  const span = serviceSpan(signOn, endDate, ctx.today)
-  return span ? ctx.t('exports:cv.duration', { months: span.months, days: span.remainderDays }) : ctx.t('exports:cv.days', { count: days })
+  const m = daysToMonths(days)
+  return ctx.t('exports:cv.duration', { months: m.months, days: m.days })
 }
 
 function tonnage(grt: number | null, kw: number | null, ctx: ExportContext): string {
@@ -152,7 +156,7 @@ async function build(data: ExportData, options: CvOptions, ctx: ExportContext, l
         tonnage(r.grt, r.kw, ctx),
         textCell(r.rank),
         `${dateCell(r.signOnDate, ctx)} – ${r.signOffDate ? dateCell(r.signOffDate, ctx) : r.isCurrent ? t('exports:cv.present') : '–'}`,
-        duration(r.days, r.signOnDate, r.endDate, ctx),
+        duration(r.days, ctx),
       ]),
     })
     const totals = seaServiceTotals(data.seaService, data.seaServiceSettings)

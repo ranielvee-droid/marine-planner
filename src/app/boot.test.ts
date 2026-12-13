@@ -57,6 +57,7 @@ describe('boot decisions', () => {
     expect(isSeedRequested('?x=1&seed=demo')).toBe(true)
     expect(isSeedRequested('?seed=other')).toBe(false)
     expect(isSeedRequested('')).toBe(false)
+    expect(isSeedRequested('?seed=fresh')).toBe(true)
   })
 })
 

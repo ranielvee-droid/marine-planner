@@ -1,31 +1,311 @@
 {
   "routes": [
-    {"path": "/?seed=demo", "name": "home", "waitFor": "[data-testid='home-contract-days']", "seed": "demo", "state": "Demo seed (src/app/seed.ts): Sample Officer on MV Example Carrier, current 6-month contract signed on 45 days ago, 4-8 watch. The first route seeds; data persists per theme context. Tablet sizes render the grid that fills the window (no Quick actions card; Today shows the watch strip)."},
-    {"path": "/planner?seed=demo", "name": "planner", "waitFor": "[data-testid='planner-empty']", "seed": "demo"},
-    {"path": "/navigation?seed=demo", "name": "navigation", "waitFor": "[data-testid='nav-disclaimer']", "seed": "demo"},
-    {"path": "/ship?seed=demo", "name": "ship", "waitFor": "[data-testid='ship-assignment']", "seed": "demo", "state": "Demo seed: MV Example Carrier with the current contract; tablet shows the ships list beside the details."},
-    {"path": "/me?seed=demo", "name": "me", "waitFor": "[data-testid='me-service-total']", "seed": "demo", "state": "Demo seed: one current contract in Sea service. The Me lock is off by default."},
-    {"path": "/backup?seed=demo&backupDemo=1", "name": "backup", "waitFor": "[data-testid='backup-list'][data-has-encrypted='true']", "seed": "demo", "state": "Demo seed plus ?backupDemo=1: the Backup screen writes one real backup encrypted with a demo-only password, beside the automatic backup the boot scheduler makes (docs/integration-notes/backup-settings.md)"},
-    {"path": "/settings?seed=demo", "name": "settings", "waitFor": "[data-testid='settings-hub']", "seed": "demo", "state": "Hub; on tablets Appearance shows beside it"},
-    {"path": "/settings/appearance?seed=demo", "name": "settings-appearance", "waitFor": "[data-testid='theme-swatches']", "seed": "demo"},
-    {"path": "/settings/language?seed=demo", "name": "settings-language", "waitFor": "[data-testid='language-list']", "seed": "demo"},
-    {"path": "/settings/units?seed=demo", "name": "settings-units", "waitFor": "[data-testid='settings-units']", "seed": "demo"},
-    {"path": "/settings/time?seed=demo", "name": "settings-time", "waitFor": "[data-testid='time-preview']", "seed": "demo"},
-    {"path": "/settings/alerts?seed=demo", "name": "settings-alerts", "waitFor": "[data-testid='settings-alerts']", "seed": "demo"},
-    {"path": "/settings/security?seed=demo", "name": "settings-security", "waitFor": "[data-testid='security-settings'] [role='switch']", "seed": "demo"},
-    {"path": "/settings/errors?seed=demo", "name": "settings-errors", "waitFor": "[data-testid='errors-empty'], [data-testid='errors-list']", "seed": "demo", "state": "Whatever the local error log holds; a fresh demo usually shows the empty state"},
-    {"path": "/settings/about?seed=demo", "name": "settings-about", "waitFor": "[data-testid='about-version']", "seed": "demo"},
-    {"path": "/onboarding/pin?seed=demo", "name": "onboarding-pin", "waitFor": "[data-testid='set-pin-flow']", "seed": "demo", "state": "Set-PIN page. Before the lock routes run it shows 'choose a PIN'; on later viewports of the same theme the demo PIN exists, so it asks for the current PIN first."},
-    {"path": "/?seed=demo&lock=app", "name": "lock-app", "waitFor": "[data-testid='lock-panel-app'] [data-testid='pin-submit']", "seed": "demo", "state": "App lock shown: ?lock=app locks the app scope at start (dev builds, or any build together with ?seed=demo; docs/integration-notes/lock.md). The demo seed stores the demo-only PIN 1357 when none exists, so the keypad shows."},
-    {"path": "/me?seed=demo&lock=me", "name": "lock-me", "waitFor": "[data-testid='lock-panel-me'] [data-testid='pin-submit']", "seed": "demo", "state": "Me lock shown inline: ?lock=me, demo PIN as above"},
-    {"path": "/onboarding?seed=demo&preview=1", "name": "onboarding-welcome", "waitFor": "[data-testid='onboarding-step-welcome']", "seed": "demo", "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"},
-    {"path": "/onboarding/profile?seed=demo&preview=1", "name": "onboarding-profile", "waitFor": "[data-testid='onboarding-step-profile']", "seed": "demo", "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"},
-    {"path": "/onboarding/ship?seed=demo&preview=1", "name": "onboarding-ship", "waitFor": "[data-testid='onboarding-step-ship']", "seed": "demo", "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"},
-    {"path": "/onboarding/contract?seed=demo&preview=1", "name": "onboarding-contract", "waitFor": "[data-testid='onboarding-step-contract']", "seed": "demo", "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"},
-    {"path": "/onboarding/watch?seed=demo&preview=1", "name": "onboarding-watch", "waitFor": "[data-testid='watch-strip']", "seed": "demo", "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"},
-    {"path": "/onboarding/templates?seed=demo&preview=1", "name": "onboarding-templates", "waitFor": "[data-testid='onboarding-step-templates']", "seed": "demo", "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"},
-    {"path": "/onboarding/security?seed=demo&preview=1", "name": "onboarding-security", "waitFor": "[data-testid='onboarding-step-security'] h2", "seed": "demo", "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"},
-    {"path": "/onboarding/backup?seed=demo&preview=1", "name": "onboarding-backup", "waitFor": "[data-testid='onboarding-step-backup']", "seed": "demo", "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"},
-    {"path": "/dev/kit", "name": "kit", "waitFor": "main h2", "state": "UI kit gallery (full page, no data)"}
+    {
+      "path": "/?seed=demo",
+      "name": "home",
+      "waitFor": "[data-testid='home-contract-days']",
+      "seed": "demo",
+      "state": "Demo seed (src/app/seed.ts): Sample Officer on MV Example Carrier, current 6-month contract signed on 45 days ago, 4-8 watch. The first route seeds; data persists per theme context. Tablet sizes render the grid that fills the window (no Quick actions card; Today shows the watch strip)."
+    },
+    {
+      "path": "/planner?seed=demo",
+      "name": "planner",
+      "waitFor": "[data-testid='planner-empty']",
+      "seed": "demo"
+    },
+    {
+      "path": "/navigation?seed=demo",
+      "name": "navigation",
+      "waitFor": "[data-testid='nav-disclaimer']",
+      "seed": "demo"
+    },
+    {
+      "path": "/ship?seed=demo",
+      "name": "ship",
+      "waitFor": "[data-testid='ship-assignment']",
+      "seed": "demo",
+      "state": "Demo seed: MV Example Carrier with the current contract; tablet shows the ships list beside the details."
+    },
+    {
+      "path": "/me?seed=demo",
+      "name": "me",
+      "waitFor": "[data-testid='me-service-total']",
+      "seed": "demo",
+      "state": "Demo seed: one current contract in Sea service. The Me lock is off by default."
+    },
+    {
+      "path": "/backup?seed=demo&backupDemo=1",
+      "name": "backup",
+      "waitFor": "[data-testid='backup-list'][data-has-encrypted='true']",
+      "seed": "demo",
+      "state": "Demo seed plus ?backupDemo=1: the Backup screen writes one real backup encrypted with a demo-only password, beside the automatic backup the boot scheduler makes (docs/integration-notes/backup-settings.md)"
+    },
+    {
+      "path": "/settings?seed=demo",
+      "name": "settings",
+      "waitFor": "[data-testid='settings-hub']",
+      "seed": "demo",
+      "state": "Hub; on tablets Appearance shows beside it"
+    },
+    {
+      "path": "/settings/appearance?seed=demo",
+      "name": "settings-appearance",
+      "waitFor": "[data-testid='theme-swatches']",
+      "seed": "demo"
+    },
+    {
+      "path": "/settings/language?seed=demo",
+      "name": "settings-language",
+      "waitFor": "[data-testid='language-list']",
+      "seed": "demo"
+    },
+    {
+      "path": "/settings/units?seed=demo",
+      "name": "settings-units",
+      "waitFor": "[data-testid='settings-units']",
+      "seed": "demo"
+    },
+    {
+      "path": "/settings/time?seed=demo",
+      "name": "settings-time",
+      "waitFor": "[data-testid='time-preview']",
+      "seed": "demo"
+    },
+    {
+      "path": "/settings/alerts?seed=demo",
+      "name": "settings-alerts",
+      "waitFor": "[data-testid='settings-alerts']",
+      "seed": "demo"
+    },
+    {
+      "path": "/settings/security?seed=demo",
+      "name": "settings-security",
+      "waitFor": "[data-testid='security-settings'] [role='switch']",
+      "seed": "demo"
+    },
+    {
+      "path": "/settings/errors?seed=demo",
+      "name": "settings-errors",
+      "waitFor": "[data-testid='errors-empty'], [data-testid='errors-list']",
+      "seed": "demo",
+      "state": "Whatever the local error log holds; a fresh demo usually shows the empty state"
+    },
+    {
+      "path": "/settings/about?seed=demo",
+      "name": "settings-about",
+      "waitFor": "[data-testid='about-version']",
+      "seed": "demo"
+    },
+    {
+      "path": "/onboarding/pin?seed=demo",
+      "name": "onboarding-pin",
+      "waitFor": "[data-testid='set-pin-flow']",
+      "seed": "demo",
+      "state": "Set-PIN page. Before the lock routes run it shows 'choose a PIN'; on later viewports of the same theme the demo PIN exists, so it asks for the current PIN first."
+    },
+    {
+      "path": "/?seed=demo&lock=app",
+      "name": "lock-app",
+      "waitFor": "[data-testid='lock-panel-app'] [data-testid='pin-submit']",
+      "seed": "demo",
+      "state": "App lock shown: ?lock=app locks the app scope at start (dev builds, or any build together with ?seed=demo; docs/integration-notes/lock.md). The demo seed stores the demo-only PIN 1357 when none exists, so the keypad shows."
+    },
+    {
+      "path": "/me?seed=demo&lock=me",
+      "name": "lock-me",
+      "waitFor": "[data-testid='lock-panel-me'] [data-testid='pin-submit']",
+      "seed": "demo",
+      "state": "Me lock shown inline: ?lock=me, demo PIN as above"
+    },
+    {
+      "path": "/onboarding?seed=demo&preview=1",
+      "name": "onboarding-welcome",
+      "waitFor": "[data-testid='onboarding-step-welcome']",
+      "seed": "demo",
+      "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"
+    },
+    {
+      "path": "/onboarding/profile?seed=demo&preview=1",
+      "name": "onboarding-profile",
+      "waitFor": "[data-testid='onboarding-step-profile']",
+      "seed": "demo",
+      "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"
+    },
+    {
+      "path": "/onboarding/ship?seed=demo&preview=1",
+      "name": "onboarding-ship",
+      "waitFor": "[data-testid='onboarding-step-ship']",
+      "seed": "demo",
+      "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"
+    },
+    {
+      "path": "/onboarding/contract?seed=demo&preview=1",
+      "name": "onboarding-contract",
+      "waitFor": "[data-testid='onboarding-step-contract']",
+      "seed": "demo",
+      "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"
+    },
+    {
+      "path": "/onboarding/watch?seed=demo&preview=1",
+      "name": "onboarding-watch",
+      "waitFor": "[data-testid='watch-strip']",
+      "seed": "demo",
+      "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"
+    },
+    {
+      "path": "/onboarding/templates?seed=demo&preview=1",
+      "name": "onboarding-templates",
+      "waitFor": "[data-testid='onboarding-step-templates']",
+      "seed": "demo",
+      "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"
+    },
+    {
+      "path": "/onboarding/security?seed=demo&preview=1",
+      "name": "onboarding-security",
+      "waitFor": "[data-testid='onboarding-step-security'] h2",
+      "seed": "demo",
+      "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"
+    },
+    {
+      "path": "/onboarding/backup?seed=demo&preview=1",
+      "name": "onboarding-backup",
+      "waitFor": "[data-testid='onboarding-step-backup']",
+      "seed": "demo",
+      "state": "Onboarding preview: ?preview=1 (with ?seed=demo in a build) opens onboarding although the demo profile exists, lets any step open directly and makes Finish write nothing (docs/integration-notes/onboarding.md)"
+    },
+    {
+      "path": "/dev/kit",
+      "name": "kit",
+      "waitFor": "main h2",
+      "state": "UI kit gallery (full page, no data)"
+    },
+    {
+      "path": "/me/certificates?seed=demo",
+      "name": "certificates",
+      "waitFor": "[data-testid='cert-groups']",
+      "seed": "demo",
+      "state": "Demo seed: 14 current records grouped by category, most urgent first (AFF expired 12 d ago and in renewal; COE and medical expiring soon). Phone: the list with the Add button in thumb reach. Tablet: the list beside the most urgent document; from 1200 dp a third panel previews its scans."
+    },
+    {
+      "path": "/me/certificates?seed=demo&status=expiring_soon",
+      "name": "certificates-filtered",
+      "waitFor": "[data-testid='cert-status-filter'] [aria-pressed='true']",
+      "seed": "demo",
+      "state": "URL state ?status=expiring_soon: the Expiring soon filter is on (COE submitted to agency, medical in 20 days); the counts stay on every pill."
+    },
+    {
+      "path": "/me/certificates?seed=demo&open=passport",
+      "name": "certificates-passport",
+      "waitFor": "[data-testid='cert-next-contract-issue']",
+      "seed": "demo",
+      "state": "?open=passport opens the first current passport. The demo passport has 8 months left: Valid today, but the status card flags it for the next contract (under 6 months left at the planned sign-off). Front and back scans: phone and 800-1199 dp show them at the top of the detail, 1200 dp and up in the scan preview panel (Night: hidden until Show image)."
+    },
+    {
+      "path": "/me/certificates?seed=demo&open=medical",
+      "name": "certificates-scans",
+      "waitFor": "[data-testid='cert-scan-front'][data-filled='true']",
+      "seed": "demo",
+      "state": "?open=medical: the medical certificate, expiring in 20 days, with its front scan. On tablets (>= 1200 dp) the scan preview panel shows the scan large beside the form."
+    },
+    {
+      "path": "/me/certificates/new?seed=demo",
+      "name": "certificates-new",
+      "waitFor": "[data-testid='cert-create']",
+      "seed": "demo",
+      "state": "The create step: type, number, date of issue, expiry (or No expiry). Tablet: beside the list."
+    },
+    {
+      "path": "/me/certificates/next-contract?seed=demo",
+      "name": "certificates-next-contract",
+      "waitFor": "[data-testid='next-result']",
+      "seed": "demo",
+      "state": "Documents for next contract against the current contract's planned sign-off: the demo passport fails by the 6-month rule; COE (submitted to agency) and AFF (in renewal) are listed as already in progress. A switch offers the home-leave plan's next joining date."
+    },
+    {
+      "path": "/me/certificates?seed=fresh",
+      "name": "certificates-empty",
+      "waitFor": "[data-testid='cert-empty']",
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: Sample Officer with a current contract, onboarding done, no documents (new user's empty register)."
+    },
+    {
+      "path": "/me?seed=demo",
+      "name": "me-hub",
+      "waitFor": "[data-testid='me-service-total']",
+      "seed": "demo",
+      "state": "Demo seed: the Me hub. Phone: cards in order (profile, certificates summary, sea service Readout, contract and home leave, next of kin, employers, bank masked, sizes, exports) then Security. Tablet: sections list beside the Overview cards. The Me lock is off by default."
+    },
+    {
+      "path": "/me/profile?seed=demo",
+      "name": "me-profile",
+      "waitFor": "[data-testid='me-identity']",
+      "seed": "demo",
+      "state": "Demo profile: photo (code-drawn SAMPLE card; hidden behind Show image in Night), name and rank on person, personal details, contact, sizes, language."
+    },
+    {
+      "path": "/me/next-of-kin?seed=demo",
+      "name": "me-next-of-kin",
+      "waitFor": "[data-testid='me-kin-card']",
+      "seed": "demo",
+      "state": "Demo next of kin: Sample Relative (Mother) with a tel: call button."
+    },
+    {
+      "path": "/me/employers?seed=demo",
+      "name": "me-employers",
+      "waitFor": "[data-testid='me-employer-agency']",
+      "seed": "demo",
+      "state": "Demo employers: manning agency and principal as two slots."
+    },
+    {
+      "path": "/me/bank?seed=demo",
+      "name": "me-bank",
+      "waitFor": "[data-testid='me-bank-card']",
+      "seed": "demo",
+      "state": "Demo bank account 000123456789, masked to the last 4 (never in the DOM while masked)."
+    },
+    {
+      "path": "/me/sea-service?seed=demo",
+      "name": "me-sea-service",
+      "waitFor": "[data-testid='me-target']",
+      "seed": "demo",
+      "state": "Demo sea service with the target set (the demo seed sets seaService.targetMonths = 12): remaining days and progress, totals by rank, every period newest first."
+    },
+    {
+      "path": "/me/sea-service?seed=fresh",
+      "name": "me-sea-service-notarget",
+      "waitFor": "[data-testid='me-target-unset']",
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: no sea-service target set (the real default)."
+    },
+    {
+      "path": "/me/contract?seed=demo",
+      "name": "me-contract",
+      "waitFor": "[data-testid='me-leave']",
+      "seed": "demo",
+      "state": "Demo contract tracker (day 46 of 182, as Home) and the home-leave planner: 60 days from the day after the planned sign-off, joining 75 days later, and the documents that expire before rejoining."
+    },
+    {
+      "path": "/me/exports?seed=demo",
+      "name": "exports",
+      "waitFor": "[data-testid='export-card-registerCsv']",
+      "seed": "demo",
+      "state": "Demo seed: the Exports screen (inside the Me lock, which is off by default) with one card per export: CV (PDF), certificate register (PDF) and register (CSV). Phone: one column; tablet landscape: three columns."
+    },
+    {
+      "path": "/me/exports?seed=demo&options=cv",
+      "name": "exports-options-cv",
+      "waitFor": "[data-testid='export-options-cv']",
+      "seed": "demo",
+      "state": "URL state ?options=cv opens the CV options sheet (hide numbers, photo, next of kin; all off by default)."
+    },
+    {
+      "path": "/me/exports?seed=demo&options=registerPdf",
+      "name": "exports-options-register",
+      "waitFor": "[data-testid='export-options-registerPdf']",
+      "seed": "demo",
+      "state": "URL state ?options=registerPdf opens the register options sheet (All / Valid only / Expiring and expired, renewal history, hide numbers)."
+    }
   ]
 }

@@ -144,6 +144,29 @@ describe('deleting leaves no orphans', () => {
   })
 })
 
+describe('clean-up while a scan is being saved', () => {
+  it('never removes a file written moments ago whose row is not inserted yet', async () => {
+    const { id } = await createCertificate(db, { personId, typeKey: 'passport', number: 'P0000000A', issueDate: '2020-01-01', expiryDate: '2030-01-01' })
+    let release!: () => void
+    const gate = new Promise<void>((r) => (release = r))
+    const slowDb = new Proxy(db, {
+      get(target, prop, receiver) {
+        const v = Reflect.get(target, prop, receiver)
+        if (prop === 'run' && typeof v === 'function') return async (...a: unknown[]) => { await gate; return (v as (...x: unknown[]) => unknown).apply(target, a) }
+        return typeof v === 'function' ? v.bind(target) : v
+      },
+    })
+    const saving = saveCertificateScan(slowDb, store, { certificateId: id, kind: 'front', bytes: front, fileName: 'f.png', mime: 'image/png' })
+    await new Promise((r) => setTimeout(r, 0))
+    expect(store.files.size).toBe(1)
+    const result = await cleanupOrphans(db, store)
+    expect(result.removedFiles).toBe(0)
+    release()
+    const saved = await saving
+    expect(await store.read(saved.id)).not.toBeNull()
+  })
+})
+
 describe('profile photo', () => {
   it('sets, replaces and clears the photo and its profile link', async () => {
     const first = await setProfilePhoto(db, store, personId, { bytes: front, fileName: 'a.png', mime: 'image/png' })
