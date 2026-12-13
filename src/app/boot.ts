@@ -308,7 +308,8 @@ export interface BootDeps {
   installGlobalErrorHandlers: () => void
   /** `location.search`; `?seed=demo` loads the fictional sample data. */
   search: string
-  seed: (db: Database) => Promise<void>
+  /** `search` is the URL query captured at boot (the router may rewrite `location` later). */
+  seed: (db: Database, search: string) => Promise<void>
   startServices: (ctx: ServicesContext) => () => void
   /** True when the web store (jeep-sqlite) was attempted and failed inside initPlatform. */
   webStoreFailed: () => boolean
@@ -339,11 +340,10 @@ async function defaultOpenDatabase(options: { backend: DatabaseBackend }): Promi
   return openDatabase(options)
 }
 
-async function defaultSeed(db: Database): Promise<void> {
+async function defaultSeed(db: Database, search: string): Promise<void> {
   const { isDemoLockRequested, seedDemo, seedDemoPin } = await import('./seed')
-  const variant = typeof location === 'undefined' ? 'demo' : (seedVariant(location.search) ?? 'demo')
-  await seedDemo(db, undefined, { meData: variant === 'demo' })
-  if (typeof location !== 'undefined' && isDemoLockRequested(location.search)) await seedDemoPin()
+  await seedDemo(db, undefined, { meData: seedVariant(search) !== 'fresh' })
+  if (isDemoLockRequested(search)) await seedDemoPin()
 }
 
 export const defaultBootDeps: BootDeps = {
@@ -395,7 +395,7 @@ export async function boot(overrides: Partial<BootDeps> = {}): Promise<BootResul
   // Fictional sample data, only on request.
   if (isSeedRequested(deps.search)) {
     try {
-      await deps.seed(db)
+      await deps.seed(db, deps.search)
     } catch (err) {
       reportError(err, { source: 'boot.seed' })
       bootErrors.push({ code: 'seed', error: err })

@@ -80,7 +80,7 @@ export function normaliseRoutes(json) {
     if (route.waitFor !== undefined && (typeof route.waitFor !== 'string' || route.waitFor.trim() === '')) throw new Error(`route "${route.path}": waitFor must be a non-empty CSS selector`)
     const derived = route.path === '/' ? 'home' : route.path.replace(/^\/+/, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase()
     const name = assertSafeName(route.name ?? (derived || 'route'), `route name for "${route.path}"`)
-    return { path: route.path, name, waitFor: route.waitFor }
+    return { path: route.path, name, waitFor: route.waitFor, isolated: route.isolated === true }
   }).map((route, i, all) => {
     if (all.findIndex((r) => r.name === route.name) !== i) throw new Error(`duplicate route name "${route.name}" (screenshots would overwrite each other); set "name" explicitly`)
     return route
@@ -219,7 +219,15 @@ async function main() {
     const shoot = async ({ page, pageErrors }, route, vp, theme) => {
       const errorsBefore = pageErrors.length
       await page.goto(base + route.path, { waitUntil: 'networkidle' })
-      if (route.waitFor) await page.waitForSelector(route.waitFor, { timeout: 15_000 })
+      if (route.waitFor) {
+        try {
+          await page.waitForSelector(route.waitFor, { timeout: 15_000 })
+        } catch (err) {
+          const debug = join(outDir, `FAILED-${route.name}--${vp.name}--${theme}.png`)
+          await page.screenshot({ path: debug }).catch(() => undefined)
+          throw new Error(`${route.name} (${vp.name}, ${theme}) at ${page.url()}: ${err.message.split('\n')[0]} (see ${debug})`)
+        }
+      }
       await page.evaluate(() => document.fonts?.ready)
       await page.waitForTimeout(350)
       const file = fileNameFor(route, vp, theme)
