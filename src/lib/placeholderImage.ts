@@ -151,3 +151,28 @@ export function encodePlaceholderPng(options: PlaceholderOptions): Uint8Array<Ar
   })
   return encodePng(width, height, px)
 }
+/**
+ * A neutral avatar for the demo profile photo: a head-and-shoulders silhouette on a muted square,
+ * anti-aliased (4×4 supersampling). The app crops it to a circle; the CV prints it as is.
+ */
+export function encodeAvatarPng(size = 360, background: Rgb = [203, 211, 221], ink: Rgb = [96, 110, 128]): Uint8Array<ArrayBuffer> {
+  const px = new Uint8Array(size * size * 3)
+  const inside = (x: number, y: number): boolean => {
+    const u = x / size
+    const v = y / size
+    const head = (u - 0.5) ** 2 + (v - 0.4) ** 2 <= 0.17 ** 2
+    const shoulders = v >= 0.66 && ((u - 0.5) / 0.33) ** 2 + ((v - 1.02) / 0.33) ** 2 <= 1
+    return head || shoulders
+  }
+  const N = 4
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      let hits = 0
+      for (let sy = 0; sy < N; sy += 1) for (let sx = 0; sx < N; sx += 1) if (inside(x + (sx + 0.5) / N, y + (sy + 0.5) / N)) hits += 1
+      const a = hits / (N * N)
+      const o = (y * size + x) * 3
+      for (let c = 0; c < 3; c += 1) px[o + c] = Math.round(background[c]! * (1 - a) + ink[c]! * a)
+    }
+  }
+  return encodePng(size, size, px)
+}

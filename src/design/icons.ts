@@ -24,6 +24,8 @@ export {
   MoonStar,
   // Shell and actions
   ClipboardList,
+  LayoutGrid,
+  ShipWheel,
   ListFilter,
   ListChecks,
   Plus,

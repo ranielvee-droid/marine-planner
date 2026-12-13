@@ -1,4 +1,4 @@
-import { Anchor, Banknote, Download, Building2, CalendarDays, FileText, House, Lock, UserRound, Users, type LucideIcon } from '@/design/icons'
+import { Banknote, Download, Building2, CalendarDays, FileText, LayoutGrid, Lock, ShipWheel, UserRound, Users, type LucideIcon } from '@/design/icons'
 
 export type MeSectionId = 'overview' | 'profile' | 'certificates' | 'seaService' | 'contract' | 'nextOfKin' | 'employers' | 'bank' | 'exports' | 'security'
 
@@ -13,10 +13,10 @@ export interface MeSection {
 
 /** The Me sections, in the hub's order (brief: profile, certificates, sea service, contract, ...). */
 export const ME_SECTIONS: readonly MeSection[] = [
-  { id: 'overview', path: '/me', icon: House, key: 'overview' },
+  { id: 'overview', path: '/me', icon: LayoutGrid, key: 'overview' },
   { id: 'profile', path: '/me/profile', icon: UserRound, key: 'profile' },
   { id: 'certificates', path: '/me/certificates', icon: FileText, key: 'certificates' },
-  { id: 'seaService', path: '/me/sea-service', icon: Anchor, key: 'seaService' },
+  { id: 'seaService', path: '/me/sea-service', icon: ShipWheel, key: 'seaService' },
   { id: 'contract', path: '/me/contract', icon: CalendarDays, key: 'contract' },
   { id: 'nextOfKin', path: '/me/next-of-kin', icon: Users, key: 'nextOfKin' },
   { id: 'employers', path: '/me/employers', icon: Building2, key: 'employers' },

@@ -34,7 +34,7 @@ import type { CertificateInput } from '@/domain/schemas'
 import { newId, nowIso } from '@/domain/ids'
 import type { CertificateScanKind } from '@/domain/types'
 import { addDaysYmd, addMonthsYmd, todayYmd } from '@/domain/ymd'
-import { encodePlaceholderPng } from '@/lib/placeholderImage'
+import { encodeAvatarPng, encodePlaceholderPng } from '@/lib/placeholderImage'
 import { readInitialTheme } from '@/design/theme'
 import { hasPin, setPin } from '@/data/security'
 
@@ -113,8 +113,11 @@ export function demoCertificates(today: string): DemoCert[] {
 }
 
 async function writeScan(store: AttachmentFileStore | null, lines: readonly string[]): Promise<{ id: string; bytes: Uint8Array; sha256: string } | null> {
+  return writeFileBytes(store, encodePlaceholderPng({ width: 640, height: 400, lines }))
+}
+
+async function writeFileBytes(store: AttachmentFileStore | null, bytes: Uint8Array): Promise<{ id: string; bytes: Uint8Array; sha256: string } | null> {
   if (!store) return null
-  const bytes = encodePlaceholderPng({ width: 640, height: 400, lines })
   const id = newId()
   await store.write(id, bytes)
   return { id, bytes, sha256: await sha256Hex(bytes) }
@@ -207,7 +210,10 @@ export async function seedDemo(db: Database, now: () => string = nowIso, deps: S
   const store = !meData ? null : deps.attachmentStore === undefined ? getDefaultAttachmentStore() : deps.attachmentStore
   // Files first, rows second: a failed transaction leaves only orphan files (cleanupOrphans removes them).
   const scans = new Map<string, { id: string; bytes: Uint8Array; sha256: string }>()
-  const scanSpecs: Array<[string, string[]]> = [['photo', ['PHOTO', 'SAMPLE']]]
+  // A neutral head-and-shoulders silhouette: square, so the app's circle crop and the CV box both fit.
+  const photo = await writeFileBytes(store, encodeAvatarPng())
+  if (photo) scans.set('photo', photo)
+  const scanSpecs: Array<[string, string[]]> = []
   for (const [key, kinds] of Object.entries(DEMO_SCANS)) for (const kind of kinds) scanSpecs.push([`${key}:${kind}`, ['SAMPLE', `${key.toUpperCase()} ${kind.toUpperCase()}`]])
   for (const [key, lines] of scanSpecs) {
     const scan = await writeScan(store, lines)
