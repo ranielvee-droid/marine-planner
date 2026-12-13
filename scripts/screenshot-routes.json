@@ -184,7 +184,7 @@
       "name": "certificates",
       "waitFor": "[data-testid='cert-groups']",
       "seed": "demo",
-      "state": "Demo seed: 14 current records grouped by category, most urgent first (AFF expired 12 d ago and in renewal; COE and medical expiring soon). Phone: the list with the Add button in thumb reach. Tablet: the list beside the most urgent document; from 1200 dp a third panel previews its scans."
+      "state": "Demo seed: 14 current records with \"Needs attention\" first, then category groups, most urgent first (AFF expired 12 d ago and in renewal; COE and medical expiring soon). Phone: the list with the Add button in thumb reach. Tablet: the list beside the most urgent document; from 1200 dp a third panel previews its scans."
     },
     {
       "path": "/me/certificates?seed=demo&status=expiring_soon",
@@ -203,9 +203,9 @@
     {
       "path": "/me/certificates?seed=demo&open=medical",
       "name": "certificates-scans",
-      "waitFor": "[data-testid='cert-scan-front'][data-filled='true']",
+      "waitFor": "[data-testid='cert-scan-front'][data-filled='true'], [data-testid='cert-preview-pages']",
       "seed": "demo",
-      "state": "?open=medical: the medical certificate, expiring in 20 days, with its front scan. On tablets (>= 1200 dp) the scan preview panel shows the scan large beside the form."
+      "state": "?open=medical: the medical certificate, expiring in 20 days, with its front scan. On tablets (>= 1200 dp) the scan preview panel shows the scan large beside the form. Below 1200 dp the scans sit in the detail (cert-scan-front); from 1200 dp the preview panel (cert-preview-pages) replaces them."
     },
     {
       "path": "/me/certificates/new?seed=demo",
