@@ -1,6 +1,6 @@
 import { Component, useEffect, type ErrorInfo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useRouteError } from 'react-router'
+import { useMatches, useNavigate, useRouteError } from 'react-router'
 
 import { reportError } from '@/data/platform/errorReporting'
 import { Button } from '@/design/components'
@@ -39,14 +39,18 @@ function reload(): void {
   window.location.reload()
 }
 
-/** Full-page crash screen. `onHome` is offered only where a router is available. */
-export function CrashScreen({ onHome }: { onHome?: () => void }) {
+/**
+ * Crash screen. `onHome` is offered only where a router is available. Inside the shell the app
+ * bar already holds the page's h1, so the route error screen passes `headingLevel={2}`.
+ */
+export function CrashScreen({ onHome, headingLevel = 1 }: { onHome?: () => void; headingLevel?: 1 | 2 }) {
   const { t } = useTranslation()
+  const Heading = headingLevel === 1 ? 'h1' : 'h2'
   return (
     <div className="flex min-h-full flex-1 items-center justify-center bg-bg px-4 py-10" role="alert">
       <div className="flex w-full max-w-md flex-col gap-4">
         <TriangleAlert aria-hidden size={ICON_SIZES.xl} strokeWidth={ICON_STROKE} className="text-status-overdue-fg" />
-        <h1 className="text-headline font-strong text-text">{t('shell:crash.title')}</h1>
+        <Heading className="text-headline font-strong text-text">{t('shell:crash.title')}</Heading>
         <p className="text-body text-text-muted">{t('shell:crash.body')}</p>
         <div className="mt-2 flex flex-col gap-3">
           <Button variant="primary" size="lg" fullWidth leadingIcon={RotateCcw} onClick={reload}>
@@ -67,8 +71,9 @@ export function CrashScreen({ onHome }: { onHome?: () => void }) {
 export function RouteErrorScreen() {
   const error = useRouteError()
   const navigate = useNavigate()
+  const inShell = useMatches().some((match) => match.id === 'shell')
   useEffect(() => {
     reportError(error, { source: 'router' })
   }, [error])
-  return <CrashScreen onHome={() => void navigate('/', { replace: true })} />
+  return <CrashScreen headingLevel={inShell ? 2 : 1} onHome={() => void navigate('/', { replace: true })} />
 }

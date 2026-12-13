@@ -14,6 +14,7 @@ import { QuickAddButton } from './QuickAddButton'
 import { RouteFallback } from './RouteFallback'
 import { TopBar } from './TopBar'
 import { useRouteHandle } from './routeHandle'
+import { useSoftKeyboardOpen } from './useSoftKeyboardOpen'
 import { readHistoryIndex } from './backLogic'
 
 /**
@@ -28,6 +29,7 @@ export function AppShell() {
   const windowClass = useWindowClass()
   const compact = windowClass === 'compact'
   const handle = useRouteHandle()
+  const keyboardOpen = useSoftKeyboardOpen()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   // Scroll state belongs to one screen: a new path starts with a flat app bar.
@@ -55,13 +57,21 @@ export function AppShell() {
   }, [navigate])
 
   const title = handle.titleKey ? t(handle.titleKey) : t('app.name')
-  const trailing = compact ? (
+  const barControls = (
     <>
       <ThemeToggleButton size="lg" />
       <IconButton icon={Settings} label={t('shell:nav.settings')} size="lg" onClick={() => void navigate('/settings')} />
     </>
+  )
+  // Compact: the app bar holds the theme toggle and Settings. Wider: the rail footer does, except
+  // on short windows (< 600 tall) where the footer is hidden and the app bar takes them back.
+  const trailing = compact ? (
+    barControls
   ) : (
-    <OfflineBadge />
+    <>
+      <OfflineBadge />
+      <div className="hidden items-center gap-2 [@media(max-height:599px)]:flex">{barControls}</div>
+    </>
   )
 
   return (
@@ -81,9 +91,9 @@ export function AppShell() {
             <Outlet />
           </Suspense>
         </main>
-        {compact ? <BottomNav /> : null}
+        {compact && !keyboardOpen ? <BottomNav /> : null}
       </div>
-      {compact && handle.fab ? <QuickAddButton placement="fab" /> : null}
+      {compact && handle.fab && !keyboardOpen ? <QuickAddButton placement="fab" /> : null}
     </div>
   )
 }

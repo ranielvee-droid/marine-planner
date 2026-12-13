@@ -1,7 +1,9 @@
+import { App } from '@capacitor/app'
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { isNative } from '@/data/platform/capacitor'
+import { lockStore } from '@/data/security'
 import { reportWarning } from '@/data/platform/errorReporting'
 import { closeTopOverlay } from '@/design/components'
 
@@ -23,15 +25,19 @@ export function BackHandler({ native = isNative() }: { native?: boolean }) {
     if (!native) return
     let removed = false
     let remove: (() => void) | null = null
-    void import('@capacitor/app')
-      .then(async ({ App }) => {
-        const handle = await App.addListener('backButton', () => {
-          const decision = decideBack({ pathname: pathRef.current, historyIndex: readHistoryIndex(), closeTopOverlay })
-          runBack(decision, {
-            navigate: (to, options) => void (typeof to === 'number' ? navigate(to) : navigate(to, options)),
-            minimize: () => void App.minimizeApp().catch((err: unknown) => reportWarning(err, { source: 'shell.back' })),
-          })
-        })
+    App.addListener('backButton', () => {
+      const decision = decideBack({
+        pathname: pathRef.current,
+        historyIndex: readHistoryIndex(),
+        closeTopOverlay,
+        appLocked: lockStore.getState().locked.app,
+      })
+      runBack(decision, {
+        navigate: (to, options) => void (typeof to === 'number' ? navigate(to) : navigate(to, options)),
+        minimize: () => void App.minimizeApp().catch((err: unknown) => reportWarning(err, { source: 'shell.back' })),
+      })
+    })
+      .then((handle) => {
         if (removed) void handle.remove()
         else remove = () => void handle.remove()
       })

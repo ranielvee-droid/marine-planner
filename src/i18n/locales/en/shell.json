@@ -14,7 +14,8 @@
     "settings": "Settings",
     "backup": "Backup and restore",
     "onboarding": "Welcome aboard",
-    "lock": "Locked"
+    "lock": "Locked",
+    "setup": "First-run setup"
   },
   "offline": "Works offline",
   "placeholder": {

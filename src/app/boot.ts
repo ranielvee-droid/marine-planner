@@ -13,10 +13,12 @@
  *
  * Every dependency is injectable so the sequence and its decisions are unit-testable.
  */
+import { App } from '@capacitor/app'
 import type { PluginListenerHandle } from '@capacitor/core'
 
 import type { Database } from '@/data/db/Database'
 import { createBackupService } from '@/data/backup'
+import { isNative } from '@/data/platform/capacitor'
 import { type InitPlatformResult, type DatabaseBackend } from '@/data/platform/initPlatform'
 import { installGlobalErrorHandlers, reportError, reportWarning, setErrorSink } from '@/data/platform/errorReporting'
 import { getAllSettings, getFirstPerson } from '@/data/repositories'
@@ -115,8 +117,14 @@ export function isSeedRequested(search: string): boolean {
 // App state: auto-lock and scheduler re-run
 // ---------------------------------------------------------------------------------------------
 
+type AppStateSecurity = AutoLockSecuritySettings & { autoLockMinutes: number }
+
 export interface AppStateHandlerDeps {
-  getSecurity: () => AutoLockSecuritySettings & { autoLockMinutes: number }
+  /**
+   * The security setting as it is NOW (read at resume time, not at boot): Settings may have turned
+   * the app lock on, or changed the timeout, while the app was running.
+   */
+  getSecurity: () => AppStateSecurity | Promise<AppStateSecurity>
   hasPin: () => Promise<boolean>
   lockAll: (scopes: LockScope[]) => void
   now?: () => string
@@ -139,7 +147,13 @@ export function createAppStateHandler(deps: AppStateHandlerDeps): (isActive: boo
     const since = hiddenAt
     hiddenAt = null
     deps.onResume?.()
-    const security = deps.getSecurity()
+    let security: AppStateSecurity
+    try {
+      security = await deps.getSecurity()
+    } catch (err) {
+      reportWarning(err, { source: 'boot.autoLock' })
+      return
+    }
     const scopes = computeScopesToLock(security)
     if (scopes.length === 0) return
     if (!shouldLockAfterBackground(since, now(), security.autoLockMinutes)) return
@@ -175,37 +189,39 @@ export function applySchedulerResult(result: { autoBackup: string; showReminder:
 /** Default background services: backup scheduler (only once a person exists) and the App listener. */
 export function startBackgroundServices(ctx: ServicesContext): () => void {
   const service = createBackupService(ctx.db)
+  // A person may be created later in this session (onboarding): ask again until one exists.
+  let hasPerson = ctx.hasPerson
+  const personExists = async (): Promise<boolean> => {
+    if (!hasPerson) hasPerson = (await getFirstPerson(ctx.db)) !== null
+    return hasPerson
+  }
   const runScheduler = (): void => {
-    if (!ctx.hasPerson) return
-    service.runScheduler().then(applySchedulerResult, (err: unknown) => reportError(err, { source: 'backup.scheduler' }))
+    personExists()
+      .then((exists) => (exists ? service.runScheduler().then(applySchedulerResult) : undefined))
+      .catch((err: unknown) => reportError(err, { source: 'backup.scheduler' }))
   }
   runScheduler()
 
-  // Read the current security setting at each resume: Settings may have changed it since boot.
-  let security: Settings['security'] = ctx.settings.security
-  const refreshSecurity = (): void => {
-    void getAllSettings(ctx.db).then(
-      (s) => {
-        security = s.security
-      },
-      () => undefined,
-    )
-  }
+  // The security setting is read fresh at each resume (Settings may have changed it since boot);
+  // the boot value is the fallback if the read fails.
+  let lastSecurity: Settings['security'] = ctx.settings.security
   const onAppState = createAppStateHandler({
-    getSecurity: () => security,
+    getSecurity: async () => {
+      try {
+        lastSecurity = (await getAllSettings(ctx.db)).security
+      } catch (err) {
+        reportWarning(err, { source: 'boot.autoLock' })
+      }
+      return lastSecurity
+    },
     hasPin,
     lockAll: (scopes) => lockStore.getState().lockAll(scopes),
-    onResume: () => {
-      refreshSecurity()
-      runScheduler()
-    },
+    onResume: runScheduler,
   })
 
   let handle: PluginListenerHandle | null = null
   let stopped = false
-  void import('@capacitor/app')
-    .then(({ App }) => App.addListener('appStateChange', ({ isActive }) => void onAppState(isActive)))
-    .then(
+  App.addListener('appStateChange', ({ isActive }) => void onAppState(isActive)).then(
       (h) => {
         if (stopped) void h.remove()
         else handle = h
@@ -238,12 +254,29 @@ export interface BootDeps {
   search: string
   seed: (db: Database) => Promise<void>
   startServices: (ctx: ServicesContext) => () => void
+  /** True when the web store (jeep-sqlite) was attempted and failed inside initPlatform. */
+  webStoreFailed: () => boolean
 }
 
+/**
+ * jeep-sqlite on the web is OFF for now: jeep-sqlite 2.8.0 bundles an older sql.js glue that cannot
+ * instantiate the sql.js 1.17 wasm served at /assets/sql-wasm.wasm (LinkError, and Emscripten's abort
+ * leaves initWebStore() pending until initPlatform's 10 s timeout). The web build therefore uses the
+ * sql.js fallback (image persisted to IndexedDB) directly. Android is unaffected (native SQLite).
+ * Flip to true once the integrator serves a matching wasm (docs/integration-notes/shell.md, request 1).
+ */
+export const USE_JEEP_SQLITE_ON_WEB = false
+
 async function defaultInitPlatform(): Promise<InitPlatformResult> {
+  if (!isNative() && !USE_JEEP_SQLITE_ON_WEB) return { platform: 'web', backend: 'sqljs' }
   const { initPlatform } = await import('@/data/platform/initPlatform')
-  return initPlatform()
+  const result = await initPlatform()
+  if (result.platform === 'web' && result.backend === 'sqljs') webStoreFailed = true
+  return result
 }
+
+/** True when jeep-sqlite was tried on the web and could not start (shows the storage notice). */
+let webStoreFailed = false
 
 async function defaultOpenDatabase(options: { backend: DatabaseBackend }): Promise<Database> {
   const { openDatabase } = await import('@/data/db/open')
@@ -272,6 +305,7 @@ export const defaultBootDeps: BootDeps = {
   search: typeof location === 'undefined' ? '' : location.search,
   seed: defaultSeed,
   startServices: startBackgroundServices,
+  webStoreFailed: () => webStoreFailed,
 }
 
 export async function boot(overrides: Partial<BootDeps> = {}): Promise<BootResult> {
@@ -293,7 +327,9 @@ export async function boot(overrides: Partial<BootDeps> = {}): Promise<BootResul
     backend = 'sqljs'
     db = await deps.openDatabase({ backend })
   }
-  if (platformResult.platform === 'web' && backend === 'sqljs') bootErrors.push({ code: 'storage-fallback' })
+  if (platformResult.platform === 'web' && backend === 'sqljs' && (backend !== platformResult.backend || deps.webStoreFailed())) {
+    bootErrors.push({ code: 'storage-fallback' })
+  }
   deps.setErrorSink(db)
   deps.installGlobalErrorHandlers()
 

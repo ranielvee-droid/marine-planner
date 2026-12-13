@@ -36,8 +36,12 @@ export default function NavigationScreen() {
               key={tool.id}
               leadingIcon={tool.icon}
               title={t(`tools.${tool.id}.title`)}
-              supporting={t(`tools.${tool.id}.supporting`)}
-              trailing={<StatusChip kind="neutral" size="sm" label={t('laterPhase')} />}
+              supporting={
+                <>
+                  <span className="block">{t(`tools.${tool.id}.supporting`)}</span>
+                  <StatusChip kind="neutral" size="sm" label={t('laterPhase')} className="mt-2" />
+                </>
+              }
             />
           ))}
         </ListGroup>

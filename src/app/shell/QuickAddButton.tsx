@@ -34,7 +34,8 @@ export function QuickAddButton({ placement, onClick, className }: QuickAddButton
       className={cn(
         'inline-flex size-14 cursor-pointer items-center justify-center rounded-fab border-2 border-action-border bg-action-bg text-action-fg shadow-(--shadow-2)',
         'transition-colors duration-(--duration-1) ease-out active:bg-action-pressed',
-        placement === 'fab' && 'fixed right-4 bottom-[calc(96px+env(safe-area-inset-bottom,0px))] z-40',
+        // 16 above the phone bottom bar (64 content + the inset): DESIGN.md §8 "FAB 56, set 16 above the bar".
+        placement === 'fab' && 'fixed right-[calc(var(--spacing)*4+var(--safe-right))] bottom-[calc(var(--spacing)*20+var(--safe-bottom))] z-40',
         className,
       )}
     >

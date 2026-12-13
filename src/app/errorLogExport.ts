@@ -3,6 +3,8 @@
  * so the report is built from the failure itself plus platform facts and written as a text file:
  * Documents/SeafarerAssistant/ on Android, a download on the web. Nothing is sent anywhere.
  */
+import { Directory, Encoding, Filesystem } from '@capacitor/filesystem'
+
 import { isNative, platform } from '@/data/platform/capacitor'
 import { normalizeError } from '@/data/platform/errorReporting'
 import { nowIso } from '@/domain/ids'
@@ -29,7 +31,6 @@ export function errorReportFileName(at: string = nowIso()): string {
 /** Writes the report; resolves to the file name. Rejects if the file could not be written. */
 export async function exportErrorReport(text: string, fileName: string = errorReportFileName()): Promise<string> {
   if (isNative()) {
-    const { Directory, Encoding, Filesystem } = await import('@capacitor/filesystem')
     await Filesystem.writeFile({ path: `SeafarerAssistant/${fileName}`, data: text, directory: Directory.Documents, encoding: Encoding.UTF8, recursive: true })
     return fileName
   }

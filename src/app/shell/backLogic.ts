@@ -8,6 +8,8 @@ export interface BackInput {
   historyIndex: number | null
   /** Closes the newest dialog/sheet; true when one was closed. */
   closeTopOverlay: () => boolean
+  /** The whole-app lock screen is up: Back leaves the app, it never navigates underneath the lock. */
+  appLocked?: boolean
 }
 
 /**
@@ -15,7 +17,8 @@ export interface BackInput {
  * (minimise, never trap); otherwise go back in history, or to Home when the screen was opened
  * directly with no history behind it.
  */
-export function decideBack({ pathname, historyIndex, closeTopOverlay }: BackInput): BackDecision {
+export function decideBack({ pathname, historyIndex, closeTopOverlay, appLocked = false }: BackInput): BackDecision {
+  if (appLocked) return { type: 'minimize' }
   if (closeTopOverlay()) return { type: 'closed-overlay' }
   if (isRootPath(pathname)) return { type: 'minimize' }
   if (historyIndex !== null && historyIndex > 0) return { type: 'back' }

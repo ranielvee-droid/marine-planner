@@ -1,0 +1,103 @@
+import { expect, test, type Page } from '@playwright/test'
+
+/**
+ * App-shell smoke test against the production build (`vite preview`, see playwright.config.ts).
+ * Run: npx playwright test --trace off --project=phone-portrait --project=tablet-landscape
+ *
+ * Every test also asserts: no console errors or page errors, and no request leaves localhost.
+ */
+
+interface Watch {
+  consoleErrors: string[]
+  external: string[]
+}
+
+async function watch(page: Page): Promise<Watch> {
+  const result: Watch = { consoleErrors: [], external: [] }
+  page.on('console', (message) => {
+    if (message.type() === 'error') result.consoleErrors.push(message.text())
+  })
+  page.on('pageerror', (error) => result.consoleErrors.push(`pageerror: ${error.message}`))
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url())
+    const local = ['localhost', '127.0.0.1'].includes(url.hostname) || url.protocol === 'data:' || url.protocol === 'blob:'
+    if (local) return route.continue()
+    result.external.push(url.href)
+    return route.abort()
+  })
+  return result
+}
+
+function expectClean(w: Watch): void {
+  expect(w.consoleErrors, 'console errors').toEqual([])
+  expect(w.external, 'non-localhost requests').toEqual([])
+}
+
+async function setTheme(page: Page, theme: 'day' | 'dark' | 'night'): Promise<void> {
+  // Only before the first load: a reload must show what the app stored, not this preset.
+  await page.addInitScript((t) => {
+    try {
+      if (sessionStorage.getItem('e2e.themePreset')) return
+      sessionStorage.setItem('e2e.themePreset', '1')
+      localStorage.setItem('sa.theme', t)
+    } catch {
+      // storage unavailable
+    }
+  }, theme)
+}
+
+test('first launch on the web boots to /onboarding when no person exists', async ({ page }) => {
+  const w = await watch(page)
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/onboarding$/)
+  await expect(page.getByTestId('onboarding-placeholder').or(page.locator('main')).first()).toBeVisible()
+  expectClean(w)
+})
+
+test('the one-tap theme toggle cycles data-theme day -> dark -> night', async ({ page }) => {
+  const w = await watch(page)
+  await setTheme(page, 'day')
+  await page.goto('/?seed=demo')
+  await expect(page.getByTestId('app-shell')).toBeVisible()
+  const html = page.locator('html')
+  await expect(html).toHaveAttribute('data-theme', 'day')
+  const toggle = page.getByRole('button', { name: /Switch to .* theme/ })
+  await toggle.click()
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  await toggle.click()
+  await expect(html).toHaveAttribute('data-theme', 'night')
+  // Let the debounced database save run (300 ms), then check the choice survives a reload (persisted to the theme setting and its mirror).
+  await page.waitForTimeout(600)
+  await page.reload()
+  await expect(page.getByTestId('app-shell')).toBeVisible()
+  await expect(html).toHaveAttribute('data-theme', 'night')
+  expectClean(w)
+})
+
+test('bottom tabs below 600 px, navigation rail from 600 px', async ({ page }) => {
+  const w = await watch(page)
+  await page.goto('/?seed=demo')
+  await expect(page.getByTestId('app-shell')).toBeVisible()
+  const width = page.viewportSize()?.width ?? 0
+  if (width < 600) {
+    await expect(page.getByTestId('bottom-nav')).toBeVisible()
+    await expect(page.getByTestId('nav-rail')).toHaveCount(0)
+  } else {
+    await expect(page.getByTestId('nav-rail')).toBeVisible()
+    await expect(page.getByTestId('bottom-nav')).toHaveCount(0)
+  }
+  expectClean(w)
+})
+
+test('tabs navigate to the Planner and Navigation landings', async ({ page }) => {
+  const w = await watch(page)
+  await page.goto('/?seed=demo')
+  await expect(page.getByTestId('app-shell')).toBeVisible()
+  await page.getByRole('link', { name: 'Planner' }).click()
+  await expect(page).toHaveURL(/\/planner$/)
+  await expect(page.getByTestId('planner-empty')).toBeVisible()
+  await page.getByRole('link', { name: 'Navigation' }).click()
+  await expect(page).toHaveURL(/\/navigation$/)
+  await expect(page.getByTestId('nav-disclaimer')).toBeVisible()
+  expectClean(w)
+})

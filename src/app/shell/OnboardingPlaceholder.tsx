@@ -16,7 +16,7 @@ export function OnboardingPlaceholder() {
         <ThemeToggleButton size="lg" />
       </header>
       <main className="flex flex-1 items-center justify-center px-4">
-        <EmptyState icon={Anchor} title={t('shell:placeholder.title')} body={t('shell:placeholder.body', { area: t('shell:titles.onboarding') })} />
+        <EmptyState icon={Anchor} title={t('shell:placeholder.title')} body={t('shell:placeholder.body', { area: t('shell:titles.setup') })} />
       </main>
     </div>
   )

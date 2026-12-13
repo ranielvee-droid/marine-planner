@@ -26,6 +26,11 @@
         var root = document.documentElement
         root.setAttribute('data-theme', theme)
         root.style.colorScheme = theme === 'day' ? 'light' : 'dark'
+        // theme-color = the theme's --color-bg (DESIGN.md tokens), so a Night launch never shows a
+        // navy browser/status bar before tokens.css loads; applyTheme() re-reads the token later.
+        var bg = { day: '#EAF1F8', dark: '#07192F', night: '#000000' }[theme]
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta && bg) meta.setAttribute('content', bg)
       })()
     </script>
   </head>

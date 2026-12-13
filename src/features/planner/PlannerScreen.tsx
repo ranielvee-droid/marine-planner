@@ -29,8 +29,12 @@ export default function PlannerScreen() {
             key={area.id}
             leadingIcon={area.icon}
             title={t(`upcoming.${area.id}.title`)}
-            supporting={t(`upcoming.${area.id}.supporting`)}
-            trailing={<StatusChip kind="neutral" size="sm" label={t('upcoming.laterPhase')} />}
+            supporting={
+              <>
+                <span className="block">{t(`upcoming.${area.id}.supporting`)}</span>
+                <StatusChip kind="neutral" size="sm" label={t('upcoming.laterPhase')} className="mt-2" />
+              </>
+            }
           />
         ))}
       </ListGroup>

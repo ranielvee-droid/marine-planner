@@ -1,6 +1,8 @@
 {
   "routes": [
-    { "path": "/", "name": "home" },
+    { "path": "/?seed=demo", "name": "home", "waitFor": "[data-testid='app-shell'] main" },
+    { "path": "/planner?seed=demo", "name": "planner", "waitFor": "[data-testid='planner-empty']" },
+    { "path": "/navigation?seed=demo", "name": "navigation", "waitFor": "[data-testid='nav-disclaimer']" },
     { "path": "/dev/kit", "name": "kit", "waitFor": "main h2" }
   ]
 }

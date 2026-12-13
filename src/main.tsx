@@ -9,9 +9,11 @@ import { initTheme, readInitialTheme } from '@/design/theme'
 import { initI18n } from '@/i18n'
 
 import { App } from './app/App'
+import { installInstantThemeSwitch } from './app/instantThemeSwitch'
 
 // Paint the mirrored theme before React renders (index.html already did it before first paint;
 // this also sets color-scheme and theme-color from the tokens and primes the theme store).
+installInstantThemeSwitch() // every later theme change is an instant cut, never a cross-fade
 initTheme(readInitialTheme()) // readInitialTheme() + applyTheme() via the theme store
 
 // The splash and the boot error screen need words before the stored language is known.

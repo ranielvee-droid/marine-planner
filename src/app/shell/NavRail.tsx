@@ -27,7 +27,10 @@ function RailLink({ to, icon: Icon, label, active, end }: { to: string; icon: Lu
       >
         <Icon aria-hidden size={ICON_SIZES.lg} strokeWidth={ICON_STROKE} />
       </span>
-      <span className="max-w-full px-1 text-center text-caption font-strong break-words">{label}</span>
+      {/* Day: the rail column is bg-sunken, where text-muted (6.58:1) and accent-text (6.28:1) miss
+          Day's 7:1 floor for essential text under glare; the label takes text (14.9:1). Selection
+          stays visible through the accent-muted pill, the accent icon and aria-current. */}
+      <span className="max-w-full text-center text-caption font-strong day:text-text">{label}</span>
     </NavLink>
   )
 }
@@ -50,7 +53,9 @@ export interface NavRailProps {
 
 /**
  * Navigation rail for medium and wider windows: 80 dp, `bg-sunken`, hairline on the content edge.
- * Items 72 tall (icon 28 + caption). Footer: the one-tap theme toggle and Settings.
+ * Items 72 tall (icon 28 + caption). Footer: the one-tap theme toggle and Settings. On short
+ * windows (phone landscape, < 600 tall) the footer would fall off screen, so the app bar carries
+ * those two controls instead (AppShell) and the footer is hidden.
  */
 export function NavRail({ top }: NavRailProps) {
   const { t } = useTranslation()
@@ -63,8 +68,8 @@ export function NavRail({ top }: NavRailProps) {
       className="flex h-full w-20 shrink-0 flex-col items-stretch border-r border-border bg-bg-sunken pt-safe pb-safe pl-safe"
     >
       {top ? <div className="flex justify-center pt-3">{top}</div> : null}
-      <nav aria-label={t('shell:nav.label')} className="mt-3 flex-1">
-        <ul className="m-0 flex list-none flex-col gap-1 p-0 px-1">
+      <nav aria-label={t('shell:nav.label')} className="mt-3 min-h-0 flex-1 overflow-y-auto">
+        <ul className="m-0 flex list-none flex-col gap-1 p-0">
           {NAV_ITEMS.map((item) => (
             <li key={item.id}>
               <RailLink to={item.to} end={item.to === '/'} icon={item.icon} label={t(item.labelKey)} active={isNavItemActive(item, pathname)} />
@@ -72,7 +77,7 @@ export function NavRail({ top }: NavRailProps) {
           ))}
         </ul>
       </nav>
-      <div className="flex flex-col items-center gap-2 px-1 pb-3">
+      <div data-testid="rail-footer" className="flex flex-col items-center gap-2 pb-3 [@media(max-height:599px)]:hidden">
         <ThemeToggleButton size="lg" />
         <RailLink to="/settings" icon={Settings} label={t('shell:nav.settings')} active={settingsActive} />
       </div>
