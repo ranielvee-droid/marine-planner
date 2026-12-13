@@ -14,23 +14,16 @@ if (typeof location !== 'undefined') {
 
 // eslint-disable-next-line react-refresh/only-export-components
 const SetPinScreen = lazy(() => import('./SetPinScreen'))
-// eslint-disable-next-line react-refresh/only-export-components
-const SecuritySettingsScreen = lazy(() => import('@/features/settings/security/SecuritySettingsScreen'))
 
 /**
  * The lock itself is an overlay (LockGate / MeGate render LockScreen), not a route.
- * `/onboarding/pin` (set a PIN, then app lock on) and `/settings/security` live here; both are
- * mounted inside the shell. `/settings/security` outranks the settings module's `/settings/*`.
+ * `/onboarding/pin` (set a PIN, then app lock on) lives here, inside the shell. Security settings
+ * are the settings module's `/settings/security` child, which renders SecuritySettingsSection.
  */
 export const routes: RouteObject[] = [
   {
     path: '/onboarding/pin',
     handle: { titleKey: 'lock:setPin.title', showBack: true } satisfies RouteHandle,
     Component: SetPinScreen,
-  },
-  {
-    path: '/settings/security',
-    handle: { titleKey: 'lock:settings.title', showBack: true } satisfies RouteHandle,
-    Component: SecuritySettingsScreen,
   },
 ]

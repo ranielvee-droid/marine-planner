@@ -1,0 +1,56 @@
+{
+  "title": "Backup at pag-restore",
+  "status": {
+    "title": "Mga backup sa device na ito",
+    "chip": {
+      "ok": "Napapanahon",
+      "due": "Kailangan nang mag-backup",
+      "overdue": "Lampas na",
+      "none": "Wala pang backup"
+    },
+    "lastBackup": "Huling backup",
+    "never": "Hindi pa",
+    "agoToday": "ngayong araw",
+    "auto": "Awtomatikong backup araw-araw",
+    "on": "Bukas",
+    "off": "Sarado",
+    "stored": "Nakatagong backup",
+    "location": {
+      "label": "Naka-save sa"
+    }
+  },
+  "actions": {
+    "backupNow": "Mag-backup ngayon",
+    "shareLatest": "Ibahagi ang pinakabago",
+    "restore": "I-restore mula sa file…"
+  },
+  "now": {
+    "title": "Mag-backup ngayon",
+    "start": "Mag-backup",
+    "cancel": "Kanselahin",
+    "passwordLabel": "Password (opsyonal)",
+    "confirmLabel": "Ulitin ang password",
+    "mismatch": "Hindi magkapareho ang mga password. I-type ang parehong password nang dalawang beses."
+  },
+  "list": {
+    "title": "Mga nakatagong backup",
+    "encrypted": "Naka-encrypt",
+    "emptyTitle": "Wala pang backup",
+    "deleteTitle": "Burahin ang backup na ito?",
+    "deleteConfirm": "Burahin ang backup",
+    "deleted": "Nabura ang backup"
+  },
+  "restore": {
+    "title": "I-restore mula sa file",
+    "confirm": "I-restore",
+    "cancel": "Kanselahin",
+    "close": "Isara",
+    "doneTitle": "Tapos na ang pag-restore",
+    "reload": "I-reload ang app",
+    "replaceTitle": "Papalitan ang kasalukuyang data"
+  },
+  "errors": {
+    "wrongPassword": "Maling password. Suriin ang pagbaybay at subukang muli.",
+    "generic": "May nangyaring mali. Subukang muli."
+  }
+}

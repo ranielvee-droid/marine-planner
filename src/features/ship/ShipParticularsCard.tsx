@@ -9,6 +9,8 @@ import type { ShipPatch } from '@/data/repositories'
 import { AutosaveField } from './AutosaveField'
 import { readCallSign, readImo, readMmsi, readName, readOptionalText } from './shipForm'
 
+const showText = (value: string | null): string => value ?? ''
+
 export interface ShipParticularsCardProps {
   ship: Ship
   onSaved: (ship: Ship) => void
@@ -32,14 +34,14 @@ export function ShipParticularsCard({ ship, onSaved, delay }: ShipParticularsCar
   const common = { delay, formatError: (key: string) => t(`errors.${key}`), source: 'ship.particulars', clearLabel: t('clear') }
 
   return (
-    <Card as="section" aria-labelledby="ship-particulars-title" data-testid="ship-particulars">
+    <Card as="section" aria-labelledby="ship-particulars-title" data-testid="ship-particulars" className="@container">
       <CardHeader>
         <CardTitle id="ship-particulars-title" as="h2">
           {t('particulars.title')}
         </CardTitle>
         <CardDescription>{t('particulars.description')}</CardDescription>
       </CardHeader>
-      <div className="mt-4 grid grid-cols-1 gap-4 expanded:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2">
         <AutosaveField
           {...common}
           clearLabel={undefined}
@@ -60,6 +62,7 @@ export function ShipParticularsCard({ ship, onSaved, delay }: ShipParticularsCar
           autoComplete="off"
           initial={ship.imo ?? ''}
           parse={readImo}
+          display={showText}
           save={(imo) => saveField({ imo })}
           data-testid="ship-field-imo"
         />
@@ -70,6 +73,7 @@ export function ShipParticularsCard({ ship, onSaved, delay }: ShipParticularsCar
           autoComplete="off"
           initial={ship.callSign ?? ''}
           parse={readCallSign}
+          display={showText}
           save={(callSign) => saveField({ callSign })}
           data-testid="ship-field-callSign"
         />
@@ -82,6 +86,7 @@ export function ShipParticularsCard({ ship, onSaved, delay }: ShipParticularsCar
           autoComplete="off"
           initial={ship.mmsi ?? ''}
           parse={readMmsi}
+          display={showText}
           save={(mmsi) => saveField({ mmsi })}
           data-testid="ship-field-mmsi"
         />

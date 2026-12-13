@@ -1,0 +1,179 @@
+{
+  "title": "Settings",
+  "hubLabel": "Settings sections",
+  "groups": {
+    "display": "Display and units",
+    "safety": "Alerts and security",
+    "data": "Your data",
+    "app": "App"
+  },
+  "sections": {
+    "appearance": {
+      "title": "Appearance",
+      "summary": "{{theme}} theme"
+    },
+    "language": {
+      "title": "Language"
+    },
+    "units": {
+      "title": "Units"
+    },
+    "time": {
+      "title": "Time"
+    },
+    "alerts": {
+      "title": "Expiry alerts"
+    },
+    "security": {
+      "title": "Security",
+      "summary": "PIN, fingerprint, auto-lock"
+    },
+    "backup": {
+      "title": "Backup and restore",
+      "summary": "Automatic backups, restore from a file"
+    },
+    "ship": {
+      "title": "Ship profile",
+      "summary": "Particulars and contracts"
+    },
+    "errors": {
+      "title": "Error log",
+      "summary": "Problems recorded on this device"
+    },
+    "about": {
+      "title": "About",
+      "summary": "Version, privacy, licences"
+    }
+  },
+  "appearance": {
+    "theme": "Theme",
+    "themes": {
+      "day": "Day",
+      "dark": "Dark",
+      "night": "Night red",
+      "auto": "Auto"
+    },
+    "autoNote": "Auto follows the phone between Day and Dark. It never switches to Night red by itself.",
+    "preview": "Preview",
+    "previewTitle": "Readout",
+    "previewOk": "OK",
+    "previewDue": "Due",
+    "previewOverdue": "Overdue",
+    "previewHidden": "Day and Dark previews are hidden in Night red so they do not light up the screen.",
+    "nightTitle": "About Night red",
+    "nightBody": "Night red is for the bridge at night. Everything is drawn in red on black, so your eyes stay adapted to the dark. Status keeps its icon and word; the brightest item on screen is always an overdue mark, then figures, then text. Lower the screen brightness as well.",
+    "haptics": "Vibration feedback",
+    "hapticsDescription": "A short tick when you switch, save or confirm. Android only."
+  },
+  "language": {
+    "label": "App language",
+    "en": "English",
+    "fil": "Filipino",
+    "filNote": "Partly translated. Anything not yet translated shows in English.",
+    "current": "In use"
+  },
+  "units": {
+    "intro": "Used wherever the app shows a measured value.",
+    "distance": "Distance",
+    "depth": "Depth",
+    "speed": "Speed",
+    "temperature": "Temperature",
+    "pressure": "Pressure",
+    "values": {
+      "nm": "nm",
+      "km": "km",
+      "m": "m",
+      "ft": "ft",
+      "kn": "kn",
+      "km/h": "km/h",
+      "m/s": "m/s",
+      "C": "°C",
+      "F": "°F",
+      "hPa": "hPa",
+      "mbar": "mbar",
+      "inHg": "inHg"
+    }
+  },
+  "time": {
+    "display": "Show times in",
+    "utc": "UTC",
+    "zone": "Ship time",
+    "offset": "Ship time zone",
+    "offsetHint": "Ship's clock offset from UTC. Change it when the clocks are advanced or retarded.",
+    "custom": "Other",
+    "customLabel": "Offset from UTC",
+    "customHint": "For example +5:30, -3:30 or UTC+8.",
+    "customError": "Type an offset between -14:00 and +14:00 in quarter hours, for example +5:30 or +5:45.",
+    "use24h": "24-hour clock",
+    "use24hDescription": "Off shows times as 2:05 pm.",
+    "previewLabel": "Now",
+    "summaryUtc": "Times shown in UTC",
+    "summaryZone": "Times shown in ship time, {{offset}}",
+    "previewUtc": "UTC",
+    "customPlaceholder": "+5:45"
+  },
+  "alerts": {
+    "monthsLabel": "Mark items as due",
+    "monthsHint": "Choose one or more. An item turns Due at the earliest of these.",
+    "months_one": "{{count}} month before",
+    "months_other": "{{count}} months before",
+    "noneNote": "With nothing chosen, items only show as Overdue once they expire.",
+    "onDay": "Alert on the expiry day",
+    "onDayDescription": "The item is flagged on the day it expires.",
+    "phase2": "Notifications on your phone arrive in Phase 2. Until then these choices set when items show as Due in the app."
+  },
+  "security": {
+    "loading": "Loading security settings"
+  },
+  "errors": {
+    "intro": "Problems the app noticed on this device. Nothing here is sent anywhere.",
+    "copyAll": "Copy all",
+    "copied": "Error log copied",
+    "copyFailed": "Could not copy. Select the text and copy it by hand.",
+    "clear": "Clear",
+    "clearTitle": "Clear the error log?",
+    "clearBody": "All {{count}} entries are deleted from this device. Your data is not affected.",
+    "clearConfirm": "Clear log",
+    "cleared": "Error log cleared",
+    "clearFailed": "The error log could not be cleared.",
+    "emptyTitle": "No errors recorded",
+    "emptyBody": "If something goes wrong, it is written here so you can copy it for support.",
+    "loadError": "The error log could not be read.",
+    "retry": "Retry",
+    "count_one": "entry",
+    "count_other": "entries",
+    "levels": {
+      "error": "Error",
+      "warn": "Warning",
+      "info": "Info"
+    },
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "source": "Source",
+    "noStack": "No technical details were recorded.",
+    "reportHeader": "Seafarer Assistant error log"
+  },
+  "about": {
+    "version": "Version",
+    "build": "Build",
+    "platform": "Platform",
+    "privacyTitle": "Your data stays on this device",
+    "privacy1": "Seafarer Assistant works without an internet connection and has no account, no cloud and no tracking.",
+    "privacy2": "Everything you enter is stored only in the app's database on this device.",
+    "privacy3": "Backups are files on this device that you choose to copy or share; they can be protected with a password.",
+    "privacy4": "Error reports are kept in a local log that you can read, copy or clear, and are never sent anywhere.",
+    "privacy5": "Uninstalling the app deletes its data, so keep a recent backup somewhere safe.",
+    "licencesTitle": "Open-source licences",
+    "licencesBody": "Built with these open-source projects. Thank you to their authors.",
+    "component": "Component",
+    "licence": "Licence",
+    "gallery": "Component gallery",
+    "galleryHint": "Development builds only",
+    "platforms": {
+      "android": "Android",
+      "ios": "iOS",
+      "web": "Web browser"
+    }
+  },
+  "saveError": "Not saved. Try again."
+}

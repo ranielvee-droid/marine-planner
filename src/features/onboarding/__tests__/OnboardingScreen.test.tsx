@@ -1,0 +1,166 @@
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { loadDraft, saveDraft } from '@/data/autosave/drafts'
+import type { Database } from '@/data/db/Database'
+import { getAllSettings, listPersons, listShips } from '@/data/repositories'
+import { changeLanguage, i18n } from '@/i18n'
+import { renderWithProviders, seedPerson } from '@/test/utils'
+
+import { DRAFT_KEY, defaultDraft, type OnboardingDraft } from '../model'
+import OnboardingScreen from '../OnboardingScreen'
+
+// The security step reads the PIN store and biometrics; neither exists in jsdom.
+vi.mock('@/data/security', async (orig) => ({
+  ...(await orig<object>()),
+  hasPin: vi.fn(async () => false),
+  getBiometricAvailability: vi.fn(async () => ({ available: false, code: 'unsupported-platform' })),
+}))
+
+const routes = [
+  { path: '/onboarding', Component: OnboardingScreen },
+  { path: '/onboarding/:step', Component: OnboardingScreen },
+  { path: '/', element: <p>home screen</p> },
+]
+
+let opened: Database | null = null
+
+async function open(route = '/onboarding', db?: Database) {
+  const result = await renderWithProviders(<p>elsewhere</p>, { route, routes, db })
+  opened = result.db
+  return result
+}
+
+afterEach(async () => {
+  cleanup()
+  await opened?.close()
+  opened = null
+  await changeLanguage('en')
+})
+
+function draftAt(step: OnboardingDraft['step'], furthest: number, patch: Partial<OnboardingDraft> = {}): OnboardingDraft {
+  return { ...defaultDraft(), step, furthest, ...patch }
+}
+
+describe('OnboardingScreen', () => {
+  it('opens on the welcome step and moves on with Get started', async () => {
+    const { router } = await open()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Welcome to Seafarer Assistant' })).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Setup steps' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Get started/ }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'About you' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/onboarding/profile')
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'Welcome to Seafarer Assistant' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/onboarding')
+  })
+
+  it('switches the app language live and stores it', async () => {
+    const { db } = await open()
+    fireEvent.click(await screen.findByRole('button', { name: /Get started/ }))
+    fireEvent.click(await screen.findByRole('radio', { name: 'Filipino' }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'Tungkol sa iyo' })).toBeInTheDocument()
+    expect(i18n.language).toBe('fil')
+    await waitFor(async () => expect((await getAllSettings(db)).language).toBe('fil'))
+  })
+
+  it('resumes at the saved step from the draft, with the earlier steps behind it', async () => {
+    const { makeTestDb } = await import('@/test/utils')
+    const db = await makeTestDb()
+    await saveDraft(db, DRAFT_KEY, draftAt('ship', 2, { profile: { fullName: 'Test Officer', rank: '', language: 'en' } }))
+    const { router } = await open('/onboarding', db)
+    expect(await screen.findByRole('heading', { level: 2, name: 'Current ship' })).toBeInTheDocument()
+    await waitFor(() => expect(router.state.location.pathname).toBe('/onboarding/ship'))
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'About you' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Full name')).toHaveValue('Test Officer')
+  })
+
+  it('keeps the user on the ship step with a specific message until the name is given', async () => {
+    const { makeTestDb } = await import('@/test/utils')
+    const db = await makeTestDb()
+    await saveDraft(db, DRAFT_KEY, draftAt('ship', 2))
+    const { router } = await open('/onboarding/ship', db)
+    await screen.findByRole('heading', { level: 2, name: 'Current ship' })
+    fireEvent.click(screen.getByTestId('onboarding-next'))
+    expect(await screen.findByText("Enter the ship's name. You can correct it later.")).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/onboarding/ship')
+    fireEvent.change(screen.getByLabelText(/Ship name/), { target: { value: 'MV Test' } })
+    expect(screen.queryByText("Enter the ship's name. You can correct it later.")).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('IMO number'), { target: { value: '9074728' } })
+    expect(screen.getByText(/fail the IMO check digit/)).toBeInTheDocument()
+  })
+
+  it('autosaves typed fields into the draft', async () => {
+    const { db } = await open('/onboarding')
+    fireEvent.click(await screen.findByRole('button', { name: /Get started/ }))
+    fireEvent.change(await screen.findByLabelText('Full name'), { target: { value: 'Test Officer' } })
+    await waitFor(async () => expect((await loadDraft<OnboardingDraft>(db, DRAFT_KEY))?.profile.fullName).toBe('Test Officer'), { timeout: 2000 })
+    expect((await loadDraft<OnboardingDraft>(db, DRAFT_KEY))?.step).toBe('profile')
+  })
+
+  it('finishes from the last step: rows created, draft cleared, Home opened', async () => {
+    const { makeTestDb } = await import('@/test/utils')
+    const db = await makeTestDb()
+    await saveDraft(db, DRAFT_KEY, draftAt('backup', 7, { ship: { ...defaultDraft().ship, name: 'MV Test' }, profile: { fullName: 'Test Officer', rank: 'Third Officer', language: 'en' } }))
+    const { router } = await open('/onboarding', db)
+    await screen.findByRole('heading', { level: 2, name: 'Backup' })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Finish/ }))
+    })
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    expect(await listPersons(db)).toHaveLength(1)
+    expect((await listShips(db))[0]?.name).toBe('MV Test')
+    expect(await loadDraft(db, DRAFT_KEY)).toBeNull()
+    expect((await getAllSettings(db)).onboarding.completedAt).toBeTruthy()
+  })
+
+  it('saves the new step at once on Next (no autosave delay), so a relaunch resumes there', async () => {
+    const { db } = await open('/onboarding')
+    fireEvent.click(await screen.findByRole('button', { name: /Get started/ }))
+    await screen.findByRole('heading', { level: 2, name: 'About you' })
+    // Well inside the 400 ms debounce: only the step-change flush can have written this.
+    await waitFor(async () => expect((await loadDraft<OnboardingDraft>(db, DRAFT_KEY))?.furthest).toBe(1), { timeout: 250, interval: 20 })
+    expect((await loadDraft<OnboardingDraft>(db, DRAFT_KEY))?.step).toBe('profile')
+  })
+
+  it('finishes only once when Finish is submitted twice in a row', async () => {
+    const { makeTestDb } = await import('@/test/utils')
+    const db = await makeTestDb()
+    await saveDraft(db, DRAFT_KEY, draftAt('backup', 7, { ship: { ...defaultDraft().ship, name: 'MV Test' } }))
+    const { router } = await open('/onboarding', db)
+    await screen.findByRole('heading', { level: 2, name: 'Backup' })
+    const form = screen.getByTestId('onboarding-step-backup')
+    await act(async () => {
+      fireEvent.submit(form)
+      fireEvent.submit(form)
+    })
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    expect(await listPersons(db)).toHaveLength(1)
+    expect(await listShips(db)).toHaveLength(1)
+  })
+
+  it('goes Home without writing when a profile appeared while the flow was open', async () => {
+    const { makeTestDb } = await import('@/test/utils')
+    const db = await makeTestDb()
+    await saveDraft(db, DRAFT_KEY, draftAt('backup', 7, { ship: { ...defaultDraft().ship, name: 'MV Test' } }))
+    const { router } = await open('/onboarding', db)
+    await screen.findByRole('heading', { level: 2, name: 'Backup' })
+    await seedPerson(db)
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Finish/ }))
+    })
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    expect(await listPersons(db)).toHaveLength(1)
+    expect(await listShips(db)).toHaveLength(0)
+  })
+
+  it('shows a designed "already set up" state when a profile exists', async () => {
+    const { makeTestDb } = await import('@/test/utils')
+    const db = await makeTestDb()
+    await seedPerson(db)
+    await open('/onboarding', db)
+    expect(await screen.findByTestId('onboarding-done')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Go to Home' })).toBeInTheDocument()
+  })
+})

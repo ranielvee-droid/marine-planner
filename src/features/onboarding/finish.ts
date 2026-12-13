@@ -9,6 +9,7 @@ import {
   createAssignment,
   createPerson,
   createShip,
+  getFirstPerson,
   getSetting,
   setSetting,
   upsertWatchSchedule,
@@ -35,6 +36,14 @@ export class OnboardingIncompleteError extends Error {
     super(`Onboarding step "${step}" is not complete`)
     this.name = 'OnboardingIncompleteError'
     this.step = step
+  }
+}
+
+/** A person already exists on this device: finishing again would create a second profile. */
+export class AlreadyOnboardedError extends Error {
+  constructor() {
+    super('This device already has a profile')
+    this.name = 'AlreadyOnboardedError'
   }
 }
 
@@ -70,6 +79,8 @@ export function readLoadTemplates(onboarding: Settings['onboarding']): boolean {
 }
 
 async function writeAll(tx: Executor, draft: OnboardingDraft, completedAt: string): Promise<FinishResult> {
+  // Checked inside the transaction, so a double submit or a second window can never add a second person.
+  if (await getFirstPerson(tx)) throw new AlreadyOnboardedError()
   const rank = draft.profile.rank.trim()
   const person = await createPerson(tx, { fullName: draft.profile.fullName.trim(), rank })
   const ship = await createShip(tx, {
@@ -106,7 +117,8 @@ async function writeAll(tx: Executor, draft: OnboardingDraft, completedAt: strin
 
 /**
  * Stores everything onboarding collected. Throws `OnboardingIncompleteError` (naming the step to
- * return to) when a step is invalid, before anything is written.
+ * return to) when a step is invalid, and `AlreadyOnboardedError` when a person already exists;
+ * in both cases nothing is written.
  */
 export async function finishOnboarding(db: Database, draft: OnboardingDraft, now: () => string = nowIso): Promise<FinishResult> {
   const invalid = firstInvalidStep(draft)

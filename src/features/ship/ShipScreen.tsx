@@ -89,6 +89,8 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
   const contracts = data.assignments.filter((a) => a.shipId === shipId)
   const current = contracts.find((a) => a.isCurrent) ?? null
   const earlier = contracts.filter((a) => !a.isCurrent)
+  // Any current contract of the person (on any ship): adding a current contract elsewhere would end it.
+  const openContract = data.assignments.find((a) => a.isCurrent) ?? null
 
   const confirmSignOff = async (date: string): Promise<void> => {
     if (!current || !ship) return
@@ -116,7 +118,7 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
       void haptics.success()
       toast({ message: t('add.done', { ship: created.name }), kind: 'success' })
       reload()
-      void navigate('/ship')
+      void navigate(`/ship/${created.id}`)
     } catch (err) {
       reportError(err, { source: 'ship.add' })
       void haptics.error()
@@ -132,6 +134,7 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
         key={`add-${formKey}`}
         open={addOpen}
         defaultRank={data.person?.rank ?? ''}
+        openContractShip={openContract ? (data.ships.find((s) => s.id === openContract.shipId)?.name ?? t('list.title')) : null}
         today={today}
         language={language}
         busy={busy}
@@ -239,7 +242,7 @@ function ContractRow({ assignment, today, language }: { assignment: ShipAssignme
       leadingIcon={Anchor}
       title={assignment.rank || t('previous.contract')}
       supporting={<DateRange from={from} to={to} joiner={t('previous.rangeTo')} />}
-      trailing={span ? <Numeral value={span.days} unit="d" /> : undefined}
+      trailing={span ? <Numeral value={span.days} unit={t('previous.daysUnit')} /> : undefined}
     />
   )
 }

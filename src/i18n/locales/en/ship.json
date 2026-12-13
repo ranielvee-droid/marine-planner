@@ -4,7 +4,7 @@
   "retry": "Retry",
   "clear": "Clear",
   "notSet": "Not set",
-  "dateHint": "Year-month-day, e.g. 2026-10-01",
+  "dateHint": "Year-month-day, e.g. 2026-10-01 or 20261001",
   "dateReads": "Reads as {{date}}",
   "list": {
     "title": "Your ships",
@@ -67,7 +67,8 @@
     "empty": "No earlier contracts on this ship.",
     "rangeTo": "to",
     "ongoing": "now",
-    "contract": "Contract"
+    "contract": "Contract",
+    "daysUnit": "d"
   },
   "signOff": {
     "title": "Sign off from {{ship}}?",
@@ -81,11 +82,14 @@
   },
   "add": {
     "title": "Add a ship",
-    "description": "Adds the ship and starts a current contract on it.",
+    "description": "Adds the ship to your records, and a current contract on it if you choose.",
     "submit": "Add ship",
     "cancel": "Cancel",
     "done": "{{ship}} added",
-    "failed": "The ship could not be added. Try again."
+    "failed": "The ship could not be added. Try again.",
+    "currentToggle": "Start my current contract on this ship",
+    "currentToggleBody": "Turn off to add the ship only.",
+    "openContractWarning": "Your contract on {{ship}} is still open. Adding a current contract here ends it without a sign-off date. Sign off from {{ship}} first to record the date."
   },
   "empty": {
     "title": "No ship yet",
@@ -102,5 +106,6 @@
     "months": "Enter whole months from 0 to 60.",
     "plannedBeforeSignOn": "The planned sign-off can't be before the sign-on date.",
     "signOffBeforeSignOn": "The sign-off can't be before the sign-on date."
-  }
+  },
+  "datePlaceholder": "YYYY-MM-DD"
 }

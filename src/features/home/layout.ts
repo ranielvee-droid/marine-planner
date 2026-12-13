@@ -26,7 +26,10 @@ export const GRID_STYLE: Record<Exclude<DashboardLayout, 'stack'>, { fit: CSSPro
     fit: {
       gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
       gridTemplateAreas: '"today today" "overdue expiring" "contract backup" "rest quick"',
-      gridTemplateRows: 'minmax(0, 0.9fr) minmax(0, 0.85fr) minmax(0, 1.3fr) minmax(0, 0.75fr)',
+      // Rows take their content height and shrink (each card then scrolls inside) only when the
+      // window is too short; spare height stays below the grid instead of stretching the cards.
+      gridTemplateRows: 'repeat(4, minmax(0, auto))',
+      alignContent: 'start',
     },
     flow: {
       gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',

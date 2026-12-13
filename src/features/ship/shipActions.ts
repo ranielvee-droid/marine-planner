@@ -16,13 +16,19 @@ export interface NewShipInput {
   rank: string
   signOnDate: Ymd | null
   contractMonths: number | null
+  /**
+   * Start a current contract on the new ship (default). Making it current ends any other
+   * current contract (repository rule), so the sheet warns first. `false` adds the ship only.
+   */
+  startContract?: boolean
 }
 
-/** Creates the ship and a current contract on it, in one transaction. */
-export async function createShipWithAssignment(db: Database, input: NewShipInput): Promise<{ ship: Ship; assignment: ShipAssignment }> {
+/** Creates the ship and (by default) a current contract on it, in one transaction. */
+export async function createShipWithAssignment(db: Database, input: NewShipInput): Promise<{ ship: Ship; assignment: ShipAssignment | null }> {
   return db.transaction(async (tx) => {
-    const personId = input.personId ?? (await createPerson(tx, { rank: input.rank })).id
     const ship = await createShip(tx, { name: input.name, imo: input.imo })
+    if (input.startContract === false) return { ship, assignment: null }
+    const personId = input.personId ?? (await createPerson(tx, { rank: input.rank })).id
     const assignment = await createAssignment(tx, {
       personId,
       shipId: ship.id,

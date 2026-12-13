@@ -344,8 +344,6 @@ describe('i18n completeness', () => {
       'src/app/shell/QuickAddButton.tsx',
       'src/app/shell/RouteFallback.tsx',
       'src/app/shell/NotFound.tsx',
-      'src/app/shell/FeaturePlaceholder.tsx',
-      'src/app/shell/OnboardingPlaceholder.tsx',
       'src/features/lock/LockScreen.tsx',
       'src/features/home/routes.tsx',
       'src/features/ship/routes.tsx',

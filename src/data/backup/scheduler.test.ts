@@ -50,6 +50,11 @@ describe('shouldShowReminder', () => {
     expect(shouldShowReminder(base, T0)).toBe(false)
   })
 
+  it('never shows when reminders are off (reminderDays 0)', () => {
+    const s: BackupSettings = { ...base, reminderDays: 0, lastReminderAt: T0 }
+    expect(shouldShowReminder(s, plusHours(T0, 24 * 400))).toBe(false)
+  })
+
   it('shows after reminderDays, not before', () => {
     const s = { ...base, lastReminderAt: T0 }
     expect(shouldShowReminder(s, plusHours(T0, 7 * 24 - 1))).toBe(false)

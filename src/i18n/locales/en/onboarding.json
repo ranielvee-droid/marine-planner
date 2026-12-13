@@ -60,7 +60,7 @@
     "fullNameHint": "As written in your seaman's book.",
     "rank": "Rank",
     "rankHint": "Type your rank, or pick one below.",
-    "rankPlaceholder": "Third Officer",
+    "rankPlaceholder": "For example, Third Officer",
     "rankSuggestions": "Common ranks",
     "ranks": {
       "thirdOfficer": "Third Officer",
@@ -205,7 +205,8 @@
     "done": "Setup complete. Welcome aboard.",
     "failedTitle": "Setup could not be saved",
     "failedBody": "Your answers are still here. Try again.",
-    "incomplete": "One step needs attention before you finish."
+    "incomplete": "One step needs attention before you finish.",
+    "alreadyDone": "This device is already set up. Opening Home."
   },
   "errors": {
     "fixBelow": "Check the highlighted fields to continue.",

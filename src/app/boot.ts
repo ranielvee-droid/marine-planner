@@ -284,8 +284,9 @@ async function defaultOpenDatabase(options: { backend: DatabaseBackend }): Promi
 }
 
 async function defaultSeed(db: Database): Promise<void> {
-  const { seedDemo } = await import('./seed')
+  const { isDemoLockRequested, seedDemo, seedDemoPin } = await import('./seed')
   await seedDemo(db)
+  if (typeof location !== 'undefined' && isDemoLockRequested(location.search)) await seedDemoPin()
 }
 
 export const defaultBootDeps: BootDeps = {

@@ -5,7 +5,7 @@ import type { Database } from '@/data/db/Database'
 import { getAllSettings, getCurrentAssignment, getWatchScheduleForAssignment, listPersons, listShips } from '@/data/repositories'
 import { makeTestDb } from '@/test/utils'
 
-import { finishOnboarding, OnboardingIncompleteError, onboardingSettingValue, readLoadTemplates } from '../finish'
+import { AlreadyOnboardedError, finishOnboarding, OnboardingIncompleteError, onboardingSettingValue, readLoadTemplates } from '../finish'
 import { DRAFT_KEY, blocksFor, defaultDraft, repairDraft, type OnboardingDraft } from '../model'
 
 const FIXED_NOW = '2026-12-12T08:00:00.000Z'
@@ -123,6 +123,18 @@ describe('finishOnboarding', () => {
     expect(await listShips(db)).toHaveLength(0)
     expect(await loadDraft(db, DRAFT_KEY)).not.toBeNull()
     expect((await getAllSettings(db)).onboarding.completedAt).toBeUndefined()
+  })
+
+  it('never creates a second person: a repeated or concurrent finish is refused and writes nothing', async () => {
+    const draft = completeDraft()
+    await saveDraft(db, DRAFT_KEY, draft)
+    const results = await Promise.allSettled([finishOnboarding(db, draft), finishOnboarding(db, draft)])
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
+    const rejected = results.find((r) => r.status === 'rejected')
+    expect(rejected && rejected.status === 'rejected' ? rejected.reason : null).toBeInstanceOf(AlreadyOnboardedError)
+    await expect(finishOnboarding(db, draft)).rejects.toBeInstanceOf(AlreadyOnboardedError)
+    expect(await listPersons(db)).toHaveLength(1)
+    expect(await listShips(db)).toHaveLength(1)
   })
 
   it('reads the templates choice from either place it can be stored', () => {

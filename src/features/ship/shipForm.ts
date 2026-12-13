@@ -63,8 +63,21 @@ export function readCallSign(raw: string): ReadResult<string | null> {
   return callSignSchema.safeParse(v).success ? ok(v) : fail('callSign')
 }
 
-export function readDate(raw: string): ReadResult<Ymd | null> {
+/**
+ * Typed dates: `2026-10-01`, and the forms a numeric keypad can produce (Android number pads
+ * often have no hyphen): `20261001`, `2026 10 01`, `2026.10.01`, `2026/10/01`. Stored as `YYYY-MM-DD`.
+ */
+export function normalizeDateText(raw: string): string {
   const v = raw.trim()
+  const digits = /^(\d{4})(\d{2})(\d{2})$/.exec(v)
+  if (digits) return `${digits[1]}-${digits[2]}-${digits[3]}`
+  const parts = /^(\d{4})[\s./-]+(\d{1,2})[\s./-]+(\d{1,2})$/.exec(v)
+  if (parts) return `${parts[1]}-${parts[2]!.padStart(2, '0')}-${parts[3]!.padStart(2, '0')}`
+  return v
+}
+
+export function readDate(raw: string): ReadResult<Ymd | null> {
+  const v = normalizeDateText(raw)
   if (!v) return ok(null)
   return isValidYmd(v) ? ok(v) : fail('date')
 }

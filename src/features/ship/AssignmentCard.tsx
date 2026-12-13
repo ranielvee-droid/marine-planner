@@ -7,6 +7,7 @@ import { haptics } from '@/data/platform/haptics'
 import type { AssignmentPatch } from '@/data/repositories'
 import { derivePlannedSignOff } from '@/data/repositories/assignments'
 import { AutosaveIndicator, Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, SelectField, type SelectOption } from '@/design/components'
+import { LogOut } from '@/design/icons'
 import type { ShipAssignment, WatchPattern, WatchSchedule } from '@/domain/types'
 import { formatYmd } from '@/lib/dates'
 
@@ -24,6 +25,8 @@ export interface AssignmentCardProps {
 }
 
 const PATTERNS: readonly WatchPattern[] = ['4-8', '8-12', '12-4', 'none']
+
+const showDate = (value: string | null): string => value ?? ''
 
 /** The current contract on this ship: rank, dates, length, notes and the watch. Autosaved. */
 export function AssignmentCard({ assignment, schedule, language, onSaved, onScheduleSaved, onSignOff, delay }: AssignmentCardProps) {
@@ -78,14 +81,14 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
   const common = { delay, formatError: (key: string) => t(`errors.${key}`), source: 'ship.assignment', clearLabel: t('clear') }
 
   return (
-    <Card as="section" aria-labelledby="ship-assignment-title" data-testid="ship-assignment">
+    <Card as="section" aria-labelledby="ship-assignment-title" data-testid="ship-assignment" className="@container">
       <CardHeader>
         <CardTitle id="ship-assignment-title" as="h2">
           {t('assignment.title')}
         </CardTitle>
         <CardDescription>{t('assignment.descriptionCurrent')}</CardDescription>
       </CardHeader>
-      <div className="mt-4 grid grid-cols-1 gap-4 expanded:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2">
         <AutosaveField
           {...common}
           label={t('assignment.rank')}
@@ -110,10 +113,11 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
           hint={dateHint(assignment.signOnDate)}
           numeric
           inputMode="numeric"
-          placeholder="YYYY-MM-DD"
+          placeholder={t('datePlaceholder')}
           autoComplete="off"
           initial={assignment.signOnDate ?? ''}
           parse={readDate}
+          display={showDate}
           save={(signOnDate) => save({ signOnDate })}
           data-testid="ship-field-signOn"
         />
@@ -141,10 +145,11 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
             }
             numeric
             inputMode="numeric"
-            placeholder="YYYY-MM-DD"
+            placeholder={t('datePlaceholder')}
             autoComplete="off"
             initial={assignment.plannedSignOffDate ?? ''}
             parse={readDateNotBefore(assignment.signOnDate, 'plannedBeforeSignOn')}
+            display={showDate}
             save={(plannedSignOffDate) => save({ plannedSignOffDate })}
             data-testid="ship-field-planned"
           />
@@ -168,7 +173,7 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
         />
       </div>
       <CardFooter className="justify-start">
-        <Button variant="secondary" onClick={onSignOff} data-testid="ship-sign-off">
+        <Button variant="secondary" leadingIcon={LogOut} onClick={onSignOff} data-testid="ship-sign-off">
           {t('assignment.signOff')}
         </Button>
       </CardFooter>

@@ -12,6 +12,7 @@ import { assignmentsRepo, getFirstPerson, personsRepo, settingsRepo, shipsRepo, 
 import { nowIso } from '@/domain/ids'
 import { addDaysYmd, todayYmd } from '@/domain/ymd'
 import { readInitialTheme } from '@/design/theme'
+import { hasPin, setPin } from '@/data/security'
 
 export const DEMO_PERSON = { fullName: 'Sample Officer', rank: 'Third Officer' } as const
 export const DEMO_SHIP = {
@@ -48,4 +49,27 @@ export async function seedDemo(db: Database, now: () => string = nowIso): Promis
     if (mirror !== 'auto') await settingsRepo.set(tx, 'theme', mirror)
   })
   return { seeded: true }
+}
+
+/**
+ * Demo-only PIN for the lock screenshots (`?seed=demo&lock=app|me`): a forced lock with no PIN
+ * stored shows "No PIN is set" instead of the keypad. Set only when no PIN exists, only in the
+ * demo, and documented in docs/integration-notes/phase1-summary-input.md.
+ */
+export const DEMO_PIN = '1357'
+
+/** True when the URL asks for a forced lock as well as the demo seed. */
+export function isDemoLockRequested(search: string): boolean {
+  try {
+    const params = new URLSearchParams(search)
+    return params.get('seed') === 'demo' && (params.get('lock') ?? '').trim() !== ''
+  } catch {
+    return false
+  }
+}
+
+export async function seedDemoPin(deps: { hasPin: () => Promise<boolean>; setPin: (pin: string) => Promise<void> } = { hasPin, setPin }): Promise<boolean> {
+  if (await deps.hasPin()) return false
+  await deps.setPin(DEMO_PIN)
+  return true
 }

@@ -20,9 +20,26 @@ export interface BackInput {
 export function decideBack({ pathname, historyIndex, closeTopOverlay, appLocked = false }: BackInput): BackDecision {
   if (appLocked) return { type: 'minimize' }
   if (closeTopOverlay()) return { type: 'closed-overlay' }
-  if (isRootPath(pathname)) return { type: 'minimize' }
+  if (isRootPath(pathname) || isOnboardingStart(pathname)) return { type: 'minimize' }
   if (historyIndex !== null && historyIndex > 0) return { type: 'back' }
+  // Onboarding with nothing behind it: Home would have no profile, so leave the app instead.
+  if (isOnboardingPath(pathname)) return { type: 'minimize' }
   return { type: 'home' }
+}
+
+function trimSlash(pathname: string): string {
+  return pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+}
+
+/** The first onboarding step behaves like a root tab (docs/integration-notes/onboarding.md request 2). */
+export function isOnboardingStart(pathname: string): boolean {
+  const p = trimSlash(pathname)
+  return p === '/onboarding' || p === '/onboarding/welcome'
+}
+
+function isOnboardingPath(pathname: string): boolean {
+  const p = trimSlash(pathname)
+  return p === '/onboarding' || (p.startsWith('/onboarding/') && p !== '/onboarding/pin')
 }
 
 export interface BackEffects {

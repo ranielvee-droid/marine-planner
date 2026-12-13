@@ -16,11 +16,6 @@
     "setup": "Unang setup"
   },
   "offline": "Gumagana nang offline",
-  "placeholder": {
-    "title": "Ginagawa pa ang bahaging ito",
-    "body": "Darating ang {{area}} sa susunod na update. Ligtas ang iyong datos sa device na ito.",
-    "goHome": "Pumunta sa Home"
-  },
   "boot": {
     "starting": "Sinisimulan…",
     "retry": "Subukang muli",

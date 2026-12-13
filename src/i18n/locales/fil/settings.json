@@ -1,0 +1,69 @@
+{
+  "title": "Mga setting",
+  "groups": {
+    "display": "Display at mga yunit",
+    "safety": "Mga alerto at seguridad",
+    "data": "Ang iyong data",
+    "app": "App"
+  },
+  "sections": {
+    "appearance": {
+      "title": "Itsura"
+    },
+    "language": {
+      "title": "Wika"
+    },
+    "units": {
+      "title": "Mga yunit"
+    },
+    "time": {
+      "title": "Oras"
+    },
+    "alerts": {
+      "title": "Mga alerto sa pag-expire"
+    },
+    "security": {
+      "title": "Seguridad"
+    },
+    "backup": {
+      "title": "Backup at pag-restore"
+    },
+    "ship": {
+      "title": "Profile ng barko"
+    },
+    "errors": {
+      "title": "Talaan ng error"
+    },
+    "about": {
+      "title": "Tungkol sa app"
+    }
+  },
+  "appearance": {
+    "theme": "Tema"
+  },
+  "language": {
+    "label": "Wika ng app",
+    "en": "English",
+    "fil": "Filipino",
+    "filNote": "Bahagya pa lang naisalin. Ang hindi pa naisasalin ay lalabas sa English."
+  },
+  "time": {
+    "utc": "UTC",
+    "zone": "Oras ng barko",
+    "use24h": "24-oras na orasan",
+    "customPlaceholder": "+5:45"
+  },
+  "errors": {
+    "copyAll": "Kopyahin lahat",
+    "clear": "Burahin",
+    "emptyTitle": "Walang naitalang error"
+  },
+  "about": {
+    "privacyTitle": "Nananatili sa device na ito ang iyong data",
+    "platforms": {
+      "android": "Android",
+      "ios": "iOS",
+      "web": "Web browser"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "title": "Home",
-  "loadError": "Some of the dashboard could not be read from this device. Try again.",
+  "loadError": "This could not be read from this device. Try again.",
   "retry": "Retry",
   "today": {
     "title": "Today's duties",
@@ -10,13 +10,14 @@
     "watches": "Watches today",
     "onWatchNow": "On watch now",
     "watchRange": "{{start}} to {{end}}",
-    "nextWatch": "Next watch in {{hours}} h {{minutes}} min",
-    "nextWatchMinutes": "Next watch in {{minutes}} min",
-    "nextWatchHours": "Next watch in {{hours}} h",
     "noScheduleTitle": "No watch schedule",
     "noScheduleBody": "Choose your watch on the Ship tab and today's watches show here.",
     "noScheduleAction": "Set watch",
-    "dayWorker": "No watches set for this contract. Day work only."
+    "dayWorker": "No watches set for this contract. Day work only.",
+    "nextWatchLabel": "Next watch in",
+    "durationHm": "{{hours}} h {{minutes}} min",
+    "durationM": "{{minutes}} min",
+    "durationH": "{{hours}} h"
   },
   "overdue": {
     "title": "Overdue",

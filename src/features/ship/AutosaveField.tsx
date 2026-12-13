@@ -22,6 +22,8 @@ export interface AutosaveFieldProps<T> extends Omit<TextFieldProps, 'value' | 'o
   source: string
   /** Debounce (ms); tests pass 0. */
   delay?: number
+  /** How a valid value is shown after the field loses focus (e.g. `20261001` → `2026-10-01`). */
+  display?: (value: NoInfer<T>) => string
 }
 
 /**
@@ -29,7 +31,7 @@ export interface AutosaveFieldProps<T> extends Omit<TextFieldProps, 'value' | 'o
  * the autosave status beside the label. Invalid text is never written: the field shows the error
  * (after the first blur) and keeps the last good value stored. Haptics confirm each save.
  */
-export function AutosaveField<T>({ initial, parse, formatError, save, source, delay, onBlur, clearLabel, ...rest }: AutosaveFieldProps<T>) {
+export function AutosaveField<T>({ initial, parse, formatError, save, source, delay, display, onBlur, clearLabel, ...rest }: AutosaveFieldProps<T>) {
   const [draft, setDraft] = useState(initial)
   const [touched, setTouched] = useState(false)
   const parsed = parse(draft)
@@ -59,6 +61,10 @@ export function AutosaveField<T>({ initial, parse, formatError, save, source, de
       onChange={(event) => setDraft(event.target.value)}
       onBlur={(event) => {
         setTouched(true)
+        if (parsed.ok && display) {
+          const shown = display(parsed.value)
+          if (shown !== draft) setDraft(shown)
+        }
         onBlur?.(event)
         void flush()
       }}

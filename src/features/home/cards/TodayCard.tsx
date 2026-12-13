@@ -138,12 +138,17 @@ export function TodayCard({ now, time, schedule, hasContract, language, onSetWat
                 })}
               </ul>
               {nextParts ? (
-                <p className="mt-2 text-label font-strong text-text-muted">
-                  {nextParts.hours === 0
-                    ? t('today.nextWatchMinutes', { minutes: nextParts.minutes })
-                    : nextParts.minutes === 0
-                      ? t('today.nextWatchHours', { hours: nextParts.hours })
-                      : t('today.nextWatch', { hours: nextParts.hours, minutes: nextParts.minutes })}
+                <p className="mt-2 flex flex-wrap items-baseline gap-x-1.5 text-label font-strong text-text-muted" data-testid="home-next-watch">
+                  <span>{t('today.nextWatchLabel')}</span>
+                  <Numeral
+                    value={
+                      nextParts.hours === 0
+                        ? t('today.durationM', { minutes: nextParts.minutes })
+                        : nextParts.minutes === 0
+                          ? t('today.durationH', { hours: nextParts.hours })
+                          : t('today.durationHm', { hours: nextParts.hours, minutes: nextParts.minutes })
+                    }
+                  />
                 </p>
               ) : null}
             </>

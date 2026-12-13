@@ -1,0 +1,448 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { useDb, useSettings } from '@/app/providers'
+import { PanelLayout } from '@/app/shell/PanelLayout'
+import { createBackupService, type BackupService } from '@/data/backup'
+import { isNative, platform } from '@/data/platform/capacitor'
+import { reportError } from '@/data/platform/errorReporting'
+import { haptics } from '@/data/platform/haptics'
+import {
+  Button,
+  Card,
+  CardHeader,
+  CardTitle,
+  Dialog,
+  EmptyState,
+  IconButton,
+  InlineNotice,
+  ListGroup,
+  ListItem,
+  SectionHeader,
+  Skeleton,
+  StatusChip,
+  toast,
+} from '@/design/components'
+import { CircleCheck, Download, FolderOpen, HardDrive, ICON_SIZES, ICON_STROKE, Lock, RotateCcw, Save, Share2, Trash2, Usb } from '@/design/icons'
+import { nowIso } from '@/domain/ids'
+import { formatNumeral } from '@/lib/format'
+
+import { backupErrorKey } from './backupErrors'
+import { BACKUP_DEMO_PASSWORD, takeBackupDemo } from './backupDemo'
+import { deriveBackupStatus, formatDateTime, formatSize, newestBackupAt, storageLocationKey, type TimePrefs } from './backupModel'
+import { BackupNowSheet } from './BackupNowSheet'
+import { BackupSettingsCard } from './BackupSettingsCard'
+import { RestoreSheet } from './RestoreSheet'
+import { type StoredBackup, useBackupData } from './useBackupData'
+import { useRestoreFlow } from './useRestoreFlow'
+
+export interface BackupScreenProps {
+  /** Injected in tests; default `createBackupService(db)`. */
+  service?: BackupService
+  /** Clock for the status chip (tests). */
+  now?: () => string
+  /** Re-boots the app after a restore (default `location.reload()`). */
+  reloadApp?: () => void
+  /** Native-only actions (share) are shown when true. Default: the running platform. */
+  native?: boolean
+  /** Autosave debounce for the settings card (tests pass 0). */
+  autosaveDelay?: number
+}
+
+function defaultReload(): void {
+  window.location.reload()
+}
+
+/**
+ * `/backup`: status of the newest backup, Back up now / Share latest / Restore from file, the
+ * stored files with share or download and delete, the automatic-backup settings and how to copy a
+ * backup off the device. Tablet: status and actions left, files and settings right.
+ */
+export default function BackupScreen({ service: injected, now = nowIso, reloadApp = defaultReload, native = isNative(), autosaveDelay }: BackupScreenProps = {}) {
+  const { t, i18n } = useTranslation('backup')
+  const db = useDb()
+  const { settings } = useSettings()
+  const service = useMemo(() => injected ?? createBackupService(db), [db, injected])
+  const { load, reload } = useBackupData(db, service)
+  const flow = useRestoreFlow(service)
+  const language = i18n.language
+  const time = settings.time
+
+  const [nowOpen, setNowOpen] = useState(false)
+  const [nowBusy, setNowBusy] = useState(false)
+  const [nowError, setNowError] = useState<string | null>(null)
+  const [sheetKey, setSheetKey] = useState(0)
+  const [toDelete, setToDelete] = useState<StoredBackup | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [keep, setKeep] = useState(settings.backup.keep)
+
+  // Screenshot helper (backupDemo.ts): one encrypted backup next to the boot's automatic one.
+  useEffect(() => {
+    if (load.state !== 'ready' || !takeBackupDemo()) return
+    service
+      .backupNow({ password: BACKUP_DEMO_PASSWORD })
+      .catch((err: unknown) => reportError(err, { source: 'backup.demo' }))
+      .finally(reload)
+  }, [load, reload, service])
+
+  // After a restore the in-memory app state (settings, stores) is stale: the app must re-boot. The
+  // done panel covers the shell, and leaving it any other way (Android Back) reloads as well, so
+  // nothing stale can be written over the restored data.
+  const done = flow.state.step === 'done'
+  const reloadRef = useRef(reloadApp)
+  const reloadedRef = useRef(false)
+  useEffect(() => {
+    reloadRef.current = reloadApp
+  }, [reloadApp])
+  const reloadOnce = useCallback(() => {
+    if (reloadedRef.current) return
+    reloadedRef.current = true
+    reloadRef.current()
+  }, [])
+  useEffect(() => {
+    if (!done) return
+    return reloadOnce
+  }, [done, reloadOnce])
+
+  const openBackupNow = useCallback(() => {
+    setNowError(null)
+    setSheetKey((k) => k + 1)
+    setNowOpen(true)
+  }, [])
+
+  const runBackup = async (password: string | undefined): Promise<void> => {
+    setNowBusy(true)
+    setNowError(null)
+    try {
+      const result = await service.backupNow({ password })
+      void haptics.success()
+      setNowOpen(false)
+      toast({ message: t('now.done', { name: result.saved.fileName }), kind: 'success' })
+      reload()
+    } catch (err) {
+      reportError(err, { source: 'backup.now' })
+      void haptics.error()
+      setNowError(backupErrorKey(err))
+    } finally {
+      setNowBusy(false)
+    }
+  }
+
+  const shareOrDownload = async (backup: StoredBackup): Promise<void> => {
+    try {
+      if (native) {
+        const shared = await service.share(backup.fileName, { title: backup.fileName, dialogTitle: t('actions.shareLatest') })
+        if (shared) void haptics.tap()
+      } else if (await service.download(backup.fileName)) {
+        toast({ message: t('list.downloaded', { name: backup.fileName }), kind: 'info' })
+      }
+    } catch (err) {
+      reportError(err, { source: 'backup.share' })
+      void haptics.error()
+      toast({ message: t('list.shareFailed'), kind: 'error' })
+    }
+  }
+
+  const confirmDelete = async (): Promise<void> => {
+    if (!toDelete) return
+    setDeleting(true)
+    try {
+      await service.deleteBackup(toDelete.fileName)
+      void haptics.success()
+      toast({ message: t('list.deleted'), kind: 'success' })
+      setToDelete(null)
+      reload()
+    } catch (err) {
+      reportError(err, { source: 'backup.delete' })
+      void haptics.error()
+      toast({ message: t('list.deleteFailed'), kind: 'error' })
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  if (flow.state.step === 'done') {
+    return <RestoreDone fileName={flow.state.fileName} createdAt={flow.state.manifest.createdAt} time={time} language={language} onReload={reloadOnce} />
+  }
+
+  const backups = load.state === 'ready' ? load.backups : []
+  const latest = backups[0] ?? null
+
+  const list = (
+    <div className="flex flex-col gap-4 p-4 medium:p-6" data-testid="backup-hub">
+      {load.state === 'loading' ? (
+        <StatusSkeleton />
+      ) : (
+        <StatusCard backups={backups} autoDaily={settings.backup.autoDaily} now={now()} time={time} language={language} error={load.state === 'error'} />
+      )}
+      <div className="flex flex-col gap-2">
+        <Button variant="primary" size="lg" fullWidth leadingIcon={Save} onClick={openBackupNow} data-testid="backup-now">
+          {t('actions.backupNow')}
+        </Button>
+        {native && latest ? (
+          <Button variant="secondary" fullWidth leadingIcon={Share2} onClick={() => void shareOrDownload(latest)} data-testid="backup-share-latest">
+            {t('actions.shareLatest')}
+          </Button>
+        ) : null}
+        <Button
+          variant="secondary"
+          fullWidth
+          leadingIcon={FolderOpen}
+          loading={flow.state.step === 'picking'}
+          onClick={() => void flow.start()}
+          data-testid="backup-restore"
+        >
+          {t('actions.restore')}
+        </Button>
+      </div>
+      <UsbCard native={native} />
+    </div>
+  )
+
+  const detail = (
+    <div className="flex max-w-3xl flex-col gap-6 p-4 medium:p-6" data-testid="backup-detail">
+      <section aria-labelledby="backup-list-title" className="flex flex-col gap-3">
+        <SectionHeader as="h2" title={<span id="backup-list-title">{t('list.title')}</span>} description={t('list.description', { count: keep })} />
+        {load.state === 'loading' ? (
+          <ListSkeleton />
+        ) : load.state === 'error' ? (
+          <InlineNotice
+            kind="error"
+            action={
+              <Button variant="ghost" leadingIcon={RotateCcw} onClick={reload}>
+                {t('retry')}
+              </Button>
+            }
+          >
+            {t('loadError')}
+          </InlineNotice>
+        ) : backups.length === 0 ? (
+          <Card>
+            <EmptyState
+              data-testid="backup-empty"
+              icon={HardDrive}
+              title={t('list.emptyTitle')}
+              body={t('list.emptyBody')}
+              action={
+                <Button variant="tonal" leadingIcon={Save} onClick={openBackupNow}>
+                  {t('actions.backupNow')}
+                </Button>
+              }
+            />
+          </Card>
+        ) : (
+          <ListGroup label={t('list.title')} data-testid="backup-list" data-has-encrypted={backups.some((b) => b.encrypted)}>
+            {backups.map((backup) => (
+              <BackupRow
+                key={backup.fileName}
+                backup={backup}
+                time={time}
+                language={language}
+                native={native}
+                onShare={() => void shareOrDownload(backup)}
+                onDelete={() => setToDelete(backup)}
+              />
+            ))}
+          </ListGroup>
+        )}
+      </section>
+      <BackupSettingsCard delay={autosaveDelay} onKeepChange={setKeep} />
+    </div>
+  )
+
+  return (
+    <>
+      <PanelLayout list={list} detail={detail} stackOnCompact={['list', 'detail']} />
+      <BackupNowSheet
+        key={`now-${sheetKey}`}
+        open={nowOpen}
+        busy={nowBusy}
+        errorKey={nowError}
+        onCancel={() => setNowOpen(false)}
+        onSubmit={(password) => void runBackup(password)}
+      />
+      <RestoreSheet flow={flow} time={time} language={language} onReload={reloadApp} />
+      <Dialog
+        open={toDelete !== null}
+        role="alertdialog"
+        onClose={() => {
+          if (!deleting) setToDelete(null)
+        }}
+        title={t('list.deleteTitle')}
+        description={toDelete ? t('list.deleteBody', { name: toDelete.fileName }) : undefined}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setToDelete(null)} disabled={deleting}>
+              {t('now.cancel')}
+            </Button>
+            <Button variant="danger" leadingIcon={Trash2} loading={deleting} onClick={() => void confirmDelete()} data-testid="backup-delete-confirm">
+              {t('list.deleteConfirm')}
+            </Button>
+          </>
+        }
+      />
+    </>
+  )
+}
+
+interface StatusCardProps {
+  backups: readonly StoredBackup[]
+  autoDaily: boolean
+  now: string
+  time: TimePrefs
+  language: string
+  error: boolean
+}
+
+function StatusCard({ backups, autoDaily, now, time, language, error }: StatusCardProps) {
+  const { t } = useTranslation('backup')
+  const lastAt = error ? null : newestBackupAt(backups)
+  const status = deriveBackupStatus(lastAt, now)
+  const ago = status.daysAgo === null ? '' : status.daysAgo === 0 ? t('status.agoToday') : t('status.agoDays', { count: status.daysAgo })
+  return (
+    <Card as="section" aria-labelledby="backup-status-title" data-testid="backup-status" data-freshness={status.freshness}>
+      <CardHeader trailing={error ? null : <StatusChip kind={status.kind} label={t(status.labelKey)} />}>
+        <CardTitle as="h2" id="backup-status-title">
+          {t('status.title')}
+        </CardTitle>
+      </CardHeader>
+      <dl className="m-0 mt-2 flex flex-col">
+        <StatusRow label={t('status.lastBackup')}>
+          {lastAt ? (
+            <>
+              <span className="numerals block text-numeral-fg">{formatDateTime(lastAt, time, language)}</span>
+              <span className="block text-label font-body text-text-muted">{ago}</span>
+            </>
+          ) : (
+            t('status.never')
+          )}
+        </StatusRow>
+        <StatusRow label={t('status.auto')}>{autoDaily ? t('status.on') : t('status.off')}</StatusRow>
+        <StatusRow label={t('status.stored')}>{error ? '—' : <span className="numerals text-numeral-fg">{formatNumeral(backups.length)}</span>}</StatusRow>
+        <StatusRow label={t('status.location.label')}>{t(storageLocationKey(platform()))}</StatusRow>
+      </dl>
+    </Card>
+  )
+}
+
+/** Label above value: the status card sits in a 360 dp panel on tablets, too narrow for two columns. */
+function StatusRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex min-h-12 flex-col justify-center gap-0.5 border-divider py-2 not-first:border-t">
+      <dt className="text-label font-strong text-text-muted">{label}</dt>
+      <dd className="m-0 text-body break-words text-text">{children}</dd>
+    </div>
+  )
+}
+
+interface BackupRowProps {
+  backup: StoredBackup
+  time: TimePrefs
+  language: string
+  native: boolean
+  onShare: () => void
+  onDelete: () => void
+}
+
+function BackupRow({ backup, time, language, native, onShare, onDelete }: BackupRowProps) {
+  const { t } = useTranslation('backup')
+  return (
+    <ListItem
+      leadingIcon={backup.encrypted ? Lock : HardDrive}
+      data-testid="backup-row"
+      title={<span className="numerals block text-body font-strong">{formatDateTime(backup.createdAt, time, language)}</span>}
+      supporting={
+        <span className="flex flex-col gap-1">
+          <span className="break-all">{backup.fileName}</span>
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="numerals">{formatSize(backup.sizeBytes)}</span>
+            {backup.encrypted ? <StatusChip kind="info" size="sm" icon={Lock} label={t('list.encrypted')} /> : null}
+          </span>
+        </span>
+      }
+      trailing={
+        <>
+          <IconButton
+            icon={native ? Share2 : Download}
+            label={native ? t('actions.share', { name: backup.fileName }) : t('actions.download', { name: backup.fileName })}
+            onClick={onShare}
+          />
+          <IconButton icon={Trash2} label={t('actions.delete', { name: backup.fileName })} onClick={onDelete} />
+        </>
+      }
+    />
+  )
+}
+
+function UsbCard({ native }: { native: boolean }) {
+  const { t } = useTranslation('backup')
+  const steps = native ? ['usb.android1', 'usb.android2', 'usb.android3'] : ['usb.web1', 'usb.web2', 'usb.web3']
+  return (
+    <Card as="section" aria-labelledby="backup-usb-title" data-testid="backup-usb">
+      <CardHeader trailing={<Usb aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="text-text-muted" />}>
+        <h2 id="backup-usb-title" className="text-title font-strong text-balance text-text">
+          {t('usb.title')}
+        </h2>
+      </CardHeader>
+      <p className="mt-2 text-body text-text-muted">{t('usb.body')}</p>
+      <ol className="mt-3 flex flex-col gap-2">
+        {steps.map((key, index) => (
+          <li key={key} className="flex gap-3 text-body text-text">
+            <span aria-hidden className="numerals w-5 shrink-0 text-right text-text-muted">
+              {index + 1}
+            </span>
+            <span className="min-w-0">{t(key)}</span>
+          </li>
+        ))}
+      </ol>
+    </Card>
+  )
+}
+
+function RestoreDone({ fileName, createdAt, time, language, onReload }: { fileName: string; createdAt: string; time: TimePrefs; language: string; onReload: () => void }) {
+  const { t } = useTranslation('backup')
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="restore-done-title"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-bg pt-safe pb-safe px-safe"
+      data-testid="restore-done"
+    >
+      <div className="flex w-full max-w-md flex-col items-center gap-4 p-4 text-center medium:p-6">
+        <CircleCheck aria-hidden size={ICON_SIZES.xl} strokeWidth={ICON_STROKE} className="text-status-ok-fg" />
+        <h2 id="restore-done-title" className="text-headline font-strong text-balance text-text">
+          {t('restore.doneTitle')}
+        </h2>
+        <p className="text-body text-text-muted">{t('restore.doneBody', { name: fileName })}</p>
+        <p className="text-body text-text-muted">
+          {t('restore.doneCreated')} <span className="numerals text-text">{formatDateTime(createdAt, time, language)}</span>
+        </p>
+        <Button variant="primary" size="lg" fullWidth leadingIcon={RotateCcw} onClick={onReload} data-testid="restore-reload">
+          {t('restore.reload')}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function StatusSkeleton() {
+  return (
+    <Card aria-hidden data-testid="backup-loading" className="flex flex-col gap-3">
+      <Skeleton width="60%" height={28} />
+      {Array.from({ length: 4 }, (_, i) => (
+        <Skeleton key={i} height={48} />
+      ))}
+    </Card>
+  )
+}
+
+function ListSkeleton() {
+  return (
+    <div aria-hidden className="flex flex-col gap-2">
+      {Array.from({ length: 3 }, (_, i) => (
+        <Skeleton key={i} height={72} />
+      ))}
+    </div>
+  )
+}

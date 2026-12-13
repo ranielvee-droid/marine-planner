@@ -18,11 +18,6 @@
     "setup": "First-run setup"
   },
   "offline": "Works offline",
-  "placeholder": {
-    "title": "This area is being built",
-    "body": "{{area}} arrives with the next update. Your data is safe on this device.",
-    "goHome": "Go to Home"
-  },
   "loadingScreen": "Loading screen",
   "boot": {
     "starting": "Starting…",
@@ -45,8 +40,5 @@
     "title": "Page not found",
     "body": "This address does not exist in the app.",
     "home": "Go to Home"
-  },
-  "lock": {
-    "placeholder": "Unlocking…"
   }
 }

@@ -40,7 +40,8 @@ export const alertsSettingSchema = z.object({
 export const backupSettingSchema = z.object({
   autoDaily: z.boolean(),
   keep: z.number().int().min(1).max(30),
-  reminderDays: z.number().int().min(1).max(365),
+  /** Days between "copy a backup off the phone" reminders; 0 = reminders off. */
+  reminderDays: z.number().int().min(0).max(365),
   lastAutoAt: isoDateTimeSchema.optional(),
   lastReminderAt: isoDateTimeSchema.optional(),
 })
@@ -56,6 +57,8 @@ export const securitySettingSchema = z.object({
 export const onboardingSettingSchema = z.object({
   completedAt: isoDateTimeSchema.optional(),
   draft: z.record(z.string(), z.unknown()).optional(),
+  /** Onboarding choice: load the study/checklist templates when that phase ships. */
+  loadTemplates: z.boolean().optional(),
 })
 
 export const deviceSettingSchema = z.object({
@@ -74,6 +77,8 @@ export const settingSchemas = {
   security: securitySettingSchema,
   onboarding: onboardingSettingSchema,
   device: deviceSettingSchema,
+  /** Vibration feedback on key actions (DESIGN.md motion). */
+  haptics: z.boolean(),
 } as const
 
 export type SettingSchemas = typeof settingSchemas
@@ -98,6 +103,7 @@ export const SETTINGS: Readonly<Settings> = {
   security: { appLock: false, meLock: false, biometric: false, autoLockMinutes: 5, dbEncrypted: false },
   onboarding: {},
   device: { id: '', name: '', role: 'main' },
+  haptics: true,
 }
 
 /** A fresh copy of the default value (safe to mutate). */

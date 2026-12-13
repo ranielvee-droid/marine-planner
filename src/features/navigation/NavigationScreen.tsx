@@ -1,16 +1,14 @@
-import { Telescope } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { PanelLayout } from '@/app/shell/PanelLayout'
 import { DisclaimerBanner, EmptyState, ListGroup, ListItem, SectionHeader, StatusChip } from '@/design/components'
-import { Compass, Gauge, Radio, Ruler, Waves, type LucideIcon } from '@/design/icons'
+import { Compass, Gauge, Radio, Ruler, Telescope, Waves, type LucideIcon } from '@/design/icons'
 
 interface ToolEntry {
   id: 'compassError' | 'celestial' | 'cpa' | 'ukc' | 'tides' | 'passage'
   icon: LucideIcon
 }
 
-// Telescope is not in src/design/icons.ts yet (request in docs/integration-notes/shell.md).
 const TOOLS: readonly ToolEntry[] = [
   { id: 'compassError', icon: Compass },
   { id: 'celestial', icon: Telescope },

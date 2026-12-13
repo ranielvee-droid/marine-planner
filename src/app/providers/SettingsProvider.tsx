@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { reportError } from '@/data/platform/errorReporting'
+import { setHapticsEnabled } from '@/data/platform/haptics'
 import { patchSetting, setSetting } from '@/data/repositories'
 import type { ObjectSettingKey } from '@/data/repositories/settings'
 import type { SettingKey, SettingValue, Settings } from '@/domain/settings'
@@ -13,7 +14,7 @@ import { useDb } from './DbProvider'
 
 export interface SettingsContextValue {
   settings: Settings
-  /** Validates (zod) and writes one setting, then applies its side effects (theme, language). */
+  /** Validates (zod) and writes one setting, then applies its side effects (theme, language, haptics). */
   setSetting: <K extends SettingKey>(key: K, value: SettingValue<K>) => Promise<SettingValue<K>>
   /** Shallow-merges into an object setting (units, time, backup, security, ...). */
   patchSetting: <K extends ObjectSettingKey>(key: K, patch: Partial<SettingValue<K>>) => Promise<SettingValue<K>>
@@ -65,6 +66,7 @@ export function SettingsProvider({ initial, children }: SettingsProviderProps) {
         useThemeStore.getState().setTheme(saved as Settings['theme'])
       }
       if (key === 'language') await changeLanguage(saved as string)
+      if (key === 'haptics') setHapticsEnabled(saved as boolean)
       return saved
     },
     [db],
@@ -78,6 +80,11 @@ export function SettingsProvider({ initial, children }: SettingsProviderProps) {
     },
     [db],
   )
+
+  // Vibration preference follows the stored setting (also after a restore + reload).
+  useEffect(() => {
+    setHapticsEnabled(settings.haptics)
+  }, [settings.haptics])
 
   // Persist theme changes from the theme store; follow with the Android bars and the Night hint.
   useEffect(() => {

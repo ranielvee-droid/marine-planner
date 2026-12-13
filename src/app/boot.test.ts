@@ -16,7 +16,7 @@ import {
   scopesToLockAtBoot,
   shouldRetryWithSqlJs,
 } from './boot'
-import { seedDemo } from './seed'
+import { DEMO_PIN, isDemoLockRequested, seedDemo, seedDemoPin } from './seed'
 import { resetShellStore, useShellStore } from './shellStore'
 
 describe('boot decisions', () => {
@@ -179,5 +179,23 @@ describe('seedDemo', () => {
     expect(watches).toEqual([{ pattern: '4-8' }])
     expect((await getAllSettings(db)).onboarding.completedAt).toBeTruthy()
     await db.close()
+  })
+})
+
+describe('demo PIN for lock screenshots', () => {
+  it('is requested only with the demo seed and a ?lock= scope', () => {
+    expect(isDemoLockRequested('?seed=demo&lock=app')).toBe(true)
+    expect(isDemoLockRequested('?lock=app')).toBe(false)
+    expect(isDemoLockRequested('?seed=demo')).toBe(false)
+    expect(isDemoLockRequested('?seed=demo&lock=')).toBe(false)
+  })
+
+  it('sets the demo PIN only when no PIN exists', async () => {
+    const setPin = vi.fn(async () => undefined)
+    expect(await seedDemoPin({ hasPin: async () => false, setPin })).toBe(true)
+    expect(setPin).toHaveBeenCalledWith(DEMO_PIN)
+    setPin.mockClear()
+    expect(await seedDemoPin({ hasPin: async () => true, setPin })).toBe(false)
+    expect(setPin).not.toHaveBeenCalled()
   })
 })

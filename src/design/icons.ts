@@ -83,6 +83,10 @@ export {
   Monitor,
   Palette,
   CircleHelp,
+  Telescope,
+  LogOut,
+  FolderOpen,
+  Globe,
 } from 'lucide-react'
 
 export type { LucideIcon, LucideProps } from 'lucide-react'

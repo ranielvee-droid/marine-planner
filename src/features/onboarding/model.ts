@@ -133,7 +133,9 @@ export function repairDraft(raw: unknown, language: Language = 'en'): Onboarding
   const backup = isRecord(raw.backup) ? raw.backup : {}
 
   const pattern: WatchPattern = typeof watch.pattern === 'string' && (WATCH_PATTERNS as readonly string[]).includes(watch.pattern) ? (watch.pattern as WatchPattern) : base.watch.pattern
-  const blocks = repairBlocks(watch.blocks) ?? blocksFor(pattern, null)
+  // Presets and "none" always take their own blocks (a stored list that disagrees with the pattern
+  // would draw the wrong strip and be ignored on finish); custom keeps a stored pair of blocks.
+  const blocks = blocksFor(pattern, pattern === 'custom' ? repairBlocks(watch.blocks) : null)
   const shipType = SHIP_TYPES.find((type) => type.value === ship.shipType)?.value ?? ''
   const reminder = REMINDER_DAY_CHOICES.find((days) => days === backup.reminderDays) ?? base.backup.reminderDays
   const furthest = typeof raw.furthest === 'number' && Number.isFinite(raw.furthest) ? Math.min(STEPS.length - 1, Math.max(0, Math.trunc(raw.furthest))) : 0

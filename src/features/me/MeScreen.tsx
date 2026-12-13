@@ -24,7 +24,7 @@ import {
   StatusChip,
   toast,
 } from '@/design/components'
-import { Anchor, IdCard, Lock, RotateCcw, Ship as ShipIcon, UserRound } from '@/design/icons'
+import { Anchor, ICON_SIZES, ICON_STROKE, IdCard, Lock, RotateCcw, Ship as ShipIcon, UserRound } from '@/design/icons'
 import type { Person, Ship, ShipAssignment } from '@/domain/types'
 import { SUPPORTED_LANGUAGES, type LanguageCode } from '@/i18n'
 import { formatYmd, todayYmd } from '@/lib/dates'
@@ -210,7 +210,7 @@ export default function MeScreen({ autosaveDelay }: MeScreenProps = {}) {
           <StatusChip kind="neutral" size="sm" label={t('personal.badge')} className="mt-2" />
         </CardHeader>
         <div className="mt-3 flex items-start gap-3">
-          <IdCard aria-hidden size={32} strokeWidth={2} className="mt-0.5 shrink-0 text-text-faint" />
+          <IdCard aria-hidden size={ICON_SIZES.xl} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0 text-text-faint" />
           <p className="text-body text-text-muted">{t('personal.body')}</p>
         </div>
       </Card>

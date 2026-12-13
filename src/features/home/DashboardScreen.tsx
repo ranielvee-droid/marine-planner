@@ -7,7 +7,7 @@ import { useShellStore } from '@/app/shellStore'
 import { createBackupService, shouldShowReminder } from '@/data/backup'
 import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
-import { Button, Card, InlineNotice, Skeleton, toast } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, InlineNotice, Skeleton, toast } from '@/design/components'
 import { cn } from '@/design/cn'
 import { RotateCcw } from '@/design/icons'
 import { todayYmd } from '@/lib/dates'
@@ -125,19 +125,6 @@ export default function DashboardScreen() {
       data-fit={fit || undefined}
       className={cn('flex flex-col gap-4 p-4 medium:gap-5 medium:p-6', fit && 'h-full min-h-0')}
     >
-      {data.state === 'error' ? (
-        <InlineNotice
-          kind="error"
-          action={
-            <Button variant="ghost" leadingIcon={RotateCcw} onClick={reload}>
-              {t('retry')}
-            </Button>
-          }
-        >
-          {t('loadError')}
-        </InlineNotice>
-      ) : null}
-
       <div
         data-testid="dashboard-grid"
         className={cn(grid ? 'grid gap-4 medium:gap-5' : 'flex flex-col gap-4', fit && 'min-h-0 flex-1')}
@@ -155,6 +142,8 @@ export default function DashboardScreen() {
             onSetWatch={goShip}
             large={fit && size.width >= 1000}
           />
+        ) : data.state === 'error' ? (
+          <LoadErrorCard testId="home-today-error" title={t('today.title')} className={cell} style={area('today', grid)} onRetry={reload} />
         ) : (
           <CardSkeleton className={cell} style={area('today', grid)} rows={3} />
         )}
@@ -177,6 +166,8 @@ export default function DashboardScreen() {
             language={language}
             onOpenShip={goShip}
           />
+        ) : data.state === 'error' ? (
+          <LoadErrorCard testId="home-contract-error" title={t('contract.title')} className={cell} style={area('contract', grid)} onRetry={reload} />
         ) : (
           <CardSkeleton className={cell} style={area('contract', grid)} rows={4} />
         )}
@@ -205,6 +196,28 @@ export default function DashboardScreen() {
         />
       </div>
     </div>
+  )
+}
+
+/** A card whose data could not be read: its title, the error and Retry (no endless skeleton). */
+function LoadErrorCard({ title, testId, className, style, onRetry }: { title: string; testId: string; className?: string; style?: CSSProperties; onRetry: () => void }) {
+  const { t } = useTranslation('home')
+  return (
+    <Card as="section" data-testid={testId} className={cn('flex flex-col gap-3', className)} style={style}>
+      <CardHeader>
+        <CardTitle as="h2">{title}</CardTitle>
+      </CardHeader>
+      <InlineNotice
+        kind="error"
+        action={
+          <Button variant="ghost" leadingIcon={RotateCcw} onClick={onRetry}>
+            {t('retry')}
+          </Button>
+        }
+      >
+        {t('loadError')}
+      </InlineNotice>
+    </Card>
   )
 }
 

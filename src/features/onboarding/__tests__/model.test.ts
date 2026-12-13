@@ -165,6 +165,18 @@ describe('draft', () => {
     expect(repaired.backup.reminderDays).toBe(7)
   })
 
+  it('keeps watch blocks consistent with the stored pattern', () => {
+    // A preset with a stale or empty block list gets its own hours back.
+    expect(repairDraft({ watch: { pattern: '8-12', blocks: [] } }).watch.blocks).toEqual(blocksFor('8-12', null))
+    expect(repairDraft({ watch: { pattern: '12-4', blocks: [{ startMin: 60, endMin: 120 }] } }).watch.blocks).toEqual(blocksFor('12-4', null))
+    expect(repairDraft({ watch: { pattern: 'none', blocks: blocksFor('4-8', null) } }).watch.blocks).toEqual([])
+    // Custom keeps a stored pair, and starts from the default when the stored list is unusable.
+    const pair = [{ startMin: 0, endMin: 240 }, { startMin: 720, endMin: 960 }]
+    expect(repairDraft({ watch: { pattern: 'custom', blocks: pair } }).watch.blocks).toEqual(pair)
+    expect(repairDraft({ watch: { pattern: 'custom', blocks: [{ startMin: -30, endMin: 60 }] } }).watch.blocks).toEqual(blocksFor('custom', null))
+    expect(repairDraft({ watch: { pattern: 'custom', blocks: [{ startMin: 0, endMin: 60 }] } }).watch.blocks).toHaveLength(2)
+  })
+
   it('never resumes at a step beyond the furthest reached', () => {
     expect(repairDraft({ step: 'backup', furthest: 3 }).step).toBe('contract')
     expect(repairDraft({ step: 'backup', furthest: 99 }).furthest).toBe(7)

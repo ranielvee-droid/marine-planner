@@ -12,7 +12,7 @@ import { ArrowLeft, Check, ChevronRight } from '@/design/icons'
 import { transitions, useReducedMotion } from '@/design/motion'
 import { useWindowClass } from '@/lib/layout'
 
-import { finishOnboarding, OnboardingIncompleteError } from './finish'
+import { AlreadyOnboardedError, finishOnboarding, OnboardingIncompleteError } from './finish'
 import { DRAFT_KEY, STEPS, hasErrors, isStepId, onboardingPath, stepAt, stepIndex, validateStep, type OnboardingDraft, type StepId } from './model'
 import { OnboardingFrame } from './OnboardingFrame'
 import type { StepProps } from './stepProps'
@@ -59,6 +59,8 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
   const [finishing, setFinishing] = useState(false)
   const [finishFailed, setFinishFailed] = useState(false)
   const finishedRef = useRef(false)
+  // Synchronous guard: two submits in one frame (double tap, Enter + click) must not both finish.
+  const finishingRef = useRef(false)
 
   const save = useCallback(
     async (value: OnboardingDraft): Promise<void> => {
@@ -69,11 +71,20 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
     [db],
   )
   const autosave = useAutosave({ value: draft, save })
+  const { flush: flushAutosave } = autosave
+  // A step change is a commit point: save it now instead of after the debounce, so an app kill or
+  // reload right after Next/Back still resumes on the step the user saw (and keeps what was typed).
+  useEffect(() => {
+    void flushAutosave()
+  }, [draft.step, draft.furthest, flushAutosave])
   const update = useCallback((fn: (d: OnboardingDraft) => OnboardingDraft) => setDraft(fn), [])
 
   // ---- Route <-> step ------------------------------------------------------------------------
 
-  const routeStep: StepId | null = isStepId(params.step) ? params.step : null
+  // Bare `/onboarding` is the welcome step once the flow is open (or when nothing was saved yet);
+  // on landing with a saved draft it means "resume where I was".
+  const [landed, setLanded] = useState(false)
+  const routeStep: StepId | null = isStepId(params.step) ? params.step : params.step === undefined && (landed || draft.step === 'welcome') ? 'welcome' : null
   const allowed = routeStep !== null && (preview || stepIndex(routeStep) <= draft.furthest)
   const step: StepId = allowed && routeStep ? routeStep : draft.step
   const index = stepIndex(step)
@@ -100,6 +111,10 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
         restoring.current = false
       })
   }, [allowed, routeStep, draft.furthest, draft.step, resumed, preview, navigate])
+
+  useEffect(() => {
+    if (allowed && !landed) setLanded(true)
+  }, [allowed, landed])
 
   // Remember the step on screen (relaunch resumes here).
   useEffect(() => {
@@ -164,7 +179,8 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
   }
 
   const finish = async (): Promise<void> => {
-    if (finishing) return
+    if (finishingRef.current) return
+    finishingRef.current = true
     setFinishing(true)
     setFinishFailed(false)
     try {
@@ -189,7 +205,12 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
       await navigate('/', { replace: true })
     } catch (err) {
       finishedRef.current = false
-      if (err instanceof OnboardingIncompleteError) {
+      if (err instanceof AlreadyOnboardedError) {
+        // Another path (a second window, a restore) created the profile first: nothing was written.
+        finishedRef.current = true
+        toast({ message: t('finish.alreadyDone'), kind: 'info' })
+        await navigate('/', { replace: true })
+      } else if (err instanceof OnboardingIncompleteError) {
         setAttempted((prev) => new Set(prev).add(err.step))
         toast({ message: t('finish.incomplete'), kind: 'info' })
         goTo(err.step)
@@ -199,6 +220,7 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
         setFinishFailed(true)
       }
     } finally {
+      finishingRef.current = false
       setFinishing(false)
     }
   }

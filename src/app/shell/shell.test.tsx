@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { resetLockStore, useLockStore } from '@/data/security'
@@ -20,6 +20,16 @@ vi.mock('@/lib/layout', async (importOriginal) => {
   const actual = await importOriginal<typeof LayoutModule>()
   return { ...actual, useWindowClass: () => windowClass }
 })
+
+vi.mock('@/data/security/pin', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  hasPin: async () => true,
+  verifyPin: async (pin: string) => pin === '2580',
+}))
+vi.mock('@/data/security/biometric', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getBiometricAvailability: async () => ({ available: false, code: 'unsupported-platform' }),
+}))
 
 afterEach(() => {
   cleanup()
@@ -179,28 +189,52 @@ describe('Back handling', () => {
   })
 })
 
+describe('Back on onboarding', () => {
+  const noOverlay = () => false
+  it('leaves the app from the first step, whatever the history', () => {
+    expect(decideBack({ pathname: '/onboarding', historyIndex: 3, closeTopOverlay: noOverlay })).toEqual({ type: 'minimize' })
+    expect(decideBack({ pathname: '/onboarding/welcome/', historyIndex: 0, closeTopOverlay: noOverlay })).toEqual({ type: 'minimize' })
+  })
+  it('walks back through later steps, and never opens Home without a profile', () => {
+    expect(decideBack({ pathname: '/onboarding/ship', historyIndex: 2, closeTopOverlay: noOverlay })).toEqual({ type: 'back' })
+    expect(decideBack({ pathname: '/onboarding/ship', historyIndex: 0, closeTopOverlay: noOverlay })).toEqual({ type: 'minimize' })
+    expect(decideBack({ pathname: '/onboarding/pin', historyIndex: 0, closeTopOverlay: noOverlay })).toEqual({ type: 'home' })
+  })
+})
+
 describe('LockGate and MeGate', () => {
-  it('covers the app while `app` is locked; the placeholder lock screen unlocks it', async () => {
+  async function typePin(pin: string): Promise<void> {
+    await screen.findByTestId('pin-submit')
+    for (const d of pin) fireEvent.click(screen.getByRole('button', { name: d }))
+    fireEvent.click(screen.getByTestId('pin-submit'))
+  }
+
+  it('covers the app while `app` is locked and opens after the right PIN', async () => {
     act(() => useLockStore.getState().lock('app'))
-    render(
+    const { db } = await renderWithProviders(
       <LockGate>
         <p>content</p>
       </LockGate>,
     )
-    // The placeholder calls onUnlocked in an effect, so the gate opens right away.
-    expect(await screen.findByText('content')).toBeInTheDocument()
-    expect(useLockStore.getState().locked.app).toBe(false)
+    expect(screen.getByTestId('lock-gate')).toBeInTheDocument()
+    await typePin('2580')
+    await waitFor(() => expect(useLockStore.getState().locked.app).toBe(false))
+    expect(screen.getByText('content')).toBeInTheDocument()
     expect(screen.queryByTestId('lock-gate')).toBeNull()
+    await db.close()
   })
 
   it('unlocks `me` through MeGate and then shows the Me screens', async () => {
     act(() => useLockStore.getState().lock('me'))
-    render(
+    const { db } = await renderWithProviders(
       <MeGate>
         <p>me screens</p>
       </MeGate>,
     )
+    expect(screen.queryByText('me screens')).toBeNull()
+    await typePin('2580')
     expect(await screen.findByText('me screens')).toBeInTheDocument()
     expect(useLockStore.getState().locked.me).toBe(false)
+    await db.close()
   })
 })

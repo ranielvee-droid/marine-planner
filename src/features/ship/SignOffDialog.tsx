@@ -25,6 +25,7 @@ export function SignOffDialog({ open, shipName, assignment, today, language, bus
   const [date, setDate] = useState(today)
   const [error, setError] = useState<string | null>(null)
   const read = readDateNotBefore(assignment.signOnDate, 'signOffBeforeSignOn')
+  const reading = read(date)
 
   const confirm = (): void => {
     const r = read(date)
@@ -58,9 +59,9 @@ export function SignOffDialog({ open, shipName, assignment, today, language, bus
         value={date}
         numeric
         inputMode="numeric"
-        placeholder="YYYY-MM-DD"
+        placeholder={t('datePlaceholder')}
         autoComplete="off"
-        hint={read(date).ok && date ? t('dateReads', { date: formatYmd(date, language) }) : t('dateHint')}
+        hint={reading.ok && reading.value ? t('dateReads', { date: formatYmd(reading.value, language) }) : t('dateHint')}
         error={error ?? undefined}
         onChange={(event) => {
           setDate(event.target.value)

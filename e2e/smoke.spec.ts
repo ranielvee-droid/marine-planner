@@ -50,7 +50,7 @@ test('first launch on the web boots to /onboarding when no person exists', async
   const w = await watch(page)
   await page.goto('/')
   await expect(page).toHaveURL(/\/onboarding$/)
-  await expect(page.getByTestId('onboarding-placeholder').or(page.locator('main')).first()).toBeVisible()
+  await expect(page.getByTestId('onboarding-step-welcome')).toBeVisible()
   expectClean(w)
 })
 

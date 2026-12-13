@@ -38,13 +38,14 @@ export function shouldAutoBackup(settings: BackupSettings, nowIso: string): bool
 }
 
 /**
- * True when the last reminder (or acknowledgement) is `reminderDays` or more ago, or in the
+ * False when reminders are off (`reminderDays` 0). Otherwise true when the last reminder (or acknowledgement) is `reminderDays` or more ago, or in the
  * future. With no `lastReminderAt` there is nothing to measure from yet: false (the runner
  * starts the clock).
  */
 export function shouldShowReminder(settings: BackupSettings, nowIso: string): boolean {
   const now = toMs(nowIso)
   const last = toMs(settings.lastReminderAt)
+  if (settings.reminderDays <= 0) return false
   if (now === null || last === null) return false
   if (last > now) return true
   return now - last >= settings.reminderDays * DAY_MS
