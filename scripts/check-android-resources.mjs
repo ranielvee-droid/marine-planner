@@ -33,6 +33,10 @@ export const EXPECTED_RESOURCES = [
 
 /** Cheap well-formedness check: balanced tags, one root, no stray '<'. Good enough to catch truncated or hand-edited files. */
 export function xmlWellFormed(text) {
+  // XML forbids "--" inside a comment (aapt2 rejects the file), and a comment must not end in "-".
+  for (const c of text.matchAll(/<!--([\s\S]*?)-->/g)) {
+    if (c[1].includes('--') || c[1].endsWith('-')) return false
+  }
   const stripped = text.replace(/<!--[\s\S]*?-->/g, '').replace(/<\?[\s\S]*?\?>/g, '')
   const stack = []
   const tagRe = /<\s*(\/)?\s*([A-Za-z_][\w.:-]*)([^<>]*?)(\/)?>/g

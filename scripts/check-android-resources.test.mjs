@@ -5,6 +5,7 @@ import { xmlWellFormed, manifestProblems, versionProblems, run } from './check-a
 
 test('xmlWellFormed accepts valid resources and rejects broken ones', () => {
   assert.equal(xmlWellFormed('<?xml version="1.0"?>\n<!-- c -->\n<resources><color name="a">#000</color><item/></resources>'), true)
+  assert.equal(xmlWellFormed('<resources><!-- uses --color-bg --><color name="a">#000</color></resources>'), false, 'double hyphen inside a comment')
   assert.equal(xmlWellFormed('<resources><color name="a">#000</resources>'), false, 'mismatched close')
   assert.equal(xmlWellFormed('<a></a><b></b>'), false, 'two roots')
   assert.equal(xmlWellFormed('<a>1 < 2</a>'), false, 'stray <')

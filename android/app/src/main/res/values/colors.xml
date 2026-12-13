@@ -7,7 +7,7 @@
   web layer recolours the bars from the painted theme's bg token (src/app/systemBars.ts).
 -->
 <resources>
-    <!-- tokens.css: --color-bg (Night), night-500, --color-bg (Dark), --color-accent (Dark). -->
+    <!-- tokens.css: color-bg (Night), night-500, color-bg (Dark), color-accent (Dark). -->
     <color name="launch_black">#000000</color>
     <color name="launch_mark">#8E0000</color>
     <color name="token_dark_bg">#07192F</color>
