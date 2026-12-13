@@ -225,7 +225,7 @@ async function main() {
         } catch (err) {
           const debug = join(outDir, `FAILED-${route.name}--${vp.name}--${theme}.png`)
           await page.screenshot({ path: debug }).catch(() => undefined)
-          throw new Error(`${route.name} (${vp.name}, ${theme}) at ${page.url()}: ${err.message.split('\n')[0]} (see ${debug})`)
+          throw new Error(`${route.name} (${vp.name}, ${theme}) at ${page.url()}: ${err.message.split('\n')[0]} (see ${debug})`, { cause: err })
         }
       }
       await page.evaluate(() => document.fonts?.ready)
