@@ -24,7 +24,9 @@ import { readHistoryIndex } from './backLogic'
  * - medium and wider: navigation rail (theme switcher + settings in its footer) + app bar + content.
  * Screens that want two or three panels use <PanelLayout/> inside the content area.
  * The content area is the scroll container; the bars never scroll. It clips sideways overflow so
- * one over-wide child cannot pan the whole page.
+ * one over-wide child cannot pan the whole page. The shell root is positioned and `overflow: clip`, so
+ * a stray absolutely positioned descendant is clipped by it and can never make the document (or the
+ * shell itself, even programmatically) scroll.
  * A visually hidden "Skip to content" link is the first focusable element, and each new path moves
  * focus to the screen title (or the content area when the app bar is hidden) without scrolling.
  */
@@ -55,6 +57,8 @@ export function AppShell() {
   useEffect(() => {
     if (firstPath.current === pathname) return
     firstPath.current = ''
+    // A two-pane screen that already moved focus into its detail (PanelLayout focusDetailOnChange) keeps it.
+    if (document.activeElement instanceof HTMLElement && document.activeElement.closest('[data-panel="detail"]')) return
     const target = titleRef.current ?? mainRef.current
     target?.focus({ preventScroll: true })
   }, [pathname])
@@ -97,7 +101,7 @@ export function AppShell() {
   const trailing = compact ? barControls : <div className="hidden items-center gap-2 [@media(max-height:599px)]:flex">{barControls}</div>
 
   return (
-    <div data-testid="app-shell" data-window-class={windowClass} className="flex h-dvh w-full overflow-hidden bg-bg">
+    <div data-testid="app-shell" data-window-class={windowClass} className="relative flex h-dvh max-h-full w-full overflow-clip bg-bg">
       <a
         href="#main"
         onClick={(event) => {

@@ -25,10 +25,12 @@ export const RadioCard = forwardRef<HTMLButtonElement, RadioCardProps>(function 
       role="radio"
       aria-checked={checked}
       className={cn(
-        'flex min-h-16 cursor-pointer items-center gap-3 rounded-card border px-4 py-2 text-left transition-colors duration-(--duration-1) ease-out',
+        // A control outline (DESIGN.md 6c): 2 dp border-strong like the pills (Day 5.51, Dark 6.10, Night 3.20
+        // on surface), never the decorative 1 dp hairline; selected swaps it for 2 dp accent, same width.
+        'flex min-h-16 cursor-pointer items-center gap-3 rounded-card border-2 px-4 py-2 text-left transition-colors duration-(--duration-1) ease-out',
         checked
           ? 'border-accent bg-selection night:ring-2 night:ring-selection-edge night:ring-inset'
-          : 'border-border bg-surface hover:bg-state-hover active:bg-state-pressed',
+          : 'border-border-strong bg-surface hover:bg-state-hover active:bg-state-pressed',
         className,
       )}
       {...rest}

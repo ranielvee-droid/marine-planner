@@ -149,6 +149,15 @@ describe('Filipino with English fallback', () => {
   })
 })
 
+describe('page language', () => {
+  it('<html lang> follows the UI language', async () => {
+    await changeLanguage('fil')
+    expect(document.documentElement.lang).toBe('fil')
+    await changeLanguage('en')
+    expect(document.documentElement.lang).toBe('en')
+  })
+})
+
 describe('useT', () => {
   it('returns a translate function bound to the common namespace', async () => {
     await changeLanguage('en')

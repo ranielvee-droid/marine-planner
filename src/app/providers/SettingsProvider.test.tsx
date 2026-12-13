@@ -3,11 +3,12 @@ import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/data/platform/alertsRescheduler', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@/data/platform/alertsRescheduler')>()
+  const real = await importOriginal<typeof AlertsRescheduler>()
   return { ...real, requestAlertsReschedule: vi.fn() }
 })
 
 import type { SqlJsDatabase } from '@/data/db/sqljs'
+import type * as AlertsRescheduler from '@/data/platform/alertsRescheduler'
 import { requestAlertsReschedule } from '@/data/platform/alertsRescheduler'
 import { getAllSettings } from '@/data/repositories/settings'
 import { initI18n } from '@/i18n'

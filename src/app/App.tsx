@@ -7,7 +7,7 @@ import { i18n } from '@/i18n'
 import { BootGate } from './BootGate'
 import type { BootResult } from './boot'
 import { ErrorBoundary } from './ErrorBoundary'
-import { AppProviders } from './providers'
+import { AppProviders, connectNavigator } from './providers'
 import { prepareInitialUrl } from './initialUrl'
 import { createAppRouter } from './router'
 
@@ -19,6 +19,9 @@ function BootedApp({ result }: { result: BootResult }) {
     prepareInitialUrl(result)
     return createAppRouter()
   })
+
+  // Notification taps (and other non-React callers) navigate through the router once it exists.
+  useEffect(() => connectNavigator((path) => void router.navigate(path)), [router])
 
   // Non-blocking notices from boot.
   useEffect(() => {

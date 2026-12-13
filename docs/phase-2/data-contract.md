@@ -122,6 +122,7 @@ listSeaServiceEntries(db, personId)   // newest sign-on first, undated last
 getSeaServiceEntry / requireSeaServiceEntry(db, id)
 createSeaServiceEntry(db, input) / updateSeaServiceEntry(db, id, patch) / deleteSeaServiceEntry(db, id)
 // Form: seaServiceEntryFormSchema (vessel, rank, sign-on and sign-off required, in order)
+// seaServiceEntryFormSchemaAt(today): the same, and the sign-off may not be after today
 ```
 Ships: `shipInputSchema` / `shipsRepo.create|update` accept `grt` and `kw` (number ≥ 0 or null).
 
@@ -194,6 +195,8 @@ documentsForNextContract(certs, until: Ymd, { today?, includeMissingDates? = tru
 // (homeLeaveSummary(...).documentsCheckDate). Valid on `until` itself passes. Passports/visas need
 // 6 calendar months left at `until`. "No expiry" and superseded records always pass.
 certificateDueDate(cert), windowsFor(cert, alerts), statusKindOf(status), certificateStatusRank(status)
+// certificateDueDate is null when a non-empty expiry is not a calendar date, even with a valid
+// revalidation date: the status then reads reason 'invalid_date' (never silently ignored).
 toKitHealth(status)   // 'expiring_soon' → 'expiringSoon', 'no_expiry' → 'noExpiry' (kit's CertificateHealth)
 toKitWorkflow(w)      // 'in_renewal' → 'inRenewal', 'submitted_to_agency' → 'submittedToAgency', 'none' → null
 ```

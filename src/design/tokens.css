@@ -421,14 +421,15 @@
   border-width: 0;
 }
 
-/* Night rule 3: photos and scans in Night render through a red-only multiply. */
+/* Night rule 3: photos and scans in Night render through the red-only colour matrix #sa-night-red
+   (NightRedFilter, mounted once by the shell's RootLayout): R = 0.55 x luminance, G = B = 0 exactly,
+   anti-aliased edges included. No backing fill and no blend mode, so transparent corners stay the
+   (red-only) background. */
 @utility night-media {
-  background-color: var(--color-accent);
   & > img,
   & > canvas,
   & > video {
-    filter: grayscale(1) brightness(0.55);
-    mix-blend-mode: multiply;
+    filter: url(#sa-night-red);
   }
 }
 
@@ -468,12 +469,24 @@
 }
 
 @layer base {
+  /* The document never scrolls: the page cannot scroll away and leave a blank screen, whatever a stray
+     absolutely positioned child does. The app shell's <main> (and its panels) is the scroll container;
+     full-page flows outside the shell (onboarding, the dev kit) scroll inside #root instead. */
+  html,
+  body {
+    overflow: hidden;
+  }
   body {
     margin: 0;
     min-height: 100dvh;
     background-color: var(--color-bg);
     color: var(--color-text);
     touch-action: manipulation;
+  }
+  #root {
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   h1, h2, h3, h4 { text-wrap: balance; }
 }

@@ -66,7 +66,7 @@ function clampScale(scale: number): number {
 /**
  * Full-screen scan viewer. Pinch, drag and double-tap with pointer events; zoom buttons, + / - / 0 and
  * arrow keys for DeX; swipe or arrow keys between pages. In Night the image always renders through the
- * red-only `.night-media` multiply (G = B = 0): the red law has no exception, so there is no true-colour
+ * red-only `.night-media` colour matrix (G = B = 0): the red law has no exception, so there is no true-colour
  * switch. A one-line note offers "Switch to Dark" instead, which changes the app theme (one tap, persisted
  * like any theme choice). Modal contract: role=dialog, focus trap, Escape and Back close, focus returns.
  */

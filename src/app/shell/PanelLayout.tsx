@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 import { cn } from '@/design/cn'
 
-import { PANEL_WIDTH_CLASS, type PanelCapacity, type PanelId, usePanelCapacity, visiblePanels } from './panels'
+import { focusDetailHeading, PANEL_WIDTH_CLASS, type PanelCapacity, type PanelId, usePanelCapacity, visiblePanels } from './panels'
 
 export type { PanelId }
 
@@ -16,20 +16,40 @@ export interface PanelLayoutProps {
   stackOnCompact?: readonly PanelId[]
   /** Override the panel capacity (tests, previews). */
   panels?: PanelCapacity
+  /**
+   * Identity of what the detail panel shows (the selected record id). With `focusDetailOnChange`, a change
+   * of this key while list and detail are side by side scrolls the detail to its top and moves focus to
+   * its heading, so a keyboard (DeX) user lands in the record instead of tabbing through every row.
+   */
+  detailKey?: string | number | null
+  /**
+   * Focus the detail heading when `detailKey` changes (two or three panels only; never on first render).
+   * The heading is the element marked `data-detail-heading`, else the first h1–h3 in the detail panel; it
+   * gets tabIndex -1 if it has none. The shell then leaves focus there instead of on the app-bar title.
+   */
+  focusDetailOnChange?: boolean
   className?: string
 }
 
 /**
  * List / detail / tool panels. Each panel scrolls on its own and is separated by a 1 dp divider. The
- * list is clamp(320, 28vw, 400) wide (PANEL_WIDTH_CLASS); put a PageContainer inside each panel.
+ * list is clamp(320, 28vw, 440) wide (PANEL_WIDTH_CLASS); put a PageContainer inside each panel.
  * With room for one panel (compact, or medium under 800 dp) the chosen panel (or the stacked set)
  * flows in the page's own scroll, exactly like the phone: list first, detail behind Back.
  */
-export function PanelLayout({ list, detail, tool, compactPanel, stackOnCompact, panels, className }: PanelLayoutProps) {
+export function PanelLayout({ list, detail, tool, compactPanel, stackOnCompact, panels, detailKey, focusDetailOnChange = false, className }: PanelLayoutProps) {
   const current = usePanelCapacity()
   const capacity = panels ?? current
   const nodes: Record<PanelId, ReactNode> = { list, detail, tool }
   const given = { list: list != null, detail: detail != null, tool: tool != null }
+  const detailRef = useRef<HTMLElement | null>(null)
+  const lastKey = useRef(detailKey)
+  useEffect(() => {
+    if (lastKey.current === detailKey) return
+    lastKey.current = detailKey
+    if (!focusDetailOnChange || capacity === 1 || detailKey == null) return
+    focusDetailHeading(detailRef.current)
+  }, [detailKey, focusDetailOnChange, capacity])
 
   if (capacity === 1) {
     const ids = stackOnCompact ? stackOnCompact.filter((id) => given[id]) : visiblePanels(1, given, compactPanel)
@@ -50,6 +70,7 @@ export function PanelLayout({ list, detail, tool, compactPanel, stackOnCompact, 
       {ids.map((id, index) => (
         <section
           key={id}
+          ref={id === 'detail' ? detailRef : undefined}
           data-panel={id}
           // overflow-x: clip — one over-wide child must not scroll the panel sideways.
           className={cn(

@@ -228,9 +228,24 @@ describe('PanelLayout', () => {
     expect(visiblePanels(3, { list: true, detail: false, tool: false })).toEqual(['list'])
   })
 
-  it('sizes the list panel clamp(320, 28vw, 400)', () => {
+  it('sizes the list panel clamp(320, 28vw, 440)', () => {
     render(<PanelLayout panels={2} list={<p>L</p>} detail={<p>D</p>} />)
-    expect(screen.getByText('L').closest('[data-panel]')).toHaveClass('w-[clamp(320px,28vw,400px)]')
+    expect(screen.getByText('L').closest('[data-panel]')).toHaveClass('w-[clamp(320px,28vw,440px)]')
+  })
+
+  it('focusDetailOnChange: a new detail key moves focus to the detail heading (two panels only, not on mount)', () => {
+    const view = (key: string) => <PanelLayout panels={2} detailKey={key} focusDetailOnChange list={<button>row</button>} detail={<h2>Record {key}</h2>} />
+    const { rerender } = render(view('a'))
+    expect(document.activeElement).toBe(document.body)
+    rerender(view('b'))
+    const heading = screen.getByRole('heading', { name: 'Record b' })
+    expect(heading).toHaveFocus()
+    expect(heading).toHaveAttribute('tabindex', '-1')
+    cleanup()
+    const single = (key: string) => <PanelLayout panels={1} compactPanel="detail" detailKey={key} focusDetailOnChange detail={<h2>One {key}</h2>} />
+    const again = render(single('a'))
+    again.rerender(single('b'))
+    expect(screen.getByRole('heading', { name: 'One b' })).not.toHaveFocus()
   })
 
   it('renders the panel count it decides, and stacks on compact when asked', () => {

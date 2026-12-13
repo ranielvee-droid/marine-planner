@@ -84,6 +84,14 @@ export const i18n: I18n = i18next
  */
 let initialising: Promise<unknown> | null = null
 
+/** `<html lang>` follows the UI language (screen readers pick their voice from it; hyphenation and quotes too). */
+function syncDocumentLanguage(lng: string | undefined): void {
+  if (typeof document === 'undefined' || !lng) return
+  document.documentElement.lang = normalizeLanguage(lng)
+}
+
+i18n.on('languageChanged', syncDocumentLanguage)
+
 export async function initI18n(language?: string | null): Promise<I18n> {
   const lng = normalizeLanguage(language)
   // A second caller racing the first (boot + a provider) waits for the same init
@@ -109,6 +117,7 @@ export async function initI18n(language?: string | null): Promise<I18n> {
   } finally {
     initialising = null
   }
+  syncDocumentLanguage(i18n.resolvedLanguage ?? i18n.language)
   return i18n
 }
 

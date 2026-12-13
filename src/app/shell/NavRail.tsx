@@ -70,7 +70,7 @@ export function NavRail({ top }: NavRailProps) {
     >
       {top ? <div className="flex justify-center pt-3">{top}</div> : null}
       <nav aria-label={t('shell:nav.label')} className="mt-3 min-h-0 flex-1 overflow-y-auto">
-        <ul className="m-0 flex list-none flex-col gap-1 p-0">
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {NAV_ITEMS.map((item) => (
             <li key={item.id}>
               <RailLink to={item.to} end={item.to === '/'} icon={item.icon} label={t(item.labelKey)} active={isNavItemActive(item, pathname)} />

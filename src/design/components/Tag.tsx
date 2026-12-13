@@ -14,7 +14,7 @@ export interface TagProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'childre
 
 /** Same heights and paddings as StatusChip so a tag and a placard line up in one row. Icon 16 at both sizes. */
 const SIZE = {
-  sm: 'min-h-6 gap-1 px-2 py-0.5 text-caption',
+  sm: 'min-h-6 gap-1 px-2 py-0.5 text-label',
   md: 'min-h-8 gap-1.5 px-2.5 py-1 text-label',
 } as const
 

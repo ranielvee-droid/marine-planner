@@ -13,7 +13,7 @@ export interface StatusChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, '
   label: string
   /** Override the fixed icon (rarely: keep the vocabulary). */
   icon?: LucideIcon
-  /** sm 24 (dense rows), md 32 chip (default), lg 48 dashboard tile. */
+  /** sm 24 (list rows), md 32 (card headers; default), lg 48 (dashboard tiles). All at least 14 px text. */
   size?: 'sm' | 'md' | 'lg'
   /** tint (default) or solid (emphasis slot: dashboard counts, the first overdue row). */
   tone?: 'tint' | 'solid'
@@ -21,7 +21,8 @@ export interface StatusChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, '
 
 /** Min heights (24 / 32 / 48). The placard never wraps: icon and word stay on one line (layouts give it room). */
 const SIZE: Record<NonNullable<StatusChipProps['size']>, string> = {
-  sm: 'min-h-6 gap-1 px-2 py-0.5 text-caption',
+  // Status words are never under 14 px (caption 12 is for captions only): label 14 / 20 + 2 + 2 = 24 dp.
+  sm: 'min-h-6 gap-1 px-2 py-0.5 text-label',
   md: 'min-h-8 gap-1.5 px-2.5 py-1 text-label',
   lg: 'min-h-12 gap-2 px-4 py-2 text-body',
 }

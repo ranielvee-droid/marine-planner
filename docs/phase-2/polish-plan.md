@@ -108,3 +108,18 @@ Batch C, Documents:
 - After opening a row in two-pane layouts, move focus to the detail heading.
 
 Filipino is partial by design (about 12 % of the certificates and Me strings), so English and Filipino can mix inside one card. Full translation is out of scope for this pass. It is listed as an owner item.
+
+## Requests from the data and security fixes (for the feature batches)
+
+- **Batch B, Home:** `useDashboardItems` in src/features/home/statusProvider.ts should read `const meLocked = useLockStore(selectLocked('me'))` from `@/data/security`. Add meLocked to the cache key (`${today}|${windowMonths}|${meLocked}`) and to the effect dependencies, so custom labels hide and show again when the Me lock changes.
+- **Batch C, Documents:**
+  - Add `certificates.json` `types.custom`: "Custom document" and tell the lead. The provider's redacted label will switch to it.
+  - Delete dialog wording:
+    - When deleting an older version: `delete.olderTitle` "Delete this older version?" and `delete.olderBody` "This removes this older version and its scans from the renewal history. The current document stays as it is."
+    - When deleting a current document that has history: `delete.currentWithHistoryBody` "This deletes the document and its scans. The previous version, which expires on {{date}}, becomes the current document again."
+  - `alerts.ts` may call `requestAlertsReschedule(db)` from `@/data/platform/alertsRescheduler` instead of its own debounce.
+  - Shared scan file names: use the preset type label (never the custom text) through `safeExportFileName`.
+- **Batch D, Me and exports:**
+  - Sea-service sign-off validation goes through `seaServiceDatesError(signOn, signOff, today)`: 'reversed' maps to `entry.reversed`, 'future' to `entry.future` "Sign-off can't be after today."
+  - Records with `days === 0` are labelled `service.notStarted` "Not started yet".
+  - Exports screen: `exports.json` `sharedFolderNote` "Exports are saved in Documents › SeafarerAssistant › Exports. Other apps that can open your files can read them, and they stay after you uninstall the app." and `sharedFolderDelete` "Delete them in the Files app when you no longer need them."

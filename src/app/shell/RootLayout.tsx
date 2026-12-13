@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Outlet, useMatches } from 'react-router'
 
-import { ToastViewport } from '@/design/components'
+import { NightRedFilter, ToastViewport } from '@/design/components'
 import { useWindowClass } from '@/lib/layout'
 
 import { BackHandler } from './BackHandler'
@@ -20,6 +20,8 @@ export function RootLayout() {
   const offset = toastOffsetFor(inShell, windowClass === 'compact', handle.fab === true)
   return (
     <div className="contents" style={{ '--toast-offset': offset } as CSSProperties}>
+      {/* The red-only image filter `.night-media` references (Night rule 3). */}
+      <NightRedFilter />
       <BackHandler />
       <LockGate>
         <Outlet />

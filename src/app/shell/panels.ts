@@ -3,12 +3,13 @@ import { PANEL_FIT, type WindowClass, useMinWidth, useWindowClass } from '@/lib/
 export type PanelId = 'list' | 'detail' | 'tool'
 
 /**
- * Panel widths (DESIGN.md §8, width rule). The list panel scales with the window, clamp(320, 28vw, 400):
- * 320 at the 800 dp two-panel threshold (80 + 320 + 400 detail), 400 on wide windows, so a list never
+ * Panel widths (DESIGN.md §8, width rule). The list panel scales with the window, clamp(320, 28vw, 440):
+ * 320 at the 800 dp two-panel threshold (80 rail + 320 list leaves a 400 dp detail), about 360 at 1280,
+ * 440 from 1572 (the 12" landscape tablet), so two-line rows breathe on large screens and the list never
  * runs a whole tablet width while the detail starves. The detail takes the rest; the tool panel is 400.
  */
 export const PANEL_WIDTH_CLASS: Readonly<Record<PanelId, string>> = {
-  list: 'w-[clamp(320px,28vw,400px)] shrink-0',
+  list: 'w-[clamp(320px,28vw,440px)] shrink-0',
   detail: 'min-w-0 flex-1',
   tool: 'w-100 shrink-0',
 }
@@ -52,4 +53,17 @@ export function visiblePanels(capacity: PanelCapacity, given: Readonly<Record<Pa
   if (capacity === 3) return available
   const twoUp = available.filter((id) => id !== 'tool')
   return twoUp.length > 0 ? twoUp : available.slice(0, 1)
+}
+
+/**
+ * Moves focus to the detail panel's heading (`[data-detail-heading]`, else the first h1–h3) without
+ * scrolling the page, and scrolls the panel to its top. Exported for screens that build their own panes.
+ */
+export function focusDetailHeading(panel: HTMLElement | null): void {
+  if (!panel) return
+  const heading = panel.querySelector<HTMLElement>('[data-detail-heading]') ?? panel.querySelector<HTMLElement>('h1, h2, h3')
+  panel.scrollTo?.({ top: 0 })
+  if (!heading) return
+  if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+  heading.focus({ preventScroll: true })
 }
