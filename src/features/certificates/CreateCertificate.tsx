@@ -56,6 +56,14 @@ export function CreateCertificate({ personId, today, initialType, onCreated, onC
   const shareLabel = type ? presetTypeLabel(type, (k) => t(k)) : t('types.custom')
   const capture = useScanCapture(pending)
   const hasScans = pending.count > 0 || Object.values(pending.scans).some((s) => s.busy || s.error)
+  const scansSection = (
+    <section aria-labelledby="cert-create-scans-title" className="flex flex-col gap-2">
+      <h3 id="cert-create-scans-title" className="text-title font-strong text-text">
+        {t('detail.scans')}
+      </h3>
+      <ScansSection label={typeLabel ?? t('create.title')} shareLabel={shareLabel} api={pending} />
+    </section>
+  )
 
   const submit = async (): Promise<void> => {
     const found = validateDraft({ typeKey: type?.typeKey ?? null, customType: type?.customType ?? null, number, issueDate, expiryDate: expiry.value, noExpiry: expiry.noExpiry })
@@ -118,14 +126,7 @@ export function CreateCertificate({ personId, today, initialType, onCreated, onC
         </h2>
         <p className="text-body text-text-muted">{t('create.intro')}</p>
       </header>
-      {scansLayout === 'panel' ? null : hasScans ? (
-        <section aria-labelledby="cert-create-scans-title" className="flex flex-col gap-2">
-          <h3 id="cert-create-scans-title" className="text-title font-strong text-text">
-            {t('detail.scans')}
-          </h3>
-          <ScansSection label={typeLabel ?? t('create.title')} shareLabel={shareLabel} api={pending} />
-        </section>
-      ) : (
+      {scansLayout === 'panel' ? null : hasScans ? (scansLayout === 'pinned' ? null : scansSection) : (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="cert-create-scan-first">
           <Button variant="tonal" leadingIcon={ScanLine} onClick={() => capture.start('front')}>
             {t('create.scanFirst')}
@@ -211,6 +212,8 @@ export function CreateCertificate({ personId, today, initialType, onCreated, onC
           />
         </div>
       </Card>
+      {/* Pinned above the form on a medium tablet: the slots (back, PDF, replace) follow the fields. */}
+      {scansLayout === 'pinned' && hasScans ? scansSection : null}
       <div className="flex flex-wrap justify-end gap-3">
         <Button variant="secondary" onClick={onCancel} data-testid="cert-create-cancel">
           {t('create.cancel')}

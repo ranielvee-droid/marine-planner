@@ -279,7 +279,8 @@ export default function RegisterScreen({ autosaveDelay }: RegisterScreenProps = 
         detail={detail}
         tool={tool}
         compactPanel={isNew || certId ? 'detail' : 'list'}
-        detailKey={openedKey}
+        // Only once the opened record is the one on screen, so focus lands in the new detail, not the old one.
+        detailKey={openedKey !== null && openedKey === (isNew ? 'new' : (selected?.cert.id ?? null)) ? openedKey : null}
         focusDetailOnChange
       />
     </div>
