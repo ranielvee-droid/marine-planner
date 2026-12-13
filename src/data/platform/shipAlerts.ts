@@ -111,8 +111,9 @@ export function planShipAlerts(
   settings: ShipAlertPlanSettings,
   now: Date,
   text: ShipAlertTextBuilder,
-  limit: number = MAX_SHIP_ALERTS,
+  /** Translates preset labels (equipment types, certificate names). */
   label: Translate = (key) => key,
+  limit: number = MAX_SHIP_ALERTS,
 ): PlannedShipAlert[] {
   const planned: Array<Omit<PlannedShipAlert, 'title' | 'body'> & { input: ShipAlertTextInput }> = []
   const at = (date: Ymd): Date | null => {

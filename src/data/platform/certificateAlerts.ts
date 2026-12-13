@@ -203,7 +203,7 @@ async function readPlan(db: Executor, deps: ReadPlanDeps): Promise<Scheduled[]> 
   ).map((p) => ({ id: p.id, at: p.at, title: p.title, body: p.body, extra: { kind: 'certificate-alert', certificateId: p.certificateId } }))
   const ship: Scheduled[] =
     register && hasShipRecords
-      ? planShipAlerts(register, settings, now, deps.shipText ?? makeShipAlertText(t ?? ((key) => key))).map((p: PlannedShipAlert) => ({
+      ? planShipAlerts(register, settings, now, deps.shipText ?? makeShipAlertText(t ?? ((key) => key)), t ?? ((key) => key)).map((p: PlannedShipAlert) => ({
           id: p.id,
           at: p.at,
           title: p.title,
@@ -307,3 +307,6 @@ export function resetCertificateAlertsScheduler(): void {
   activePass = null
   queuedPass = null
 }
+
+/** Phase 3 name for the same pass: certificate and ship alerts are planned and scheduled together. */
+export const rescheduleAllAlerts = rescheduleCertificateAlerts
