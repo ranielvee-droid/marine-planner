@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { cn } from '@/design/cn'
 
-import { type PanelCapacity, type PanelId, usePanelCapacity, visiblePanels } from './panels'
+import { PANEL_WIDTH_CLASS, type PanelCapacity, type PanelId, usePanelCapacity, visiblePanels } from './panels'
 
 export type { PanelId }
 
@@ -19,14 +19,9 @@ export interface PanelLayoutProps {
   className?: string
 }
 
-const PANEL_CLASS: Record<PanelId, string> = {
-  list: 'w-90 max-w-1/2 shrink-0',
-  detail: 'min-w-0 flex-1',
-  tool: 'w-100 shrink-0',
-}
-
 /**
- * List / detail / tool panels. Each panel scrolls on its own and is separated by a 1 dp divider.
+ * List / detail / tool panels. Each panel scrolls on its own and is separated by a 1 dp divider. The
+ * list is clamp(320, 28vw, 400) wide (PANEL_WIDTH_CLASS); put a PageContainer inside each panel.
  * With room for one panel (compact, or medium under 800 dp) the chosen panel (or the stacked set)
  * flows in the page's own scroll, exactly like the phone: list first, detail behind Back.
  */
@@ -59,7 +54,7 @@ export function PanelLayout({ list, detail, tool, compactPanel, stackOnCompact, 
           // overflow-x: clip — one over-wide child must not scroll the panel sideways.
           className={cn(
             'h-full min-h-0 overflow-x-clip overflow-y-auto overscroll-contain',
-            ids.length === 1 ? 'min-w-0 flex-1' : PANEL_CLASS[id],
+            ids.length === 1 ? 'min-w-0 flex-1' : PANEL_WIDTH_CLASS[id],
             index > 0 && 'border-l border-divider',
           )}
         >

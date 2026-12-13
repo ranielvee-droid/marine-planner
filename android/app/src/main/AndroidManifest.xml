@@ -39,6 +39,16 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+
+        <!--
+          Strictly offline: the camera library (io.ionic.libs:ioncamera-android) declares a disabled
+          Google Play services hook that asks Play services to install the backported photo picker
+          module. The app never uses that picker (photos come from the system camera app, files from
+          the system file picker), so the declaration is removed from the merged manifest.
+        -->
+        <service
+            android:name="com.google.android.gms.metadata.ModuleDependencies"
+            tools:node="remove" />
     </application>
 
     <!-- Permissions -->
@@ -50,4 +60,11 @@
       scripts/check-android-resources.mjs fails the build check if INTERNET is requested here.
     -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+
+    <!--
+      Expiry alerts and the backup reminder are scheduled inexact (isExactNotification false), so the
+      exact-alarm permission that @capacitor/local-notifications declares is not needed. Without it
+      Android never shows the "Alarms and reminders" settings screen for this app.
+    -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

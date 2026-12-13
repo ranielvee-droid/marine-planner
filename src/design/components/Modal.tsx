@@ -19,7 +19,11 @@ export interface ModalBaseProps {
   actions?: ReactNode
   /** alertdialog for decisions that must interrupt (delete, discard). */
   role?: 'dialog' | 'alertdialog'
-  /** Element to focus first; defaults to the first focusable control, else the panel. */
+  /**
+   * Element to focus first. Default: the title when the header has the X close (the screen reader reads
+   * the title, no field pops the keyboard, and the close button does not open with a focus ring around
+   * it); for an alertdialog, the first control (Cancel goes first, so the safe action has focus).
+   */
   initialFocusRef?: RefObject<HTMLElement | null>
   /** Close on scrim tap (default true; false for alertdialog by default). */
   dismissOnScrim?: boolean
@@ -52,6 +56,7 @@ export function Modal({
 }: ModalProps) {
   const { t } = useTranslation('common')
   const panelRef = useRef<HTMLDivElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const id = useId()
   const titleId = `${id}-title`
   const descId = `${id}-desc`
@@ -60,7 +65,7 @@ export function Modal({
   const alert = role === 'alertdialog'
   const closeOnScrim = dismissOnScrim ?? !alert
   const withClose = showClose ?? !alert
-  const onKeyDown = useModalBehavior({ open, onClose, panelRef, initialFocusRef })
+  const onKeyDown = useModalBehavior({ open, onClose, panelRef, initialFocusRef: initialFocusRef ?? (withClose ? titleRef : undefined) })
 
   if (typeof document === 'undefined') return null
   return createPortal(
@@ -102,7 +107,8 @@ export function Modal({
             {layout === 'bottom' ? <div aria-hidden className="mx-auto mt-3 h-1 w-8 shrink-0 rounded-pill bg-border-strong" /> : null}
             <div className="flex items-start gap-2 px-6 pt-5">
               <div className="min-w-0 flex-1 py-2">
-                <h2 id={titleId} className="text-title font-strong text-text">
+                {/* Programmatic focus target on open (tabIndex -1: not a tab stop, no ring). */}
+                <h2 id={titleId} ref={titleRef} tabIndex={-1} className="text-title font-strong text-balance text-text outline-none">
                   {title}
                 </h2>
                 {description ? (

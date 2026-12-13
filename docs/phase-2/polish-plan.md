@@ -96,3 +96,15 @@ This file is the single fix list. **Keep** what the reviews praised:
   - Backup action placement
   - onboarding: Saved chip, tinted discs, Today button, tablet width, landscape footer, Security footer
   - lock screen marks, PIN dots, one verb "Set a PIN"
+
+## Added from the UI UX Pro Max measurement review (68/90)
+
+Batch A (sent to the shell agent): the 360 px top bar, the shell scroll lock, the exact Night photo filter, `<html lang>`, the RadioCard border, the 14 px status words, the rail gap, the list width, and a hook to move focus to the detail panel.
+
+Batch C, Documents:
+- The hidden "Number" label in register rows is positioned against `<body>` and stretches the page. Make the row `relative`, or use the clip-based visually-hidden pattern.
+- Masked numbers are read aloud as "bullet bullet…". Hide the bullets from screen readers and add hidden text "Number ending 000A".
+- The search placeholder is cut off at 360 and 412 px. Change it to "Search documents".
+- After opening a row in two-pane layouts, move focus to the detail heading.
+
+Filipino is partial by design (about 12 % of the certificates and Me strings), so English and Filipino can mix inside one card. Full translation is out of scope for this pass. It is listed as an owner item.

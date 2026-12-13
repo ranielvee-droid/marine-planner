@@ -129,7 +129,7 @@ function VerticalThemeSwitcher({ value, onSelect, label, className }: { value: T
             className={cn(
               'flex min-h-14 w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-segmented)-3px)] px-1 py-1.5 text-center text-caption leading-tight font-strong whitespace-nowrap transition-colors duration-(--duration-1) ease-out',
               checked
-                ? 'bg-surface text-accent-text shadow-(--shadow-1) dark:bg-surface-raised night:bg-surface-raised night:ring-2 night:ring-selection-edge night:ring-inset'
+                ? 'bg-surface text-accent-text shadow-(--shadow-1) dark:bg-surface-raised dark:ring-1 dark:ring-border dark:ring-inset night:bg-surface-raised night:ring-2 night:ring-selection-edge night:ring-inset'
                 : 'text-text-muted hover:bg-state-hover active:bg-state-pressed day:text-text',
             )}
           >

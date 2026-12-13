@@ -149,7 +149,7 @@ describe('downloadBackup / shareBackup', () => {
     const share = { share: vi.fn(async () => ({})) }
     const deps = { fs: fs as never, share: share as never, isNative: () => true }
     expect(await shareBackup(name(1), bytes(1), { dialogTitle: 'Share' }, deps)).toBe(true)
-    expect(fs.writeFile).toHaveBeenCalledWith({ path: name(1), directory: Directory.Cache, data: toBase64(bytes(1)) })
+    expect(fs.writeFile).toHaveBeenCalledWith({ path: `share/${name(1)}`, directory: Directory.Cache, data: toBase64(bytes(1)), recursive: true })
     expect(share.share).toHaveBeenCalledWith({ title: undefined, dialogTitle: 'Share', files: ['file:///cache/x.seabak'] })
     share.share.mockRejectedValueOnce(new Error('Share canceled'))
     expect(await shareBackup(name(1), bytes(1), {}, deps)).toBe(false)

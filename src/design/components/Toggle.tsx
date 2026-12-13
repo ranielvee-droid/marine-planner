@@ -61,30 +61,39 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle({ 
           </span>
         ) : null}
       </span>
-      <span
-        aria-hidden
-        className={cn(
-          'relative inline-flex h-8 w-13 shrink-0 items-center rounded-pill border-2 transition-colors duration-(--duration-1)',
-          disabled
-            ? 'border-border bg-disabled-bg'
-            : checked
-              ? 'border-accent bg-accent night:bg-accent-muted'
-              : 'border-border-strong bg-bg-sunken',
-        )}
-      >
-        <span
-          className={cn(
-            // Track inner width 48 (52 - 2 x 2 border): the 20 dp thumb sits 4 in, so on = 20 dp further right.
-            // Moved by translate (compositor-only), never by animating left.
-            'absolute top-1/2 left-1 inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-pill transition-[translate,background-color] duration-(--duration-1) ease-out',
-            checked ? 'translate-x-5' : 'translate-x-0',
-            disabled ? 'bg-disabled-fg text-disabled-bg' : checked ? 'bg-on-accent text-accent night:bg-accent night:text-on-accent' : 'bg-border-strong',
-          )}
-        >
-          {/* On is told by position AND a glyph, not by brightness alone (Night has only one hue). */}
-          {checked ? <Check data-testid="toggle-on-glyph" size={14} strokeWidth={3} /> : null}
-        </span>
-      </span>
+      <SwitchTrack checked={checked} disabled={disabled} />
     </div>
   )
 })
+
+/**
+ * The switch track and thumb (shared by Toggle and SettingRow). Track 52 x 32, 2 dp frame; the 20 dp
+ * thumb moves by translate (compositor-only), and On is told by position AND a Check glyph, never by
+ * brightness alone (Night has only one hue).
+ */
+export function SwitchTrack({ checked, disabled = false }: { checked: boolean; disabled?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'relative inline-flex h-8 w-13 shrink-0 items-center rounded-pill border-2 transition-colors duration-(--duration-1)',
+        disabled
+          ? 'border-border bg-disabled-bg'
+          : checked
+            ? 'border-accent bg-accent night:bg-accent-muted'
+            : 'border-border-strong bg-bg-sunken',
+      )}
+    >
+      <span
+        className={cn(
+          // Track inner width 48 (52 - 2 x 2 border): the 20 dp thumb sits 4 in, so on = 20 dp further right.
+          'absolute top-1/2 left-1 inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-pill transition-[translate,background-color] duration-(--duration-1) ease-out',
+          checked ? 'translate-x-5' : 'translate-x-0',
+          disabled ? 'bg-disabled-fg text-disabled-bg' : checked ? 'bg-on-accent text-accent night:bg-accent night:text-on-accent' : 'bg-border-strong',
+        )}
+      >
+        {checked ? <Check data-testid="toggle-on-glyph" size={14} strokeWidth={3} /> : null}
+      </span>
+    </span>
+  )
+}

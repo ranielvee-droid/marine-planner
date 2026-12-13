@@ -222,8 +222,11 @@ async function reschedulePass(db: Executor, deps: CertificateAlertDeps): Promise
         id: p.id,
         title: p.title,
         body: p.body,
-        // Inexact on purpose, like the backup reminder: a day-level alert does not justify the exact-alarm permission.
+        // Inexact on purpose, like the backup reminder: a day-level alert does not justify the exact-alarm
+        // permission. The plugin defaults isExactNotification to true, which on Android 12+ opens the
+        // "Alarms & reminders" settings screen; the manifest also removes SCHEDULE_EXACT_ALARM.
         schedule: { at: p.at, allowWhileIdle: false },
+        isExactNotification: false,
         smallIcon: NOTIFICATION_SMALL_ICON,
         autoCancel: true,
         extra: { kind: 'certificate-alert', certificateId: p.certificateId },

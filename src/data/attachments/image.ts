@@ -54,9 +54,9 @@ export interface PrepareOptions {
   encoder?: ImageEncoder
 }
 
-function withExtension(fileName: string, ext: string): string {
-  const base = (fileName || 'scan').replace(/[/\\]/g, '_').replace(/\.[A-Za-z0-9]{1,5}$/, '')
-  return `${base.slice(0, 200) || 'scan'}.${ext}`
+/** A generic name: the picked file's own name may carry personal data (`passport_P1234567A.pdf`). */
+function scanFileName(ext: 'pdf' | 'jpg'): string {
+  return `scan.${ext}`
 }
 
 function tooLarge(sizeBytes: number, limitBytes: number): AttachmentError {
@@ -73,7 +73,7 @@ export async function prepareScan(input: { bytes: Uint8Array; fileName: string; 
   const type = sniffType(bytes)
   if (type === 'pdf') {
     if (bytes.length > maxBytes) throw tooLarge(bytes.length, maxBytes)
-    return { bytes, mime: 'application/pdf', fileName: withExtension(input.fileName, 'pdf'), compressed: false }
+    return { bytes, mime: 'application/pdf', fileName: scanFileName('pdf'), compressed: false }
   }
   const declaredImage = typeof input.mime === 'string' && input.mime.startsWith('image/')
   if (type === 'unknown' && !declaredImage) {
@@ -95,7 +95,7 @@ export async function prepareScan(input: { bytes: Uint8Array; fileName: string; 
     throw new AttachmentError('decode_failed', `The image could not be read: ${err instanceof Error ? err.message : String(err)}`, {}, err)
   }
   if (encoded.bytes.length > maxBytes) throw tooLarge(encoded.bytes.length, maxBytes)
-  return { bytes: encoded.bytes, mime: 'image/jpeg', fileName: withExtension(input.fileName, 'jpg'), compressed: true, width: encoded.width, height: encoded.height }
+  return { bytes: encoded.bytes, mime: 'image/jpeg', fileName: scanFileName('jpg'), compressed: true, width: encoded.width, height: encoded.height }
 }
 
 /** Default encoder: `createImageBitmap` (EXIF orientation applied) → canvas → JPEG blob. */

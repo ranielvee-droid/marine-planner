@@ -38,3 +38,39 @@ test('a look-alike of the allowed hosts is still flagged', () => {
   assert.equal(scanText('<script src="https://localhost.evil.example/x.js">').length, 1)
   assert.equal(scanText('<script src="https://www.w3.org.evil.example/x.js">').length, 1)
 })
+
+// ---------------------------------------------------------------------------
+// Exports click-through (R2-15): flow logic against a fake page (no browser)
+// ---------------------------------------------------------------------------
+import { clickThroughExports, EXPORT_KINDS } from './offline-check.mjs'
+
+function fakePage({ missing = [], noDownload = [] } = {}) {
+  const visited = []
+  let current = null
+  return {
+    visited,
+    goto: async (url) => { visited.push(url) },
+    click: async (sel) => {
+      const kind = sel.match(/export-create-(\w+)/)?.[1]
+      if (kind) current = kind
+      if (missing.some((k) => sel.includes(k))) throw new Error(`Timeout waiting for ${sel}\nmore`)
+    },
+    waitForEvent: async () => (noDownload.includes(current) ? null : { path: async () => '/tmp/x' }),
+    waitForSelector: async () => undefined,
+  }
+}
+
+test('clickThroughExports generates the CV, register PDF and CSV on the demo data', async () => {
+  assert.deepEqual(EXPORT_KINDS, ['cv', 'registerPdf', 'registerCsv'])
+  const page = fakePage()
+  assert.deepEqual(await clickThroughExports(page, 'http://127.0.0.1:1'), [])
+  assert.deepEqual(page.visited, ['http://127.0.0.1:1/me/exports?seed=demo'])
+})
+
+test('clickThroughExports reports a missing button or a missing file per export', async () => {
+  const problems = await clickThroughExports(fakePage({ missing: ['export-create-cv'], noDownload: ['registerCsv'] }), 'http://x')
+  assert.equal(problems.length, 2)
+  assert.match(problems[0], /^export cv: Timeout waiting for/)
+  assert.ok(!problems[0].includes('more'), 'only the first line of the error')
+  assert.match(problems[1], /^export registerCsv: no file was offered/)
+})

@@ -42,8 +42,34 @@ export function isRecentWrite(id: string, now: number = Date.now()): boolean {
   return at !== undefined && now - at <= RECENT_WRITE_MS
 }
 
-/** Writes the file and its metadata (size and SHA-256 computed here). Returns the row. */
-export async function saveAttachmentFile(db: Executor, store: AttachmentFileStore, input: SaveAttachmentInput): Promise<Attachment> {
+const EXTENSION_BY_MIME: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'application/pdf': 'pdf',
+}
+
+/**
+ * The stored file name of an attachment: `<kind>.<ext>` (`front.jpg`, `pdf.pdf`, `photo.jpg`),
+ * never the picked file's own name, which can carry personal data (`passport_P1234567A.pdf`) into
+ * the database, backups and share-sheet names. The extension comes from the MIME type, else from
+ * the original name, else `bin`.
+ */
+export function genericAttachmentFileName(kind: string, mime: string | null | undefined, originalName?: string | null): string {
+  const base = kind.replace(/[^A-Za-z0-9_-]+/g, '').slice(0, 40) || 'file'
+  const fromMime = mime ? EXTENSION_BY_MIME[mime.toLowerCase().split(';')[0]?.trim() ?? ''] : undefined
+  const fromName = /\.([A-Za-z0-9]{1,5})$/.exec(originalName ?? '')?.[1]?.toLowerCase()
+  return `${base}.${fromMime ?? fromName ?? 'bin'}`
+}
+
+/**
+ * Writes the file and its metadata (size and SHA-256 computed here). Returns the row. The row's
+ * `fileName` is always generic (`genericAttachmentFileName`): the picked name is not kept.
+ */
+export async function saveAttachmentFile(db: Executor, store: AttachmentFileStore, rawInput: SaveAttachmentInput): Promise<Attachment> {
+  const input = { ...rawInput, fileName: genericAttachmentFileName(rawInput.kind, rawInput.mime, rawInput.fileName) }
   const id = input.id ?? newId()
   const sha256 = await sha256Hex(input.bytes)
   markRecentWrite(id)

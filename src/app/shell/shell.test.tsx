@@ -12,6 +12,7 @@ import { decideBack, readHistoryIndex, runBack } from './backLogic'
 import { LockGate, MeGate } from './LockGate'
 import { isNavItemActive, isRootPath, NAV_ITEMS } from './navItems'
 import { PanelLayout } from './PanelLayout'
+import { TopBar } from './TopBar'
 import { panelCapacity, visiblePanels } from './panels'
 import { mergeHandles, resolveShowBack } from './routeHandle'
 
@@ -84,16 +85,38 @@ describe('AppShell', () => {
     useThemeStore.getState().setTheme('dark')
     const { db } = await renderWithProviders(<AppShell />)
     const footer = screen.getByTestId('rail-footer')
+    // The visible label is the short "Night" (no wrap in the 80 dp rail); the name stays "Night red".
     const night = within(footer).getByRole('radio', { name: 'Night red' })
-    expect(night).toHaveTextContent('Night red')
+    expect(night).toHaveTextContent(/^Night$/)
+    expect(within(footer).getByRole('radiogroup', { name: 'Theme' })).toHaveAttribute('data-appearance', 'track')
     fireEvent.click(night)
     expect(document.documentElement.dataset.theme).toBe('night')
     await db.close()
   })
 
-  it('marks the phone Settings action as current on settings routes', async () => {
+  it('leaves the Settings gear out of the phone app bar on settings routes (Back is there), with no selected box', async () => {
     const { db } = await renderWithProviders(<AppShell />, { route: '/settings/units' })
-    expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull()
+    cleanup()
+    await db.close()
+    const other = await renderWithProviders(<AppShell />, { route: '/planner' })
+    const gear = screen.getByRole('button', { name: 'Settings' })
+    expect(gear).not.toHaveAttribute('aria-current')
+    expect(gear.className).not.toMatch(/bg-accent-muted/)
+    await other.db.close()
+  })
+
+  it('keeps aria-current on the rail Settings link only', async () => {
+    windowClass = 'expanded'
+    const { db } = await renderWithProviders(<AppShell />, { route: '/settings/units' })
+    expect(within(screen.getByTestId('rail-footer')).getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
+    await db.close()
+  })
+
+  it('uses the lighter track theme control in the app bar and no offline pill', async () => {
+    const { db } = await renderWithProviders(<AppShell />)
+    expect(within(screen.getByTestId('top-bar')).getByRole('radiogroup', { name: 'Theme' })).toHaveAttribute('data-appearance', 'track')
+    expect(screen.queryByTestId('offline-badge')).toBeNull()
     await db.close()
   })
 
@@ -104,6 +127,34 @@ describe('AppShell', () => {
     fireEvent.click(links[0] as HTMLElement)
     expect(document.activeElement).toBe(document.getElementById('main'))
     await db.close()
+  })
+})
+
+describe('TopBar', () => {
+  it('compact with Back: two rows (controls, then the headline title on its own row), never split mid-word', () => {
+    render(<TopBar title="Appearance and display" onBack={() => undefined} trailing={<button>T</button>} size="compact" />)
+    const bar = screen.getByTestId('top-bar')
+    expect(bar).toHaveAttribute('data-rows', '2')
+    const title = screen.getByRole('heading', { name: 'Appearance and display' })
+    expect(title).toHaveClass('text-headline', 'text-balance', 'hyphens-none', '[overflow-wrap:normal]', 'px-4', 'pb-2')
+    expect(title.className).not.toMatch(/break-words/)
+    // Row 1 holds Back and the trailing controls; the title is not in it.
+    const row1 = screen.getByRole('button', { name: 'Back' }).parentElement as HTMLElement
+    expect(row1).toHaveClass('min-h-16', 'px-1')
+    expect(row1.contains(title)).toBe(false)
+    expect(within(row1).getByRole('button', { name: 'T' })).toBeInTheDocument()
+  })
+
+  it('root tabs (no Back) keep one row with the title on the 16 dp gutter', () => {
+    render(<TopBar title="Home" size="compact" />)
+    expect(screen.getByTestId('top-bar')).toHaveAttribute('data-rows', '1')
+    expect(screen.getByRole('heading', { name: 'Home' })).toHaveClass('text-title', 'pl-3')
+  })
+
+  it('regular (tablet) bars stay one row with a headline title', () => {
+    render(<TopBar title="Settings" onBack={() => undefined} size="regular" />)
+    expect(screen.getByTestId('top-bar')).toHaveAttribute('data-rows', '1')
+    expect(screen.getByRole('heading', { name: 'Settings' })).toHaveClass('text-headline')
   })
 })
 
@@ -175,6 +226,11 @@ describe('PanelLayout', () => {
     expect(visiblePanels(2, all)).toEqual(['list', 'detail'])
     expect(visiblePanels(3, all)).toEqual(['list', 'detail', 'tool'])
     expect(visiblePanels(3, { list: true, detail: false, tool: false })).toEqual(['list'])
+  })
+
+  it('sizes the list panel clamp(320, 28vw, 400)', () => {
+    render(<PanelLayout panels={2} list={<p>L</p>} detail={<p>D</p>} />)
+    expect(screen.getByText('L').closest('[data-panel]')).toHaveClass('w-[clamp(320px,28vw,400px)]')
   })
 
   it('renders the panel count it decides, and stacks on compact when asked', () => {

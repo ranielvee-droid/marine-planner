@@ -80,3 +80,33 @@ test('every expected resource path is unique and relative', () => {
   assert.equal(new Set(EXPECTED_RESOURCES).size, EXPECTED_RESOURCES.length)
   for (const p of EXPECTED_RESOURCES) assert.ok(!p.startsWith('/') && !p.includes('..'), p)
 })
+
+// ---------------------------------------------------------------------------
+// Offline extras removed from the merged manifest; plugins synced (R2-11)
+// ---------------------------------------------------------------------------
+import { removalProblems, pluginSyncProblems, capacitorAndroidPlugins } from './check-android-resources.mjs'
+
+test('removalProblems insists on removing exact alarms and the Play services hook', () => {
+  const shipped = readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8')
+  assert.deepEqual(removalProblems(shipped), [])
+  const noExact = shipped.replace(/<uses-permission android:name="android\.permission\.SCHEDULE_EXACT_ALARM" tools:node="remove" \/>/, '')
+  assert.match(removalProblems(noExact)[0], /SCHEDULE_EXACT_ALARM/)
+  const requested = shipped.replace('android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove"', 'android.permission.SCHEDULE_EXACT_ALARM"')
+  assert.match(removalProblems(requested)[0], /SCHEDULE_EXACT_ALARM/)
+  const keptService = shipped.replace(/(ModuleDependencies"\s*)tools:node="remove"/, '$1android:enabled="false"')
+  assert.match(removalProblems(keptService)[0], /ModuleDependencies/)
+  assert.match(removalProblems(shipped.replace('</manifest>', '<uses-permission android:name="android.permission.USE_EXACT_ALARM" /></manifest>')).at(-1), /USE_EXACT_ALARM/)
+  // A mention inside a comment does not count as the removal.
+  assert.equal(removalProblems('<manifest><!-- <service android:name="com.google.android.gms.metadata.ModuleDependencies" tools:node="remove" /> --></manifest>').length, 2)
+})
+
+test('pluginSyncProblems catches a plugin missing from the Android project (the camera case)', () => {
+  const settings = "include ':capacitor-app'\nproject(':capacitor-app').projectDir = new File('../node_modules/@capacitor/app/android')\n"
+  const build = "    implementation project(':capacitor-app')\n"
+  assert.deepEqual(pluginSyncProblems(['@capacitor/app'], settings, build), [])
+  assert.match(pluginSyncProblems(['@capacitor/app', '@capacitor/camera'], settings, build)[0], /@capacitor\/camera is not synced/)
+  assert.match(pluginSyncProblems(['@capacitor/app'], settings, '')[0], /capacitor\.build\.gradle/)
+  const plugins = capacitorAndroidPlugins()
+  assert.ok(plugins.includes('@capacitor/camera'))
+  assert.ok(!plugins.includes('@capacitor/android') && !plugins.includes('@capacitor/core'))
+})

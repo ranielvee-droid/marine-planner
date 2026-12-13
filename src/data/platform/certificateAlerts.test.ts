@@ -169,6 +169,8 @@ describe('rescheduleCertificateAlerts', () => {
     expect(scheduled.map((n) => n.body)).toEqual(['Passport expires in 6 months', 'Passport expires in 3 months', 'Passport expires in 1 month', 'Passport expires today'])
     expect(scheduled.every((n) => n.title === 'Document expiry' && !JSON.stringify(n).includes('P0000000A'))).toBe(true)
     expect(scheduled[0]?.schedule?.at?.toISOString()).toBe('2026-12-30T09:00:00.000Z')
+    // Inexact: never the exact-alarm permission or its settings screen.
+    expect(scheduled.every((n) => n.isExactNotification === false && n.schedule?.allowWhileIdle === false)).toBe(true)
   })
 
   it('follows the settings (hour, ship offset, windows) and drops renewed records', async () => {

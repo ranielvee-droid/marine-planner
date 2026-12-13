@@ -12,7 +12,8 @@
  *   f. background services: app-state listener (auto-lock + scheduler re-run) at once; the backup
  *      scheduler (and with it the whole backup module: zip, crypto, restore) is loaded with a
  *      dynamic import() after the first paint, so it never weighs on the entry chunk.
- *      Theme persistence lives in SettingsProvider.
+ *      A tapped expiry notification opens its certificate (through the navigation bridge; the
+ *      Me lock still applies on that route). Theme persistence lives in SettingsProvider.
  *
  * Every dependency is injectable so the sequence and its decisions are unit-testable.
  */
@@ -39,6 +40,7 @@ import { toast } from '@/design/components/toastStore'
 import { hydrateLockGuard } from '@/features/lock/guard'
 import { i18n, initI18n } from '@/i18n'
 
+import { requestNavigation } from './providers/navigationBridge'
 import { type Repos, repos } from './repos'
 import { useShellStore } from './shellStore'
 
@@ -246,6 +248,70 @@ export async function runCertificateMaintenance(db: Database, deps: CertificateM
   }
 }
 
+// ---------------------------------------------------------------------------------------------
+// Notification taps
+// ---------------------------------------------------------------------------------------------
+
+/** What a tapped local notification carries (`ActionPerformed` from @capacitor/local-notifications). */
+export interface NotificationTap {
+  actionId?: string
+  notification?: { extra?: unknown }
+}
+
+const CERTIFICATE_ID = /^[A-Za-z0-9_-]{1,64}$/
+
+/**
+ * The route a tapped notification opens: an expiry alert (`extra.certificateId`, data contract §8)
+ * opens `/me/certificates/<id>`; anything else (the backup reminder) opens nothing.
+ */
+export function notificationTapPath(tap: NotificationTap): string | null {
+  const extra = tap.notification?.extra
+  if (!extra || typeof extra !== 'object') return null
+  const id = (extra as Record<string, unknown>).certificateId
+  if (typeof id !== 'string' || !CERTIFICATE_ID.test(id)) return null
+  return `/me/certificates/${encodeURIComponent(id)}`
+}
+
+export interface NotificationTapDeps {
+  addListener: (event: 'localNotificationActionPerformed', cb: (tap: NotificationTap) => void) => Promise<PluginListenerHandle>
+  navigate: (path: string) => void
+}
+
+async function defaultNotificationTapDeps(): Promise<NotificationTapDeps> {
+  const { LocalNotifications } = await import('@capacitor/local-notifications')
+  return {
+    addListener: (event, cb) => LocalNotifications.addListener(event, cb),
+    navigate: requestNavigation,
+  }
+}
+
+/**
+ * Listens for taps on local notifications (native only; Android keeps a tap that started the app
+ * until a listener is added). Returns the stop function. Never throws.
+ */
+export function listenForNotificationTaps(deps?: NotificationTapDeps | Promise<NotificationTapDeps>): () => void {
+  let stopped = false
+  let handle: PluginListenerHandle | null = null
+  Promise.resolve(deps ?? defaultNotificationTapDeps())
+    .then((d) =>
+      d.addListener('localNotificationActionPerformed', (tap) => {
+        const path = notificationTapPath(tap)
+        if (path) d.navigate(path)
+      }),
+    )
+    .then(
+      (h) => {
+        if (stopped) void h.remove()
+        else handle = h
+      },
+      (err: unknown) => reportWarning(err, { source: 'boot.notificationTap' }),
+    )
+  return () => {
+    stopped = true
+    void handle?.remove()
+  }
+}
+
 /**
  * Default background services: the App listener at once, the backup scheduler (only once a
  * person exists) and the certificate upkeep after the first paint, through dynamic imports.
@@ -286,6 +352,8 @@ export function startBackgroundServices(ctx: ServicesContext): () => void {
     onResume: runScheduler,
   })
 
+  const stopTaps = isNative() ? listenForNotificationTaps() : () => undefined
+
   let handle: PluginListenerHandle | null = null
   App.addListener('appStateChange', ({ isActive }) => void onAppState(isActive)).then(
       (h) => {
@@ -296,6 +364,7 @@ export function startBackgroundServices(ctx: ServicesContext): () => void {
     )
   return () => {
     stopped = true
+    stopTaps()
     void handle?.remove()
   }
 }

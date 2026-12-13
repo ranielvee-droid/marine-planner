@@ -2,6 +2,17 @@ import { PANEL_FIT, type WindowClass, useMinWidth, useWindowClass } from '@/lib/
 
 export type PanelId = 'list' | 'detail' | 'tool'
 
+/**
+ * Panel widths (DESIGN.md §8, width rule). The list panel scales with the window, clamp(320, 28vw, 400):
+ * 320 at the 800 dp two-panel threshold (80 + 320 + 400 detail), 400 on wide windows, so a list never
+ * runs a whole tablet width while the detail starves. The detail takes the rest; the tool panel is 400.
+ */
+export const PANEL_WIDTH_CLASS: Readonly<Record<PanelId, string>> = {
+  list: 'w-[clamp(320px,28vw,400px)] shrink-0',
+  detail: 'min-w-0 flex-1',
+  tool: 'w-100 shrink-0',
+}
+
 /** How many panels fit side by side. */
 export type PanelCapacity = 1 | 2 | 3
 

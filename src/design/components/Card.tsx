@@ -2,7 +2,7 @@ import { forwardRef, useContext, type HTMLAttributes, type KeyboardEvent, type R
 
 import { cn } from '../cn'
 import { ChevronRight, ICON_SIZES, ICON_STROKE } from '../icons'
-import { CardContext } from './cardContext'
+import { CardContext, CardInteractiveContext } from './cardContext'
 import { transition } from './styles'
 
 export type CardElevation = 0 | 1 | 2
@@ -10,7 +10,12 @@ export type CardElevation = 0 | 1 | 2
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   /** 0 flat (hairline), 1 resting card (Day shadow-1), 2 raised (surface-raised, Day shadow-2). Dark/Night are tonal + hairline. */
   elevation?: CardElevation
-  /** The whole card is one target: role=button, Enter/Space activate, trailing ChevronRight. */
+  /**
+   * The whole card is one target (the open grammar: no footer link repeating the title): role=button,
+   * Enter/Space activate, visible focus ring, `state-pressed` on press, and a trailing ChevronRight 24 in
+   * `text-faint`. With a CardHeader the chevron sits at the end of the header row; without one it sits
+   * top-right. Do not put other buttons inside an interactive card.
+   */
   interactive?: boolean
   /** Selected (tablet list-detail). */
   selected?: boolean
@@ -48,33 +53,43 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
   }
   return (
     <CardContext.Provider value={true}>
-      <Tag
-        ref={ref}
-        role={interactive ? 'button' : undefined}
-        tabIndex={interactive ? 0 : undefined}
-        aria-pressed={interactive && selected ? true : undefined}
-        onClick={onClick}
-        onKeyDown={handleKey}
-        data-selected={selected || undefined}
-        className={cn(
-          'relative rounded-card text-text',
-          ELEVATION[elevation],
-          padding === 'default' && 'p-4 medium:p-5',
-          selected ? 'bg-selection night:ring-2 night:ring-inset night:ring-selection-edge' : FILL[elevation],
-          interactive && cn('flex cursor-pointer items-center gap-3 text-left', transition, !selected && 'hover:bg-state-hover active:bg-state-pressed'),
-          className,
-        )}
-        {...rest}
-      >
-        {interactive ? (
-          <>
-            <div className="min-w-0 flex-1">{children}</div>
-            <ChevronRight aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-faint" />
-          </>
-        ) : (
-          children
-        )}
-      </Tag>
+      <CardInteractiveContext.Provider value={interactive}>
+        <Tag
+          ref={ref}
+          role={interactive ? 'button' : undefined}
+          tabIndex={interactive ? 0 : undefined}
+          aria-pressed={interactive && selected ? true : undefined}
+          onClick={onClick}
+          onKeyDown={handleKey}
+          data-selected={selected || undefined}
+          data-interactive={interactive || undefined}
+          className={cn(
+            'relative rounded-card text-text',
+            ELEVATION[elevation],
+            padding === 'default' && 'p-4 medium:p-5',
+            selected ? 'bg-selection night:ring-2 night:ring-inset night:ring-selection-edge' : FILL[elevation],
+            interactive && cn('group/card flex cursor-pointer items-start gap-3 text-left', transition, !selected && 'hover:bg-state-hover active:bg-state-pressed'),
+            className,
+          )}
+          {...rest}
+        >
+          {interactive ? (
+            <>
+              <div className="min-w-0 flex-1">{children}</div>
+              {/* Fallback when the card has no CardHeader (which then carries the chevron itself). */}
+              <ChevronRight
+                aria-hidden
+                data-card-chevron="fallback"
+                size={ICON_SIZES.md}
+                strokeWidth={ICON_STROKE}
+                className="mt-0.5 shrink-0 text-text-faint group-has-[[data-card-chevron=header]]/card:hidden"
+              />
+            </>
+          ) : (
+            children
+          )}
+        </Tag>
+      </CardInteractiveContext.Provider>
     </CardContext.Provider>
   )
 })
@@ -84,11 +99,18 @@ export interface CardHeaderProps extends HTMLAttributes<HTMLDivElement> {
   trailing?: ReactNode
 }
 
+/** Header row: title block, then the trailing slot (and, in an interactive Card, the ChevronRight 24). */
 export function CardHeader({ trailing, className, children, ...rest }: CardHeaderProps) {
+  const interactive = useContext(CardInteractiveContext)
   return (
     <div className={cn('flex min-h-8 flex-wrap items-start justify-between gap-x-3 gap-y-2', className)} {...rest}>
       <div className="min-w-0 flex-1">{children}</div>
-      {trailing ? <div className="flex shrink-0 items-center gap-2">{trailing}</div> : null}
+      {trailing || interactive ? (
+        <div className="flex shrink-0 items-center gap-2">
+          {trailing}
+          {interactive ? <ChevronRight aria-hidden data-card-chevron="header" size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-faint" /> : null}
+        </div>
+      ) : null}
     </div>
   )
 }

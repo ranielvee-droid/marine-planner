@@ -1,16 +1,19 @@
 import type { HTMLAttributes } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '../cn'
-import { ICON_SIZES, ICON_STROKE, Info } from '../icons'
+import { InlineNotice } from './InlineNotice'
 
-/** The fixed cross-check sentence every navigation tool carries (common: disclaimer.crossCheck). Compact; the sentence is safety copy, so it is set in `text` (>= 7:1), not muted. */
-export function DisclaimerBanner({ className, ...rest }: Omit<HTMLAttributes<HTMLParagraphElement>, 'children'>) {
+/**
+ * The fixed cross-check sentence every navigation tool carries (common: disclaimer.crossCheck; the
+ * wording is an owner requirement, never edited here). A compact info InlineNotice, so it shares the
+ * notice frame; the sentence is safety copy, set in `text` (>= 7:1), not muted. A static note, so it
+ * is `role="note"`, not a live region.
+ */
+export function DisclaimerBanner({ className, ...rest }: Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'>) {
   const { t } = useTranslation('common')
   return (
-    <p className={cn('flex items-start gap-2 rounded-chip border border-border bg-bg-sunken px-3 py-2 text-label text-text', className)} {...rest}>
-      <Info aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0 text-text-muted" />
-      <span>{t('disclaimer.crossCheck')}</span>
-    </p>
+    <InlineNotice kind="info" compact role="note" data-disclaimer="" className={className} {...rest}>
+      {t('disclaimer.crossCheck')}
+    </InlineNotice>
   )
 }

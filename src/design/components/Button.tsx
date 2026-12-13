@@ -3,7 +3,7 @@ import { forwardRef, type ButtonHTMLAttributes, type MouseEvent } from 'react'
 import { haptics } from '@/data/platform/haptics'
 
 import { cn } from '../cn'
-import { ICON_SIZES, ICON_STROKE, LoaderCircle, type LucideIcon } from '../icons'
+import { ICON_SIZES, ICON_STROKE, LoaderCircle, Trash2, type LucideIcon } from '../icons'
 import { disabledLook, transition } from './styles'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'tonal' | 'ghost' | 'danger' | 'danger-ghost'
@@ -64,7 +64,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   {
     variant = 'primary',
     size = 'md',
-    leadingIcon: Leading,
+    leadingIcon,
     trailingIcon: Trailing,
     loading = false,
     fullWidth = false,
@@ -77,6 +77,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   },
   ref,
 ) {
+  // danger-ghost always reads as a delete: Trash2 unless the caller names another glyph.
+  const Leading = leadingIcon ?? (variant === 'danger-ghost' ? Trash2 : undefined)
   const inactive = disabled && !loading
   const iconSize = ICON_SIZES.md
   const handleClick = (event: MouseEvent<HTMLButtonElement>): void => {

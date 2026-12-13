@@ -5,6 +5,9 @@
  *   - every XML resource is well-formed
  *   - the manifest keeps the data-protection attributes the product relies on
  *   - the release (main) manifest never requests android.permission.INTERNET (100 % offline)
+ *   - library-added extras stay removed: SCHEDULE_EXACT_ALARM (alerts are inexact) and the
+ *     camera library's Play services ModuleDependencies hook (strictly offline)
+ *   - every Capacitor plugin in package.json is synced into the Android project (npx cap sync)
  *   - versionName in android/app/build.gradle matches package.json "version"
  * Exit code 1 with a list of problems; 0 when clean.
  */
@@ -102,6 +105,68 @@ export function internetPermissionProblems(manifest) {
   return requested.length ? ['AndroidManifest.xml: android.permission.INTERNET is requested in the release manifest (the app is 100 % offline; use tools:node="remove" or a debug-only manifest)'] : []
 }
 
+/**
+ * Library manifests add things the offline app must not keep; the main manifest strips them with
+ * tools:node="remove": the exact-alarm permission (@capacitor/local-notifications; every alert is
+ * scheduled inexact) and the Play services ModuleDependencies service (ioncamera-android).
+ */
+export const REQUIRED_REMOVALS = [
+  {
+    re: /<uses-permission\b[^>]*android\.permission\.SCHEDULE_EXACT_ALARM[^>]*>/,
+    why: 'SCHEDULE_EXACT_ALARM must be removed (tools:node="remove"): alerts are inexact and must never open the "Alarms and reminders" screen',
+  },
+  {
+    re: /<service\b[^>]*com\.google\.android\.gms\.metadata\.ModuleDependencies[^>]*>/,
+    why: 'the camera library\'s com.google.android.gms.metadata.ModuleDependencies service must be removed (tools:node="remove") to stay strictly offline',
+  },
+]
+
+export function removalProblems(manifest) {
+  const stripped = manifest.replace(/<!--[\s\S]*?-->/g, '')
+  const problems = []
+  for (const { re, why } of REQUIRED_REMOVALS) {
+    const tag = stripped.match(re)?.[0]
+    if (!tag || !/tools:node\s*=\s*"remove"/.test(tag)) problems.push(`AndroidManifest.xml: ${why}`)
+  }
+  if (/<uses-permission\b[^>]*android\.permission\.USE_EXACT_ALARM[^>]*>/.test(stripped.replace(/<uses-permission\b[^>]*tools:node\s*=\s*"remove"[^>]*>/g, ''))) {
+    problems.push('AndroidManifest.xml: USE_EXACT_ALARM must not be requested (alerts are inexact)')
+  }
+  return problems
+}
+
+/**
+ * Every Capacitor plugin the web app depends on must be in android/capacitor.settings.gradle and
+ * app/capacitor.build.gradle (otherwise the native side throws "plugin not implemented" at run
+ * time). `plugins` lists the npm names of the dependencies whose package.json has `capacitor.android`.
+ */
+export function pluginSyncProblems(plugins, settingsGradle, buildGradle) {
+  const problems = []
+  for (const name of plugins) {
+    if (!settingsGradle.includes(`node_modules/${name}/android`)) {
+      problems.push(`capacitor.settings.gradle: Capacitor plugin ${name} is not synced (run "npx cap sync android")`)
+      continue
+    }
+    const project = settingsGradle.match(new RegExp(`project\\('(:[^']+)'\\)\\.projectDir = new File\\('\\.\\./node_modules/${name.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}/android'\\)`))?.[1]
+    if (project && !buildGradle.includes(`implementation project('${project}')`)) {
+      problems.push(`app/capacitor.build.gradle: Capacitor plugin ${name} (${project}) is not a dependency (run "npx cap sync android")`)
+    }
+  }
+  return problems
+}
+
+/** npm dependencies that are Capacitor plugins with an Android part (reads node_modules). */
+export function capacitorAndroidPlugins(root = ROOT) {
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  const out = []
+  for (const name of Object.keys(pkg.dependencies ?? {})) {
+    const path = join(root, 'node_modules', name, 'package.json')
+    if (!existsSync(path)) continue
+    const dep = JSON.parse(readFileSync(path, 'utf8'))
+    if (dep.capacitor?.android && name !== '@capacitor/android') out.push(name)
+  }
+  return out.sort()
+}
+
 export function versionProblems(gradle, pkgVersion) {
   const m = gradle.match(/versionName\s+"([^"]+)"/)
   if (!m) return ['build.gradle: versionName not found']
@@ -154,7 +219,7 @@ export function run() {
   const manifestPath = join(ROOT, 'android', 'app', 'src', 'main', 'AndroidManifest.xml')
   if (existsSync(manifestPath)) {
     const manifest = readFileSync(manifestPath, 'utf8')
-    problems.push(...manifestProblems(manifest), ...releaseManifestProblems(manifest))
+    problems.push(...manifestProblems(manifest), ...releaseManifestProblems(manifest), ...removalProblems(manifest))
   }
   else problems.push('AndroidManifest.xml missing')
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
@@ -162,6 +227,13 @@ export function run() {
   const statPath = join(RES, 'drawable', 'ic_stat_notify.xml')
   if (existsSync(statPath)) problems.push(...notificationIconProblems(readFileSync(statPath, 'utf8')))
   problems.push(...minSdkProblems(readFileSync(join(ROOT, 'android', 'variables.gradle'), 'utf8')))
+  problems.push(
+    ...pluginSyncProblems(
+      capacitorAndroidPlugins(),
+      readFileSync(join(ROOT, 'android', 'capacitor.settings.gradle'), 'utf8'),
+      readFileSync(join(ROOT, 'android', 'app', 'capacitor.build.gradle'), 'utf8'),
+    ),
+  )
   return problems
 }
 

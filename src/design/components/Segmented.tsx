@@ -4,6 +4,7 @@ import { haptics } from '@/data/platform/haptics'
 
 import { cn } from '../cn'
 import { Check, ICON_SIZES, ICON_STROKE, type LucideIcon } from '../icons'
+import { layoutFor, type SegmentedLayout as Layout } from './segmentedLayout'
 
 export interface SegmentedOption<V extends string = string> {
   value: V
@@ -33,19 +34,6 @@ export interface SegmentedProps<V extends string = string> {
    * 2 dp `selection-edge`) with an `accent-text` glyph and label. Segments keep their own icon.
    */
   appearance?: 'default' | 'track'
-}
-
-type Layout = 'row' | 'list'
-
-/**
- * Picks the layout from measured widths: `need` is the widest segment at its natural size (selected look,
- * strong weight, Check slot), `avail` the group's inner width. Measured in px, so 130 % / 200 % root font
- * and longer translations are handled the same way. Anything that does not fit one row becomes a list.
- */
-export function layoutFor(count: number, need: number, avail: number): Layout {
-  if (need <= 0 || avail <= 0 || count <= 0) return 'row'
-  if (need * count <= avail + 1) return 'row'
-  return 'list'
 }
 
 /**
@@ -225,9 +213,13 @@ export function Segmented<V extends string>({
                 ? 'cursor-not-allowed text-disabled-fg'
                 : checked
                   ? track
-                    ? 'bg-surface text-accent-text shadow-(--shadow-1) dark:bg-surface-raised night:bg-surface-raised night:ring-2 night:ring-selection-edge night:ring-inset'
+                    ? 'bg-surface text-accent-text shadow-(--shadow-1) dark:bg-surface-raised dark:ring-1 dark:ring-border dark:ring-inset night:bg-surface-raised night:ring-2 night:ring-selection-edge night:ring-inset'
                     : 'bg-accent-muted text-accent-text ring-2 ring-accent ring-inset'
-                  : 'text-text-muted hover:bg-state-hover active:bg-state-pressed',
+                  : cn(
+                      'text-text-muted hover:bg-state-hover active:bg-state-pressed',
+                      // Day track: words on bg-sunken take `text` (13.6:1); text-muted there is 6.58, under Day's 7:1.
+                      track && !iconOnly && 'day:text-text',
+                    ),
             )}
           >
             {Icon ? <Icon aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" /> : null}

@@ -20,7 +20,7 @@ env:
 
 jobs:
   web:
-    name: Web (typecheck, lint, tests, build, offline check)
+    name: Web (typecheck, lint, tests, build, offline checks)
     # Work-in-progress checkpoints (commit message starting with "WIP") are skipped.
     if: ${{ github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'WIP') }}
     runs-on: ubuntu-latest
@@ -54,6 +54,20 @@ jobs:
 
       - name: Offline check (no external resources in the bundle)
         run: node scripts/offline-check.mjs --static
+
+      # The dynamic check opens the built app in Chromium with every non-local request blocked,
+      # visits each screenshot route and generates the exports (CV, register PDF and CSV).
+      - name: Cache the Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install the Playwright browser (Chromium only)
+        run: npx playwright install --with-deps chromium
+
+      - name: Offline check (the running app, exports included, makes no external request)
+        run: node scripts/offline-check.mjs --dynamic
 
       - name: Android resources are in sync with the icon sources
         # The committed mipmaps/splash are generated from assets/*.svg by `npm run icons`.
@@ -146,6 +160,9 @@ jobs:
           echo "Merged manifest: $MERGED"
           grep -o 'uses-permission[^>]*android:name="[^"]*"' "$MERGED" | sed 's/.*android:name=//' | sort -u
           if grep -q 'android.permission.INTERNET' "$MERGED"; then echo "::error::INTERNET permission found in the merged manifest"; exit 1; fi
+          # Alerts are inexact, and the camera library's Play services hook is stripped (strictly offline).
+          if grep -q 'android.permission.SCHEDULE_EXACT_ALARM' "$MERGED"; then echo "::error::SCHEDULE_EXACT_ALARM found in the merged manifest"; exit 1; fi
+          if grep -q 'com.google.android.gms.metadata.ModuleDependencies' "$MERGED"; then echo "::error::Play services ModuleDependencies service found in the merged manifest"; exit 1; fi
 
       - name: Name the APK after the commit
         run: |

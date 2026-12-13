@@ -62,7 +62,7 @@ describe('platform selection', () => {
     const fs = { writeFile: vi.fn(async () => ({ uri: 'file:///cache/x' })) }
     const cancelled = { share: vi.fn(async () => Promise.reject(new Error('Share canceled'))) }
     expect(await shareBackup(NAME, new Uint8Array([1]), {}, { fs, share: cancelled as never })).toBe(false)
-    expect(fs.writeFile).toHaveBeenCalledWith(expect.objectContaining({ directory: Directory.Cache, path: NAME }))
+    expect(fs.writeFile).toHaveBeenCalledWith(expect.objectContaining({ directory: Directory.Cache, path: `share/${NAME}` }))
     const broken = { share: vi.fn(async () => Promise.reject(new Error('No activity found'))) }
     await expect(shareBackup(NAME, new Uint8Array([1]), {}, { fs, share: broken as never })).rejects.toThrow('No activity found')
   })

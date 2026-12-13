@@ -17,6 +17,7 @@ import {
   deleteCertificateAndFiles,
   deletePersonAndFiles,
   findOrphans,
+  genericAttachmentFileName,
   readAttachmentFile,
   replaceAttachmentFile,
   saveAttachmentFile,
@@ -63,6 +64,18 @@ describe('saving and reading', () => {
     store.files.set(scanIds[0] ?? '', Uint8Array.from([1]))
     expect(await verifyAttachmentFile(db, store, scanIds[0] ?? '')).toBe(false)
     expect(await readAttachmentFile(db, store, 'missing')).toBeNull()
+  })
+
+  it('stores a generic file name, never the picked one (R2-13)', async () => {
+    const cert = await createCertificate(db, { personId, typeKey: 'passport' })
+    const a = await saveCertificateScan(db, store, { certificateId: cert.id, kind: 'pdf', bytes: pdf, fileName: 'passport_P1234567A.pdf', mime: 'application/pdf' })
+    const b = await saveCertificateScan(db, store, { certificateId: cert.id, kind: 'front', bytes: front, fileName: 'Sample Officer passport.png', mime: 'image/png' })
+    const photo = await setProfilePhoto(db, store, personId, { bytes: front, fileName: 'IMG_Sample_Officer.jpg', mime: 'image/jpeg' })
+    expect([a.fileName, b.fileName, photo.fileName]).toEqual(['pdf.pdf', 'front.png', 'photo.jpg'])
+    expect((await listAllAttachments(db)).map((x) => x.fileName).join(' ')).not.toMatch(/P1234567A|Sample/)
+    expect(genericAttachmentFileName('back', null, 'x.JPEG')).toBe('back.jpeg')
+    expect(genericAttachmentFileName('back', 'application/octet-stream', 'noext')).toBe('back.bin')
+    expect(genericAttachmentFileName('../evil', 'image/jpeg; q=1')).toBe('evil.jpg')
   })
 
   it('removes the file again when the metadata is refused', async () => {

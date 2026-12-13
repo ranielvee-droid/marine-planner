@@ -252,7 +252,11 @@ describe('Dialog', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Discard changes?' })
     expect(dialog).toHaveAttribute('aria-modal', 'true')
     const close = within(dialog).getByRole('button', { name: 'Close' })
-    await waitFor(() => expect(close).toHaveFocus())
+    // Focus lands on the title (read first; no ring drawn around the X), and Tab goes on to the X.
+    const heading = within(dialog).getByRole('heading', { name: 'Discard changes?' })
+    await waitFor(() => expect(heading).toHaveFocus())
+    fireEvent.keyDown(heading, { key: 'Tab' })
+    expect(close).toHaveFocus()
     const last = within(dialog).getByRole('button', { name: 'Discard' })
     last.focus()
     fireEvent.keyDown(last, { key: 'Tab' })

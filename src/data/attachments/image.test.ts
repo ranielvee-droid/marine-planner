@@ -35,7 +35,7 @@ describe('prepareScan', () => {
   it('passes PDFs through unchanged', async () => {
     const encoder = vi.fn<ImageEncoder>()
     const out = await prepareScan({ bytes: PDF, fileName: 'coc.PDF', mime: 'application/octet-stream' }, { encoder })
-    expect(out).toMatchObject({ mime: 'application/pdf', fileName: 'coc.pdf', compressed: false })
+    expect(out).toMatchObject({ mime: 'application/pdf', fileName: 'scan.pdf', compressed: false })
     expect(Array.from(out.bytes)).toEqual(Array.from(PDF))
     expect(encoder).not.toHaveBeenCalled()
   })
@@ -44,7 +44,7 @@ describe('prepareScan', () => {
     const encoder = vi.fn<ImageEncoder>(async () => ({ bytes: fakeJpeg, width: 2000, height: 1500 }))
     const out = await prepareScan({ bytes: JPEG, fileName: 'IMG_0001.HEIC.jpeg' }, { encoder })
     expect(encoder).toHaveBeenCalledWith(expect.objectContaining({ mime: 'image/jpeg', maxEdge: 2000, quality: 0.82 }))
-    expect(out).toMatchObject({ mime: 'image/jpeg', fileName: 'IMG_0001.HEIC.jpg', compressed: true, width: 2000, height: 1500 })
+    expect(out).toMatchObject({ mime: 'image/jpeg', fileName: 'scan.jpg', compressed: true, width: 2000, height: 1500 })
   })
 
   it('trusts an image mime for formats it cannot sniff (e.g. HEIC) and lets the decoder decide', async () => {
@@ -78,8 +78,10 @@ describe('prepareScan', () => {
     expect(isAttachmentError(noDom, 'decode_failed')).toBe(true)
   })
 
-  it('sanitises the file name', async () => {
-    expect((await prepareScan({ bytes: PDF, fileName: '../../etc/passwd' })).fileName).toBe('.._.._etc_passwd.pdf')
+  it('always uses a generic file name', async () => {
+    expect((await prepareScan({ bytes: PDF, fileName: '../../etc/passwd' })).fileName).toBe('scan.pdf')
+    // R2-13: the picked name never survives (it may hold a document number).
+    expect((await prepareScan({ bytes: PDF, fileName: 'passport_P1234567A.pdf' })).fileName).toBe('scan.pdf')
     expect((await prepareScan({ bytes: PDF, fileName: '' })).fileName).toBe('scan.pdf')
   })
 })

@@ -546,24 +546,24 @@ describe('ImageViewer', () => {
     expect(screen.getByRole('img', { name: 'Passport, back' })).toBeInTheDocument()
   })
 
-  it('Night: the image renders through the red-only filter; "Show true colours" is off by default and warns when on', () => {
+  it('Night: the image always renders through the red-only filter; no true-colour switch, a "Switch to Dark" action instead', () => {
     useThemeStore.getState().setTheme('night')
     render(<ImageViewer open onClose={() => undefined} title="Passport" pages={PAGES} />)
     const wrapper = screen.getByRole('img', { name: 'Passport, front' }).parentElement as HTMLElement
     expect(wrapper).toHaveClass('night-media')
-    const toggle = screen.getByRole('button', { name: 'Show true colours' })
-    expect(toggle).toHaveAttribute('aria-pressed', 'false')
-    fireEvent.click(toggle)
-    expect(toggle).toHaveAttribute('aria-pressed', 'true')
-    expect(wrapper).not.toHaveClass('night-media')
-    expect(screen.getByRole('alert')).toHaveTextContent('Bright light. This breaks night vision.')
+    expect(screen.queryByRole('button', { name: 'Show true colours' })).toBeNull()
+    expect(screen.getByTestId('viewer-night-note')).toHaveTextContent('Switch to Dark theme to see true colours.')
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Dark' }))
+    expect(useThemeStore.getState().resolved).toBe('dark')
+    expect(screen.getByRole('img', { name: 'Passport, front' }).parentElement).not.toHaveClass('night-media')
+    expect(screen.queryByTestId('viewer-night-note')).toBeNull()
   })
 
   it('Day and Dark: true colours, no filter and no switch', () => {
     useThemeStore.getState().setTheme('day')
     render(<ImageViewer open onClose={() => undefined} title="Passport" pages={PAGES} />)
     expect(screen.getByRole('img', { name: 'Passport, front' }).parentElement).not.toHaveClass('night-media')
-    expect(screen.queryByRole('button', { name: 'Show true colours' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Switch to Dark' })).toBeNull()
   })
 
   it('a PDF without a page image shows a file card with the caller action and no zoom', () => {
@@ -635,7 +635,9 @@ describe('ScanSlot', () => {
     const { rerender } = render(<ScanSlot slot="front" state="busy" progress={0.68} onAdd={() => undefined} />)
     const bar = screen.getByRole('progressbar', { name: 'Adding the front scan' })
     expect(bar).toHaveAttribute('aria-valuenow', '68')
-    expect(screen.getByText('68 %')).toHaveClass('numerals')
+    // Mono rule: only the figure is mono; the unit stays in the UI face.
+    expect(screen.getByText('68')).toHaveClass('numerals')
+    expect(screen.getByTestId('progress-value')).toHaveTextContent('68 %')
     rerender(<ScanSlot slot="front" state="busy" onAdd={() => undefined} />)
     expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-valuenow')
   })
@@ -716,7 +718,10 @@ describe('Tag and certificate status', () => {
     )
     const tag = screen.getByText('Submitted to agency').parentElement as HTMLElement
     expect(tag).not.toHaveAttribute('data-status')
-    expect(tag).toHaveClass('border-dashed', 'bg-transparent', 'text-text-muted')
+    // Tag spec: 1 dp hairline (never dashed), sunken fill (Night: none), muted word, 16 px icon.
+    expect(tag).toHaveClass('border', 'border-border', 'bg-bg-sunken', 'night:bg-transparent', 'text-text-muted')
+    expect(tag).not.toHaveClass('border-dashed')
+    expect(tag.querySelector('svg')).toHaveAttribute('width', '16')
     expect(tag.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
     const chip = screen.getByText('Valid').parentElement as HTMLElement
     expect(chip).toHaveAttribute('data-status', 'ok')

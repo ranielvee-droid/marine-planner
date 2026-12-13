@@ -2,7 +2,9 @@
 /**
  * Offline guarantee check.
  *   --static   scan dist/ for resource loads that point off-device (CDNs, remote fonts, APIs)
- *   --dynamic  open the built app in Playwright, block every non-local request, fail on any attempt
+ *   --dynamic  open the built app in Playwright, block every non-local request, fail on any attempt;
+ *              visits every screenshot route, then clicks through the exports (CV PDF, register
+ *              PDF and CSV on the demo data) so PDF/font generation is covered too
  *   --port=<n> preview port for --dynamic (default 4173)
  * No mode flag = both. Exit code 1 on any violation.
  */
@@ -51,6 +53,32 @@ export function scanText(text) {
   return hits
 }
 
+/** The exports the dynamic check generates while offline (ExportsScreen test ids). */
+export const EXPORT_KINDS = ['cv', 'registerPdf', 'registerCsv']
+
+/**
+ * Generates every export on the demo data with the network blocked: create → options → result.
+ * Returns a list of problems (a missing result or no download). Exported for tests of the flow names.
+ */
+export async function clickThroughExports(page, base, { timeout = 60_000 } = {}) {
+  const problems = []
+  await page.goto(base + '/me/exports?seed=demo', { waitUntil: 'networkidle' })
+  for (const kind of EXPORT_KINDS) {
+    try {
+      await page.click(`[data-testid="export-create-${kind}"]`, { timeout })
+      const download = page.waitForEvent('download', { timeout }).catch(() => null)
+      await page.click('[data-testid="export-options-create"]', { timeout })
+      await page.waitForSelector(`[data-testid="export-result-${kind}"]`, { timeout })
+      const file = await download
+      if (!file) problems.push(`export ${kind}: no file was offered`)
+      else if (!(await file.path())) problems.push(`export ${kind}: the file is empty or missing`)
+    } catch (err) {
+      problems.push(`export ${kind}: ${String(err?.message ?? err).split('\n')[0]}`)
+    }
+  }
+  return problems
+}
+
 async function main(args) {
   const portArg = [...args].find((a) => a.startsWith('--port='))
   const port = portArg ? Number(portArg.slice('--port='.length)) : 4173
@@ -80,7 +108,7 @@ async function main(args) {
       const routesFile = join(ROOT, 'scripts', 'screenshot-routes.json')
       const routes = existsSync(routesFile) ? JSON.parse(readFileSync(routesFile, 'utf8')).routes.map((r) => (typeof r === 'string' ? r : r.path)) : ['/']
       browser = await chromium.launch()
-      const context = await browser.newContext({ viewport: { width: 412, height: 915 } })
+      const context = await browser.newContext({ viewport: { width: 412, height: 915 }, acceptDownloads: true })
       const attempts = []
       await context.route('**/*', (route) => {
         const url = route.request().url()
@@ -95,9 +123,15 @@ async function main(args) {
         await page.goto(base + r, { waitUntil: 'networkidle' })
         await page.waitForTimeout(400)
       }
+      const exportProblems = await clickThroughExports(page, base)
+      if (exportProblems.length) { violations += exportProblems.length; console.error('✗ exports while offline:\n  ' + exportProblems.join('\n  ')) }
       if (attempts.length) { violations += attempts.length; console.error('✗ network attempts while offline:\n  ' + [...new Set(attempts)].join('\n  ')) }
       if (errors.length) { violations += errors.length; console.error('✗ page errors while offline:\n  ' + errors.join('\n  ')) }
-      console.log(attempts.length || errors.length ? 'offline-check dynamic: FAILED' : `offline-check dynamic: OK (${routes.length} routes, 0 external requests)`)
+      console.log(
+        attempts.length || errors.length || exportProblems.length
+          ? 'offline-check dynamic: FAILED'
+          : `offline-check dynamic: OK (${routes.length} routes and ${EXPORT_KINDS.length} exports, 0 external requests)`,
+      )
     } finally {
       if (browser) await browser.close()
       server.stop()
