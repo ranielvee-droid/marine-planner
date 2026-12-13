@@ -7,8 +7,10 @@ import { STEPS, type StepId } from './model'
 
 export interface StepsListProps {
   current: number
-  /** Highest step reached; steps up to here can be opened. */
+  /** Highest step reached in this run; only the steps before it are done. */
   furthest: number
+  /** Steps up to here can be opened (default `furthest`; preview opens every step). */
+  openUpTo?: number
   names: readonly string[]
   onSelect: (step: StepId) => void
 }
@@ -19,7 +21,7 @@ export interface StepsListProps {
  * In Night a done step is a hairline ring with a stroked check in text-muted, not a solid red
  * disc: seven lit discs would be the brightest thing on a dark-adapted screen (Night rule 3).
  */
-export function StepsList({ current, furthest, names, onSelect }: StepsListProps) {
+export function StepsList({ current, furthest, openUpTo = furthest, names, onSelect }: StepsListProps) {
   const { t } = useTranslation('onboarding')
   return (
     <div className="flex flex-col gap-3 px-3 py-6">
@@ -27,8 +29,8 @@ export function StepsList({ current, furthest, names, onSelect }: StepsListProps
       <ol className="m-0 flex list-none flex-col gap-1 p-0" data-testid="onboarding-steps-list">
         {STEPS.map((id, index) => {
           const active = index === current
-          const done = !active && index < Math.max(current, furthest)
-          const reachable = index <= furthest && !active
+          const done = !active && index < furthest
+          const reachable = index <= Math.max(furthest, openUpTo) && !active
           const mark = (
             <span
               aria-hidden
@@ -67,6 +69,8 @@ export function StepsList({ current, furthest, names, onSelect }: StepsListProps
 
 export interface StepDotsProps {
   current: number
+  /** Highest step reached in this run; only the steps before it are done. */
+  furthest: number
   names: readonly string[]
   /** Accessible name of the list ("Setup steps"). */
   label: string
@@ -78,12 +82,12 @@ export interface StepDotsProps {
  * the state, colour only repeats it. The step names stay in the list for screen readers; the line
  * above the row names the current step for everyone.
  */
-export function StepDots({ current, names, label }: StepDotsProps) {
+export function StepDots({ current, furthest, names, label }: StepDotsProps) {
   return (
     <ol aria-label={label} className="m-0 flex list-none items-center gap-2 p-0" data-testid="onboarding-step-dots">
       {names.map((name, index) => {
         const active = index === current
-        const done = index < current
+        const done = !active && index < furthest
         return (
           <li key={STEPS[index] ?? index} aria-current={active ? 'step' : undefined} className="flex items-center">
             <span

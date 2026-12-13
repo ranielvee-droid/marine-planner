@@ -91,12 +91,6 @@
     "reminderLater": "Later",
     "reminderSaveFailed": "The reminder could not be updated. It will show again."
   },
-  "quick": {
-    "title": "Quick actions",
-    "backup": "Back up now",
-    "ship": "Ship profile",
-    "settings": "Settings"
-  },
   "later": {
     "title": "Coming in an app update",
     "restTitle": "Rest hours",

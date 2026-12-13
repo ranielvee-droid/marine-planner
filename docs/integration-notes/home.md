@@ -13,14 +13,16 @@ Built against DESIGN.md, docs/architecture.md and the shell route contract (docs
 
 ## 2. Dashboard (`/`)
 
-- **Card order (DOM and phone):** today's duties, overdue, expiring soon, rest hours, contract, backup, quick actions.
+- **Card order (DOM and phone):** today's duties, overdue, expiring soon, rest hours, contract, backup. (The Quick actions card was removed in the finish pass: it duplicated Back up now and Settings, and DESIGN.md's Quick add FAB stays off for Phase 1.)
   Overdue and expiring sit side by side on phones of 400 dp and wider (order kept).
-- **Tablet grid without scrolling.** `chooseLayout(windowClass, width, height)` (`home/layout.ts`) measures the shell's
+- **Tablet grid fills the window.** `chooseLayout(windowClass, width, height)` (`home/layout.ts`) measures the shell's
   `<main>` (ResizeObserver): compact = stack; otherwise a 2-column grid, or 3 columns when the content area is at least
-  1100 wide and landscape. When the content area is at least 600 tall the grid is sized to it (`data-fit`), rows are
-  fractions and every card fills its cell (a card scrolls inside itself only if text scaling makes it overflow); the page
-  itself never scrolls. Portrait tablets (2 columns) use content-height rows (`minmax(0, auto)`, start-aligned) so cards
-  are not stretched; the rows shrink only when the window is too short. Checked at 1232x1973, 1973x1232 and 800x1280. Phone landscape (915x412) keeps a scrolling grid.
+  1100 wide and landscape. Areas: grid2 `today today / contract contract / overdue expiring / backup later`; grid3
+  `today today contract / overdue expiring contract / backup later later`. The dashboard is at least as tall as `<main>`
+  and the auto rows share the spare height (`align-content: stretch`), so there is no blank lower third; content taller
+  than the window still scrolls. Each card keeps its reading at the top and its footer at the bottom (`mt-auto`): Today
+  shows the 24-hour watch strip (from onboarding, with a now mark), Overdue / Expiring soon centre their 48 dp placard
+  tile (solid 48 dp when there are items). Phone landscape (915x412) keeps a scrolling grid.
 - **Today's duties:** ship's date (`formatYmd`), UTC and ship time as `Numeral`s, ticking every second and paused while the
   page is hidden (`useClock`), zone label (`formatZoneOffset`), today's watch blocks from the current contract's
   `watch_schedule`; the block being stood is highlighted (selection fill + "On watch now" chip, fades in). Blocks ending
@@ -42,8 +44,9 @@ Built against DESIGN.md, docs/architecture.md and the shell route contract (docs
   error toast with Retry, plus haptics. The USB-C reminder shows when `useShellStore.backupReminder` is set **or**
   `shouldShowReminder(settings.backup, now)`; **Done** writes `backup.lastReminderAt` through `useSettings().patchSetting`
   (so the settings context stays in step) and clears the shell flag; **Later** hides it for this visit.
-- **Quick actions:** Back up now, Ship profile, Settings (`IconButton` tonal 56 dp with a visible label under each).
-  The FAB stays off (`fab` not set in the route handle).
+- **Quick actions:** none in Phase 1. The FAB stays off (`fab` not set in the route handle).
+- **On contract / Current:** one `CurrentBadge` (`ship/CurrentBadge.tsx`) on Home, Ship and Me: Anchor + word, a plain
+  outlined neutral chip. It is a fact, not a status or a selection, so it is neither green nor teal.
 
 ## 3. Ship (`/ship`)
 

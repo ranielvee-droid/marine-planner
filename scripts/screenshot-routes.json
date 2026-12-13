@@ -1,6 +1,6 @@
 {
   "routes": [
-    {"path": "/?seed=demo", "name": "home", "waitFor": "[data-testid='home-contract-days']", "seed": "demo", "state": "Demo seed (src/app/seed.ts): Sample Officer on MV Example Carrier, current 6-month contract signed on 45 days ago, 4-8 watch. The first route seeds; data persists per theme context. Tablet sizes render the no-scroll grid (data-fit on [data-testid='dashboard'])."},
+    {"path": "/?seed=demo", "name": "home", "waitFor": "[data-testid='home-contract-days']", "seed": "demo", "state": "Demo seed (src/app/seed.ts): Sample Officer on MV Example Carrier, current 6-month contract signed on 45 days ago, 4-8 watch. The first route seeds; data persists per theme context. Tablet sizes render the grid that fills the window (no Quick actions card; Today shows the watch strip)."},
     {"path": "/planner?seed=demo", "name": "planner", "waitFor": "[data-testid='planner-empty']", "seed": "demo"},
     {"path": "/navigation?seed=demo", "name": "navigation", "waitFor": "[data-testid='nav-disclaimer']", "seed": "demo"},
     {"path": "/ship?seed=demo", "name": "ship", "waitFor": "[data-testid='ship-assignment']", "seed": "demo", "state": "Demo seed: MV Example Carrier with the current contract; tablet shows the ships list beside the details."},

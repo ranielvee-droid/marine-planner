@@ -14,7 +14,16 @@ const pct = (minutes: number): string => `${(minutes / MINUTES_PER_DAY) * 100}%`
  * no chart library). Tick labels every 4 hours in the numeral face. One image for assistive tech,
  * named with the hours in words.
  */
-export function WatchStrip({ blocks, className }: { blocks: readonly WatchBlock[]; className?: string }) {
+export function WatchStrip({
+  blocks,
+  nowMinute,
+  className,
+}: {
+  blocks: readonly WatchBlock[]
+  /** Home: ship's time now, drawn as a 2 dp mark across the bar. */
+  nowMinute?: number
+  className?: string
+}) {
   const { t } = useTranslation('onboarding')
   const ranges = blocks.map((b) => t('watch.range', { start: formatMinuteOfDay(b.startMin), end: formatMinuteOfDay(b.endMin) }))
   const summary = ranges.length === 0 ? t('watch.stripEmpty') : ranges.length === 2 ? t('watch.rangeAnd', { first: ranges[0], second: ranges[1] }) : ranges.join(', ')
@@ -33,6 +42,9 @@ export function WatchStrip({ blocks, className }: { blocks: readonly WatchBlock[
             style={{ left: pct(block.startMin), width: pct(block.endMin - block.startMin) }}
           />
         ))}
+        {nowMinute !== undefined ? (
+          <span data-testid="watch-strip-now" aria-hidden className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-text" style={{ left: pct(nowMinute) }} />
+        ) : null}
       </div>
       <div aria-hidden className="relative h-5">
         {TICK_HOURS.map((hour) => (

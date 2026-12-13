@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 
+/** The shell's three-way theme switch (app bar or rail, whichever is on screen): one tap to any theme. */
+function themeRadio(page: Page, theme: 'day' | 'dark' | 'night') {
+  const name = { day: /^Day( theme)?$/, dark: /^Dark( theme)?$/, night: /^Night red( theme)?$/ }[theme]
+  return page.getByRole('radiogroup', { name: 'Theme' }).filter({ visible: true }).first().getByRole('radio', { name })
+}
+
 /**
  * App-shell smoke test against the production build (`vite preview`, see playwright.config.ts).
  * Run: npx playwright test --trace off --project=phone-portrait --project=tablet-landscape
@@ -54,17 +60,16 @@ test('first launch on the web boots to /onboarding when no person exists', async
   expectClean(w)
 })
 
-test('the one-tap theme toggle cycles data-theme day -> dark -> night', async ({ page }) => {
+test('the one-tap theme switch sets data-theme day -> dark -> night', async ({ page }) => {
   const w = await watch(page)
   await setTheme(page, 'day')
   await page.goto('/?seed=demo')
   await expect(page.getByTestId('app-shell')).toBeVisible()
   const html = page.locator('html')
   await expect(html).toHaveAttribute('data-theme', 'day')
-  const toggle = page.getByRole('button', { name: /Switch to .* theme/ })
-  await toggle.click()
+  await themeRadio(page, 'dark').click()
   await expect(html).toHaveAttribute('data-theme', 'dark')
-  await toggle.click()
+  await themeRadio(page, 'night').click()
   await expect(html).toHaveAttribute('data-theme', 'night')
   // Let the debounced database save run (300 ms), then check the choice survives a reload (persisted to the theme setting and its mirror).
   await page.waitForTimeout(600)
@@ -109,9 +114,12 @@ test('entering Night is an instant cut and paints only red light', async ({ page
   await expect(page.getByTestId('app-shell')).toBeVisible()
   // Dark -> Night (one tap); sample the next frames right after the tap: no cross-fade.
   // e2e is type-checked without the DOM lib, so the in-page code is passed as a string.
+  const night = themeRadio(page, 'night')
+  await expect(night).toBeVisible()
   const frames = await page.evaluate<string[]>(`(async () => {
     const bar = document.querySelector('[data-testid="top-bar"]')
-    document.querySelector('button[aria-label^="Switch to"]').click()
+    const radios = Array.from(document.querySelectorAll('[role="radiogroup"][aria-label="Theme"] [role="radio"]'))
+    radios.find((b) => b.offsetParent !== null && /Night red/.test(b.getAttribute('aria-label') || b.textContent)).click()
     const out = []
     for (let i = 0; i < 4; i++) {
       await new Promise((r) => requestAnimationFrame(r))

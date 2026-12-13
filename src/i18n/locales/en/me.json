@@ -24,6 +24,8 @@
     "description": "From your contracts on the Ship tab. Days count sign-on and sign-off days.",
     "total": "Total sea service",
     "totalUnit": "d",
+    "totalMeta_one": "From {{count}} contract",
+    "totalMeta_other": "From {{count}} contracts",
     "duration": "{{months}} mo {{days}} d",
     "rangeTo": "to",
     "now": "now",

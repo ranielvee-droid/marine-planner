@@ -3,9 +3,10 @@ import { Trans, useTranslation } from 'react-i18next'
 
 import { Button, Card, CardHeader, CardTitle, EmptyState, Numeral, ProgressBar, StatusChip } from '@/design/components'
 import { cn } from '@/design/cn'
-import { Anchor, ChevronRight, ICON_SIZES, ICON_STROKE, Plus, Ship as ShipIcon } from '@/design/icons'
+import { ChevronRight, Plus, Ship as ShipIcon } from '@/design/icons'
 import type { Ship, ShipAssignment, Ymd } from '@/domain/types'
 import { formatYmd } from '@/lib/dates'
+import { CurrentBadge } from '@/features/ship/CurrentBadge'
 
 import { contractSummary } from '../dashboard'
 
@@ -17,22 +18,6 @@ export interface ContractCardProps {
   onOpenShip: () => void
   className?: string
   style?: CSSProperties
-}
-
-/**
- * "On contract" is a fact, not a health state: a neutral accent-muted badge (Anchor + word), so
- * green stays reserved for OK. Due and past sign-off keep the status placard.
- */
-function OnContractBadge({ label }: { label: string }) {
-  return (
-    <span
-      data-testid="home-contract-on"
-      className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-chip border border-transparent bg-accent-muted px-2.5 py-1 text-label font-strong text-accent-text"
-    >
-      <Anchor aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
-      <span className="whitespace-nowrap">{label}</span>
-    </span>
-  )
 }
 
 /** Current ship and rank, sign-on and planned sign-off, and the days left as the card's figure. */
@@ -78,7 +63,7 @@ export const ContractCard = memo(function ContractCard({ assignment, ship, today
 
   return (
     <Card as="section" aria-labelledby="home-contract-title" data-testid="home-contract" style={style} className={cn('flex flex-col gap-3', className)}>
-      <CardHeader trailing={summary.status === 'ok' ? <OnContractBadge label={chipLabel} /> : <StatusChip kind={summary.status} label={chipLabel} />}>
+      <CardHeader trailing={summary.status === 'ok' ? <CurrentBadge size="md" data-testid="home-contract-on" label={chipLabel} /> : <StatusChip kind={summary.status} label={chipLabel} />}>
         <CardTitle id="home-contract-title" as="h2">
           {t('contract.title')}
         </CardTitle>

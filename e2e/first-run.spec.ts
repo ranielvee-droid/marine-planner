@@ -3,6 +3,12 @@ import { readFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
 
+/** The shell's three-way theme switch (app bar or rail, whichever is on screen): one tap to any theme. */
+function themeRadio(page: Page, theme: 'day' | 'dark' | 'night') {
+  const name = { day: /^Day( theme)?$/, dark: /^Dark( theme)?$/, night: /^Night red( theme)?$/ }[theme]
+  return page.getByRole('radiogroup', { name: 'Theme' }).filter({ visible: true }).first().getByRole('radio', { name })
+}
+
 /**
  * Whole first run against the production build (`vite preview`): onboarding with sample data,
  * theme toggles, the app lock with a PIN (wrong PIN, then the right one), a manual backup that
@@ -53,7 +59,7 @@ test('first run: onboarding, themes, PIN lock, backup download', async ({ page }
 
   await expect(page.getByTestId('onboarding-step-profile')).toBeVisible()
   await page.getByLabel('Full name').fill(PERSON)
-  await page.getByRole('button', { name: 'Third Officer', exact: true }).click()
+  await page.getByRole('radio', { name: 'Third Officer', exact: true }).click()
   await next.click()
 
   await expect(page.getByTestId('onboarding-step-ship')).toBeVisible()
@@ -64,8 +70,8 @@ test('first run: onboarding, themes, PIN lock, backup download', async ({ page }
 
   await expect(page.getByTestId('onboarding-step-contract')).toBeVisible()
   await page.getByRole('button', { name: 'Today', exact: true }).click()
-  await page.getByRole('button', { name: '6 months', exact: true }).click()
-  await expect(page.getByTestId('planned-sign-off')).toContainText(/\d{4}-\d{2}-\d{2}/)
+  await page.getByRole('radio', { name: '6 months', exact: true }).click()
+  await expect(page.getByTestId('planned-sign-off')).toContainText(/\d{1,2} [A-Z][a-z]{2} \d{4}/)
   await next.click()
 
   await expect(page.getByTestId('onboarding-step-watch')).toBeVisible()
@@ -95,17 +101,15 @@ test('first run: onboarding, themes, PIN lock, backup download', async ({ page }
   await expect(page.getByTestId('app-shell')).toBeVisible()
   await expect(page.getByTestId('home-contract-days')).toBeVisible()
 
-  // 3. Themes: the one-tap toggle cycles Day -> Dark -> Night -> Day (whatever it starts on, three taps come back).
+  // 3. Themes: the three-way switch reaches each theme in one tap, then back to where it started.
   const html = page.locator('html')
-  const toggle = page.getByRole('button', { name: /Switch to .* theme/ })
-  const start = await html.getAttribute('data-theme')
-  const seen = new Set<string>()
-  for (let i = 0; i < 3; i++) {
-    await toggle.click()
-    seen.add((await html.getAttribute('data-theme')) ?? '')
+  const start = ((await html.getAttribute('data-theme')) ?? 'day') as 'day' | 'dark' | 'night'
+  for (const theme of ['day', 'dark', 'night'] as const) {
+    await themeRadio(page, theme).click()
+    await expect(html).toHaveAttribute('data-theme', theme)
   }
-  expect([...seen].sort()).toEqual(['dark', 'day', 'night'])
-  await expect(html).toHaveAttribute('data-theme', start ?? 'day')
+  await themeRadio(page, start).click()
+  await expect(html).toHaveAttribute('data-theme', start)
 
   // Ship tab shows what onboarding wrote.
   await page.getByRole('link', { name: 'Ship' }).first().click()
@@ -125,6 +129,10 @@ test('first run: onboarding, themes, PIN lock, backup download', async ({ page }
   // 5. Back up now (no password), then download the file and open it.
   await expect(page.getByTestId('backup-hub')).toBeVisible()
   await page.getByTestId('backup-now').click()
+  // The lock is on, so a backup asks for the PIN first.
+  const gate = page.getByRole('dialog', { name: 'Enter your PIN to back up' })
+  await expect(gate).toBeVisible()
+  await typePin(gate, PIN)
   await expect(page.getByTestId('backup-now-sheet')).toBeVisible()
   await page.getByTestId('backup-now-submit').click()
   await expect(page.getByText(/Backup saved/)).toBeVisible()
@@ -133,6 +141,10 @@ test('first run: onboarding, themes, PIN lock, backup download', async ({ page }
 
   const downloadPromise = page.waitForEvent('download')
   await rows.first().getByRole('button', { name: /^Download / }).click()
+  // Copying a backup off the device asks for the PIN as well.
+  const shareGate = page.getByRole('dialog', { name: 'Enter your PIN to share this backup' })
+  await expect(shareGate).toBeVisible()
+  await typePin(shareGate, PIN)
   const download = await downloadPromise
   expect(download.suggestedFilename()).toMatch(/\.seabak$/)
   const bytes = new Uint8Array(await readFile(await download.path()))

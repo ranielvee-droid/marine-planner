@@ -1,6 +1,5 @@
 {
   "title": "Navigation",
-  "intro": "Calculators that show every working step, so each result can be checked by hand.",
   "toolsHeading": "Tools",
   "tools": {
     "compassError": {
@@ -30,6 +29,7 @@
   },
   "notice": {
     "title": "These tools arrive in app updates",
-    "body": "Each tool will show its working steps beside the result."
-  }
+    "body": "Each calculator will show every working step beside its result, so you can check it by hand."
+  },
+  "coming": "Coming"
 }

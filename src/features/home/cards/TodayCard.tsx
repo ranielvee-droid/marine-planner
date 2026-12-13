@@ -9,6 +9,7 @@ import { useMotionVariants, fade } from '@/design/motion'
 import type { Settings } from '@/domain/settings'
 import type { WatchSchedule } from '@/domain/types'
 import { formatYmd, todayYmd } from '@/lib/dates'
+import { WatchStrip } from '@/features/onboarding/WatchStrip'
 
 import { activeBlockIndex, displayOffset, formatMinute, minuteOfDay, minutesToNextWatch, readClock, sortBlocks, splitMinutes } from '../dashboard'
 import { useMinuteClock } from '../useClock'
@@ -22,6 +23,8 @@ export interface TodayCardProps {
   onSetWatch: () => void
   /** Tablet grid: larger clocks. */
   large?: boolean
+  /** Tablet grid: the 24-hour watch strip (with a now mark) along the bottom of the card. */
+  showStrip?: boolean
   className?: string
   style?: CSSProperties
 }
@@ -78,7 +81,7 @@ function Duration({ minutes }: { minutes: number }) {
  * Date, UTC and ship time, and today's watch blocks with the current (or next) one tagged.
  * Owns the live clock: it re-renders on each minute boundary, the rest of Home does not.
  */
-export const TodayCard = memo(function TodayCard({ time, schedule, hasContract, language, onSetWatch, large, className, style }: TodayCardProps) {
+export const TodayCard = memo(function TodayCard({ time, schedule, hasContract, language, onSetWatch, large, showStrip, className, style }: TodayCardProps) {
   const { t } = useTranslation('home')
   const now = useMinuteClock()
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -193,6 +196,8 @@ export const TodayCard = memo(function TodayCard({ time, schedule, hasContract, 
           )}
         </div>
       </div>
+
+      {showStrip && blocks.length > 0 ? <WatchStrip className="mt-auto pt-2" blocks={blocks} nowMinute={minute} /> : null}
 
       <ShipTimeSheet open={sheetOpen} onClose={() => setSheetOpen(false)} now={now} time={time} />
     </Card>

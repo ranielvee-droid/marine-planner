@@ -16,7 +16,6 @@ import { useWindowClass } from '@/lib/layout'
 import { BackupCard } from './cards/BackupCard'
 import { ComingSoonCard } from './cards/ComingSoonCard'
 import { ContractCard } from './cards/ContractCard'
-import { QuickActions } from './cards/QuickActions'
 import { StatusCountCard } from './cards/StatusCountCard'
 import { TodayCard } from './cards/TodayCard'
 import { AREA_STYLE, EXPIRING_WINDOW_MONTHS, GRID_STYLE, chooseLayout, type DashboardArea } from './layout'
@@ -116,15 +115,21 @@ export default function DashboardScreen() {
   }, [setReminderHidden])
 
   const goShip = useCallback(() => void navigate('/ship'), [navigate])
-  const goSettings = useCallback(() => void navigate('/settings'), [navigate])
 
   const ready = data.state === 'ready' ? data.data : null
 
   return (
-    <div ref={rootRef} data-testid="dashboard" data-layout={layout} className="flex flex-col gap-4 p-4 medium:gap-5 medium:p-6">
+    <div
+      ref={rootRef}
+      data-testid="dashboard"
+      data-layout={layout}
+      className="flex flex-col gap-4 p-4 medium:gap-5 medium:p-6"
+      // Tablet: the grid fills the window (no blank lower third); its rows share the spare height.
+      style={grid && size.height > 0 ? { minHeight: size.height } : undefined}
+    >
       <div
         data-testid="dashboard-grid"
-        className={cn(grid ? 'grid gap-4 medium:gap-5' : 'flex flex-col gap-4')}
+        className={cn(grid ? 'grid flex-1 gap-4 medium:gap-5' : 'flex flex-col gap-4')}
         style={grid ? GRID_STYLE[layout] : undefined}
       >
         {ready ? (
@@ -136,6 +141,7 @@ export default function DashboardScreen() {
             language={language}
             onSetWatch={goShip}
             large={size.width >= 1000}
+            showStrip={grid}
           />
         ) : data.state === 'error' ? (
           <LoadErrorCard testId="home-today-error" title={t('today.title')} style={area('today')} onRetry={reload} />
@@ -160,8 +166,8 @@ export default function DashboardScreen() {
 
         {/* Overdue and expiring sit side by side on wider phones; both tiles share one top line. */}
         <div className={cn(grid ? 'contents' : 'grid grid-cols-1 gap-4 min-[400px]:grid-cols-2')}>
-          <StatusCountCard variant="overdue" items={items} windowMonths={EXPIRING_WINDOW_MONTHS} style={area('overdue')} />
-          <StatusCountCard variant="expiring" items={items} windowMonths={EXPIRING_WINDOW_MONTHS} style={area('expiring')} />
+          <StatusCountCard variant="overdue" items={items} windowMonths={EXPIRING_WINDOW_MONTHS} style={area('overdue')} tile={grid} />
+          <StatusCountCard variant="expiring" items={items} windowMonths={EXPIRING_WINDOW_MONTHS} style={area('expiring')} tile={grid} />
         </div>
 
         <BackupCard
@@ -175,14 +181,6 @@ export default function DashboardScreen() {
           showReminder={showReminder}
           onReminderDone={onReminderDone}
           onReminderLater={reminderLater}
-        />
-
-        <QuickActions
-          style={area('quick')}
-          backingUp={backingUp}
-          onBackup={backUpNow}
-          onShip={goShip}
-          onSettings={goSettings}
         />
 
         <ComingSoonCard style={area('later')} />

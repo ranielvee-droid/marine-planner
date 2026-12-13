@@ -40,19 +40,20 @@ describe('Dashboard load failure', () => {
 })
 
 describe('tablet grid sizing', () => {
-  it('rows take their content height and the dashboard scrolls (cards never stretch to the window)', () => {
+  it('fills the window: auto rows share the spare height (no blank lower third), content still scrolls', () => {
     expect(chooseLayout('expanded', 1152, 1880)).toEqual({ layout: 'grid2' })
     expect(chooseLayout('expanded', 1893, 1152)).toEqual({ layout: 'grid3' })
     for (const style of [GRID_STYLE.grid2, GRID_STYLE.grid3]) {
-      expect(style.gridAutoRows).toBe('min-content')
-      expect(style.alignContent).toBe('start')
+      expect(style.gridAutoRows).toBe('auto')
+      expect(style.alignContent).toBe('stretch')
       expect(style.gridTemplateRows).toBeUndefined()
     }
   })
 
-  it('reads in data order: today, contract, overdue/expiring, backup, quick, then later-phase', () => {
-    expect(GRID_STYLE.grid2.gridTemplateAreas).toBe('"today today" "contract contract" "overdue expiring" "backup quick" "later later"')
-    expect(String(GRID_STYLE.grid3.gridTemplateAreas).endsWith('"quick later later"')).toBe(true)
+  it('reads in data order: today, contract, overdue/expiring, backup, then later-phase (no quick actions card)', () => {
+    expect(GRID_STYLE.grid2.gridTemplateAreas).toBe('"today today" "contract contract" "overdue expiring" "backup later"')
+    expect(GRID_STYLE.grid3.gridTemplateAreas).toBe('"today today contract" "overdue expiring contract" "backup later later"')
+    for (const style of [GRID_STYLE.grid2, GRID_STYLE.grid3]) expect(String(style.gridTemplateAreas)).not.toContain('quick')
   })
 
   it('phone landscape keeps a two-column grid; phones stack', () => {

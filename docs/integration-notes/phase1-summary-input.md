@@ -8,7 +8,7 @@ Input for `docs/phase-1-summary.md`. Written by the integrator after the four fe
 | Feature | Paths | What it does | Unit tests |
 |---|---|---|---|
 | Onboarding | `src/features/onboarding/**` | 8 steps (welcome, profile, ship, contract, watch, templates, security, backup), full page with its own header and theme toggle. Autosaved draft with resume, IMO check digit / MMSI / call sign checks, derived planned sign-off, watch presets drawn as a 24 h strip, PIN set in a sheet. Finish writes everything in one transaction and refuses a second person. | 38 |
-| Home (Dashboard) | `src/features/home/**` | Today (UTC + ship clocks, watches, next watch), overdue / expiring (empty until Phase 2 providers), rest hours (later phase), contract countdown, backup status + reminder, quick actions. Tablet grid without page scroll. | 23 |
+| Home (Dashboard) | `src/features/home/**` | Today (UTC + ship clocks, watches, next watch), overdue / expiring (empty until Phase 2 providers), rest hours (later phase), contract countdown, backup status + reminder. Tablet grid fills the window (rows share the spare height). | 23 |
 | Ship | `src/features/ship/**` | Ship particulars and current contract, autosaved field by field; sign-off dialog; add ship without ending an open contract by accident; ships list beside the details on tablets. | 24 |
 | Me | `src/features/me/**` | Profile and sea service totals, behind the optional Me lock. | 7 |
 | Backup and restore | `src/features/backup/**` | Status, Back up now (optional password), list with share / download / delete, restore with preview, password step and integrity check, full-screen "Restore complete" layer, automatic-backup settings. | 31 |
@@ -120,7 +120,8 @@ mode and Security settings with a PIN set (data persists per theme context).
 ## 9. Questions for the owner
 
 1. Demo PIN for screenshots: is a fixed demo-only PIN (1357, only with `?seed=demo&lock=…`) acceptable, or should lock screenshots show the "No PIN" state?
-2. App bar theme control: keep the one-tap cycle (leaving Night goes to Day) or use the three-way switcher DESIGN.md puts there?
+2. Theme control placement: the build shows the three-segment control in the app bar on phones and in the rail footer on tablets (>= 600 wide and tall). DESIGN.md (top app bar row) says the app-bar trailing slot always holds it. Keep the rail-footer placement on tablets (then DESIGN.md is amended), or move it to the app bar on every size? Either way it stays one tap from every screen.
 3. Backup reminder "Off" is now a real 0; should Off also be offered in onboarding (today 3 / 7 / 14 days)?
 4. Should `/ship/:shipId` show a Back arrow on phones?
-5. Web build: fix jeep-sqlite (dependency change) or keep the sql.js fallback for the browser preview only?
+5. Night progress fill: `tokens.css` uses #C00000 (night-400) for the progress fill so a long bar is not brighter than the overdue placard (Night rule 5); DESIGN.md's progress-bar row says "Night: always `accent`" (#FF0000). Keep #C00000 and amend DESIGN.md, or follow DESIGN.md?
+6. Web build: fix jeep-sqlite (dependency change) or keep the sql.js fallback for the browser preview only?

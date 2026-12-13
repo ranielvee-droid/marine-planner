@@ -282,13 +282,13 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
           <p aria-hidden className="min-w-0 truncate text-label font-strong text-text">
             {t('stepOfNamed', { current: index + 1, total: STEPS.length, name: stepNames[index] })}
           </p>
-          <StepDots current={index} names={stepNames} label={t('stepsLabel')} />
+          <StepDots current={index} furthest={draft.furthest} names={stepNames} label={t('stepsLabel')} />
         </div>
       ) : null}
       <div className="flex min-h-0 flex-1">
         {compact ? null : (
           <nav aria-label={t('stepsLabel')} className="w-60 shrink-0 overflow-y-auto overscroll-contain border-r border-border bg-bg-sunken expanded:w-72">
-            <StepsList current={index} furthest={preview ? STEPS.length - 1 : draft.furthest} names={stepNames} onSelect={goTo} />
+            <StepsList current={index} furthest={draft.furthest} openUpTo={preview ? STEPS.length - 1 : draft.furthest} names={stepNames} onSelect={goTo} />
           </nav>
         )}
         <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto overscroll-contain" style={{ scrollPaddingBottom: 96 }}>

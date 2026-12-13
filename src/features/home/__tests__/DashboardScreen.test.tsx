@@ -37,7 +37,7 @@ describe('DashboardScreen', () => {
     await renderWithProviders(<DashboardScreen />, { db })
     await screen.findByTestId('home-today')
     const order = Array.from(document.querySelectorAll('[data-testid^="home-"][aria-labelledby]')).map((el) => el.getAttribute('data-testid'))
-    expect(order).toEqual(['home-today', 'home-contract', 'home-overdue', 'home-expiring', 'home-backup', 'home-quick', 'home-later'])
+    expect(order).toEqual(['home-today', 'home-contract', 'home-overdue', 'home-expiring', 'home-backup', 'home-later'])
     // Zero is one OK placard and one line, never a big "0".
     expect(await screen.findByTestId('home-overdue-ok')).toHaveTextContent('OK')
     expect(screen.getByTestId('home-expiring-ok')).toHaveTextContent('OK')

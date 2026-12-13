@@ -245,10 +245,13 @@ export default function MeScreen({ autosaveDelay }: MeScreenProps = {}) {
         </Card>
       ) : (
         <>
-          <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
+          {/* The Readout: label, value + qualifier on one baseline, ledger line, then the meta. */}
+          <Card as="div" data-testid="me-service-readout" className="flex flex-col">
             <span className="text-label font-strong text-text-muted">{t('service.total')}</span>
-            <Numeral data-testid="me-service-total" size="l" value={total} unit={t('service.totalUnit')} />
-          </div>
+            <Numeral data-testid="me-service-total" size="xl" value={total} qualifier={t('service.totalUnit')} className="mt-1" />
+            <div aria-hidden className="my-2 h-px bg-divider" />
+            <p className="text-caption text-text-muted">{t('service.totalMeta', { count: assignments.length })}</p>
+          </Card>
           <ListGroup label={t('service.title')} data-testid="me-service-list">
             {assignments.map((a) => {
               const span = assignmentSpan(a, today)
@@ -272,7 +275,7 @@ export default function MeScreen({ autosaveDelay }: MeScreenProps = {}) {
                       ) : (
                         <span className="text-label text-text-muted">{t('service.unknownLength')}</span>
                       )}
-                      {a.isCurrent ? <CurrentBadge icon={false} label={t('service.current')} /> : null}
+                      {a.isCurrent ? <CurrentBadge label={t('service.current')} /> : null}
                     </span>
                   }
                 />
