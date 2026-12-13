@@ -4,14 +4,16 @@
  */
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 
+import { haptics } from '@/data/platform/haptics'
+
 import { DURATIONS_MS, EASINGS_CSS, SHAKE_X_PX } from './motion'
 import { getMotionTier, useRichMotion } from './motionTier'
 
 export interface Shake<T extends HTMLElement> {
   /** Attach to the element that shakes (the field, the PIN dots). */
   ref: RefObject<T | null>
-  /** Plays the shake (rich tier only). Restarts if one is running; never blocks input. */
-  shake: () => void
+  /** Plays the shake (rich tier only). Restarts if one is running; never blocks input. Returns whether it played. */
+  shake: () => boolean
 }
 
 /**
@@ -27,12 +29,13 @@ export function useShake<T extends HTMLElement = HTMLElement>(): Shake<T> {
   const running = useRef<Animation | null>(null)
   const shake = useCallback(() => {
     const element = ref.current
-    if (!element || getMotionTier() !== 'rich' || typeof element.animate !== 'function') return
+    if (!element || getMotionTier() !== 'rich' || typeof element.animate !== 'function') return false
     running.current?.cancel()
     running.current = element.animate(
       SHAKE_X_PX.map((x) => ({ transform: `translateX(${x}px)` })),
       { duration: DURATIONS_MS.slow, easing: EASINGS_CSS.inOut },
     )
+    return true
   }, [])
   useEffect(
     () => () => {
@@ -73,8 +76,8 @@ export function useSuccessFlash(signal: unknown, ms: number = SUCCESS_FLASH_MS):
 }
 
 /**
- * Field validation shake: returns a ref; the element shakes (rich tier) when `error` appears or
- * changes to another message after mount. FieldFrame (TextField, SelectField, DateField…) and
+ * Field validation shake: returns a ref; the element shakes (rich tier) with the error haptic when
+ * `error` appears or changes to another message after mount. FieldFrame (TextField, SelectField, DateField…) and
  * Checkbox use it, so every form gets it. The error text with role="alert" still carries the meaning.
  */
 export function useErrorShake<T extends HTMLElement = HTMLElement>(error: unknown): RefObject<T | null> {
@@ -85,7 +88,34 @@ export function useErrorShake<T extends HTMLElement = HTMLElement>(error: unknow
   useEffect(() => {
     if (key === last.current) return
     last.current = key
-    if (key !== null) shake()
+    // Haptics go with the motion (craft rules F8): the error buzz only when the shake actually plays,
+    // so phones, which never shook a field, keep their behaviour.
+    if (key !== null && shake()) void haptics.error()
   }, [key, shake])
   return ref
+}
+
+/** Doherty threshold (craft rules F17): a skeleton only after 150 ms, progress only after 1 s. */
+export const SKELETON_DELAY_MS = 150
+export const PROGRESS_DELAY_MS = 1000
+
+/**
+ * True once `active` has stayed true for `ms` (every tier: this is a UX rule, not motion). Fast work
+ * never flashes a skeleton or a progress bar; the instant press / busy state covers the wait.
+ *
+ *   const showProgress = useDelayedFlag(busy, PROGRESS_DELAY_MS)
+ */
+export function useDelayedFlag(active: boolean, ms: number): boolean {
+  const [elapsed, setElapsed] = useState(false)
+  const [wasActive, setWasActive] = useState(active)
+  if (wasActive !== active) {
+    setWasActive(active)
+    if (!active) setElapsed(false)
+  }
+  useEffect(() => {
+    if (!active || ms <= 0) return
+    const timer = setTimeout(() => setElapsed(true), ms)
+    return () => clearTimeout(timer)
+  }, [active, ms])
+  return active && (elapsed || ms <= 0)
 }

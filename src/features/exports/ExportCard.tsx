@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { Button, Card, CardHeader, CardTitle, InlineNotice, ProgressBar, SuccessCheck } from '@/design/components'
-import { useSuccessFlash } from '@/design/motionHooks'
+import { PROGRESS_DELAY_MS, useDelayedFlag, useSuccessFlash } from '@/design/motionHooks'
 import { Download, FileSpreadsheet, FileText, ICON_SIZES, ICON_STROKE, RotateCcw, Share2, ShieldCheck } from '@/design/icons'
 
 import { type CvOptions, type ExportKind, type ExportOptionsByKind, type RegisterOptions, exportFormat, formatFileSize } from './model'
@@ -49,6 +49,9 @@ export function ExportCard<K extends ExportKind>({ kind, options, run, native, o
   const working = run.phase === 'working'
   // Tablets (rich tier): Create → Creating… → Done for a moment, then Create again. Phones: unchanged.
   const doneFlash = useSuccessFlash(run.phase === 'done' ? run.file : null)
+  // Doherty threshold (craft rules F17): the busy Create button answers at once; the step-by-step
+  // progress only appears if the export takes longer than a second.
+  const showProgress = useDelayedFlag(working, PROGRESS_DELAY_MS)
   const lines = ['line1', 'line2', 'line3'].map((line) => t(`kinds.${id}.contains.${line}`))
 
   return (
@@ -103,7 +106,7 @@ export function ExportCard<K extends ExportKind>({ kind, options, run, native, o
           </Button>
 
           <div aria-live="polite" className="flex flex-col gap-3 empty:hidden">
-            {run.phase === 'working' ? (
+            {run.phase === 'working' && showProgress ? (
               <div data-testid={`export-progress-${kind}`}>
                 <ProgressBar label={t('progress.label')} valueText={t(`progress.${run.step}`)} />
               </div>

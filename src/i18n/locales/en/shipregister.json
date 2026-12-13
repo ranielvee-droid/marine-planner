@@ -221,7 +221,22 @@
       }
     },
     "progress": "{{done}} of {{total}} checked",
-    "draftSaved": "Your unsaved checklist was kept. You can carry on where you left off."
+    "draftSaved": "Your unsaved checklist was kept. You can carry on where you left off.",
+    "sections": {
+      "survival_craft": "Survival craft and launching",
+      "lifebuoys": "Lifebuoys",
+      "alarms": "Alarms and announcements",
+      "craft_equipment": "Survival craft equipment",
+      "personal": "Personal life-saving equipment",
+      "radio": "Radio life-saving equipment",
+      "other_lsa": "Other life-saving equipment",
+      "detection": "Detection, pumps and fire doors",
+      "ffe": "Fire-fighter's equipment and extinguishers",
+      "fixed_escape": "Fixed systems, hoses and escape routes",
+      "extinguishers_hoses": "Extinguishers, hoses and hydrants",
+      "breathing": "Fire-fighter's outfits and breathing apparatus",
+      "systems": "Fixed systems, ventilation and plans"
+    }
   },
   "dashboard": {
     "equipment": "{{item}}: {{due}}",

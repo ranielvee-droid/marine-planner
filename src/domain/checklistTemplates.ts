@@ -25,6 +25,10 @@ export interface DefaultChecklistItem {
   textKey: string
   /** English text (fallback). */
   text: string
+  /** i18n key of the section heading the line sits under, or null. */
+  sectionKey: string | null
+  /** English section heading (fallback), or null. */
+  section: string | null
   /** Equipment type a defect on this line is usually about (an LSA/FFA preset key). */
   linkedTypeKey: string | null
 }
@@ -68,6 +72,22 @@ const LINKS: Record<DefaultChecklistKey, Record<string, string>> = {
   },
 }
 
+/** Section of each line: [first line number, section key], in order (long lists are split into sections). */
+const SECTIONS: Record<DefaultChecklistKey, ReadonlyArray<readonly [string, string]>> = {
+  lsa_weekly: [['01', 'survival_craft'], ['08', 'lifebuoys'], ['09', 'alarms']],
+  lsa_monthly: [['01', 'craft_equipment'], ['04', 'personal'], ['07', 'radio'], ['10', 'other_lsa']],
+  ffa_weekly: [['01', 'detection'], ['04', 'ffe'], ['08', 'fixed_escape']],
+  ffa_monthly: [['01', 'extinguishers_hoses'], ['04', 'breathing'], ['07', 'systems']],
+}
+
+function sectionOf(key: DefaultChecklistKey, line: string): string | null {
+  let found: string | null = null
+  for (const [from, section] of SECTIONS[key]) if (line >= from) found = section
+  return found
+}
+
+const SECTION_TEXT = en.checklists.sections as Record<string, string>
+
 const SHAPE: Record<DefaultChecklistKey, { kind: LsaCategory; frequency: ChecklistFrequency }> = {
   lsa_weekly: { kind: 'lsa', frequency: 'weekly' },
   lsa_monthly: { kind: 'lsa', frequency: 'monthly' },
@@ -79,7 +99,16 @@ function build(key: DefaultChecklistKey): DefaultChecklistTemplate {
   const source = en.checklists.templates[key]
   const items = Object.entries(source.items as Record<string, string>)
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([n, text]) => ({ textKey: `shipregister:checklists.templates.${key}.items.${n}`, text, linkedTypeKey: LINKS[key][n] ?? null }))
+    .map(([n, text]) => {
+      const section = sectionOf(key, n)
+      return {
+        textKey: `shipregister:checklists.templates.${key}.items.${n}`,
+        text,
+        sectionKey: section ? `shipregister:checklists.sections.${section}` : null,
+        section: section ? (SECTION_TEXT[section] ?? null) : null,
+        linkedTypeKey: LINKS[key][n] ?? null,
+      }
+    })
   return { key, ...SHAPE[key], titleKey: `shipregister:checklists.templates.${key}.title`, title: source.title, items, verify: true }
 }
 

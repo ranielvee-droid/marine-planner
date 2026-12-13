@@ -51,11 +51,12 @@ import {
   type LsaCategory,
 } from '@/domain/types'
 import { buildDefect, checkLsaItemOnShip, insertDefect, listDefectsForRecord } from './defects'
-import { assertPermutation } from './lsaDues'
+import { assertPermutation, shipToday } from './lsaDues'
+import { getSetting } from './settings'
 import { type Executor, asIntOrNull, asText, asTextOrNull, buildUpdate, clampLimit, insertRow, oneOf, validateWith, withTransaction } from './_shared'
 import { z } from 'zod'
 import { clearDraft, loadDraft, saveDraft } from '@/data/autosave/drafts'
-import { type ChecklistDraft } from '@/domain/checklistRun'
+import { type ChecklistDraft, allOkAnswers, answersToRecordItems } from '@/domain/checklistRun'
 import { checklistDraftSchema } from '@/domain/schemas'
 
 export type {
@@ -68,10 +69,10 @@ export type {
 } from '@/domain/schemas'
 
 const TEMPLATE_COLUMNS = 'id, ship_id, kind, frequency, title, preset_key, position, created_at, updated_at'
-const TEMPLATE_ITEM_COLUMNS = 'id, ship_id, template_id, position, text, linked_type_key, created_at, updated_at'
+const TEMPLATE_ITEM_COLUMNS = 'id, ship_id, template_id, position, section, text, linked_type_key, created_at, updated_at'
 const RECORD_COLUMNS =
   'id, ship_id, template_id, template_title, kind, frequency, performed_date, performed_time, zone_offset_minutes, performed_by, notes, created_at, updated_at'
-const RECORD_ITEM_COLUMNS = 'id, ship_id, record_id, template_item_id, position, text, result, note, created_at, updated_at'
+const RECORD_ITEM_COLUMNS = 'id, ship_id, record_id, template_item_id, position, section, text, result, note, created_at, updated_at'
 
 // ---------------------------------------------------------------------------------------------
 // mappers
@@ -110,6 +111,7 @@ export function rowToChecklistTemplateItem(row: ChecklistTemplateItemRow): Check
     shipId: row.ship_id,
     templateId: row.template_id,
     position: asIntOrNull(row.position) ?? 0,
+    section: blankToNull(row.section),
     text: asText(row.text),
     linkedTypeKey: asTextOrNull(row.linked_type_key),
     createdAt: row.created_at,
@@ -123,6 +125,7 @@ function templateItemToRow(i: ChecklistTemplateItem): ChecklistTemplateItemRow {
     ship_id: i.shipId,
     template_id: i.templateId,
     position: i.position,
+    section: i.section,
     text: i.text,
     linked_type_key: i.linkedTypeKey,
     created_at: i.createdAt,
@@ -155,12 +158,19 @@ export function rowToChecklistRecordItem(row: ChecklistRecordItemRow): Checklist
     recordId: row.record_id,
     templateItemId: asTextOrNull(row.template_item_id),
     position: asIntOrNull(row.position) ?? 0,
+    section: blankToNull(row.section),
     text: asText(row.text),
     result: oneOf<ChecklistResult>(CHECKLIST_RESULTS, row.result, 'na'),
     note: asTextOrNull(row.note),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
+}
+
+/** Section headings: trimmed; blank means none. */
+function blankToNull(value: unknown): string | null {
+  const text = asTextOrNull(value)?.trim()
+  return text ? text : null
 }
 
 function checkLinkedType(key: string | null | undefined): void {
@@ -242,6 +252,7 @@ export async function createChecklistTemplate(db: Executor, input: ChecklistTemp
       shipId: template.shipId,
       templateId: template.id,
       position,
+      section: blankToNull(line.section),
       text: line.text,
       linkedTypeKey: line.linkedTypeKey ?? null,
       createdAt: now,
@@ -343,6 +354,7 @@ export async function addChecklistTemplateItem(db: Executor, input: ChecklistTem
       shipId: template.shipId,
       templateId: template.id,
       position: at,
+      section: blankToNull(data.section),
       text: data.text,
       linkedTypeKey: data.linkedTypeKey ?? null,
       createdAt: now,
@@ -360,7 +372,12 @@ export async function updateChecklistTemplateItem(db: Executor, id: string, patc
   const data = validateWith(checklistTemplateItemPatchSchema, patch, 'checklist line')
   checkLinkedType(data.linkedTypeKey)
   return withTransaction(db, async (tx) => {
-    const update = buildUpdate({ table: 'checklist_template_item', set: { text: data.text, linked_type_key: data.linkedTypeKey, updated_at: nowIso() }, whereValue: id })
+    const section = data.section === undefined ? undefined : blankToNull(data.section)
+    const update = buildUpdate({
+      table: 'checklist_template_item',
+      set: { section, text: data.text, linked_type_key: data.linkedTypeKey, updated_at: nowIso() },
+      whereValue: id,
+    })
     if (update) {
       const result = await tx.run(update.sql, update.params)
       if (result.changes === 0) throw new NotFoundError('checklist_template_item', id)
@@ -429,12 +446,16 @@ export interface LoadDefaultsResult {
   skipped: DefaultChecklistKey[]
 }
 
-function defaultLines(key: DefaultChecklistKey, t?: TextLookup): { title: string; items: Array<{ text: string; linkedTypeKey: string | null }> } {
+function defaultLines(key: DefaultChecklistKey, t?: TextLookup): { title: string; items: Array<{ section: string | null; text: string; linkedTypeKey: string | null }> } {
   const def = DEFAULT_CHECKLIST_TEMPLATES.find((d) => d.key === key)
   if (!def) throw new ValidationError('Unknown default checklist', [key])
   return {
     title: localizedDefault(def.titleKey, def.title, t),
-    items: def.items.map((i) => ({ text: localizedDefault(i.textKey, i.text, t), linkedTypeKey: i.linkedTypeKey })),
+    items: def.items.map((i) => ({
+      section: i.sectionKey && i.section ? localizedDefault(i.sectionKey, i.section, t) : null,
+      text: localizedDefault(i.textKey, i.text, t),
+      linkedTypeKey: i.linkedTypeKey,
+    })),
   }
 }
 
@@ -463,7 +484,17 @@ export async function loadDefaultChecklistTemplates(db: Executor, shipId: string
           await insertRow(
             tx,
             'checklist_template_item',
-            templateItemToRow({ id: newId(), shipId, templateId: have.id, position, text: line.text, linkedTypeKey: line.linkedTypeKey, createdAt: now, updatedAt: now }),
+            templateItemToRow({
+              id: newId(),
+              shipId,
+              templateId: have.id,
+              position,
+              section: line.section,
+              text: line.text,
+              linkedTypeKey: line.linkedTypeKey,
+              createdAt: now,
+              updatedAt: now,
+            }),
           )
         }
         result.reset.push({ template: await requireChecklistTemplate(tx, have.id), items: await listChecklistTemplateItems(tx, have.id) })
@@ -562,6 +593,7 @@ export async function completeChecklistRecord(db: Executor, input: ChecklistReco
         recordId: record.id,
         templateItemId: line?.id ?? null,
         position,
+        section: line?.section ?? null,
         text: input.text ?? line?.text ?? '',
         result: input.result,
         note: input.note?.trim() ? input.note : null,
@@ -574,6 +606,7 @@ export async function completeChecklistRecord(db: Executor, input: ChecklistReco
         record_id: item.recordId,
         template_item_id: item.templateItemId,
         position: item.position,
+        section: item.section,
         text: item.text,
         result: item.result,
         note: item.note,
@@ -599,6 +632,62 @@ export async function completeChecklistRecord(db: Executor, input: ChecklistReco
     // The run is saved: its draft has done its job.
     await clearDraft(tx, checklistDraftKey(template.id))
     return { record, items, defects }
+  })
+}
+
+export interface ChecklistException {
+  /** The template line that is not OK. */
+  templateItemId: string
+  result: 'defect' | 'na'
+  note?: string | null
+  /** Defects only: the equipment concerned (same ship). */
+  lsaItemId?: string | null
+  defectDescription?: string
+}
+
+export interface RunChecklistInput {
+  /** Who did it (the person's name). */
+  performedBy: string
+  /** Default: today's ship date. */
+  performedDate?: string
+  /** Default: the ship's time now (`HH:mm`). */
+  performedTime?: string | null
+  notes?: string | null
+  /** Lines that are not OK; every other line is recorded OK. */
+  exceptions?: readonly ChecklistException[]
+}
+
+function hhmmAt(now: Date, offsetMinutes: number): string {
+  const ship = new Date(now.getTime() + offsetMinutes * 60_000)
+  return `${String(ship.getUTCHours()).padStart(2, '0')}:${String(ship.getUTCMinutes()).padStart(2, '0')}`
+}
+
+/**
+ * "Run the weekly check" in one call: every line of the template is recorded OK except the given
+ * exceptions (defects open defect entries), dated today in ship time unless a date is given, and
+ * the draft is cleared. Same transaction and rules as `completeChecklistRecord`.
+ */
+export async function runChecklist(db: Executor, templateId: string, input: RunChecklistInput, options: { now?: () => Date } = {}): Promise<ChecklistRecordWithItems> {
+  return withTransaction(db, async (tx) => {
+    const lines = await listChecklistTemplateItems(tx, (await requireChecklistTemplate(tx, templateId)).id)
+    const byLine = new Map(lines.map((l) => [l.id, l]))
+    const unknown = (input.exceptions ?? []).filter((e) => !byLine.has(e.templateItemId)).map((e) => `exceptions: "${e.templateItemId}" is not a line of this checklist`)
+    if (unknown.length) throw new ValidationError('Invalid checklist run', unknown)
+    const answers = allOkAnswers(lines).map((answer) => {
+      const exception = input.exceptions?.find((e) => e.templateItemId === answer.templateItemId)
+      return exception ? { ...answer, ...exception, templateItemId: answer.templateItemId } : answer
+    })
+    const now = (options.now ?? (() => new Date()))()
+    const offset = (await getSetting(tx, 'time')).zoneOffsetMinutes
+    return completeChecklistRecord(tx, {
+      templateId,
+      performedDate: input.performedDate ?? (await shipToday(tx, () => now)),
+      performedTime: input.performedTime === undefined ? hhmmAt(now, offset) : input.performedTime,
+      zoneOffsetMinutes: offset,
+      performedBy: input.performedBy,
+      notes: input.notes ?? null,
+      items: answersToRecordItems(answers),
+    })
   })
 }
 
@@ -733,6 +822,7 @@ export const checklistTemplatesRepo = {
 
 export const checklistRecordsRepo = {
   complete: completeChecklistRecord,
+  run: runChecklist,
   list: listChecklistRecords,
   listItems: listChecklistRecordItems,
   get: getChecklistRecord,

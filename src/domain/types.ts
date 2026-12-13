@@ -689,6 +689,8 @@ export interface ChecklistTemplateItem extends Timestamps {
   shipId: string
   templateId: string
   position: number
+  /** Optional section heading the line sits under (long checklists are split into sections). */
+  section: string | null
   text: string
   /** Optional equipment type (an LSA/FFA preset key) a defect on this line is usually about. */
   linkedTypeKey: string | null
@@ -699,6 +701,7 @@ export interface ChecklistTemplateItemRow {
   ship_id: string
   template_id: string
   position: number
+  section: string | null
   text: string
   linked_type_key: string | null
   created_at: string
@@ -747,6 +750,8 @@ export interface ChecklistRecordItem extends Timestamps {
   recordId: string
   templateItemId: string | null
   position: number
+  /** Snapshot of the line's section heading. */
+  section: string | null
   /** Snapshot of the line's text. */
   text: string
   result: ChecklistResult
@@ -759,6 +764,7 @@ export interface ChecklistRecordItemRow {
   record_id: string
   template_item_id: string | null
   position: number
+  section: string | null
   text: string
   result: string
   note: string | null

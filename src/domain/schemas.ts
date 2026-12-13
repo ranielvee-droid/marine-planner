@@ -497,7 +497,10 @@ export const checklistTemplateInputSchema = z.object({
   title: z.string().trim().min(1).max(200),
   presetKey: presetKeySchema.nullable().optional(),
   /** Lines to create with the template, in order. */
-  items: z.array(z.object({ text: z.string().trim().min(1).max(500), linkedTypeKey: presetKeySchema.nullable().optional() })).max(100).optional(),
+  items: z
+    .array(z.object({ section: z.string().trim().max(100).nullable().optional(), text: z.string().trim().min(1).max(500), linkedTypeKey: presetKeySchema.nullable().optional() }))
+    .max(100)
+    .optional(),
 })
 export type ChecklistTemplateInput = z.infer<typeof checklistTemplateInputSchema>
 export const checklistTemplatePatchSchema = z
@@ -507,6 +510,7 @@ export type ChecklistTemplatePatch = z.infer<typeof checklistTemplatePatchSchema
 
 export const checklistTemplateItemInputSchema = z.object({
   templateId: idSchema,
+  section: z.string().trim().max(100).nullable().optional(),
   text: z.string().trim().min(1).max(500),
   linkedTypeKey: presetKeySchema.nullable().optional(),
   /** Insert at this 0-based position (default: at the end). */
@@ -514,7 +518,7 @@ export const checklistTemplateItemInputSchema = z.object({
 })
 export type ChecklistTemplateItemInput = z.infer<typeof checklistTemplateItemInputSchema>
 export const checklistTemplateItemPatchSchema = z
-  .object({ text: z.string().trim().min(1).max(500), linkedTypeKey: presetKeySchema.nullable() })
+  .object({ section: z.string().trim().max(100).nullable(), text: z.string().trim().min(1).max(500), linkedTypeKey: presetKeySchema.nullable() })
   .partial()
 export type ChecklistTemplateItemPatch = z.infer<typeof checklistTemplateItemPatchSchema>
 
@@ -555,6 +559,7 @@ export const checklistDraftSchema = z.object({
     .array(
       z.object({
         templateItemId: idSchema.nullable(),
+        section: z.string().max(100).nullable().optional(),
         text: z.string().max(500),
         result: checklistResultSchema.nullable(),
         note: z.string().max(2000).nullable().optional(),
@@ -877,6 +882,7 @@ export const checklistTemplateItemRowSchema = z.object({
   ship_id: idSchema,
   template_id: idSchema,
   position: intRow,
+  section: textOrNull.optional(),
   text: z.string(),
   linked_type_key: textOrNull,
   ...timestampsRow,
@@ -901,6 +907,7 @@ export const checklistRecordItemRowSchema = z.object({
   record_id: idSchema,
   template_item_id: textOrNull,
   position: intRow,
+  section: textOrNull.optional(),
   text: z.string(),
   result: z.enum(CHECKLIST_RESULTS),
   note: textOrNull,

@@ -1,9 +1,12 @@
 import { useEffect, useState, type HTMLAttributes } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { haptics } from '@/data/platform/haptics'
+
 import { cn } from '../cn'
 import { Check, Copy, Eye, EyeOff } from '../icons'
 import { useSuccessFlash } from '../motionHooks'
+import { getMotionTier } from '../motionTier'
 import { inSentence, lastCharacters } from '../mask'
 import { IconButton } from './IconButton'
 import { toast } from './toastStore'
@@ -85,6 +88,8 @@ export function MaskedValue({ value, label, visibleCount = 4, revealMs = MASK_RE
       else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text)
       else throw new Error('clipboard unavailable')
       setCopies((n) => n + 1)
+      // The Copy -> Check swap comes with a success tick (craft rules F8); phones show no swap.
+      if (getMotionTier() === 'rich') void haptics.success()
       toast({ message: t('masked.copied', { label }), kind: 'success' })
     } catch {
       toast({ message: t('masked.copyFailed'), kind: 'error' })

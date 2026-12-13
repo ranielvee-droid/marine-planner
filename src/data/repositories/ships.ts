@@ -14,7 +14,15 @@ import {
   withTransaction,
 } from './_shared'
 
+import { normalizeImo } from '@/lib/text'
+
 export type { ShipInput, ShipPatch } from '@/domain/schemas'
+
+/** Postel: an IMO number pasted as "IMO 9074729" or "imo:9074729" is stored as its seven digits; anything else as typed. */
+function cleanImo<T extends string | null | undefined>(imo: T): T | string {
+  if (typeof imo !== 'string') return imo
+  return normalizeImo(imo) ?? imo.trim()
+}
 
 const SELECT = 'SELECT id, name, imo, call_sign, flag, ship_type, mmsi, grt, kw, created_at, updated_at FROM ship'
 
@@ -72,13 +80,13 @@ export async function requireShip(db: Executor, id: string): Promise<Ship> {
 }
 
 export async function findShipByImo(db: Executor, imo: string): Promise<Ship | null> {
-  const rows = await db.query<ShipRow>(`${SELECT} WHERE imo = ? ORDER BY created_at ASC LIMIT 1`, [imo])
+  const rows = await db.query<ShipRow>(`${SELECT} WHERE imo = ? ORDER BY created_at ASC LIMIT 1`, [cleanImo(imo)])
   const row = rows[0]
   return row ? rowToShip(row) : null
 }
 
 export async function createShip(db: Executor, input: ShipInput): Promise<Ship> {
-  const data = validateWith(shipInputSchema, input, 'ship')
+  const data = validateWith(shipInputSchema, { ...input, imo: cleanImo(input.imo) }, 'ship')
   const now = nowIso()
   const ship: Ship = {
     id: newId(),
@@ -102,7 +110,7 @@ export async function createShip(db: Executor, input: ShipInput): Promise<Ship> 
 
 /** Partial patch: `undefined` leaves a field unchanged, `null` clears it. Throws `NotFoundError`. */
 export async function updateShip(db: Executor, id: string, patch: ShipPatch): Promise<Ship> {
-  const data = validateWith(shipPatchSchema, patch, 'ship')
+  const data = validateWith(shipPatchSchema, patch.imo === undefined ? patch : { ...patch, imo: cleanImo(patch.imo) }, 'ship')
   const update = buildUpdate({
     table: 'ship',
     set: {

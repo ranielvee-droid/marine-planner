@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button, InlineNotice, ProgressBar, Sheet } from '@/design/components'
+import { PROGRESS_DELAY_MS, useDelayedFlag } from '@/design/motionHooks'
 import { CircleAlert, CircleCheck, ICON_SIZES, ICON_STROKE, Info, Save } from '@/design/icons'
 
 import { passwordProblem, passwordStrength, type PasswordStrength } from './backupModel'
@@ -27,6 +28,9 @@ export function BackupNowSheet({ open, busy, errorKey, onCancel, onSubmit }: Bac
   const [checked, setChecked] = useState(false)
   const problem = passwordProblem(password, confirm)
   const strength = passwordStrength(password)
+  // Doherty threshold (craft rules F17): the busy button answers at once; the progress bar only
+  // appears if writing the backup takes longer than a second.
+  const showProgress = useDelayedFlag(busy, PROGRESS_DELAY_MS)
 
   const submit = (event?: FormEvent): void => {
     event?.preventDefault()
@@ -80,7 +84,7 @@ export function BackupNowSheet({ open, busy, errorKey, onCancel, onSubmit }: Bac
             <InlineNotice kind="warning">{t('now.forgetWarning')}</InlineNotice>
           </>
         ) : null}
-        {busy ? (
+        {showProgress ? (
           <div className="flex flex-col gap-2" data-testid="backup-now-progress">
             <p className="text-label font-strong text-text">{t('now.working')}</p>
             <ProgressBar label={t('now.working')} valueText={t('now.workingValue')} />

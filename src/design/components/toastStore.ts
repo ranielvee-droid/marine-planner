@@ -12,7 +12,10 @@ export interface Toast {
   message: string
   kind: ToastKind
   action?: ToastAction
-  /** ms before auto-dismiss; `null` = stays until dismissed. Errors never auto-dismiss. */
+  /**
+   * ms before auto-dismiss; `null` = stays until dismissed. Errors and toasts with an action never
+   * auto-dismiss (craft rules B9: the action must stay reachable).
+   */
   duration: number | null
 }
 
@@ -41,7 +44,8 @@ export const useToastStore = create<ToastState>((set) => ({
   show: ({ message, kind = 'info', action, duration }) => {
     counter += 1
     const id = `toast-${counter}`
-    const resolved = duration !== undefined ? duration : kind === 'error' ? null : TOAST_DURATION_MS
+    // Errors and toasts with an action stay until dismissed (craft rules B9), whatever was asked.
+    const resolved = kind === 'error' || action ? null : duration !== undefined ? duration : TOAST_DURATION_MS
     set((state) => ({ toasts: [...state.toasts, { id, message, kind, action, duration: resolved }] }))
     return id
   },

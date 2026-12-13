@@ -16,6 +16,8 @@ import type { ChecklistResult, ChecklistTemplateItem } from './types'
 /** One line while the checklist is being filled in. `result: null` = not answered yet. */
 export interface ChecklistAnswer {
   templateItemId: string | null
+  /** Section heading of the line (display only). */
+  section?: string | null
   text: string
   result: ChecklistResult | null
   note?: string | null
@@ -36,10 +38,10 @@ export interface ChecklistDraft {
   startedAt: string
 }
 
-type Line = Pick<ChecklistTemplateItem, 'id' | 'text'>
+type Line = Pick<ChecklistTemplateItem, 'id' | 'text'> & Partial<Pick<ChecklistTemplateItem, 'section'>>
 
 export function blankAnswers(lines: readonly Line[]): ChecklistAnswer[] {
-  return lines.map((l) => ({ templateItemId: l.id, text: l.text, result: null }))
+  return lines.map((l) => ({ templateItemId: l.id, section: l.section ?? null, text: l.text, result: null }))
 }
 
 /** "All OK": every line OK. Pass existing answers to keep the exceptions already marked (defects and N/A). */
@@ -48,8 +50,26 @@ export function allOkAnswers(lines: readonly Line[], existing: readonly Checklis
   return lines.map((l) => {
     const prior = byLine.get(l.id)
     if (prior && (prior.result === 'defect' || prior.result === 'na')) return prior
-    return { ...(prior ?? { templateItemId: l.id, text: l.text }), result: 'ok' }
+    return { ...(prior ?? { templateItemId: l.id, section: l.section ?? null, text: l.text }), result: 'ok' }
   })
+}
+
+export interface ChecklistSection<T> {
+  /** The heading, or null for lines before the first heading. */
+  section: string | null
+  lines: Array<{ index: number; line: T }>
+}
+
+/** Groups lines (template lines or answers) under their section headings, in order (Miller: chunk long lists). */
+export function groupBySection<T extends { section?: string | null }>(lines: readonly T[]): ChecklistSection<T>[] {
+  const out: ChecklistSection<T>[] = []
+  lines.forEach((line, index) => {
+    const section = line.section?.trim() || null
+    const last = out[out.length - 1]
+    if (last && last.section === section) last.lines.push({ index, line })
+    else out.push({ section, lines: [{ index, line }] })
+  })
+  return out
 }
 
 /** Changes one line's answer (by index); defect fields are dropped unless the result is a defect. */

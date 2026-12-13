@@ -150,7 +150,7 @@ export async function createLsaItem(db: Executor, input: LsaItemInput, options: 
     customType: data.customType ?? null,
     location: data.location ?? '',
     quantity: data.quantity ?? 1,
-    serialNumber: data.serialNumber ?? null,
+    serialNumber: data.serialNumber?.trim() ? data.serialNumber.trim() : null,
     makeModel: data.makeModel ?? null,
     manufactureDate: data.manufactureDate ?? null,
     statusOverride: data.statusOverride ?? 'none',
@@ -192,7 +192,7 @@ export async function updateLsaItem(db: Executor, id: string, patch: LsaItemPatc
         custom_type: data.customType,
         location: data.location,
         quantity: data.quantity,
-        serial_number: data.serialNumber,
+        serial_number: data.serialNumber === undefined ? undefined : data.serialNumber?.trim() ? data.serialNumber.trim() : null,
         make_model: data.makeModel,
         manufacture_date: data.manufactureDate,
         status_override: data.statusOverride,
@@ -215,6 +215,19 @@ export async function setLsaItemStatusOverride(db: Executor, id: string, overrid
 export async function listLsaLocations(db: Executor, shipId: string): Promise<string[]> {
   const rows = await db.query<{ location: string }>("SELECT DISTINCT location FROM lsa_item WHERE ship_id = ? AND location <> ''", [shipId])
   return rows.map((r) => r.location).sort((a, b) => collator.compare(a, b))
+}
+
+/** Serial numbers compare in any case and without spaces, dashes, dots or slashes (`ab-12 34` = `AB1234`). */
+export function normalizeSerial(serial: string): string {
+  return serial.normalize('NFKC').replace(/[\s\-./]+/g, '').toUpperCase()
+}
+
+/** Items on a ship whose serial matches `serial` however it is typed (case, spaces, dashes). */
+export async function findLsaItemsBySerial(db: Executor, shipId: string, serial: string): Promise<LsaItem[]> {
+  const wanted = normalizeSerial(serial)
+  if (!wanted) return []
+  const items = await listLsaItems(db, shipId)
+  return items.filter((i) => i.serialNumber !== null && normalizeSerial(i.serialNumber) === wanted)
 }
 
 export async function countLsaItems(db: Executor, shipId: string): Promise<number> {
@@ -260,6 +273,7 @@ export const lsaItemsRepo = {
   update: updateLsaItem,
   setStatusOverride: setLsaItemStatusOverride,
   locations: listLsaLocations,
+  findBySerial: findLsaItemsBySerial,
   count: countLsaItems,
   listPhotos: listLsaItemPhotos,
   delete: deleteLsaItem,

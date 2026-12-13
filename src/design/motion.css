@@ -176,3 +176,9 @@ html[data-motion="rich"] .motion-digit-down::before { top: 100%; }
     transform: translateX(2px);
   }
 }
+
+/* No idle or looping animation on tablets (craft rules F4): the skeleton is a still block there; the
+   crossfade to content is its only motion. Phones keep the pulse they always had. */
+html[data-motion="rich"] .skeleton-pulse {
+  animation: none;
+}
