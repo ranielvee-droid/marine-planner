@@ -1,0 +1,99 @@
+{
+  "types": {
+    "passport": "Passport",
+    "sirb": "Seaman's book (SIRB)",
+    "sid": "Seafarer's identity document (SID)",
+    "visa_us_c1d": "US C1/D visa",
+    "visa_schengen": "Schengen visa",
+    "visa_other": "Other visa",
+    "national_id": "National ID",
+    "flag_seaman_book": "Flag seaman's book",
+    "coc": "Certificate of competency (COC)",
+    "coe": "Flag endorsement (COE)",
+    "gmdss_goc": "GMDSS operator (GOC)",
+    "ecdis_generic": "ECDIS (generic)",
+    "ecdis_type_specific": "ECDIS (type-specific)",
+    "bt": "Basic training (BT)",
+    "pscrb": "Survival craft and rescue boats (PSCRB)",
+    "aff": "Advanced fire fighting (AFF)",
+    "mefa": "Medical first aid (MEFA)",
+    "meca": "Medical care (MECA)",
+    "sso": "Ship security officer (SSO)",
+    "sdsd": "Security duties (SDSD)",
+    "radar_arpa": "Radar and ARPA",
+    "brm": "Bridge resource management (BRM)",
+    "btm": "Bridge team management (BTM)",
+    "erm": "Engine room resource management (ERM)",
+    "stcw_other": "Other training course",
+    "medical": "Medical certificate (PEME)",
+    "yellow_fever": "Yellow fever vaccination",
+    "vaccination_other": "Other vaccination",
+    "drug_alcohol_test": "Drug and alcohol test",
+    "company_training": "Company training",
+    "familiarisation": "Familiarisation",
+    "contract": "Employment contract",
+    "unknown": "Document"
+  },
+  "categories": {
+    "identity": "Identity and travel",
+    "competency": "Competency",
+    "stcw": "Training courses",
+    "medical": "Medical",
+    "company": "Company",
+    "other": "Other"
+  },
+  "status": {
+    "valid": "Valid",
+    "expiring_soon": "Expiring soon",
+    "expired": "Expired",
+    "no_expiry": "No expiry"
+  },
+  "reason": {
+    "no_expiry": "Does not expire",
+    "missing_date": "No expiry date entered",
+    "invalid_date": "The expiry date cannot be read",
+    "expired": "Expired",
+    "due_today": "Expires today",
+    "alert_window": "Inside the alert window",
+    "six_month_rule": "Under 6 months left: many countries refuse entry",
+    "valid": "Valid"
+  },
+  "workflow": {
+    "none": "No action",
+    "in_renewal": "In renewal",
+    "submitted_to_agency": "Submitted to agency"
+  },
+  "originalLocation": {
+    "with_me": "With me",
+    "agency": "At the agency",
+    "home": "At home",
+    "other": "Somewhere else"
+  },
+  "scanKind": {
+    "front": "Front",
+    "back": "Back",
+    "pdf": "PDF"
+  },
+  "nextContract": {
+    "expired": "Already expired",
+    "expires_before": "Expires before {{date}}",
+    "six_month_rule": "Under 6 months left on {{date}}",
+    "missing_date": "No expiry date entered"
+  },
+  "scanErrors": {
+    "too_large": "This file is too large to attach.",
+    "unsupported_type": "Only photos and PDF files can be attached.",
+    "decode_failed": "This image could not be read. Try another photo.",
+    "invalid_id": "This file could not be saved.",
+    "storage": "The file could not be saved on this device. Check free space and try again."
+  },
+  "notifications": {
+    "title": "Document expiry",
+    "expiresInMonths_one": "{{label}} expires in {{count}} month",
+    "expiresInMonths_other": "{{label}} expires in {{count}} months",
+    "expiresToday": "{{label}} expires today",
+    "revalidationInMonths_one": "{{label}} is due for revalidation in {{count}} month",
+    "revalidationInMonths_other": "{{label}} is due for revalidation in {{count}} months",
+    "revalidationToday": "{{label}} is due for revalidation today"
+  }
+}

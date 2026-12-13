@@ -2,7 +2,7 @@ import { NotFoundError } from '@/domain/errors'
 import { newId, nowIso } from '@/domain/ids'
 import { type PersonInput, personInputSchema } from '@/domain/schemas'
 import type { Person, PersonRow } from '@/domain/types'
-import { type Executor, asText, buildUpdate, deleteAttachmentsOfAssignments, validateWith, withTransaction } from './_shared'
+import { type Executor, asText, buildUpdate, deleteAttachmentsOfAssignments, deleteAttachmentsOfPersonRecords, validateWith, withTransaction } from './_shared'
 
 export type { PersonInput } from '@/domain/schemas'
 
@@ -76,10 +76,16 @@ export async function updatePerson(db: Executor, id: string, patch: PersonInput)
   return requirePerson(db, id)
 }
 
-/** Deletes the person and, by cascade, their assignments and watch schedules (with their attachment metadata). */
+/**
+ * Deletes the person and, by cascade, their assignments, watch schedules and Me records (profile,
+ * next of kin, employers, bank accounts, certificates, sea service, home leave), with the
+ * attachment metadata of all of them. The files stay until `cleanupOrphans` (src/data/attachments)
+ * runs; `deletePersonAndFiles` there removes them at once.
+ */
 export async function deletePerson(db: Executor, id: string): Promise<boolean> {
   return withTransaction(db, async (tx) => {
     await deleteAttachmentsOfAssignments(tx, 'person_id', id)
+    await deleteAttachmentsOfPersonRecords(tx, id)
     const result = await tx.run('DELETE FROM person WHERE id = ?', [id])
     await tx.run('DELETE FROM attachment WHERE owner_table = ? AND owner_id = ?', ['person', id])
     return result.changes > 0

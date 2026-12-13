@@ -5,12 +5,36 @@
  *
  * Everything here is invented: "Sample Officer" on "MV Example Carrier". IMO 9074729 is a
  * check-digit-valid example number used throughout the docs, not a real ship of ours.
+ * Phase 2 adds a profile, a next of kin, an agency and a principal, a bank account (fictional
+ * number 000123456789), 15 certificate records (every category and status; see `DEMO_CERTIFICATES`),
+ * two manual sea-service entries, a home-leave plan and code-drawn "SAMPLE" scans.
  * Idempotent: does nothing when a person already exists.
  */
+import { type AttachmentFileStore, getDefaultAttachmentStore } from '@/data/attachments/store'
+import { sha256Hex } from '@/data/backup/crypto'
 import type { Database } from '@/data/db/Database'
-import { assignmentsRepo, getFirstPerson, personsRepo, settingsRepo, shipsRepo, watchSchedulesRepo } from '@/data/repositories'
-import { nowIso } from '@/domain/ids'
-import { addDaysYmd, todayYmd } from '@/domain/ymd'
+import type { Executor } from '@/data/repositories/_shared'
+import {
+  addAttachment,
+  assignmentsRepo,
+  bankAccountsRepo,
+  certificatesRepo,
+  employersRepo,
+  getFirstPerson,
+  homeLeavePlansRepo,
+  nextOfKinRepo,
+  personProfilesRepo,
+  personsRepo,
+  seaServiceEntriesRepo,
+  settingsRepo,
+  shipsRepo,
+  watchSchedulesRepo,
+} from '@/data/repositories'
+import type { CertificateInput } from '@/domain/schemas'
+import { newId, nowIso } from '@/domain/ids'
+import type { CertificateScanKind } from '@/domain/types'
+import { addDaysYmd, addMonthsYmd, todayYmd } from '@/domain/ymd'
+import { encodePlaceholderPng } from '@/lib/placeholderImage'
 import { readInitialTheme } from '@/design/theme'
 import { hasPin, setPin } from '@/data/security'
 
@@ -28,11 +52,167 @@ export interface SeedResult {
   seeded: boolean
 }
 
-export async function seedDemo(db: Database, now: () => string = nowIso): Promise<SeedResult> {
+export interface SeedDeps {
+  /** Where the placeholder scans go (default: the platform attachment store). `null` = no files. */
+  attachmentStore?: AttachmentFileStore | null
+}
+
+/** Fictional profile (Phase 2). */
+export const DEMO_PROFILE = {
+  dateOfBirth: '1998-03-14',
+  placeOfBirth: 'Sample City',
+  nationality: 'Filipino',
+  sex: 'Male',
+  heightCm: 172,
+  weightKg: 70,
+  bloodType: 'O+',
+  address: '1 Example Street, Sample City',
+  mobile: '+63 900 000 0000',
+  email: 'sample.officer@example.com',
+  crewId: 'CREW-000000',
+  coverallSize: 'L',
+  boilersuitSize: 'L',
+  shoeSize: '42',
+} as const
+
+export const DEMO_BANK_ACCOUNT_NUMBER = '000123456789'
+
+/** Scans written for the demo: certificate key in `DEMO_CERTIFICATES` → kinds. */
+const DEMO_SCANS: Record<string, readonly CertificateScanKind[]> = { passport: ['front', 'back'], coc: ['front'], medical: ['front'] }
+
+type DemoCert = { key: string } & Omit<CertificateInput, 'personId'>
+
+/**
+ * About 14 current records plus one renewed one, relative to today (T):
+ * expired: AFF (T−12 d, in renewal); expiring soon: COE (T+50 d, submitted to agency) and
+ * medical (T+20 d); no expiry: yellow fever; renewal history: COC (old one superseded);
+ * 6-month rule: passport (T+8 months: valid today, but under 6 months left at the planned sign-off).
+ */
+export function demoCertificates(today: string): DemoCert[] {
+  const d = (days: number): string => addDaysYmd(today, days) ?? today
+  const m = (months: number): string => addMonthsYmd(today, months) ?? today
+  return [
+    { key: 'passport', typeKey: 'passport', number: 'P0000000A', issuingAuthority: 'Example Foreign Affairs Office', placeOfIssue: 'Sample City', issueDate: m(-112), expiryDate: m(8) },
+    { key: 'sirb', typeKey: 'sirb', number: 'SIRB-0000000', issuingAuthority: 'Example Maritime Authority', issueDate: m(-24), expiryDate: m(36), originalLocation: 'agency' },
+    { key: 'visa', typeKey: 'visa_us_c1d', number: 'V00000000', issuingAuthority: 'Example Embassy', issueDate: m(-10), expiryDate: m(50) },
+    { key: 'coc_old', typeKey: 'coc', number: 'COC-0000001', title: 'Officer in charge of a navigational watch', grade: 'OIC-NW, STCW II/1', issuingAuthority: 'Example Maritime Authority', issueDate: m(-64), expiryDate: m(-4) },
+    { key: 'coc', typeKey: 'coc', number: 'COC-0000002', title: 'Officer in charge of a navigational watch', grade: 'OIC-NW, STCW II/1', issuingAuthority: 'Example Maritime Authority', issueDate: m(-28), expiryDate: m(32) },
+    { key: 'coe', typeKey: 'coe', number: 'COE-0000000', issuingAuthority: 'Example Flag Administration', issueDate: m(-11), expiryDate: d(50), workflow: 'submitted_to_agency', originalLocation: 'agency' },
+    { key: 'goc', typeKey: 'gmdss_goc', number: 'GOC-0000000', issuingAuthority: 'Example Maritime Authority', issueDate: m(-38), expiryDate: m(22) },
+    { key: 'ecdis', typeKey: 'ecdis_generic', number: 'ECD-0000000', trainingCentre: 'Sample Maritime Training Centre', courseStartDate: m(-30), courseEndDate: addDaysYmd(m(-30), 4), issueDate: addDaysYmd(m(-30), 4), expiryDate: m(30) },
+    { key: 'bt', typeKey: 'bt', number: 'BT-0000000', trainingCentre: 'Sample Maritime Training Centre', courseStartDate: m(-26), courseEndDate: addDaysYmd(m(-26), 9), issueDate: addDaysYmd(m(-26), 9), expiryDate: m(34) },
+    { key: 'pscrb', typeKey: 'pscrb', number: 'PS-0000000', trainingCentre: 'Sample Maritime Training Centre', issueDate: m(-36), expiryDate: m(24) },
+    { key: 'aff', typeKey: 'aff', number: 'AFF-0000000', trainingCentre: 'Sample Maritime Training Centre', issueDate: d(-12 - 5 * 365), expiryDate: d(-12), workflow: 'in_renewal' },
+    { key: 'medical', typeKey: 'medical', number: 'MED-0000000', issuingAuthority: 'Example Medical Clinic', issueDate: d(20 - 365), expiryDate: d(20) },
+    { key: 'yellow_fever', typeKey: 'yellow_fever', number: 'YF-0000000', issuingAuthority: 'Example Health Office', issueDate: m(-60), noExpiry: true, originalLocation: 'home' },
+    { key: 'drug_test', typeKey: 'drug_alcohol_test', number: 'DAT-0000000', issuingAuthority: 'Example Medical Clinic', issueDate: d(-40), expiryDate: d(325) },
+    { key: 'company', typeKey: 'familiarisation', number: 'FAM-0000000', customType: 'Example Shipping safety induction', trainingCentre: 'Example Shipping Co. Ltd.', issueDate: d(-48), expiryDate: m(22) },
+  ]
+}
+
+async function writeScan(store: AttachmentFileStore | null, lines: readonly string[]): Promise<{ id: string; bytes: Uint8Array; sha256: string } | null> {
+  if (!store) return null
+  const bytes = encodePlaceholderPng({ width: 640, height: 400, lines })
+  const id = newId()
+  await store.write(id, bytes)
+  return { id, bytes, sha256: await sha256Hex(bytes) }
+}
+
+async function seedMe(tx: Executor, personId: string, assignmentId: string, today: string, scans: Map<string, { id: string; bytes: Uint8Array; sha256: string }>): Promise<void> {
+  const photo = scans.get('photo')
+  if (photo) {
+    await addAttachment(tx, { id: photo.id, ownerTable: 'person', ownerId: personId, kind: 'photo', fileName: 'photo.png', mime: 'image/png', sizeBytes: photo.bytes.length, sha256: photo.sha256 })
+  }
+  await personProfilesRepo.upsert(tx, personId, { ...DEMO_PROFILE, photoAttachmentId: photo?.id ?? null })
+  await nextOfKinRepo.create(tx, { personId, name: 'Sample Relative', relationship: 'Mother', address: '1 Example Street, Sample City', phone: '+63 900 000 0001' })
+  await employersRepo.create(tx, {
+    personId,
+    kind: 'agency',
+    name: 'Example Manning Agency Inc.',
+    address: '2 Example Avenue, Sample City',
+    contactPerson: 'Sample Crewing Officer',
+    phone: '+63 2 0000 0000',
+    email: 'crewing@example.com',
+  })
+  await employersRepo.create(tx, { personId, kind: 'principal', name: 'Example Shipping Co. Ltd.', address: '3 Harbour Road, Example Port', contactPerson: 'Sample Fleet Manager', email: 'fleet@example.com' })
+  await bankAccountsRepo.create(tx, {
+    personId,
+    bankName: 'Example Bank',
+    accountName: DEMO_PERSON.fullName,
+    accountNumber: DEMO_BANK_ACCOUNT_NUMBER,
+    branch: 'Sample City Main',
+    swift: 'EXMPPHM1',
+    allotmentNotes: 'Sample allotment: 80% monthly to the home account.',
+  })
+
+  const ids = new Map<string, string>()
+  for (const { key, ...input } of demoCertificates(today)) ids.set(key, (await certificatesRepo.create(tx, { ...input, personId })).id)
+  const oldCoc = ids.get('coc_old')
+  const newCoc = ids.get('coc')
+  if (oldCoc && newCoc) await certificatesRepo.update(tx, oldCoc, { supersededById: newCoc })
+  for (const [key, kinds] of Object.entries(DEMO_SCANS)) {
+    const ownerId = ids.get(key)
+    if (!ownerId) continue
+    for (const kind of kinds) {
+      const scan = scans.get(`${key}:${kind}`)
+      if (!scan) continue
+      await addAttachment(tx, { id: scan.id, ownerTable: 'certificate', ownerId, kind, fileName: `${key}-${kind}.png`, mime: 'image/png', sizeBytes: scan.bytes.length, sha256: scan.sha256 })
+    }
+  }
+
+  await seaServiceEntriesRepo.create(tx, {
+    personId,
+    vesselName: 'MV Sample Trader',
+    vesselType: 'Bulk carrier',
+    flag: 'Example Flag',
+    company: 'Example Shipping Co. Ltd.',
+    grt: 32500,
+    kw: 9480,
+    rank: 'Deck Cadet',
+    signOnDate: addMonthsYmd(today, -36),
+    signOffDate: addMonthsYmd(today, -26),
+  })
+  await seaServiceEntriesRepo.create(tx, {
+    personId,
+    vesselName: 'MV Example Star',
+    vesselType: 'Container ship',
+    flag: 'Example Flag',
+    company: 'Example Shipping Co. Ltd.',
+    grt: 41000,
+    kw: 21000,
+    rank: 'Third Officer',
+    signOnDate: addMonthsYmd(today, -15),
+    signOffDate: addMonthsYmd(today, -6),
+  })
+
+  const contract = await assignmentsRepo.require(tx, assignmentId)
+  const leaveStart = contract.plannedSignOffDate ? addDaysYmd(contract.plannedSignOffDate, 1) : null
+  await homeLeavePlansRepo.create(tx, {
+    personId,
+    assignmentId,
+    leaveStartDate: leaveStart,
+    plannedLeaveDays: 60,
+    targetJoiningDate: leaveStart ? addDaysYmd(leaveStart, 75) : null,
+    notes: 'Sample plan: medical check before joining.',
+  })
+  // Demo only: the owner's real target has no default (owner decision).
+  await settingsRepo.patch(tx, 'seaService', { targetMonths: 12 })
+}
+
+export async function seedDemo(db: Database, now: () => string = nowIso, deps: SeedDeps = {}): Promise<SeedResult> {
   if (await getFirstPerson(db)) return { seeded: false }
+  const store = deps.attachmentStore === undefined ? getDefaultAttachmentStore() : deps.attachmentStore
+  // Files first, rows second: a failed transaction leaves only orphan files (cleanupOrphans removes them).
+  const scans = new Map<string, { id: string; bytes: Uint8Array; sha256: string }>()
+  const scanSpecs: Array<[string, string[]]> = [['photo', ['PHOTO', 'SAMPLE']]]
+  for (const [key, kinds] of Object.entries(DEMO_SCANS)) for (const kind of kinds) scanSpecs.push([`${key}:${kind}`, ['SAMPLE', `${key.toUpperCase()} ${kind.toUpperCase()}`]])
+  for (const [key, lines] of scanSpecs) {
+    const scan = await writeScan(store, lines)
+    if (scan) scans.set(key, scan)
+  }
   await db.transaction(async (tx) => {
     const person = await personsRepo.create(tx, { ...DEMO_PERSON })
-    const ship = await shipsRepo.create(tx, { ...DEMO_SHIP })
+    const ship = await shipsRepo.create(tx, { ...DEMO_SHIP, grt: 32000, kw: 9000 })
     const today = todayYmd(new Date(now()), 'utc')
     const assignment = await assignmentsRepo.create(tx, {
       personId: person.id,
@@ -43,6 +223,7 @@ export async function seedDemo(db: Database, now: () => string = nowIso): Promis
       isCurrent: true,
     })
     await watchSchedulesRepo.upsert(tx, { assignmentId: assignment.id, pattern: '4-8' })
+    await seedMe(tx, person.id, assignment.id, today, scans)
     await settingsRepo.patch(tx, 'onboarding', { completedAt: now() })
     // Keep the theme the page was opened with (screenshot runs set the localStorage mirror).
     const mirror = readInitialTheme()

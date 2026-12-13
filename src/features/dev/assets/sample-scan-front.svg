@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 620" width="880" height="620">
+  <!-- Synthetic sample document for the /dev/kit gallery. Fictional data only. -->
+  <rect width="880" height="620" rx="24" fill="#F4F7FB"/>
+  <g stroke="#9DC3E6" stroke-width="2" fill="none" opacity="0.7">
+    <path d="M0 120 C 220 60, 440 180, 880 100"/>
+    <path d="M0 160 C 220 100, 440 220, 880 140"/>
+    <path d="M0 520 C 260 460, 520 600, 880 500"/>
+    <path d="M0 560 C 260 500, 520 640, 880 540"/>
+  </g>
+  <rect x="0" y="0" width="880" height="72" rx="24" fill="#1F5E8C"/>
+  <rect x="0" y="48" width="880" height="24" fill="#1F5E8C"/>
+  <text x="40" y="48" font-family="sans-serif" font-size="30" font-weight="700" fill="#FFFFFF">SAMPLE SEAFARER DOCUMENT</text>
+  <rect x="40" y="112" width="200" height="250" rx="8" fill="#D8E2EC" stroke="#6E8193" stroke-width="2"/>
+  <circle cx="140" cy="200" r="52" fill="#9FB2C4"/>
+  <rect x="72" y="262" width="136" height="80" rx="40" fill="#9FB2C4"/>
+  <g font-family="sans-serif" fill="#1C2733">
+    <text x="280" y="140" font-size="18" fill="#4A5A6A">Surname / Given names</text>
+    <text x="280" y="176" font-size="32" font-weight="700">SAMPLE OFFICER</text>
+    <text x="280" y="226" font-size="18" fill="#4A5A6A">Document no.</text>
+    <text x="280" y="260" font-family="monospace" font-size="30" font-weight="700">P0000000A</text>
+    <text x="280" y="310" font-size="18" fill="#4A5A6A">Date of issue</text>
+    <text x="280" y="340" font-family="monospace" font-size="24">13 JUN 2022</text>
+    <text x="560" y="310" font-size="18" fill="#4A5A6A">Date of expiry</text>
+    <text x="560" y="340" font-family="monospace" font-size="24">12 JUN 2032</text>
+  </g>
+  <circle cx="770" cy="230" r="70" fill="none" stroke="#2E8B57" stroke-width="6"/>
+  <text x="770" y="240" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#2E8B57">SAMPLE</text>
+  <rect x="40" y="430" width="800" height="120" rx="8" fill="#E6ECF2"/>
+  <g font-family="monospace" font-size="30" fill="#1C2733">
+    <text x="60" y="478">P&lt;XXXSAMPLE&lt;&lt;OFFICER&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</text>
+    <text x="60" y="522">P0000000A0XXX0000000X0000000&lt;&lt;&lt;&lt;&lt;&lt;</text>
+  </g>
+</svg>

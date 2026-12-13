@@ -48,6 +48,13 @@ export function asIntOrNull(value: unknown): number | null {
   return null
 }
 
+/** REAL columns (GRT, kW, height, weight): finite numbers only, anything else reads as null. */
+export function asNumberOrNull(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  if (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) return Number(value)
+  return null
+}
+
 /** Clamp a page size to something SQLite and the UI are happy with. */
 export function clampLimit(limit: number | undefined, fallback: number, max = 1000): number {
   if (limit === undefined || !Number.isFinite(limit)) return fallback
@@ -91,6 +98,22 @@ export function buildUpdate(spec: UpdateSpec, touchColumns: readonly string[] = 
   if (columns.length === 0) return null
   params.push(spec.whereValue)
   return { sql: `UPDATE ${spec.table} SET ${assignments.join(', ')} WHERE ${whereColumn} = ?`, params, columns }
+}
+
+/**
+ * Deletes the attachment metadata of a person's certificates and returns the ids it removed (so
+ * the caller can delete the files). Run it before deleting the person: the foreign key cascades
+ * to `certificate` but not to `attachment`.
+ */
+export async function deleteAttachmentsOfPersonRecords(tx: Executor, personId: string): Promise<string[]> {
+  const owned = await tx.query<{ id: string }>(
+    `SELECT id FROM attachment WHERE (owner_table = 'certificate' AND owner_id IN (SELECT id FROM certificate WHERE person_id = ?))
+       OR (owner_table = 'person' AND owner_id = ?)`,
+    [personId, personId],
+  )
+  const ids = owned.map((r) => r.id)
+  await tx.run(`DELETE FROM attachment WHERE owner_table = 'certificate' AND owner_id IN (SELECT id FROM certificate WHERE person_id = ?)`, [personId])
+  return ids
 }
 
 /**

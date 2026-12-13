@@ -57,6 +57,10 @@ export interface Ship extends Timestamps {
   flag: string | null
   shipType: string | null
   mmsi: string | null
+  /** Gross tonnage (schema v2); used by sea service and the CV. */
+  grt: number | null
+  /** Main engine power in kW (schema v2). */
+  kw: number | null
 }
 
 export interface ShipRow {
@@ -67,6 +71,8 @@ export interface ShipRow {
   flag: string | null
   ship_type: string | null
   mmsi: string | null
+  grt: number | null
+  kw: number | null
   created_at: string
   updated_at: string
 }
@@ -234,4 +240,274 @@ export interface AttachmentRow {
   size_bytes: number | null
   sha256: string | null
   created_at: string
+}
+
+// ---------------------------------------------------------------------------
+// Phase 2 (schema v2): the Me section
+// ---------------------------------------------------------------------------
+
+/** Personal details, one row per person (1:1 with `person`). */
+export interface PersonProfile extends Timestamps {
+  id: string
+  personId: string
+  dateOfBirth: Ymd | null
+  placeOfBirth: string | null
+  nationality: string | null
+  /** Free text as the owner writes it (e.g. "Male"); the form offers choices. */
+  sex: string | null
+  heightCm: number | null
+  weightKg: number | null
+  bloodType: string | null
+  /** `attachment.id` of the profile photo (owner_table 'person', kind 'photo'). */
+  photoAttachmentId: string | null
+  address: string | null
+  mobile: string | null
+  email: string | null
+  /** Crew ID / employee number. */
+  crewId: string | null
+  coverallSize: string | null
+  boilersuitSize: string | null
+  shoeSize: string | null
+}
+
+export interface PersonProfileRow {
+  id: string
+  person_id: string
+  date_of_birth: string | null
+  place_of_birth: string | null
+  nationality: string | null
+  sex: string | null
+  height_cm: number | null
+  weight_kg: number | null
+  blood_type: string | null
+  photo_attachment_id: string | null
+  address: string | null
+  mobile: string | null
+  email: string | null
+  crew_id: string | null
+  coverall_size: string | null
+  boilersuit_size: string | null
+  shoe_size: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface NextOfKin extends Timestamps {
+  id: string
+  personId: string
+  name: string
+  relationship: string | null
+  address: string | null
+  phone: string | null
+  phoneAlt: string | null
+  email: string | null
+  /** The first contact; at most one per person. */
+  isPrimary: boolean
+  notes: string | null
+}
+
+export interface NextOfKinRow {
+  id: string
+  person_id: string
+  name: string
+  relationship: string | null
+  address: string | null
+  phone: string | null
+  phone_alt: string | null
+  email: string | null
+  is_primary: number
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
+
+export const EMPLOYER_KINDS = ['agency', 'principal'] as const
+/** `agency` = manning agency; `principal` = principal / shipping company. */
+export type EmployerKind = (typeof EMPLOYER_KINDS)[number]
+
+export interface Employer extends Timestamps {
+  id: string
+  personId: string
+  kind: EmployerKind
+  name: string
+  address: string | null
+  contactPerson: string | null
+  phone: string | null
+  email: string | null
+  notes: string | null
+}
+
+export interface EmployerRow {
+  id: string
+  person_id: string
+  kind: string
+  name: string
+  address: string | null
+  contact_person: string | null
+  phone: string | null
+  email: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
+
+/** Bank / allotment details. Stored in clear (masking is display-only, see the brief). */
+export interface BankAccount extends Timestamps {
+  id: string
+  personId: string
+  bankName: string
+  accountName: string | null
+  accountNumber: string | null
+  branch: string | null
+  swift: string | null
+  allotmentNotes: string | null
+  isPrimary: boolean
+}
+
+export interface BankAccountRow {
+  id: string
+  person_id: string
+  bank_name: string
+  account_name: string | null
+  account_number: string | null
+  branch: string | null
+  swift: string | null
+  allotment_notes: string | null
+  is_primary: number
+  created_at: string
+  updated_at: string
+}
+
+export const CERTIFICATE_CATEGORIES = ['identity', 'competency', 'stcw', 'medical', 'company', 'other'] as const
+export type CertificateCategory = (typeof CERTIFICATE_CATEGORIES)[number]
+
+/** Stored workflow flag shown beside the computed status (lead interpretation 2). */
+export const CERTIFICATE_WORKFLOWS = ['none', 'in_renewal', 'submitted_to_agency'] as const
+export type CertificateWorkflow = (typeof CERTIFICATE_WORKFLOWS)[number]
+
+export const ORIGINAL_LOCATIONS = ['with_me', 'agency', 'home', 'other'] as const
+export type OriginalLocation = (typeof ORIGINAL_LOCATIONS)[number]
+
+/** Attachment kinds used for certificate scans (`attachment.owner_table = 'certificate'`). */
+export const CERTIFICATE_SCAN_KINDS = ['front', 'back', 'pdf'] as const
+export type CertificateScanKind = (typeof CERTIFICATE_SCAN_KINDS)[number]
+
+export interface Certificate extends Timestamps {
+  id: string
+  personId: string
+  /** Preset key from `domain/certificatePresets.ts`, or null for a custom type. */
+  typeKey: string | null
+  /** Label of a custom type (used when `typeKey` is null). */
+  customType: string | null
+  category: CertificateCategory
+  /** Document / certificate number. Required by the form; may be '' in a draft. */
+  number: string
+  /** Full official title as printed. */
+  title: string | null
+  issuingAuthority: string | null
+  placeOfIssue: string | null
+  trainingCentre: string | null
+  courseStartDate: Ymd | null
+  courseEndDate: Ymd | null
+  issueDate: Ymd | null
+  expiryDate: Ymd | null
+  /** "No expiry": always valid, `expiryDate` is ignored (stored null). */
+  noExpiry: boolean
+  revalidationDate: Ymd | null
+  /** Grade / capacity / limitations. */
+  grade: string | null
+  workflow: CertificateWorkflow
+  originalLocation: OriginalLocation
+  /** Free text when `originalLocation` is 'other'. */
+  originalLocationNote: string | null
+  /** Set when this record was renewed: the id of the newer record. Superseded records raise no alerts. */
+  supersededById: string | null
+  notes: string | null
+}
+
+export interface CertificateRow {
+  id: string
+  person_id: string
+  type_key: string | null
+  custom_type: string | null
+  category: string
+  number: string
+  title: string | null
+  issuing_authority: string | null
+  place_of_issue: string | null
+  training_centre: string | null
+  course_start_date: string | null
+  course_end_date: string | null
+  issue_date: string | null
+  expiry_date: string | null
+  no_expiry: number
+  revalidation_date: string | null
+  grade: string | null
+  workflow: string
+  original_location: string
+  original_location_note: string | null
+  superseded_by_id: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
+
+/** Manual sea service (time served before the app, or not entered as a contract). */
+export interface SeaServiceEntry extends Timestamps {
+  id: string
+  personId: string
+  vesselName: string
+  vesselType: string | null
+  flag: string | null
+  company: string | null
+  grt: number | null
+  kw: number | null
+  rank: string
+  signOnDate: Ymd | null
+  signOffDate: Ymd | null
+  notes: string | null
+}
+
+export interface SeaServiceEntryRow {
+  id: string
+  person_id: string
+  vessel_name: string
+  vessel_type: string | null
+  flag: string | null
+  company: string | null
+  grt: number | null
+  kw: number | null
+  rank: string
+  sign_on_date: string | null
+  sign_off_date: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
+
+/** Home-leave planner (lead interpretation 5): per person, optionally tied to a contract. */
+export interface HomeLeavePlan extends Timestamps {
+  id: string
+  personId: string
+  /** The contract the leave follows; null = not tied to one. Cleared if that contract is deleted. */
+  assignmentId: string | null
+  leaveStartDate: Ymd | null
+  plannedLeaveDays: number | null
+  /** Explicit end of leave; when null, `leaveStartDate + plannedLeaveDays - 1` applies. */
+  leaveEndDate: Ymd | null
+  targetJoiningDate: Ymd | null
+  notes: string | null
+}
+
+export interface HomeLeavePlanRow {
+  id: string
+  person_id: string
+  assignment_id: string | null
+  leave_start_date: string | null
+  planned_leave_days: number | null
+  leave_end_date: string | null
+  target_joining_date: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string
 }

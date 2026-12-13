@@ -11,6 +11,7 @@ import { EmptyAndPinSection, ReadoutsSection } from './sections/Readouts'
 import { FeedbackSection, ProgressSection } from './sections/Feedback'
 import { FieldsSection, ListsSection } from './sections/ListsAndFields'
 import { OverlaysSection } from './sections/Overlays'
+import { CertStatusSection, DatesSection, FilterChipsSection, ListDetailSection, MaskedSection, ScansSection, SearchSection } from './sections/Certificates'
 
 function subscribeResize(onChange: () => void): () => void {
   window.addEventListener('resize', onChange)
@@ -25,7 +26,7 @@ function useViewportWidth(): number {
   )
 }
 
-const SECTION_IDS = ['typography', 'buttons', 'icon-buttons', 'status', 'cards', 'lists', 'fields', 'choices', 'feedback', 'progress', 'overlays', 'readouts', 'empty', 'pin'] as const
+const SECTION_IDS = ['typography', 'buttons', 'icon-buttons', 'status', 'cards', 'lists', 'fields', 'choices', 'feedback', 'progress', 'overlays', 'readouts', 'empty', 'pin', 'dates', 'search', 'masked', 'scans', 'filter-chips', 'cert-status', 'list-detail'] as const
 const SECTION_KEYS: Record<(typeof SECTION_IDS)[number], string> = {
   typography: 'typography',
   buttons: 'buttons',
@@ -41,6 +42,13 @@ const SECTION_KEYS: Record<(typeof SECTION_IDS)[number], string> = {
   readouts: 'readouts',
   empty: 'empty',
   pin: 'pin',
+  dates: 'dates',
+  search: 'search',
+  masked: 'masked',
+  scans: 'scans',
+  'filter-chips': 'filterChips',
+  'cert-status': 'certStatus',
+  'list-detail': 'listDetail',
 }
 
 /**
@@ -99,6 +107,13 @@ export function KitGallery() {
         <OverlaysSection />
         <ReadoutsSection />
         <EmptyAndPinSection />
+        <DatesSection />
+        <SearchSection />
+        <MaskedSection />
+        <ScansSection />
+        <FilterChipsSection />
+        <CertStatusSection />
+        <ListDetailSection />
       </main>
       {/* The gallery works standalone; when the shell already mounts a viewport this one stays empty. */}
       <ToastViewport />

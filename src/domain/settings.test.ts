@@ -5,13 +5,26 @@ import { SETTINGS, SETTING_KEYS, defaultSetting, isSettingKey, parseSetting, rep
 
 describe('settings defaults', () => {
   it('has a schema and a valid default for every §4.4 key', () => {
-    expect([...SETTING_KEYS].sort()).toEqual(['alerts', 'backup', 'device', 'haptics', 'language', 'onboarding', 'security', 'theme', 'time', 'units'])
+    expect([...SETTING_KEYS].sort()).toEqual(['alerts', 'backup', 'certificates', 'device', 'haptics', 'language', 'onboarding', 'seaService', 'security', 'theme', 'time', 'units'])
     for (const key of SETTING_KEYS) {
       expect(settingSchemas[key].safeParse(SETTINGS[key]).success, key).toBe(true)
     }
     expect(SETTINGS.units).toEqual({ distance: 'nm', depth: 'm', speed: 'kn', temperature: 'C', pressure: 'hPa' })
     expect(SETTINGS.alerts).toEqual({ monthsBefore: [6, 3, 1], onDay: true })
     expect(SETTINGS.backup).toEqual({ autoDaily: true, keep: 7, reminderDays: 7 })
+  })
+
+  it('Phase 2 keys: no sea-service target by default, 3rd Officer ranks count, alerts at 09:00', () => {
+    expect(SETTINGS.seaService).toEqual({ targetMonths: null, countingRanks: ['Third Officer', '3rd Officer', '3/O'] })
+    expect(SETTINGS.certificates).toEqual({ notifyHour: 9 })
+    expect(validateSetting('seaService', { targetMonths: 12.5, countingRanks: ['3/O'] }).targetMonths).toBe(12.5)
+    expect(() => validateSetting('seaService', { targetMonths: -1, countingRanks: [] })).toThrow(ValidationError)
+    expect(() => validateSetting('seaService', { targetMonths: null, countingRanks: [''] })).toThrow(ValidationError)
+    expect(() => validateSetting('certificates', { notifyHour: 24 })).toThrow(ValidationError)
+    expect(() => validateSetting('certificates', { notifyHour: 8.5 })).toThrow(ValidationError)
+    // A damaged stored value keeps its valid fields.
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    expect(parseSetting('seaService', JSON.stringify({ targetMonths: 'x', countingRanks: ['Third Mate'] }))).toEqual({ targetMonths: null, countingRanks: ['Third Mate'] })
   })
 
   it('defaultSetting returns a fresh copy', () => {

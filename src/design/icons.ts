@@ -87,6 +87,24 @@ export {
   LogOut,
   FolderOpen,
   Globe,
+  // Phase 2: certificates, scans and the personal profile
+  Stethoscope,
+  GraduationCap,
+  Building2,
+  ScanLine,
+  Camera,
+  ImageOff,
+  ZoomIn,
+  ZoomOut,
+  RotateCw,
+  FileSpreadsheet,
+  History,
+  Plane,
+  Banknote,
+  Users,
+  Shirt,
+  Send,
+  Maximize2,
 } from 'lucide-react'
 
 export type { LucideIcon, LucideProps } from 'lucide-react'

@@ -29,7 +29,23 @@ const validManifest = {
 
 describe('backup format', () => {
   it('whitelists exactly the backup tables, parents first, and deletes children first', () => {
-    expect(BACKUP_TABLES).toEqual(['person', 'ship', 'ship_assignment', 'watch_schedule', 'app_setting', 'attachment'])
+    expect(BACKUP_TABLES).toEqual([
+      'person',
+      'ship',
+      'ship_assignment',
+      'watch_schedule',
+      'app_setting',
+      'attachment',
+      'person_profile',
+      'next_of_kin',
+      'employer',
+      'bank_account',
+      'certificate',
+      'sea_service_entry',
+      'home_leave_plan',
+    ])
+    expect(BACKUP_DELETE_ORDER.indexOf('home_leave_plan')).toBeLessThan(BACKUP_DELETE_ORDER.indexOf('ship_assignment'))
+    expect(BACKUP_DELETE_ORDER.indexOf('certificate')).toBeLessThan(BACKUP_DELETE_ORDER.indexOf('person'))
     expect(BACKUP_TABLES).not.toContain('error_log')
     expect(BACKUP_TABLES).not.toContain('backup_log')
     expect(BACKUP_DELETE_ORDER.indexOf('watch_schedule')).toBeLessThan(BACKUP_DELETE_ORDER.indexOf('ship_assignment'))

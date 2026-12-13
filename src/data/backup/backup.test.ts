@@ -78,7 +78,21 @@ describe('createBackup', () => {
     const zip = unzipSync(result.bytes)
     expect(Object.keys(zip).sort()).toEqual([DATA_ENTRY, MANIFEST_ENTRY])
     const data = JSON.parse(strFromU8(zip[DATA_ENTRY] as Uint8Array)) as { tables: Record<string, unknown[]> }
-    expect(Object.keys(data.tables).sort()).toEqual(['app_setting', 'attachment', 'person', 'ship', 'ship_assignment', 'watch_schedule'])
+    expect(Object.keys(data.tables).sort()).toEqual([
+      'app_setting',
+      'attachment',
+      'bank_account',
+      'certificate',
+      'employer',
+      'home_leave_plan',
+      'next_of_kin',
+      'person',
+      'person_profile',
+      'sea_service_entry',
+      'ship',
+      'ship_assignment',
+      'watch_schedule',
+    ])
     expect(result.manifest).toMatchObject({
       format: 'seafarer-assistant-backup',
       formatVersion: 1,

@@ -2,6 +2,7 @@
  * Thin, binary-safe file helpers shared by backup/restore (docs/architecture.md §8).
  * Native file access goes through @capacitor/filesystem; nothing here touches the network.
  */
+import { Capacitor } from '@capacitor/core'
 import { Directory, Filesystem } from '@capacitor/filesystem'
 
 /** Bytes backed by a plain ArrayBuffer (what WebCrypto and Blob accept in TS 5.9 lib types). */
@@ -98,3 +99,108 @@ export async function ensureDir(path: string, directory: Directory, fs: Pick<typ
 }
 
 export { Directory }
+
+// ---------------------------------------------------------------------------------------------
+// Exports (CSV, PDF): Documents/SeafarerAssistant/Exports on Android, a download on the web.
+
+/** Folder under `Directory.Documents` (visible in the Files app, next to Backups). */
+export const EXPORTS_DIR = 'SeafarerAssistant/Exports'
+
+/**
+ * A file name that is safe on every platform: letters, digits, `.`, `-`, `_` (other characters
+ * become `-`), no leading dot, at most 120 characters, extension kept.
+ */
+export function safeExportFileName(name: string): string {
+  const cleaned = name
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^A-Za-z0-9._-]+/g, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^[.-]+/, '')
+    .replace(/\.{2,}/g, '.')
+  const trimmed = cleaned.length > 120 ? cleaned.slice(cleaned.length - 120).replace(/^[.-]+/, '') : cleaned
+  return trimmed || 'export'
+}
+
+export interface ExportDeps {
+  fs?: Pick<typeof Filesystem, 'writeFile' | 'mkdir'>
+  share?: { share: (options: { title?: string; dialogTitle?: string; files?: string[] }) => Promise<unknown> }
+  isNative?: () => boolean
+  /** Web download (default: a Blob object URL and a temporary `<a download>`). */
+  download?: (fileName: string, bytes: Bytes, mime: string) => void
+}
+
+export interface SavedExport {
+  fileName: string
+  /** Native file uri (Android). */
+  uri?: string
+  /** Web: offered as a download. */
+  downloaded: boolean
+}
+
+function isNativeDefault(): boolean {
+  return Capacitor.isNativePlatform()
+}
+
+/** Web: offers bytes as a download through a Blob object URL. */
+export function downloadBytes(fileName: string, bytes: Bytes, mime: string, doc: Document = document): void {
+  const url = URL.createObjectURL(new Blob([bytes], { type: mime }))
+  try {
+    const a = doc.createElement('a')
+    a.href = url
+    a.download = fileName
+    a.rel = 'noopener'
+    a.style.display = 'none'
+    doc.body.appendChild(a)
+    a.click()
+    a.remove()
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+}
+
+/**
+ * Saves an export. Android: `Documents/SeafarerAssistant/Exports/<name>` (overwrites a file of the
+ * same name). Web: a download. Returns where it went.
+ */
+export async function saveExportFile(fileName: string, data: Uint8Array, mime: string, deps: ExportDeps = {}): Promise<SavedExport> {
+  const name = safeExportFileName(fileName)
+  const bytes = toBytes(data)
+  if (!(deps.isNative ?? isNativeDefault)()) {
+    ;(deps.download ?? ((n, b, m) => downloadBytes(n, b, m)))(name, bytes, mime)
+    return { fileName: name, downloaded: true }
+  }
+  const fs = deps.fs ?? Filesystem
+  await ensureDir(EXPORTS_DIR, Directory.Documents, fs)
+  const written = await fs.writeFile({ path: `${EXPORTS_DIR}/${name}`, directory: Directory.Documents, data: toBase64(bytes), recursive: true })
+  return { fileName: name, uri: written.uri, downloaded: false }
+}
+
+/**
+ * Opens the share sheet for an export (Android: written to the cache folder first). On the web it
+ * falls back to a download and returns false. Closing the share sheet is not an error (false).
+ */
+export async function shareExportFile(
+  fileName: string,
+  data: Uint8Array,
+  mime: string,
+  options: { title?: string; dialogTitle?: string } = {},
+  deps: ExportDeps = {},
+): Promise<boolean> {
+  const name = safeExportFileName(fileName)
+  const bytes = toBytes(data)
+  if (!(deps.isNative ?? isNativeDefault)()) {
+    ;(deps.download ?? ((n, b, m) => downloadBytes(n, b, m)))(name, bytes, mime)
+    return false
+  }
+  const fs = deps.fs ?? Filesystem
+  const written = await fs.writeFile({ path: name, directory: Directory.Cache, data: toBase64(bytes) })
+  const share = deps.share ?? (await import('@capacitor/share')).Share
+  try {
+    await share.share({ title: options.title, dialogTitle: options.dialogTitle, files: [written.uri] })
+  } catch (err) {
+    if (/cancel/i.test(err instanceof Error ? err.message : String(err))) return false
+    throw err
+  }
+  return true
+}

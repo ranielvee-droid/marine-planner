@@ -1,14 +1,13 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+import { useId, useRef, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '../cn'
 import { fade, scaleIn, sheetUp, useMotionVariants } from '../motion'
-import { focusableIn } from './focus'
 import { IconButton } from './IconButton'
 import { X } from '../icons'
-import { useOverlayStore } from './overlayStore'
+import { useModalBehavior } from './useModalBehavior'
 
 export interface ModalBaseProps {
   open: boolean
@@ -56,75 +55,12 @@ export function Modal({
   const id = useId()
   const titleId = `${id}-title`
   const descId = `${id}-desc`
-  const onCloseRef = useRef(onClose)
-  useEffect(() => {
-    onCloseRef.current = onClose
-  })
   const scrimVariants = useMotionVariants(fade)
   const panelVariants = useMotionVariants(layout === 'bottom' ? sheetUp : scaleIn)
   const alert = role === 'alertdialog'
   const closeOnScrim = dismissOnScrim ?? !alert
   const withClose = showClose ?? !alert
-
-  useEffect(() => {
-    if (!open) return
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const overlayId = id
-    useOverlayStore.getState().push({ id: overlayId, close: () => onCloseRef.current() })
-    const { overflow } = document.body.style
-    document.body.style.overflow = 'hidden'
-    // Everything behind the modal leaves the tab order and the accessibility tree (aria-modal alone is
-    // not honoured by every screen reader). Only siblings this modal made inert are restored.
-    const host = panelRef.current?.closest('body > *') ?? null
-    const madeInert: Element[] = []
-    for (const sibling of Array.from(document.body.children)) {
-      if (sibling === host || sibling.hasAttribute('inert') || sibling.tagName === 'SCRIPT') continue
-      sibling.setAttribute('inert', '')
-      madeInert.push(sibling)
-    }
-    const frame = requestAnimationFrame(() => {
-      const panel = panelRef.current
-      if (!panel) return
-      const target = initialFocusRef?.current ?? focusableIn(panel)[0] ?? panel
-      target.focus()
-    })
-    return () => {
-      cancelAnimationFrame(frame)
-      for (const sibling of madeInert) sibling.removeAttribute('inert')
-      useOverlayStore.getState().remove(overlayId)
-      document.body.style.overflow = overflow
-      if (opener && opener.isConnected) opener.focus()
-    }
-  }, [open, id, initialFocusRef])
-
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    if (event.key === 'Escape') {
-      event.stopPropagation()
-      onClose()
-      return
-    }
-    if (event.key !== 'Tab') return
-    const panel = panelRef.current
-    if (!panel) return
-    // Move focus ourselves so the trap also holds when focus sits on a roving item (tabindex=-1)
-    // or on the panel itself: the next/previous real tab stop in DOM order, wrapping at the ends.
-    // stopPropagation: a sheet opened from a dialog is a React child of it, so the outer trap must not run too.
-    event.preventDefault()
-    event.stopPropagation()
-    const items = focusableIn(panel)
-    if (items.length === 0) {
-      panel.focus()
-      return
-    }
-    const active = document.activeElement
-    const inside = active instanceof HTMLElement && active !== panel && panel.contains(active)
-    const follows = (item: HTMLElement): boolean => Boolean(active && active.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING)
-    let target: HTMLElement | undefined
-    if (!inside) target = event.shiftKey ? items[items.length - 1] : items[0]
-    else if (event.shiftKey) target = [...items].reverse().find((item) => item !== active && !follows(item)) ?? items[items.length - 1]
-    else target = items.find((item) => item !== active && follows(item)) ?? items[0]
-    target?.focus()
-  }
+  const onKeyDown = useModalBehavior({ open, onClose, panelRef, initialFocusRef })
 
   if (typeof document === 'undefined') return null
   return createPortal(

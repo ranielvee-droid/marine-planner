@@ -8,7 +8,15 @@
  * - `*RowSchema` / `rowSchemas`: rows exactly as stored, for backup `data.json` validation.
  */
 import { z } from 'zod'
-import { BACKUP_KINDS, ERROR_LEVELS, WATCH_PATTERNS } from './types'
+import {
+  BACKUP_KINDS,
+  CERTIFICATE_CATEGORIES,
+  CERTIFICATE_WORKFLOWS,
+  EMPLOYER_KINDS,
+  ERROR_LEVELS,
+  ORIGINAL_LOCATIONS,
+  WATCH_PATTERNS,
+} from './types'
 import { isValidYmd } from './ymd'
 
 /** Human-readable zod issues: `path: message`. */
@@ -67,6 +75,10 @@ export const shipInputSchema = z.object({
   flag: optionalText(100),
   shipType: optionalText(100),
   mmsi: optionalText(20),
+  /** Gross tonnage (schema v2). */
+  grt: z.number().min(0).max(1_000_000).nullable().optional(),
+  /** Main engine power in kW (schema v2). */
+  kw: z.number().min(0).max(1_000_000).nullable().optional(),
 })
 export type ShipInput = z.infer<typeof shipInputSchema>
 export const shipPatchSchema = shipInputSchema.partial()
@@ -79,6 +91,8 @@ export const shipFormSchema = z.object({
   flag: optionalText(100),
   shipType: optionalText(100),
   mmsi: blankOr(mmsiSchema),
+  grt: z.number().min(0).max(1_000_000).nullable().optional(),
+  kw: z.number().min(0).max(1_000_000).nullable().optional(),
 })
 
 // ---------------------------------------------------------------------------
@@ -136,6 +150,232 @@ export const watchScheduleInputSchema = z.object({
 export type WatchScheduleInput = z.infer<typeof watchScheduleInputSchema>
 
 // ---------------------------------------------------------------------------
+// Phase 2 (schema v2): the Me section
+// ---------------------------------------------------------------------------
+
+const optionalYmd = ymdSchema.nullable().optional()
+const optionalMeasure = (max: number) => z.number().min(0).max(max).nullable().optional()
+/** Loose e-mail shape for finished forms (one "@", a dot in the domain, no spaces). */
+export const emailSchema = z.string().trim().regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Expected an e-mail address').max(200)
+/** Phone numbers as typed: digits, spaces and + ( ) - . / only. */
+export const phoneSchema = z.string().trim().regex(/^[+()0-9 ./-]{3,40}$/, 'Expected a phone number')
+
+/** Choices the profile form offers; stored as free text so nothing is lost on import. */
+export const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const
+
+/** True when `a` and `b` are both set and `b` is before `a`. */
+function reversed(a: string | null | undefined, b: string | null | undefined): boolean {
+  return typeof a === 'string' && typeof b === 'string' && a !== '' && b !== '' && b < a
+}
+
+// person_profile -------------------------------------------------------------
+
+export const personProfilePatchSchema = z.object({
+  dateOfBirth: optionalYmd,
+  placeOfBirth: optionalText(200),
+  nationality: optionalText(100),
+  sex: optionalText(50),
+  heightCm: optionalMeasure(300),
+  weightKg: optionalMeasure(500),
+  bloodType: optionalText(10),
+  photoAttachmentId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/).nullable().optional(),
+  address: optionalText(1000),
+  mobile: optionalText(50),
+  email: optionalText(200),
+  crewId: optionalText(100),
+  coverallSize: optionalText(20),
+  boilersuitSize: optionalText(20),
+  shoeSize: optionalText(20),
+})
+export type PersonProfilePatch = z.infer<typeof personProfilePatchSchema>
+
+export const personProfileFormSchema = personProfilePatchSchema.extend({
+  email: blankOr(emailSchema),
+  mobile: blankOr(phoneSchema),
+  bloodType: blankOr(z.enum(BLOOD_TYPES)),
+})
+
+// next_of_kin ----------------------------------------------------------------
+
+export const nextOfKinInputSchema = z.object({
+  personId: idSchema,
+  name: z.string().max(200).optional(),
+  relationship: optionalText(100),
+  address: optionalText(1000),
+  phone: optionalText(50),
+  phoneAlt: optionalText(50),
+  email: optionalText(200),
+  isPrimary: z.boolean().optional(),
+  notes: optionalText(4000),
+})
+export type NextOfKinInput = z.infer<typeof nextOfKinInputSchema>
+export const nextOfKinPatchSchema = nextOfKinInputSchema.omit({ personId: true }).partial()
+export type NextOfKinPatch = z.infer<typeof nextOfKinPatchSchema>
+
+export const nextOfKinFormSchema = nextOfKinPatchSchema.extend({
+  name: z.string().trim().min(1, 'Name is required').max(200),
+  phone: blankOr(phoneSchema),
+  phoneAlt: blankOr(phoneSchema),
+  email: blankOr(emailSchema),
+})
+
+// employer -------------------------------------------------------------------
+
+export const employerKindSchema = z.enum(EMPLOYER_KINDS)
+
+export const employerInputSchema = z.object({
+  personId: idSchema,
+  kind: employerKindSchema,
+  name: z.string().max(200).optional(),
+  address: optionalText(1000),
+  contactPerson: optionalText(200),
+  phone: optionalText(50),
+  email: optionalText(200),
+  notes: optionalText(4000),
+})
+export type EmployerInput = z.infer<typeof employerInputSchema>
+export const employerPatchSchema = employerInputSchema.omit({ personId: true }).partial()
+export type EmployerPatch = z.infer<typeof employerPatchSchema>
+
+export const employerFormSchema = employerPatchSchema.extend({
+  name: z.string().trim().min(1, 'Name is required').max(200),
+  phone: blankOr(phoneSchema),
+  email: blankOr(emailSchema),
+})
+
+// bank_account ---------------------------------------------------------------
+
+export const bankAccountInputSchema = z.object({
+  personId: idSchema,
+  bankName: z.string().max(200).optional(),
+  accountName: optionalText(200),
+  accountNumber: optionalText(64),
+  branch: optionalText(200),
+  swift: optionalText(20),
+  allotmentNotes: optionalText(4000),
+  isPrimary: z.boolean().optional(),
+})
+export type BankAccountInput = z.infer<typeof bankAccountInputSchema>
+export const bankAccountPatchSchema = bankAccountInputSchema.omit({ personId: true }).partial()
+export type BankAccountPatch = z.infer<typeof bankAccountPatchSchema>
+
+/** SWIFT/BIC: 4 bank letters, 2 country letters, 2 location characters, optional 3 branch characters. */
+export const swiftSchema = z
+  .string()
+  .trim()
+  .regex(/^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?$/, 'A SWIFT/BIC code has 8 or 11 letters or digits')
+
+export const bankAccountFormSchema = bankAccountPatchSchema.extend({
+  bankName: z.string().trim().min(1, 'Bank name is required').max(200),
+  accountNumber: blankOr(z.string().trim().regex(/^[A-Za-z0-9 -]{1,64}$/, 'Letters, digits, spaces and "-" only')),
+  swift: blankOr(swiftSchema),
+})
+
+// certificate ----------------------------------------------------------------
+
+export const certificateCategorySchema = z.enum(CERTIFICATE_CATEGORIES)
+export const certificateWorkflowSchema = z.enum(CERTIFICATE_WORKFLOWS)
+export const originalLocationSchema = z.enum(ORIGINAL_LOCATIONS)
+/** Preset keys are lower_snake identifiers (`domain/certificatePresets.ts`). */
+export const certificateTypeKeySchema = z.string().regex(/^[a-z][a-z0-9_]{0,63}$/, 'Expected a preset key')
+
+export const certificateInputSchema = z.object({
+  personId: idSchema,
+  typeKey: certificateTypeKeySchema.nullable().optional(),
+  customType: optionalText(200),
+  category: certificateCategorySchema.optional(),
+  number: z.string().max(100).optional(),
+  title: optionalText(300),
+  issuingAuthority: optionalText(200),
+  placeOfIssue: optionalText(200),
+  trainingCentre: optionalText(200),
+  courseStartDate: optionalYmd,
+  courseEndDate: optionalYmd,
+  issueDate: optionalYmd,
+  expiryDate: optionalYmd,
+  noExpiry: z.boolean().optional(),
+  revalidationDate: optionalYmd,
+  grade: optionalText(300),
+  workflow: certificateWorkflowSchema.optional(),
+  originalLocation: originalLocationSchema.optional(),
+  originalLocationNote: optionalText(200),
+  supersededById: idSchema.nullable().optional(),
+  notes: optionalText(4000),
+})
+export type CertificateInput = z.infer<typeof certificateInputSchema>
+export const certificatePatchSchema = certificateInputSchema.omit({ personId: true }).partial()
+export type CertificatePatch = z.infer<typeof certificatePatchSchema>
+
+/**
+ * A finished certificate form: a type (preset or custom label), a number, an issue date, and an
+ * expiry date unless "No expiry"; dates in order.
+ */
+export const certificateFormSchema = certificatePatchSchema
+  .extend({
+    number: z.string().trim().min(1, 'Document number is required').max(100),
+    issueDate: ymdSchema,
+  })
+  .superRefine((v, ctx) => {
+    const hasPreset = typeof v.typeKey === 'string' && v.typeKey !== ''
+    const hasCustom = typeof v.customType === 'string' && v.customType.trim() !== ''
+    if (!hasPreset && !hasCustom) ctx.addIssue({ code: 'custom', path: ['typeKey'], message: 'Choose a document type or enter one' })
+    if (!v.noExpiry && !v.expiryDate) ctx.addIssue({ code: 'custom', path: ['expiryDate'], message: 'Expiry date is required (or tick "No expiry")' })
+    if (!v.noExpiry && reversed(v.issueDate, v.expiryDate)) {
+      ctx.addIssue({ code: 'custom', path: ['expiryDate'], message: 'Expiry date is before the issue date' })
+    }
+    if (reversed(v.courseStartDate, v.courseEndDate)) {
+      ctx.addIssue({ code: 'custom', path: ['courseEndDate'], message: 'Course end is before course start' })
+    }
+  })
+
+// sea_service_entry ----------------------------------------------------------
+
+export const seaServiceEntryInputSchema = z.object({
+  personId: idSchema,
+  vesselName: z.string().max(200).optional(),
+  vesselType: optionalText(100),
+  flag: optionalText(100),
+  company: optionalText(200),
+  grt: optionalMeasure(1_000_000),
+  kw: optionalMeasure(1_000_000),
+  rank: z.string().max(100).optional(),
+  signOnDate: optionalYmd,
+  signOffDate: optionalYmd,
+  notes: optionalText(4000),
+})
+export type SeaServiceEntryInput = z.infer<typeof seaServiceEntryInputSchema>
+export const seaServiceEntryPatchSchema = seaServiceEntryInputSchema.omit({ personId: true }).partial()
+export type SeaServiceEntryPatch = z.infer<typeof seaServiceEntryPatchSchema>
+
+export const seaServiceEntryFormSchema = seaServiceEntryPatchSchema
+  .extend({
+    vesselName: z.string().trim().min(1, 'Vessel name is required').max(200),
+    rank: z.string().trim().min(1, 'Rank is required').max(100),
+    signOnDate: ymdSchema,
+    signOffDate: ymdSchema,
+  })
+  .refine((v) => !reversed(v.signOnDate, v.signOffDate), { path: ['signOffDate'], message: 'Sign-off is before sign-on' })
+
+// home_leave_plan ------------------------------------------------------------
+
+export const homeLeavePlanInputSchema = z.object({
+  personId: idSchema,
+  assignmentId: idSchema.nullable().optional(),
+  leaveStartDate: optionalYmd,
+  plannedLeaveDays: z.number().int().min(0).max(3650).nullable().optional(),
+  leaveEndDate: optionalYmd,
+  targetJoiningDate: optionalYmd,
+  notes: optionalText(4000),
+})
+export type HomeLeavePlanInput = z.infer<typeof homeLeavePlanInputSchema>
+export const homeLeavePlanPatchSchema = homeLeavePlanInputSchema.omit({ personId: true }).partial()
+export type HomeLeavePlanPatch = z.infer<typeof homeLeavePlanPatchSchema>
+
+export const homeLeavePlanFormSchema = homeLeavePlanPatchSchema
+  .refine((v) => !reversed(v.leaveStartDate, v.leaveEndDate), { path: ['leaveEndDate'], message: 'Leave ends before it starts' })
+  .refine((v) => !reversed(v.leaveStartDate, v.targetJoiningDate), { path: ['targetJoiningDate'], message: 'Joining date is before the leave starts' })
+
+// ---------------------------------------------------------------------------
 // rows as stored (backup data.json)
 // ---------------------------------------------------------------------------
 
@@ -151,6 +391,9 @@ export const shipRowSchema = z.object({
   flag: z.string().nullable(),
   ship_type: z.string().nullable(),
   mmsi: z.string().nullable(),
+  /** Schema v2; absent in v1 backups. */
+  grt: z.number().nullable().optional(),
+  kw: z.number().nullable().optional(),
   ...timestampsRow,
 })
 export const shipAssignmentRowSchema = z.object({
@@ -208,6 +451,118 @@ export const attachmentRowSchema = z.object({
   created_at: z.string(),
 })
 
+const textOrNull = z.string().nullable()
+const numOrNull = z.number().nullable()
+
+export const personProfileRowSchema = z.object({
+  id: idSchema,
+  person_id: idSchema,
+  date_of_birth: textOrNull,
+  place_of_birth: textOrNull,
+  nationality: textOrNull,
+  sex: textOrNull,
+  height_cm: numOrNull,
+  weight_kg: numOrNull,
+  blood_type: textOrNull,
+  photo_attachment_id: textOrNull,
+  address: textOrNull,
+  mobile: textOrNull,
+  email: textOrNull,
+  crew_id: textOrNull,
+  coverall_size: textOrNull,
+  boilersuit_size: textOrNull,
+  shoe_size: textOrNull,
+  ...timestampsRow,
+})
+export const nextOfKinRowSchema = z.object({
+  id: idSchema,
+  person_id: idSchema,
+  name: z.string(),
+  relationship: textOrNull,
+  address: textOrNull,
+  phone: textOrNull,
+  phone_alt: textOrNull,
+  email: textOrNull,
+  is_primary: flag01,
+  notes: textOrNull,
+  ...timestampsRow,
+})
+export const employerRowSchema = z.object({
+  id: idSchema,
+  person_id: idSchema,
+  kind: z.enum(EMPLOYER_KINDS),
+  name: z.string(),
+  address: textOrNull,
+  contact_person: textOrNull,
+  phone: textOrNull,
+  email: textOrNull,
+  notes: textOrNull,
+  ...timestampsRow,
+})
+export const bankAccountRowSchema = z.object({
+  id: idSchema,
+  person_id: idSchema,
+  bank_name: z.string(),
+  account_name: textOrNull,
+  account_number: textOrNull,
+  branch: textOrNull,
+  swift: textOrNull,
+  allotment_notes: textOrNull,
+  is_primary: flag01,
+  ...timestampsRow,
+})
+export const certificateRowSchema = z.object({
+  id: idSchema,
+  person_id: idSchema,
+  type_key: textOrNull,
+  custom_type: textOrNull,
+  category: z.enum(CERTIFICATE_CATEGORIES),
+  number: z.string(),
+  title: textOrNull,
+  issuing_authority: textOrNull,
+  place_of_issue: textOrNull,
+  training_centre: textOrNull,
+  course_start_date: textOrNull,
+  course_end_date: textOrNull,
+  issue_date: textOrNull,
+  expiry_date: textOrNull,
+  no_expiry: flag01,
+  revalidation_date: textOrNull,
+  grade: textOrNull,
+  workflow: z.enum(CERTIFICATE_WORKFLOWS),
+  original_location: z.enum(ORIGINAL_LOCATIONS),
+  original_location_note: textOrNull,
+  superseded_by_id: textOrNull,
+  notes: textOrNull,
+  ...timestampsRow,
+})
+export const seaServiceEntryRowSchema = z.object({
+  id: idSchema,
+  person_id: idSchema,
+  vessel_name: z.string(),
+  vessel_type: textOrNull,
+  flag: textOrNull,
+  company: textOrNull,
+  grt: numOrNull,
+  kw: numOrNull,
+  rank: z.string(),
+  sign_on_date: textOrNull,
+  sign_off_date: textOrNull,
+  notes: textOrNull,
+  ...timestampsRow,
+})
+export const homeLeavePlanRowSchema = z.object({
+  id: idSchema,
+  person_id: idSchema,
+  assignment_id: textOrNull,
+  leave_start_date: textOrNull,
+  planned_leave_days: z.number().int().nullable(),
+  leave_end_date: textOrNull,
+  target_joining_date: textOrNull,
+  notes: textOrNull,
+  ...timestampsRow,
+})
+
 /** Row schemas by table name, in foreign-key insertion order (parents before children). */
 export const rowSchemas = {
   person: personRowSchema,
@@ -216,6 +571,13 @@ export const rowSchemas = {
   watch_schedule: watchScheduleRowSchema,
   app_setting: appSettingRowSchema,
   attachment: attachmentRowSchema,
+  person_profile: personProfileRowSchema,
+  next_of_kin: nextOfKinRowSchema,
+  employer: employerRowSchema,
+  bank_account: bankAccountRowSchema,
+  certificate: certificateRowSchema,
+  sea_service_entry: seaServiceEntryRowSchema,
+  home_leave_plan: homeLeavePlanRowSchema,
   error_log: errorLogRowSchema,
   backup_log: backupLogRowSchema,
 } as const

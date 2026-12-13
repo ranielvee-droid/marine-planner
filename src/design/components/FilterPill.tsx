@@ -1,6 +1,7 @@
-import { forwardRef, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent } from 'react'
+import { forwardRef, useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent } from 'react'
 
 import { haptics } from '@/data/platform/haptics'
+import { useWindowClass } from '@/lib/layout'
 
 import { cn } from '../cn'
 import { Check, ICON_SIZES, ICON_STROKE, type LucideIcon } from '../icons'
@@ -12,6 +13,8 @@ export interface FilterPillProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   numeric?: boolean
   /** Optional leading glyph (20); replaced by Check while selected. */
   icon?: LucideIcon
+  /** Optional count after the label, in the numeral face ("Expired 3"). */
+  count?: number
 }
 
 /**
@@ -20,7 +23,7 @@ export interface FilterPillProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
  * 2 dp accent frame, so the state is never colour alone. The caller sets the role / aria state.
  */
 export const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(function FilterPill(
-  { label, selected, numeric = false, icon, type = 'button', className, ...rest },
+  { label, selected, numeric = false, icon, count, type = 'button', className, ...rest },
   ref,
 ) {
   const Glyph = selected ? Check : icon
@@ -35,7 +38,15 @@ export const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(functio
         )}
       >
         {Glyph ? <Glyph aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" /> : null}
-        <span className={cn(numeric && 'numerals')}>{label}</span>
+        <span className={cn('whitespace-nowrap', numeric && 'numerals')}>{label}</span>
+        {typeof count === 'number' ? (
+          <>
+            {' '}
+            <span className="numerals" data-testid="pill-count">
+              {count}
+            </span>
+          </>
+        ) : null}
       </span>
     </button>
   )
@@ -46,6 +57,8 @@ export interface PillOption<V extends string = string> {
   label: string
   numeric?: boolean
   icon?: LucideIcon
+  /** Matches for this filter, shown in mono after the label. */
+  count?: number
 }
 
 interface PillGroupBase<V extends string> {
@@ -55,6 +68,11 @@ interface PillGroupBase<V extends string> {
   labelledBy?: string
   className?: string
   testId?: string
+  /**
+   * wrap (default): pills wrap onto more lines. scroll: one line that scrolls sideways, with a fade on the
+   * edge that hides more pills. auto: scroll on compact windows (phone), wrap from medium up (tablet).
+   */
+  layout?: 'wrap' | 'scroll' | 'auto'
 }
 
 export interface SinglePillGroupProps<V extends string = string> extends PillGroupBase<V> {
@@ -78,7 +96,27 @@ export type PillGroupProps<V extends string = string> = SinglePillGroupProps<V> 
  * Multiple = group of toggle buttons (`aria-pressed`): arrow keys move focus, Space/Enter toggle.
  */
 export function PillGroup<V extends string>(props: PillGroupProps<V>) {
-  const { options, label, labelledBy, className, testId } = props
+  const { options, label, labelledBy, className, testId, layout = 'wrap' } = props
+  const windowClass = useWindowClass()
+  const scroll = layout === 'scroll' || (layout === 'auto' && windowClass === 'compact')
+  const [edges, setEdges] = useState<{ start: boolean; end: boolean }>({ start: false, end: false })
+  const rowRef = useRef<HTMLDivElement>(null)
+  const measure = (): void => {
+    const row = rowRef.current
+    if (!row) return
+    const start = row.scrollLeft > 1
+    const end = row.scrollLeft + row.clientWidth < row.scrollWidth - 1
+    setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }))
+  }
+  useEffect(() => {
+    if (!scroll) return
+    measure()
+    const row = rowRef.current
+    if (!row || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => measure())
+    observer.observe(row)
+    return () => observer.disconnect()
+  })
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const isSelected = (value: V): boolean => (props.multiple ? props.value.includes(value) : props.value === value)
   const checkedIndex = props.multiple ? -1 : options.findIndex((option) => option.value === props.value)
@@ -114,11 +152,15 @@ export function PillGroup<V extends string>(props: PillGroupProps<V>) {
 
   return (
     <div
+      ref={rowRef}
       role={props.multiple ? 'group' : 'radiogroup'}
       aria-label={labelledBy ? undefined : label}
       aria-labelledby={labelledBy}
       onKeyDown={onKeyDown}
-      className={cn('flex flex-wrap gap-2', className)}
+      onScroll={scroll ? measure : undefined}
+      data-layout={scroll ? 'scroll' : 'wrap'}
+      className={cn('flex gap-2', scroll ? '-m-1 flex-nowrap overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none]' : 'flex-wrap', className)}
+      style={scroll ? fadeMask(edges.start, edges.end) : undefined}
       data-testid={testId}
     >
       {options.map((option, index) => {
@@ -132,7 +174,9 @@ export function PillGroup<V extends string>(props: PillGroupProps<V>) {
             label={option.label}
             numeric={option.numeric}
             icon={option.icon}
+            count={option.count}
             selected={selected}
+            className={scroll ? 'shrink-0' : undefined}
             role={props.multiple ? undefined : 'radio'}
             aria-checked={props.multiple ? undefined : selected}
             aria-pressed={props.multiple ? selected : undefined}
@@ -144,4 +188,28 @@ export function PillGroup<V extends string>(props: PillGroupProps<V>) {
       })}
     </div>
   )
+}
+
+/** Fade width at a scrolling edge that hides more pills. */
+const FADE_PX = 24
+
+/**
+ * A mask (alpha only, no colour is drawn, so Night stays red-only) that fades the row out at an edge
+ * where more pills are hidden: a cue that the row scrolls, without a gradient of light.
+ */
+function fadeMask(start: boolean, end: boolean): CSSProperties | undefined {
+  if (!start && !end) return undefined
+  const image = `linear-gradient(to right, ${start ? 'transparent' : 'black'} 0, black ${start ? FADE_PX : 0}px, black calc(100% - ${end ? FADE_PX : 0}px), ${end ? 'transparent' : 'black'} 100%)`
+  return { maskImage: image, WebkitMaskImage: image }
+}
+
+export type FilterChipGroupProps<V extends string = string> = PillGroupProps<V>
+
+/**
+ * The register's filter row (DESIGN.md §7 "Tab / pill filters"): FilterPills with counts in mono, single
+ * choice (radiogroup) or several (toggle buttons, `multiple`). Scrolls sideways on phones with a fade on
+ * the hidden edge, wraps on tablets. Same API as PillGroup, with `layout` defaulting to `auto`.
+ */
+export function FilterChipGroup<V extends string>(props: FilterChipGroupProps<V>) {
+  return <PillGroup {...props} layout={props.layout ?? 'auto'} />
 }

@@ -1,0 +1,28 @@
+{
+  "categories": {
+    "identity": "Pagkakakilanlan at paglalakbay",
+    "medical": "Medikal",
+    "other": "Iba pa"
+  },
+  "status": {
+    "valid": "May bisa",
+    "expiring_soon": "Malapit nang mag-expire",
+    "expired": "Expired na",
+    "no_expiry": "Walang expiry"
+  },
+  "workflow": {
+    "none": "Walang aksyon",
+    "in_renewal": "Nire-renew",
+    "submitted_to_agency": "Naisumite sa ahensya"
+  },
+  "originalLocation": {
+    "with_me": "Nasa akin",
+    "agency": "Nasa ahensya",
+    "home": "Nasa bahay",
+    "other": "Sa ibang lugar"
+  },
+  "notifications": {
+    "title": "Pag-expire ng dokumento",
+    "expiresToday": "Mag-e-expire ngayon ang {{label}}"
+  }
+}

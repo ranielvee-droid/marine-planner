@@ -19,13 +19,24 @@ async function tableNames(db: SqlJsDatabase): Promise<string[]> {
   return rows.map((r) => r.name)
 }
 
-const v2: Migration = {
-  version: 2,
-  name: 'add_certificate',
+/** A hypothetical next migration, to test the upgrade path on top of the shipped ones. */
+const NEXT = MIGRATIONS.length + 1
+const vNext: Migration = {
+  version: NEXT,
+  name: 'add_lsa_item',
   async up(tx) {
-    await tx.exec('CREATE TABLE certificate (id TEXT PRIMARY KEY, person_id TEXT NOT NULL REFERENCES person(id) ON DELETE CASCADE, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)')
+    await tx.exec('CREATE TABLE lsa_item (id TEXT PRIMARY KEY, person_id TEXT NOT NULL REFERENCES person(id) ON DELETE CASCADE, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)')
   },
 }
+const V2_INDEXES = [
+  'idx_bank_account_person',
+  'idx_certificate_person',
+  'idx_certificate_superseded',
+  'idx_employer_person',
+  'idx_home_leave_person',
+  'idx_next_of_kin_person',
+  'idx_sea_service_person',
+]
 
 beforeAll(async () => {
   wasm = await loadNodeWasmBinary()
@@ -39,29 +50,79 @@ describe('migrate', () => {
   it('brings a fresh database to the latest version with the §4.3 schema', async () => {
     const db = await freshDb()
     const result = await migrate(db)
-    expect(LATEST_SCHEMA_VERSION).toBe(1)
-    expect(result).toEqual({ from: 0, to: 1, applied: ['1_initial'] })
+    expect(LATEST_SCHEMA_VERSION).toBe(2)
+    expect(result).toEqual({ from: 0, to: 2, applied: ['1_initial', '2_me_register'] })
     expect(await db.getUserVersion()).toBe(LATEST_SCHEMA_VERSION)
     expect(await tableNames(db)).toEqual([...TABLES].sort())
     const indexes = await db.query<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_%' ORDER BY name")
-    expect(indexes.map((i) => i.name)).toEqual(['idx_assignment_current', 'idx_assignment_person', 'idx_attachment_owner'])
+    expect(indexes.map((i) => i.name)).toEqual(['idx_assignment_current', 'idx_assignment_person', 'idx_attachment_owner', ...V2_INDEXES].sort())
   })
 
   it('is a no-op when run again', async () => {
     const db = await freshDb()
     await migrate(db)
     const again = await migrate(db)
-    expect(again).toEqual({ from: 1, to: 1, applied: [] })
-    expect(await db.getUserVersion()).toBe(1)
+    expect(again).toEqual({ from: 2, to: 2, applied: [] })
+    expect(await db.getUserVersion()).toBe(2)
   })
 
-  it('applies a later migration on top of an existing v1 database', async () => {
+  it('upgrades a v1 database with data to v2 without losing anything', async () => {
+    const db = await freshDb()
+    await migrate(db, MIGRATIONS.slice(0, 1))
+    expect(await db.getUserVersion()).toBe(1)
+    await db.run("INSERT INTO person (id, full_name, rank, created_at, updated_at) VALUES ('p1', 'Keep Me', 'Third Officer', 't', 't')")
+    await db.run("INSERT INTO ship (id, name, created_at, updated_at) VALUES ('s1', 'MV Old', 't', 't')")
+    await db.run("INSERT INTO ship_assignment (id, person_id, ship_id, rank, created_at, updated_at) VALUES ('a1', 'p1', 's1', 'Third Officer', 't', 't')")
+    const result = await migrate(db)
+    expect(result).toEqual({ from: 1, to: 2, applied: ['2_me_register'] })
+    expect(await db.query('SELECT full_name, rank FROM person')).toEqual([{ full_name: 'Keep Me', rank: 'Third Officer' }])
+    // Ships gained GRT and kW (empty for existing rows).
+    expect(await db.query('SELECT name, grt, kw FROM ship')).toEqual([{ name: 'MV Old', grt: null, kw: null }])
+    expect(await db.query('SELECT id FROM ship_assignment')).toEqual([{ id: 'a1' }])
+    for (const table of ['person_profile', 'next_of_kin', 'employer', 'bank_account', 'certificate', 'sea_service_entry', 'home_leave_plan']) {
+      expect(await db.query(`SELECT COUNT(*) AS n FROM ${table}`)).toEqual([{ n: 0 }])
+    }
+  })
+
+  it('v2 cascades: deleting a person removes their Me rows; a renewed certificate link is cleared', async () => {
+    const db = await freshDb()
+    await migrate(db)
+    await db.run("INSERT INTO person (id, full_name, rank, created_at, updated_at) VALUES ('p1', 'X', '', 't', 't')")
+    await db.run("INSERT INTO certificate (id, person_id, created_at, updated_at) VALUES ('new', 'p1', 't', 't')")
+    await db.run("INSERT INTO certificate (id, person_id, superseded_by_id, created_at, updated_at) VALUES ('old', 'p1', 'new', 't', 't')")
+    await db.run("INSERT INTO next_of_kin (id, person_id, created_at, updated_at) VALUES ('k', 'p1', 't', 't')")
+    await db.run("DELETE FROM certificate WHERE id = 'new'")
+    expect(await db.query("SELECT superseded_by_id FROM certificate WHERE id = 'old'")).toEqual([{ superseded_by_id: null }])
+    await db.run("DELETE FROM person WHERE id = 'p1'")
+    expect(await db.query('SELECT COUNT(*) AS n FROM certificate')).toEqual([{ n: 0 }])
+    expect(await db.query('SELECT COUNT(*) AS n FROM next_of_kin')).toEqual([{ n: 0 }])
+  })
+
+  it('v2: the renewal link is checked at commit, so rows may arrive old-before-new in one transaction', async () => {
+    const db = await freshDb()
+    await migrate(db)
+    await db.run("INSERT INTO person (id, full_name, rank, created_at, updated_at) VALUES ('p1', 'X', '', 't', 't')")
+    await db.transaction(async (tx) => {
+      await tx.run("INSERT INTO certificate (id, person_id, superseded_by_id, created_at, updated_at) VALUES ('old', 'p1', 'new', 't', 't')")
+      await tx.run("INSERT INTO certificate (id, person_id, created_at, updated_at) VALUES ('new', 'p1', 't', 't')")
+    })
+    expect(await db.query('SELECT COUNT(*) AS n FROM certificate')).toEqual([{ n: 2 }])
+    // A dangling link still fails at commit.
+    await expect(
+      db.transaction(async (tx) => {
+        await tx.run("INSERT INTO certificate (id, person_id, superseded_by_id, created_at, updated_at) VALUES ('x', 'p1', 'nowhere', 't', 't')")
+      }),
+    ).rejects.toThrow()
+    expect(await db.query("SELECT id FROM certificate WHERE id = 'x'")).toEqual([])
+  })
+
+  it('applies a later migration on top of the latest database', async () => {
     const db = await freshDb()
     await migrate(db)
     await db.run("INSERT INTO person (id, full_name, rank, created_at, updated_at) VALUES ('p1', 'Keep Me', '', 't', 't')")
-    const result = await migrate(db, [...MIGRATIONS, v2])
-    expect(result).toEqual({ from: 1, to: 2, applied: ['2_add_certificate'] })
-    expect(await tableNames(db)).toContain('certificate')
+    const result = await migrate(db, [...MIGRATIONS, vNext])
+    expect(result).toEqual({ from: 2, to: NEXT, applied: [`${NEXT}_add_lsa_item`] })
+    expect(await tableNames(db)).toContain('lsa_item')
     expect(await db.query('SELECT full_name FROM person')).toEqual([{ full_name: 'Keep Me' }])
   })
 
@@ -69,7 +130,7 @@ describe('migrate', () => {
     const db = await freshDb()
     await migrate(db)
     const broken: Migration = {
-      version: 2,
+      version: NEXT,
       name: 'broken',
       async up(tx) {
         await tx.exec('CREATE TABLE half_done (id TEXT PRIMARY KEY)')
@@ -77,12 +138,12 @@ describe('migrate', () => {
       },
     }
     await expect(migrate(db, [...MIGRATIONS, broken])).rejects.toBeInstanceOf(DatabaseError)
-    await expect(migrate(db, [...MIGRATIONS, broken])).rejects.toThrow(/Migration 2 \(broken\) failed/)
-    expect(await db.getUserVersion()).toBe(1)
+    await expect(migrate(db, [...MIGRATIONS, broken])).rejects.toThrow(new RegExp(`Migration ${NEXT} \\(broken\\) failed`))
+    expect(await db.getUserVersion()).toBe(LATEST_SCHEMA_VERSION)
     expect(await tableNames(db)).not.toContain('half_done')
     // The database is still usable and can take a good migration afterwards.
-    await migrate(db, [...MIGRATIONS, v2])
-    expect(await db.getUserVersion()).toBe(2)
+    await migrate(db, [...MIGRATIONS, vNext])
+    expect(await db.getUserVersion()).toBe(NEXT)
   })
 
   it('refuses a database newer than the app', async () => {
@@ -94,7 +155,7 @@ describe('migrate', () => {
 
   it('validates the registry (consecutive versions from 1)', () => {
     expect(() => validateMigrations(MIGRATIONS)).not.toThrow()
-    expect(() => validateMigrations([{ ...v2 }])).toThrow(/expected 1/)
-    expect(() => validateMigrations([...MIGRATIONS, { ...v2, version: 3 }])).toThrow(/expected 2/)
+    expect(() => validateMigrations([{ ...vNext }])).toThrow(/expected 1/)
+    expect(() => validateMigrations([...MIGRATIONS, { ...vNext, version: NEXT + 1 }])).toThrow(new RegExp(`expected ${NEXT}`))
   })
 })

@@ -67,6 +67,21 @@ export const deviceSettingSchema = z.object({
   role: z.enum(['main', 'secondary']),
 })
 
+/**
+ * Sea service (Phase 2). `targetMonths` is the owner's target toward the next rank (2nd Officer):
+ * no default, `null` until entered (owner decision). `countingRanks` are case-insensitive
+ * fragments: a contract or entry counts toward the target when its rank contains one of them.
+ */
+export const seaServiceSettingSchema = z.object({
+  targetMonths: z.number().min(0).max(600).nullable(),
+  countingRanks: z.array(z.string().trim().min(1).max(100)).max(20),
+})
+
+/** Certificate expiry notifications (Phase 2): local hour, ship time, at which alerts fire. */
+export const certificatesSettingSchema = z.object({
+  notifyHour: z.number().int().min(0).max(23),
+})
+
 export const settingSchemas = {
   theme: themeSchema,
   language: languageSchema,
@@ -79,6 +94,8 @@ export const settingSchemas = {
   device: deviceSettingSchema,
   /** Vibration feedback on key actions (DESIGN.md motion). */
   haptics: z.boolean(),
+  seaService: seaServiceSettingSchema,
+  certificates: certificatesSettingSchema,
 } as const
 
 export type SettingSchemas = typeof settingSchemas
@@ -104,6 +121,8 @@ export const SETTINGS: Readonly<Settings> = {
   onboarding: {},
   device: { id: '', name: '', role: 'main' },
   haptics: true,
+  seaService: { targetMonths: null, countingRanks: ['Third Officer', '3rd Officer', '3/O'] },
+  certificates: { notifyHour: 9 },
 }
 
 /** A fresh copy of the default value (safe to mutate). */

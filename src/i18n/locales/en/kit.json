@@ -1,0 +1,99 @@
+{
+  "date": {
+    "placeholder": "Choose a date",
+    "noExpiry": "No expiry",
+    "noExpiryHint": "For documents that never expire.",
+    "set": "Set date",
+    "cancel": "Cancel",
+    "clear": "Clear {{label}}",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "quickPicks": "Quick picks",
+    "columns": "Day, month and year",
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "later": "Later {{unit}}",
+    "earlier": "Earlier {{unit}}",
+    "units": {
+      "day": "day",
+      "month": "month",
+      "year": "year"
+    },
+    "chosen": "Chosen date",
+    "typeLabel": "Or type a date",
+    "typeHint": "Day first: 13/06/2027, 13 Jun 2027 or 2027-06-13.",
+    "typeError": "Can't read that date. Type day, month and year, for example 13 Jun 2027.",
+    "tooEarly": "Choose {{min}} or later.",
+    "tooLate": "Choose {{max}} or earlier.",
+    "noDate": "No date chosen"
+  },
+  "search": {
+    "placeholder": "Search",
+    "clear": "Clear search",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "noResults": "No results"
+  },
+  "masked": {
+    "show": "Show {{label}}",
+    "hide": "Hide {{label}}",
+    "endsIn": "{{label}}, masked, ends in {{last}}",
+    "maskedOnly": "{{label}}, masked",
+    "copy": "Copy {{label}}",
+    "copied": "{{label}} copied",
+    "copyFailed": "Couldn't copy. Show the value and select it instead.",
+    "notSet": "Not set",
+    "autoHide": "Hides again after 30 s"
+  },
+  "viewer": {
+    "close": "Close viewer",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to screen",
+    "zoomLevel": "{{percent}} %",
+    "previous": "Previous page",
+    "next": "Next page",
+    "position": "{{index}} of {{total}}",
+    "pages": "Pages",
+    "trueColours": "Show true colours",
+    "trueColoursWarning": "Bright light. This breaks night vision.",
+    "redFilter": "Red filter on for Night theme.",
+    "loadError": "Can't show this scan. The file may be damaged.",
+    "pdfCard": "PDF document",
+    "pdfNoPreview": "No page preview for this PDF.",
+    "keys": "Drag or pinch to zoom. Arrow keys change page."
+  },
+  "scan": {
+    "slots": {
+      "front": "Front",
+      "back": "Back",
+      "pdf": "PDF"
+    },
+    "slotNouns": {
+      "front": "front",
+      "back": "back",
+      "pdf": "PDF"
+    },
+    "add": "Add scan",
+    "addNamed": "Add {{slot}} scan",
+    "empty": "No scan yet",
+    "view": "View",
+    "viewNamed": "View {{slot}} scan",
+    "more": "More actions for the {{slot}} scan",
+    "menuTitle": "{{slot}} scan",
+    "replace": "Replace scan",
+    "replaceHint": "Take a new photo or pick a file.",
+    "remove": "Remove scan",
+    "removeHint": "Deletes the image from this device.",
+    "removeTitle": "Remove the {{slot}} scan?",
+    "removeBody": "The image is deleted from this device. This can't be undone.",
+    "busy": "Adding scan…",
+    "busyNamed": "Adding the {{slot}} scan",
+    "retry": "Try again",
+    "failed": "Couldn't add the scan.",
+    "showImage": "Show image",
+    "nightHidden": "Hidden in Night theme",
+    "percent": "{{percent}} %"
+  }
+}

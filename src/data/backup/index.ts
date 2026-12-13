@@ -12,6 +12,7 @@ import { type Bytes, readFileBytes } from '@/data/platform/files'
 import { reportWarning } from '@/data/platform/errorReporting'
 import { nowIso as defaultNowIso } from '@/domain/ids'
 import type { BackupKind } from '@/domain/types'
+import { type AttachmentFileStore, getDefaultAttachmentStore } from '@/data/attachments/store'
 import { type AttachmentRef, type CreatedBackup, createBackup } from './export'
 import { BACKUP_EXTENSION, type Manifest, detectContainer, uniqueBackupFileName } from './format'
 import { type InspectResult, inspectBackup, restoreBackup } from './import'
@@ -29,6 +30,12 @@ export interface BackupServiceDeps {
   store?: BackupStore
   /** App version written into manifests (default: from the native shell / Vite env). */
   appVersion?: () => Promise<string> | string
+  /**
+   * Where scans and photos live. Default: the platform store (`getDefaultAttachmentStore()`), so
+   * backups carry the files and a restore writes them back. `null` leaves files out entirely.
+   * `readAttachment` / `writeAttachment` override the store's read / write.
+   */
+  attachmentStore?: AttachmentFileStore | null
   readAttachment?: (ref: AttachmentRef) => Promise<Uint8Array | null>
   writeAttachment?: (id: string, bytes: Uint8Array) => Promise<void>
   /** Clock (tests). */
@@ -75,6 +82,9 @@ export function createBackupService(db: Database, deps: BackupServiceDeps = {}):
   const store = deps.store ?? createBackupStore()
   const clock = deps.now ?? (() => new Date())
   const getVersion = async (): Promise<string> => (deps.appVersion ? deps.appVersion() : (await platformAppVersion()).version)
+  const attachmentStore = deps.attachmentStore === undefined ? getDefaultAttachmentStore() : deps.attachmentStore
+  const readAttachment = deps.readAttachment ?? (attachmentStore ? (ref: AttachmentRef) => attachmentStore.read(ref.id) : undefined)
+  const writeAttachment = deps.writeAttachment ?? (attachmentStore ? (id: string, bytes: Uint8Array) => attachmentStore.write(id, bytes) : undefined)
 
   async function build(kind: BackupKind, password?: string): Promise<CreatedBackup> {
     const device = await ensureDeviceSetting(db)
@@ -83,7 +93,7 @@ export function createBackupService(db: Database, deps: BackupServiceDeps = {}):
       password,
       appVersion: await getVersion(),
       device: { id: device.id, name: device.name },
-      readAttachment: deps.readAttachment,
+      readAttachment,
       now: clock,
     })
   }
@@ -132,9 +142,13 @@ export function createBackupService(db: Database, deps: BackupServiceDeps = {}):
         beforeReplace: async () => {
           await backupNow({ kind: 'pre-restore', password: safetyPassword })
         },
-        writeAttachment: deps.writeAttachment,
+        writeAttachment,
         onWarning: (message, err) => reportWarning(err, { source: 'backup.restore', message }),
       })
+      if (attachmentStore) {
+        // Files of the replaced data that the backup does not reference are orphans now.
+        await removeUnreferencedFiles(db, attachmentStore).catch((err: unknown) => reportWarning(err, { source: 'backup.restore.cleanup' }))
+      }
       await addBackupLog(db, {
         kind: 'restore',
         at: clock().toISOString(),
@@ -172,6 +186,14 @@ export function createBackupService(db: Database, deps: BackupServiceDeps = {}):
     acknowledgeReminder: async () => {
       await acknowledgeReminder(db, settingsAccess, clock().toISOString())
     },
+  }
+}
+
+/** Deletes stored files that no attachment row references (after a restore replaced the rows). */
+async function removeUnreferencedFiles(db: Database, store: AttachmentFileStore): Promise<void> {
+  const ids = new Set((await db.query<{ id: string }>('SELECT id FROM attachment')).map((r) => r.id))
+  for (const id of await store.list()) {
+    if (!ids.has(id)) await store.remove(id)
   }
 }
 

@@ -11,12 +11,34 @@ export const TABLES = [
   'error_log',
   'backup_log',
   'attachment',
+  // v2 (Phase 2, Me)
+  'person_profile',
+  'next_of_kin',
+  'employer',
+  'bank_account',
+  'certificate',
+  'sea_service_entry',
+  'home_leave_plan',
 ] as const
 
 export type TableName = (typeof TABLES)[number]
 
 /** Tables carried by a backup, in foreign-key insertion order (error_log and backup_log stay local). */
-export const BACKUP_TABLES: readonly TableName[] = ['person', 'ship', 'ship_assignment', 'watch_schedule', 'app_setting', 'attachment']
+export const BACKUP_TABLES: readonly TableName[] = [
+  'person',
+  'ship',
+  'ship_assignment',
+  'watch_schedule',
+  'app_setting',
+  'attachment',
+  'person_profile',
+  'next_of_kin',
+  'employer',
+  'bank_account',
+  'certificate',
+  'sea_service_entry',
+  'home_leave_plan',
+]
 
 export function isTableName(value: unknown): value is TableName {
   return typeof value === 'string' && (TABLES as readonly string[]).includes(value)

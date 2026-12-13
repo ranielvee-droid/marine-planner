@@ -2,11 +2,11 @@ import { NotFoundError } from '@/domain/errors'
 import { newId, nowIso } from '@/domain/ids'
 import { type ShipInput, type ShipPatch, shipInputSchema, shipPatchSchema } from '@/domain/schemas'
 import type { Ship, ShipRow } from '@/domain/types'
-import { type Executor, asText, asTextOrNull, buildUpdate, deleteAttachmentsOfAssignments, validateWith, withTransaction } from './_shared'
+import { type Executor, asNumberOrNull, asText, asTextOrNull, buildUpdate, deleteAttachmentsOfAssignments, validateWith, withTransaction } from './_shared'
 
 export type { ShipInput, ShipPatch } from '@/domain/schemas'
 
-const SELECT = 'SELECT id, name, imo, call_sign, flag, ship_type, mmsi, created_at, updated_at FROM ship'
+const SELECT = 'SELECT id, name, imo, call_sign, flag, ship_type, mmsi, grt, kw, created_at, updated_at FROM ship'
 
 export function rowToShip(row: ShipRow): Ship {
   return {
@@ -17,6 +17,8 @@ export function rowToShip(row: ShipRow): Ship {
     flag: asTextOrNull(row.flag),
     shipType: asTextOrNull(row.ship_type),
     mmsi: asTextOrNull(row.mmsi),
+    grt: asNumberOrNull(row.grt),
+    kw: asNumberOrNull(row.kw),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
@@ -31,6 +33,8 @@ export function shipToRow(ship: Ship): ShipRow {
     flag: ship.flag,
     ship_type: ship.shipType,
     mmsi: ship.mmsi,
+    grt: ship.grt,
+    kw: ship.kw,
     created_at: ship.createdAt,
     updated_at: ship.updatedAt,
   }
@@ -74,12 +78,14 @@ export async function createShip(db: Executor, input: ShipInput): Promise<Ship> 
     flag: data.flag ?? null,
     shipType: data.shipType ?? null,
     mmsi: data.mmsi ?? null,
+    grt: data.grt ?? null,
+    kw: data.kw ?? null,
     createdAt: now,
     updatedAt: now,
   }
   await db.run(
-    'INSERT INTO ship (id, name, imo, call_sign, flag, ship_type, mmsi, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    [ship.id, ship.name, ship.imo, ship.callSign, ship.flag, ship.shipType, ship.mmsi, ship.createdAt, ship.updatedAt],
+    'INSERT INTO ship (id, name, imo, call_sign, flag, ship_type, mmsi, grt, kw, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    [ship.id, ship.name, ship.imo, ship.callSign, ship.flag, ship.shipType, ship.mmsi, ship.grt, ship.kw, ship.createdAt, ship.updatedAt],
   )
   return ship
 }
@@ -96,6 +102,8 @@ export async function updateShip(db: Executor, id: string, patch: ShipPatch): Pr
       flag: data.flag,
       ship_type: data.shipType,
       mmsi: data.mmsi,
+      grt: data.grt,
+      kw: data.kw,
       updated_at: nowIso(),
     },
     whereValue: id,

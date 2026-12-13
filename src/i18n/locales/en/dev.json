@@ -32,7 +32,14 @@
       "overlays": "Dialogs, sheets and toasts",
       "readouts": "Figures and particulars",
       "empty": "Empty state",
-      "pin": "PIN keypad"
+      "pin": "PIN keypad",
+      "dates": "Date fields",
+      "search": "Search",
+      "masked": "Masked values",
+      "scans": "Scans and viewer",
+      "filterChips": "Filter chips",
+      "certStatus": "Certificate status and tags",
+      "listDetail": "List beside detail"
     },
     "states": {
       "default": "Default",
@@ -347,6 +354,123 @@
       "dots": "{{count}} of {{max}} digits entered",
       "dotsError": "Wrong PIN. 4 tries left.",
       "backspace": "Delete last digit"
+    },
+    "p2": {
+      "states": {
+        "empty": "Empty, required, Today and Yesterday chips",
+        "filled": "Filled, quick chips, No expiry offered, clearable, autosaved",
+        "noExpiry": "No expiry chosen",
+        "error": "Error",
+        "disabled": "Disabled",
+        "searchEmpty": "Empty",
+        "searchResults": "With a query and a result count",
+        "searchDisabled": "Disabled",
+        "masked": "Masked (default)",
+        "copyable": "With copy",
+        "short": "Too short to show a tail",
+        "notSet": "Not set",
+        "slotEmpty": "Empty",
+        "slotFilled": "Filled",
+        "slotPdf": "Filled PDF, no thumbnail",
+        "slotBusy": "Adding, with progress",
+        "slotBusyIndeterminate": "Adding, no progress known",
+        "slotError": "Error",
+        "slotDisabled": "Empty, disabled",
+        "viewer": "Full-screen viewer",
+        "multiCounts": "Several at once, with counts (scrolls on phone, wraps on tablet)",
+        "singleScroll": "One at a time, always one scrolling line",
+        "health": "Health placards",
+        "healthSolid": "Health, emphasis slot",
+        "tags": "Workflow tags (neutral, dashed, never a status)",
+        "row": "In a register row",
+        "icons": "Phase 2 icons"
+      },
+      "fields": {
+        "issueDate": "Date of issue",
+        "issueHint": "As printed on the document.",
+        "expiryDate": "Expiry date",
+        "expiryHint": "Choose No expiry for documents that never expire.",
+        "courseEnd": "Course end date",
+        "courseEndError": "The end date is before the start date (02 Mar 2026). Choose a later date.",
+        "revalidation": "Refresher due",
+        "disabledHint": "Set by the renewal record.",
+        "plus6m": "+6 months",
+        "plus1y": "+1 year",
+        "plus5y": "+5 years"
+      },
+      "search": {
+        "label": "Search certificates",
+        "placeholder": "Search by name, number or authority",
+        "sampleQuery": "STCW",
+        "count_one": "{{count}} certificate",
+        "count_other": "{{count}} certificates"
+      },
+      "masked": {
+        "account": "Account number",
+        "accountValue": "0000 1234 5678 6789",
+        "crewId": "Crew ID",
+        "crewIdValue": "SMP-4471",
+        "pin": "Card PIN",
+        "pinValue": "000",
+        "routing": "Branch code"
+      },
+      "scans": {
+        "documentTitle": "Passport",
+        "frontAlt": "Passport, front: sample data",
+        "backAlt": "Passport, back: sample data",
+        "pdfName": "medical-certificate-sample.pdf",
+        "pdfMeta": "2 pages, 340 KB",
+        "frontMeta": "96 KB",
+        "error": "The camera closed before the photo was taken. Try again.",
+        "openViewer": "Open the viewer (front and back)",
+        "openPdf": "Open a PDF without a preview",
+        "openFile": "Open with another app",
+        "share": "Share",
+        "lastAction": "Last action: {{action}}",
+        "actions": {
+          "none": "none",
+          "add": "Add scan",
+          "view": "View",
+          "replace": "Replace scan",
+          "remove": "Remove scan (confirmed)",
+          "retry": "Try again"
+        }
+      },
+      "filters": {
+        "statusLabel": "Filter by status",
+        "typeLabel": "Filter by document type",
+        "expired": "Expired",
+        "expiringSoon": "Expiring soon",
+        "valid": "Valid",
+        "noExpiry": "No expiry",
+        "inRenewal": "In renewal",
+        "submitted": "Submitted to agency",
+        "all": "All",
+        "identity": "Identity and travel",
+        "competency": "Competency",
+        "stcw": "STCW courses",
+        "medical": "Medical",
+        "company": "Company"
+      },
+      "cert": {
+        "expired": "Expired",
+        "expiredSince": "Expired 12 d ago",
+        "expiringSoon": "Expiring soon",
+        "expiringIn": "Expires in 41 d",
+        "valid": "Valid",
+        "noExpiry": "No expiry",
+        "inRenewal": "In renewal",
+        "submitted": "Submitted to agency",
+        "rowTitle": "Medical certificate (PEME)",
+        "rowMeta": "No. MED-000123 · expires 2026-12-01"
+      },
+      "listDetail": {
+        "title": "Use the shell's PanelLayout: no new kit piece is needed",
+        "body": "PanelLayout already places the certificate list beside its detail from 800 dp and adds a third 400 dp tool panel from 1200 dp. Put the scan preview in the tool panel when three panels fit, so the officer edits while looking at the document. From 800 to 1199 dp, show the scans as ScanSlots at the top of the detail panel. On phones the detail opens behind Back, and a scan opens in the full-screen ImageViewer.",
+        "list": "List, 360 dp",
+        "detail": "Detail, flexible",
+        "tool": "Scan preview, 400 dp, from 1200 dp"
+      }
     }
   }
 }
