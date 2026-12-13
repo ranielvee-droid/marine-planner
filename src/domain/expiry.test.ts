@@ -171,6 +171,11 @@ describe('no expiry, missing and bad dates, superseded, revalidation', () => {
     expect(certificateDueDate(cert({ revalidationDate: '2030-01-01' }))).toEqual({ date: '2027-03-15', kind: 'expiry' })
     // Revalidation alone works too.
     expect(certificateDueDate(cert({ expiryDate: null, revalidationDate: '2027-01-01' }))).toEqual({ date: '2027-01-01', kind: 'revalidation' })
+    // R2-09: an unparseable expiry is never hidden behind a valid revalidation date.
+    const broken = cert({ expiryDate: '2027-02-30', revalidationDate: '2027-01-01' })
+    expect(certificateDueDate(broken)).toBeNull()
+    expect(certificateStatus(broken, '2026-12-13', { monthsBefore: [6, 3, 1], onDay: true })).toMatchObject({ reason: 'invalid_date', kind: 'neutral', dueDate: null })
+    expect(certificateDueDate(cert({ expiryDate: '', revalidationDate: '2027-01-01' }))).toEqual({ date: '2027-01-01', kind: 'revalidation' })
   })
 
   it('passes the workflow flag through and maps statuses to status tokens', () => {

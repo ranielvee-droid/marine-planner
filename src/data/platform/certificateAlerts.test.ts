@@ -28,9 +28,13 @@ import {
   isCertificateAlertId,
   makeAlertText,
   planCertificateAlerts,
+  type LocalNotificationsApi,
   rescheduleCertificateAlerts,
+  resetCertificateAlertsScheduler,
+  settleCertificateAlerts,
   shipTimeToInstant,
 } from './certificateAlerts'
+import { deleteCertificate } from '@/data/repositories/certificates'
 
 const NOW = new Date('2026-12-13T08:00:00.000Z')
 const SETTINGS = { alerts: { monthsBefore: [6, 3, 1], onDay: true }, certificates: { notifyHour: 9 }, time: { zoneOffsetMinutes: 0 } }
@@ -193,5 +197,105 @@ describe('rescheduleCertificateAlerts', () => {
     const permission = vi.fn(async () => 'granted' as const)
     expect(await rescheduleCertificateAlerts(db, { now: () => NOW, permission })).toEqual({ scheduled: 0, cancelled: 0 })
     expect(permission).not.toHaveBeenCalled()
+  })
+})
+
+/** An in-memory notification centre that yields between calls, so passes could interleave. */
+function fakeNotifications() {
+  const pending = new Map<number, { id: number; extra?: { certificateId?: string } }>()
+  const log: string[] = []
+  const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+  const api = {
+    getPending: async () => {
+      log.push('getPending')
+      await tick()
+      return { notifications: [...pending.values()].map((n) => ({ id: n.id, title: '', body: '', extra: n.extra })) }
+    },
+    cancel: async ({ notifications }: { notifications: { id: number }[] }) => {
+      log.push('cancel')
+      await tick()
+      for (const n of notifications) pending.delete(n.id)
+    },
+    schedule: async ({ notifications }: { notifications: { id: number; extra?: { certificateId?: string } }[] }) => {
+      log.push('schedule')
+      await tick()
+      for (const n of notifications) pending.set(n.id, n)
+      return { notifications: notifications.map((n) => ({ id: n.id })) }
+    },
+  }
+  return { api: api as unknown as LocalNotificationsApi, pending, log }
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>((r) => {
+    resolve = r
+  })
+  return { promise, resolve }
+}
+
+describe('rescheduleCertificateAlerts: overlapping passes (R2-04)', () => {
+  let db: SqlJsDatabase
+  beforeEach(async () => {
+    resetCertificateAlertsScheduler()
+    db = await makeTestDb()
+    await initI18n('en')
+  })
+  afterEach(async () => {
+    await settleCertificateAlerts()
+    resetCertificateAlertsScheduler()
+    await db.close()
+  })
+
+  const base = { isNative: () => true, now: () => NOW, text, typeLabel: label }
+
+  it('a pass that waited on the permission dialog does not schedule a record deleted meanwhile', async () => {
+    const personId = (await seedPerson(db)).id
+    const keep = await createCertificate(db, { personId, typeKey: 'passport', expiryDate: '2027-06-30' })
+    const gone = await createCertificate(db, { personId, typeKey: 'coc', expiryDate: '2027-03-31' })
+    const fake = fakeNotifications()
+    const dialog = deferred<'granted'>()
+    const permission = vi.fn(() => dialog.promise)
+
+    const first = rescheduleCertificateAlerts(db, { ...base, notifications: fake.api, permission })
+    await vi.waitFor(() => expect(permission).toHaveBeenCalledTimes(1))
+    // While the dialog is open the record is deleted, and the screen asks for a reschedule.
+    await deleteCertificate(db, gone.id)
+    const second = rescheduleCertificateAlerts(db, { ...base, notifications: fake.api, permission: async () => 'granted' })
+    // The second pass waits: nothing has been scheduled or cancelled yet.
+    expect(fake.log.filter((c) => c !== 'getPending')).toEqual([])
+    dialog.resolve('granted')
+    const [a, b] = await Promise.all([first, second])
+    expect(a.scheduled).toBe(4)
+    expect(b).toEqual({ scheduled: 4, cancelled: 4 })
+    const ids = [...fake.pending.values()].map((n) => n.extra?.certificateId)
+    expect(new Set(ids)).toEqual(new Set([keep.id]))
+    // Never two passes at once: each cancel is followed by its own schedule.
+    expect(fake.log.filter((c) => c !== 'getPending')).toEqual(['schedule', 'cancel', 'schedule'])
+  })
+
+  it('calls made during a pass share one follow-up pass that reads the latest data', async () => {
+    const personId = (await seedPerson(db)).id
+    const fake = fakeNotifications()
+    await createCertificate(db, { personId, typeKey: 'passport', expiryDate: '2027-06-30' })
+    const gate = deferred<'granted'>()
+    const asked = vi.fn(() => gate.promise)
+    const first = rescheduleCertificateAlerts(db, { ...base, notifications: fake.api, permission: asked })
+    await vi.waitFor(() => expect(asked).toHaveBeenCalled())
+    const granted = async () => 'granted' as const
+    const c2 = rescheduleCertificateAlerts(db, { ...base, notifications: fake.api, permission: granted })
+    const c3 = rescheduleCertificateAlerts(db, { ...base, notifications: fake.api, permission: granted })
+    const c4 = rescheduleCertificateAlerts(db, { ...base, notifications: fake.api, permission: granted })
+    expect(c3).toBe(c2)
+    expect(c4).toBe(c2)
+    gate.resolve('granted')
+    await Promise.all([first, c2])
+    // The first pass and one follow-up pass, not four.
+    expect(fake.log.filter((c) => c === 'schedule')).toHaveLength(2)
+    expect(fake.pending.size).toBe(4)
+    // A call after everything settled starts a fresh pass.
+    const later = rescheduleCertificateAlerts(db, { ...base, notifications: fake.api, permission: granted })
+    expect(later).not.toBe(c2)
+    expect(await later).toEqual({ scheduled: 4, cancelled: 4 })
   })
 })

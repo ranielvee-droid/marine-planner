@@ -20,6 +20,12 @@ describe('csv', () => {
     }
     expect(escapeFormula('=1')).toBe("'=1")
     expect(escapeFormula('Passport')).toBe('Passport')
+    // R2-10: leading whitespace does not hide a formula.
+    expect(escapeFormula(' =1')).toBe("' =1")
+    expect(escapeFormula('  +SUM(A1)')).toBe("'  +SUM(A1)")
+    expect(escapeFormula('\n@cmd')).toBe("'\n@cmd")
+    expect(csvCell(' =1')).toBe("' =1")
+    expect(escapeFormula(' Passport')).toBe(' Passport')
     expect(csvCell('=1,2')).toBe('"\'=1,2"')
     expect(csvCell('a=b')).toBe('a=b')
     // Real numbers stay numbers.

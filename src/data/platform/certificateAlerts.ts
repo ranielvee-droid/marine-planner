@@ -176,28 +176,47 @@ export async function cancelCertificateAlerts(deps: CertificateAlertDeps = {}): 
   }
 }
 
-/**
- * Cancels and re-schedules all certificate alerts from the database. Never throws: failures
- * come back as `skipped: 'error'` (alerts are a convenience; the register itself shows status).
- */
-export async function rescheduleCertificateAlerts(db: Executor, deps: CertificateAlertDeps = {}): Promise<RescheduleResult> {
+interface ReadPlanDeps {
+  now: () => Date
+  text?: AlertTextBuilder
+  typeLabel?: (cert: Certificate) => string
+}
+
+/** Reads the active records and the settings and plans their alerts (fresh each call). */
+async function readPlan(db: Executor, deps: ReadPlanDeps): Promise<PlannedAlert[]> {
+  const [certs, settings] = await Promise.all([listActiveCertificates(db), getAllSettings(db)])
+  const t = deps.text && deps.typeLabel ? null : await i18nT()
+  return planCertificateAlerts(
+    certs,
+    settings,
+    deps.now(),
+    deps.text ?? makeAlertText(t ?? ((key) => key)),
+    deps.typeLabel ?? defaultTypeLabel(t ?? ((key) => key)),
+  )
+}
+
+/** One full pass: plan, ask for permission if needed, re-plan, cancel, schedule. Never throws. */
+async function reschedulePass(db: Executor, deps: CertificateAlertDeps): Promise<RescheduleResult> {
   if (!(deps.isNative ?? isNative)()) return { scheduled: 0, cancelled: 0, skipped: 'web' }
   const api = deps.notifications ?? LocalNotifications
+  const planDeps: ReadPlanDeps = { now: deps.now ?? (() => new Date()), text: deps.text, typeLabel: deps.typeLabel }
   let cancelled = 0
   try {
-    const [certs, settings] = await Promise.all([listActiveCertificates(db), getAllSettings(db)])
-    const t = deps.text && deps.typeLabel ? null : await i18nT()
-    const plan = planCertificateAlerts(
-      certs,
-      settings,
-      (deps.now ?? (() => new Date()))(),
-      deps.text ?? makeAlertText(t ?? ((key) => key)),
-      deps.typeLabel ?? defaultTypeLabel(t ?? ((key) => key)),
-    )
+    const first = await readPlan(db, planDeps)
+    if (first.length === 0) {
+      cancelled = await cancelPending(api)
+      return { scheduled: 0, cancelled }
+    }
+    const permission = await (deps.permission ?? ensureNotificationPermission)()
+    if (permission !== 'granted') {
+      cancelled = await cancelPending(api)
+      return { scheduled: 0, cancelled, skipped: 'permission' }
+    }
+    // The permission dialog may have stayed open for a long time: plan again from what is stored
+    // now, so a record deleted or edited meanwhile is not scheduled from a stale plan.
+    const plan = await readPlan(db, planDeps)
     cancelled = await cancelPending(api)
     if (plan.length === 0) return { scheduled: 0, cancelled }
-    const permission = await (deps.permission ?? ensureNotificationPermission)()
-    if (permission !== 'granted') return { scheduled: 0, cancelled, skipped: 'permission' }
     await api.schedule({
       notifications: plan.map((p) => ({
         id: p.id,
@@ -214,4 +233,55 @@ export async function rescheduleCertificateAlerts(db: Executor, deps: Certificat
   } catch {
     return { scheduled: 0, cancelled, skipped: 'error' }
   }
+}
+
+/** The pass running now, if any. */
+let activePass: Promise<RescheduleResult> | null = null
+/** The one follow-up pass waiting for `activePass`; later requests join it (latest arguments win). */
+let queuedPass: { db: Executor; deps: CertificateAlertDeps; promise: Promise<RescheduleResult> } | null = null
+
+function launchPass(db: Executor, deps: CertificateAlertDeps): Promise<RescheduleResult> {
+  const pass = reschedulePass(db, deps).catch((): RescheduleResult => ({ scheduled: 0, cancelled: 0, skipped: 'error' }))
+  activePass = pass
+  void pass.then(() => {
+    if (activePass === pass) activePass = null
+  })
+  return pass
+}
+
+/**
+ * Cancels and re-schedules all certificate alerts from the database. Never throws: failures
+ * come back as `skipped: 'error'` (alerts are a convenience; the register itself shows status).
+ *
+ * Passes never overlap: a call made while one runs waits for it, and every call made meanwhile
+ * shares one follow-up pass (which reads the database afresh), so the last plan always wins.
+ * The records are read again after the permission prompt, so a pass that waited on the dialog
+ * does not schedule what was deleted in the meantime.
+ */
+export function rescheduleCertificateAlerts(db: Executor, deps: CertificateAlertDeps = {}): Promise<RescheduleResult> {
+  if (queuedPass) {
+    queuedPass.db = db
+    queuedPass.deps = deps
+    return queuedPass.promise
+  }
+  const running = activePass
+  if (!running) return launchPass(db, deps)
+  const slot: { db: Executor; deps: CertificateAlertDeps; promise: Promise<RescheduleResult> } = { db, deps, promise: running }
+  slot.promise = running.then(() => {
+    if (queuedPass === slot) queuedPass = null
+    return launchPass(slot.db, slot.deps)
+  })
+  queuedPass = slot
+  return slot.promise
+}
+
+/** Resolves once no reschedule pass is running or queued (tests, shutdown). */
+export async function settleCertificateAlerts(): Promise<void> {
+  while (activePass || queuedPass) await (queuedPass?.promise ?? activePass)
+}
+
+/** Tests: forget the pass state. */
+export function resetCertificateAlertsScheduler(): void {
+  activePass = null
+  queuedPass = null
 }

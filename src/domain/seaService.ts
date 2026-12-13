@@ -6,6 +6,8 @@
  * Day counting is the Phase 1 rule (`src/features/me/seaService.ts`): inclusive of sign-on and
  * sign-off day, a running contract counts up to today, a finished contract without a sign-off date
  * has no known length. `serviceSpan` here is the same function (tests check they agree).
+ * Service is never counted in the future: `mergeSeaService` caps every period's end at today
+ * and gives a period that starts after today 0 days (it is listed, not counted).
  * Overlapping periods are reported and counted once: the overlapping days go to the record that
  * started first, so rank totals add up to the overall total.
  */
@@ -65,9 +67,9 @@ export interface SeaServiceRecord {
   /** Actual sign-off; null while running (or unknown). */
   signOffDate: Ymd | null
   isCurrent: boolean
-  /** Inclusive days; null when the length is unknown. */
+  /** Inclusive days up to today; 0 for a period that starts after today; null when the length is unknown. */
   days: number | null
-  /** Last day counted (sign-off, or today while running); null when unknown. */
+  /** Last day counted (sign-off, or today while running or when sign-off is later); null when unknown or not started. */
   endDate: Ymd | null
 }
 
@@ -78,8 +80,24 @@ type EntryLike = Pick<SeaServiceEntry, 'id' | 'vesselName' | 'vesselType' | 'fla
 function spanOf(signOn: Ymd | null, signOff: Ymd | null, running: boolean, today: Ymd): { days: number | null; endDate: Ymd | null } {
   // A finished period without a sign-off date has no known length (Phase 1 rule).
   if (!running && !signOff) return { days: null, endDate: null }
-  const span = serviceSpan(signOn, signOff, today)
-  return span ? { days: span.days, endDate: signOff ?? today } : { days: null, endDate: null }
+  // Not started yet (a planned contract, a typo in the year): listed, never counted.
+  if (signOn && isValidYmd(signOn) && isValidYmd(today) && compareYmd(signOn, today) > 0) {
+    return signOff && isValidYmd(signOff) && compareYmd(signOff, signOn) < 0 ? { days: null, endDate: null } : { days: 0, endDate: null }
+  }
+  // Days after today are not served yet: the span ends today at the latest.
+  const end = signOff && isValidYmd(signOff) && isValidYmd(today) && compareYmd(signOff, today) > 0 ? today : signOff
+  const span = serviceSpan(signOn, end, today)
+  return span ? { days: span.days, endDate: end ?? today } : { days: null, endDate: null }
+}
+
+/**
+ * Why a manual sea-service period's dates cannot be saved, or null: sign-off before sign-on
+ * (`reversed`) or sign-off after today (`future`). Unset dates are not an error here.
+ */
+export function seaServiceDatesError(signOn: Ymd | null | undefined, signOff: Ymd | null | undefined, today: Ymd): 'reversed' | 'future' | null {
+  if (signOn && signOff && isValidYmd(signOn) && isValidYmd(signOff) && compareYmd(signOff, signOn) < 0) return 'reversed'
+  if (signOff && isValidYmd(signOff) && compareYmd(signOff, today) > 0) return 'future'
+  return null
 }
 
 /**
@@ -221,7 +239,8 @@ export function seaServiceTotals(records: readonly SeaServiceRecord[], settings:
     .filter((r): r is SeaServiceRecord & { signOnDate: Ymd; endDate: Ymd; days: number } => r.days !== null && isValidYmd(r.signOnDate) && isValidYmd(r.endDate))
     .sort((x, y) => compareYmd(x.signOnDate, y.signOnDate) || y.days - x.days || (x.key < y.key ? -1 : x.key > y.key ? 1 : 0))
   const datedKeys = new Set(dated.map((r) => r.key))
-  const undatedKeys = records.filter((r) => !datedKeys.has(r.key)).map((r) => r.key)
+  // Periods that start after today (days 0, no end) are not "unknown length": they are not counted yet.
+  const undatedKeys = records.filter((r) => !datedKeys.has(r.key) && r.days !== 0).map((r) => r.key)
 
   const overlaps: SeaServiceOverlap[] = []
   for (let i = 0; i < dated.length; i += 1) {

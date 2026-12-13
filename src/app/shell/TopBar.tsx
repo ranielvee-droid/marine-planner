@@ -11,44 +11,74 @@ export interface TopBarProps {
   onBack?: () => void
   /** The title heading: AppShell moves focus here on a new path. */
   titleRef?: Ref<HTMLHeadingElement>
-  /** Trailing actions (theme switcher, settings, offline badge). */
+  /** Trailing actions (theme switcher, settings). */
   trailing?: ReactNode
   /** Content scrolls under the bar: surface + hairline (+ Day shadow). */
   scrolled?: boolean
   /** Phone title (title 21) vs tablet title (headline 24). */
   size?: 'compact' | 'regular'
+  /**
+   * Two-row bar (DESIGN.md Top app bar): a 64 dp control row (Back, spacer, trailing) over a 48 dp
+   * title row in `headline`, so a sub-screen title gets the full width and never crowds the controls.
+   * Default: on for compact bars with Back; root tabs keep one row.
+   */
+  twoRow?: boolean
 }
 
+/** Titles break between words only: balanced lines, never mid-word, never hyphenated. */
+const TITLE_WRAP = 'text-balance [overflow-wrap:normal] hyphens-none'
+
 /**
- * App bar: 64 dp + top inset. `bg` at scroll top; `surface` + 1 dp border once content scrolls
- * under it. Long titles wrap onto a second line instead of being cut.
+ * App bar: 64 dp + top inset (two-row: 64 + 48). `bg` at scroll top; `surface` + 1 dp border once
+ * content scrolls under it. Edges: the compact control row is inset 4 so the 56 dp icon buttons put
+ * their glyphs on the 16 dp content gutter; a one-row title starts on that gutter (16 compact, 24
+ * from medium), matching PageContainer.
  */
-export function TopBar({ title, titleRef, onBack, trailing, scrolled = false, size = 'compact' }: TopBarProps) {
+export function TopBar({ title, titleRef, onBack, trailing, scrolled = false, size = 'compact', twoRow }: TopBarProps) {
   const { t } = useTranslation()
+  const compact = size === 'compact'
+  const stacked = twoRow ?? (compact && Boolean(onBack))
+  const back = onBack ? <IconButton icon={ArrowLeft} label={t('shell:nav.back')} size="lg" onClick={onBack} /> : null
+  const trailingNode = trailing ? (
+    <div data-testid="top-bar-trailing" className="flex shrink-0 items-center gap-2">
+      {trailing}
+    </div>
+  ) : null
+  const heading = (className: string) => (
+    <h1
+      ref={titleRef}
+      // Programmatic focus target only (not in the tab order); it shows no ring.
+      tabIndex={-1}
+      className={cn('min-w-0 font-strong text-text outline-none', TITLE_WRAP, className)}
+    >
+      {title}
+    </h1>
+  )
   return (
     <header
       data-testid="top-bar"
+      data-rows={stacked ? 2 : 1}
       className={cn(
         'z-30 shrink-0 border-b pt-safe px-safe transition-colors duration-(--duration-1) ease-out',
         scrolled ? 'border-border bg-surface shadow-(--shadow-1)' : 'border-transparent bg-bg',
       )}
     >
-      <div className={cn('flex min-h-16 items-center gap-2', size === 'compact' ? 'px-2' : 'px-4')}>
-        {onBack ? <IconButton icon={ArrowLeft} label={t('shell:nav.back')} size="lg" onClick={onBack} /> : null}
-        <h1
-          ref={titleRef}
-          // Programmatic focus target only (not in the tab order); it shows no ring.
-          tabIndex={-1}
-          className={cn(
-            'min-w-0 flex-1 py-2 font-strong break-words text-text outline-none',
-            size === 'compact' ? 'text-title' : 'text-headline',
-            !onBack && (size === 'compact' ? 'pl-2' : 'pl-0'),
-          )}
-        >
-          {title}
-        </h1>
-        {trailing ? <div className="flex shrink-0 items-center gap-2">{trailing}</div> : null}
-      </div>
+      {stacked ? (
+        <>
+          <div className={cn('flex min-h-16 items-center gap-2', compact ? 'px-1' : 'px-3')}>
+            {back}
+            <div className="min-w-0 flex-1" />
+            {trailingNode}
+          </div>
+          {heading(cn('min-h-12 pt-2 pb-2 text-headline', compact ? 'px-4' : 'px-6'))}
+        </>
+      ) : (
+        <div className={cn('flex min-h-16 items-center gap-2', compact ? 'px-1' : 'px-3')}>
+          {back}
+          {heading(cn('flex-1 py-2', compact ? 'text-title' : 'text-headline', !onBack && 'pl-3'))}
+          {trailingNode}
+        </div>
+      )}
     </header>
   )
 }

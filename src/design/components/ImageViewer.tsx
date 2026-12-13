@@ -4,9 +4,10 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '../cn'
-import { ChevronLeft, ChevronRight, FileText, ICON_SIZES, ICON_STROKE, ImageOff, Maximize2, TriangleAlert, X, ZoomIn, ZoomOut } from '../icons'
+import { ChevronLeft, ChevronRight, FileText, ICON_SIZES, ICON_STROKE, ImageOff, Maximize2, Moon, X, ZoomIn, ZoomOut } from '../icons'
 import { fade, useMotionVariants } from '../motion'
 import { useThemeStore } from '../theme'
+import { Button } from './Button'
 import { IconButton } from './IconButton'
 import { useModalBehavior } from './useModalBehavior'
 
@@ -64,9 +65,10 @@ function clampScale(scale: number): number {
 
 /**
  * Full-screen scan viewer. Pinch, drag and double-tap with pointer events; zoom buttons, + / - / 0 and
- * arrow keys for DeX; swipe or arrow keys between pages. In Night the image renders through the red-only
- * `.night-media` multiply (G = B = 0), with a per-view "Show true colours" switch that is off by default
- * and carries a warning while on. Modal contract: role=dialog, focus trap, Escape and Back close, focus returns.
+ * arrow keys for DeX; swipe or arrow keys between pages. In Night the image always renders through the
+ * red-only `.night-media` multiply (G = B = 0): the red law has no exception, so there is no true-colour
+ * switch. A one-line note offers "Switch to Dark" instead, which changes the app theme (one tap, persisted
+ * like any theme choice). Modal contract: role=dialog, focus trap, Escape and Back close, focus returns.
  */
 export function ImageViewer(props: ImageViewerProps) {
   const variants = useMotionVariants(fade)
@@ -96,10 +98,10 @@ function ViewerBody({ onClose, title, pages, initialIndex = 0, onIndexChange, ac
   const id = useId()
   const stageRef = useRef<HTMLDivElement>(null)
   const night = useThemeStore((state) => state.resolved) === 'night'
+  const setTheme = useThemeStore((state) => state.setTheme)
   const [index, setIndex] = useState(() => Math.min(Math.max(0, initialIndex), Math.max(0, pages.length - 1)))
   const [view, setView] = useState<View>(FIT)
   const [gesturing, setGesturing] = useState(false)
-  const [trueColours, setTrueColours] = useState(false)
   const [broken, setBroken] = useState<Record<string, boolean>>({})
   const [stage, setStage] = useState<{ width: number; height: number } | null>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
@@ -118,7 +120,7 @@ function ViewerBody({ onClose, title, pages, initialIndex = 0, onIndexChange, ac
 
   const page = pages[index]
   const total = pages.length
-  const filtered = night && !trueColours
+  const filtered = night
 
   const stageSize = (): { width: number; height: number } => {
     const rect = stageRef.current?.getBoundingClientRect()
@@ -319,26 +321,11 @@ function ViewerBody({ onClose, title, pages, initialIndex = 0, onIndexChange, ac
         {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
       </header>
       {night && showImage ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-surface px-4 py-1">
-          <button
-            type="button"
-            aria-pressed={trueColours}
-            onClick={() => setTrueColours((on) => !on)}
-            className={cn(
-              'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-button border-2 px-4 text-label font-strong transition-colors duration-(--duration-1) ease-out',
-              trueColours ? 'border-accent bg-accent-muted text-accent-text' : 'border-border-strong text-text hover:bg-state-hover active:bg-state-pressed',
-            )}
-          >
-            {t('viewer.trueColours')}
-          </button>
-          {trueColours ? (
-            <p role="alert" className="m-0 flex items-center gap-1.5 text-label font-strong text-status-due-fg">
-              <TriangleAlert aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
-              {t('viewer.trueColoursWarning')}
-            </p>
-          ) : (
-            <p className="m-0 text-label text-text-muted">{t('viewer.redFilter')}</p>
-          )}
+        <div data-testid="viewer-night-note" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border bg-surface py-1 pr-2 pl-4">
+          <p className="m-0 min-w-0 text-label text-text-muted">{t('viewer.nightTrueColours')}</p>
+          <Button variant="ghost" leadingIcon={Moon} onClick={() => setTheme('dark')}>
+            {t('viewer.switchToDark')}
+          </Button>
         </div>
       ) : null}
       <div

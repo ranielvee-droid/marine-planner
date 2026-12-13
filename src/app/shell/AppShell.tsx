@@ -10,7 +10,6 @@ import { useWindowClass } from '@/lib/layout'
 
 import { BottomNav } from './BottomNav'
 import { NavRail } from './NavRail'
-import { OfflineBadge } from './OfflineBadge'
 import { QuickAddButton } from './QuickAddButton'
 import { RouteFallback } from './RouteFallback'
 import { TopBar } from './TopBar'
@@ -75,35 +74,27 @@ export function AppShell() {
   }, [navigate])
 
   const title = handle.titleKey ? t(handle.titleKey) : t('app.name')
+  // On a Settings route the app bar leaves the gear out: the screen is already there (and on phone
+  // Back is present). "Current" is marked only by the rail, which keeps aria-current.
   const barControls = (
     <>
-      <ThemeSwitcher iconOnly={compact} />
-      <IconButton
-        icon={Settings}
-        label={t('shell:nav.settings')}
-        size="lg"
-        aria-current={settingsActive ? 'page' : undefined}
-        // Selected like a nav destination: tonal accent-muted fill + accent icon, plus a 2 dp accent
-        // edge so the state never rests on fill alone (cn does not merge classes: `!` wins the border).
-        variant={settingsActive ? 'tonal' : 'standard'}
-        className={settingsActive ? 'border-accent!' : undefined}
-        onClick={() => {
-          void haptics.selection()
-          void navigate('/settings')
-        }}
-      />
+      <ThemeSwitcher iconOnly={compact} appearance="track" />
+      {settingsActive ? null : (
+        <IconButton
+          icon={Settings}
+          label={t('shell:nav.settings')}
+          size="lg"
+          onClick={() => {
+            void haptics.selection()
+            void navigate('/settings')
+          }}
+        />
+      )}
     </>
   )
   // Compact: the app bar holds the theme switcher and Settings. Wider: the rail footer does, except
   // on short windows (< 600 tall) where the footer is hidden and the app bar takes them back.
-  const trailing = compact ? (
-    barControls
-  ) : (
-    <>
-      <OfflineBadge />
-      <div className="hidden items-center gap-2 [@media(max-height:599px)]:flex">{barControls}</div>
-    </>
-  )
+  const trailing = compact ? barControls : <div className="hidden items-center gap-2 [@media(max-height:599px)]:flex">{barControls}</div>
 
   return (
     <div data-testid="app-shell" data-window-class={windowClass} className="flex h-dvh w-full overflow-hidden bg-bg">

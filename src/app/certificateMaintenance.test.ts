@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { MemoryAttachmentStore, setDefaultAttachmentStore, type AttachmentFileStore } from '@/data/attachments'
 import { makeTestDb } from '@/test/utils'
@@ -29,6 +29,18 @@ describe('runCertificateMaintenance (boot)', () => {
     }
     setDefaultAttachmentStore(broken)
     await expect(runCertificateMaintenance(db)).resolves.toBeUndefined()
+    await db.close()
+  })
+
+  it('sweeps old share copies, and a failing sweep does not stop the rest', async () => {
+    const db = await makeTestDb()
+    setDefaultAttachmentStore(new MemoryAttachmentStore())
+    const sweep = vi.fn(async () => 2)
+    await runCertificateMaintenance(db, { sweepShareCopies: sweep })
+    expect(sweep).toHaveBeenCalledTimes(1)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    await expect(runCertificateMaintenance(db, { sweepShareCopies: () => Promise.reject(new Error('fs')) })).resolves.toBeUndefined()
+    vi.restoreAllMocks()
     await db.close()
   })
 })

@@ -4,7 +4,7 @@
  * (web) or a local path (Android), both read through `readFileBytes`.
  */
 import { isNative } from '@/data/platform/capacitor'
-import { readFileBytes } from '@/data/platform/files'
+import { readFileBytes, removeTempFile } from '@/data/platform/files'
 
 export interface CapturedFile {
   bytes: Uint8Array
@@ -58,8 +58,13 @@ async function takePhoto(): Promise<CapturedFile> {
   }
   const source = result.uri ?? result.webPath
   if (!source) throw new CaptureCancelled()
-  const bytes = await readFileBytes(source)
-  return { bytes, fileName: 'photo.jpg', mime: 'image/jpeg' }
+  try {
+    const bytes = await readFileBytes(source)
+    return { bytes, fileName: 'photo.jpg', mime: 'image/jpeg' }
+  } finally {
+    // The camera's full-size JPEG sits in the app cache; only the compressed copy is kept.
+    await removeTempFile(result.uri)
+  }
 }
 
 export async function captureScan(source: CaptureSource): Promise<CapturedFile> {

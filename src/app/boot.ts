@@ -214,17 +214,29 @@ export async function runBackupSchedulerPass(db: Database): Promise<void> {
   applySchedulerResult(await createBackupService(db).runScheduler())
 }
 
+export interface CertificateMaintenanceDeps {
+  /** Deletes old share-sheet copies from the cache (default `sweepShareCopies`). */
+  sweepShareCopies?: () => Promise<number>
+}
+
 /**
  * Certificate upkeep after the first paint (data contract §6.3, §8): delete orphaned attachment rows
- * and files (a scan whose record is gone, a file whose save never finished), then re-plan the expiry
- * notifications. Each step is guarded: failures are logged, never thrown. Exported for tests.
+ * and files (a scan whose record is gone, a file whose save never finished), delete share-sheet
+ * copies older than a day from the cache, then re-plan the expiry notifications. Each step is
+ * guarded: failures are logged, never thrown. Exported for tests.
  */
-export async function runCertificateMaintenance(db: Database): Promise<void> {
+export async function runCertificateMaintenance(db: Database, deps: CertificateMaintenanceDeps = {}): Promise<void> {
   try {
     const { cleanupOrphans, getDefaultAttachmentStore } = await import('@/data/attachments')
     await cleanupOrphans(db, getDefaultAttachmentStore())
   } catch (err) {
     reportError(err, { source: 'boot.attachmentCleanup' })
+  }
+  try {
+    const sweep = deps.sweepShareCopies ?? (async () => (await import('@/data/platform/files')).sweepShareCopies())
+    await sweep()
+  } catch (err) {
+    reportError(err, { source: 'boot.shareCopies' })
   }
   try {
     const { rescheduleCertificateAlerts } = await import('@/data/platform/certificateAlerts')

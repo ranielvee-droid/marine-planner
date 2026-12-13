@@ -339,7 +339,9 @@
   --color-disabled-bg: #0A0000; /* night-900 */
   --color-progress-track: #1A0000; /* night-800 */
   --color-progress-fill: #C00000; /* night-400 */
-  --font-weight-body: 500;
+  /* Night hierarchy comes from weight: the red text band is only 4.5 to 5.25:1, so body and supporting
+     text drop to 400 while titles, labels and chip words stay 700 (DESIGN.md Typography, weight per theme). */
+  --font-weight-body: 400;
   --font-weight-strong: 700;
   --font-weight-figure: 600;
   --font-weight-figure-display: 700;

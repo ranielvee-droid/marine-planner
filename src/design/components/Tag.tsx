@@ -1,37 +1,60 @@
 import { forwardRef, type HTMLAttributes } from 'react'
 
 import { cn } from '../cn'
-import { ICON_SIZES, ICON_STROKE, type LucideIcon } from '../icons'
+import { Anchor, ArrowRight, CircleDashed, ICON_STROKE, type LucideIcon } from '../icons'
 
 export interface TagProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
-  /** The word, always shown ("In renewal", "Submitted to agency", "Current"). */
+  /** The word, always shown ("Current", "Next", "In renewal", "Submitted to agency"). */
   label: string
   /** Required: a tag is icon + word, like the placard, so it never depends on its frame alone. */
   icon: LucideIcon
-  /** sm 24 (dense rows, beside a sm StatusChip) or md 32 (beside a md StatusChip). */
+  /** sm 24 (rows, beside a sm StatusChip) or md 32 (card headers, beside a md StatusChip). */
   size?: 'sm' | 'md'
 }
 
+/** Same heights and paddings as StatusChip so a tag and a placard line up in one row. Icon 16 at both sizes. */
 const SIZE = {
-  sm: { box: 'min-h-6 gap-1 px-2 py-0.5 text-caption', icon: 16 },
-  md: { box: 'min-h-8 gap-1.5 px-2.5 py-1 text-label', icon: ICON_SIZES.sm },
+  sm: 'min-h-6 gap-1 px-2 py-0.5 text-caption',
+  md: 'min-h-8 gap-1.5 px-2.5 py-1 text-label',
 } as const
 
+const TAG_ICON = 16
+
 /**
- * Neutral workflow tag: a fact about a record ("In renewal", "Submitted to agency"), not its health.
- * It sits beside the status placard and must never read as one: no fill, no status hue, a dashed
- * `border-strong` outline (a pattern no placard uses, so it stays distinct in Night too), `text-muted`
- * word and its own icon. Same heights as StatusChip so the two line up in a row.
+ * The fixed icons for the neutral facts the app shows as tags (one vocabulary, like the status icons).
+ * Workflow flags on certificates use WORKFLOW_TAG_ICONS (In renewal RotateCw, Submitted Send).
+ */
+export const TAG_ICONS = {
+  /** "Current" contract, ship or assignment. */
+  current: Anchor,
+  /** "Next" (the upcoming one). */
+  next: ArrowRight,
+  /** "Coming" / planned, not started. */
+  coming: CircleDashed,
+} as const satisfies Record<string, LucideIcon>
+
+/**
+ * Neutral tag: a fact about a record ("Current", "Next", "Coming", "In renewal", "Submitted to agency"),
+ * not its health, so it must never read as a status placard. One of the three chip shapes (StatusChip
+ * for status, Tag for facts, FilterPill for filters). Spec: 1 dp `border` frame (never dashed), `bg-sunken`
+ * fill, `text-muted` word at strong weight, 16 px icon. Night: hairline only, no fill (a lit block would
+ * read as the Info placard).
  */
 export const Tag = forwardRef<HTMLSpanElement, TagProps>(function Tag({ label, icon: Icon, size = 'md', className, ...rest }, ref) {
   return (
     <span
       ref={ref}
       data-tag=""
-      className={cn('inline-flex shrink-0 items-center rounded-chip border border-dashed border-border-strong bg-transparent font-strong text-text-muted', SIZE[size].box, className)}
+      className={cn(
+        // Day: the sunken step under a white card is `bg` (text-muted 8.16:1 there; on `bg-sunken` it would
+        // miss Day's 7:1 floor at 6.58). Dark: `bg-sunken`. Night: hairline, no fill.
+        'inline-flex shrink-0 items-center rounded-chip border border-border bg-bg-sunken font-strong text-text-muted day:bg-bg night:bg-transparent',
+        SIZE[size],
+        className,
+      )}
       {...rest}
     >
-      <Icon aria-hidden size={SIZE[size].icon} strokeWidth={ICON_STROKE} className="shrink-0" />
+      <Icon aria-hidden size={TAG_ICON} strokeWidth={ICON_STROKE} className="shrink-0" />
       <span className="whitespace-nowrap">{label}</span>
     </span>
   )

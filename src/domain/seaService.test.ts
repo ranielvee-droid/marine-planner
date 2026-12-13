@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import * as phase1 from '@/features/me/seaService'
-import { DAYS_PER_MONTH, daysToMonths, mergeSeaService, rankCounts, seaServiceTotals, serviceSpan } from './seaService'
+import { seaServiceEntryFormSchema, seaServiceEntryFormSchemaAt } from './schemas'
+import { DAYS_PER_MONTH, daysToMonths, mergeSeaService, rankCounts, seaServiceDatesError, seaServiceTotals, serviceSpan } from './seaService'
 import type { SeaServiceEntry, Ship, ShipAssignment } from './types'
 
 const TODAY = '2026-12-13'
@@ -140,5 +141,75 @@ describe('helpers', () => {
     expect(daysToMonths(365)).toEqual({ months: 11, days: 30 })
     expect(daysToMonths(30)).toEqual({ months: 0, days: 30 })
     expect(daysToMonths(0)).toEqual({ months: 0, days: 0 })
+  })
+})
+
+describe('no sea service in the future (R2-05)', () => {
+  it('caps every period at today; a running contract still counts up to today', () => {
+    const records = mergeSeaService(
+      [
+        contract('run', 's1', '2026-12-01', null, { isCurrent: true }),
+        contract('done', 's1', '2026-06-01', '2027-03-31'), // sign-off typed in the future
+      ],
+      [ship('s1')],
+      [entry('m', '2026-11-01', '2027-01-31', 'Deck Cadet')],
+      TODAY,
+    )
+    const byKey = new Map(records.map((r) => [r.key, r]))
+    expect(byKey.get('assignment:run')).toMatchObject({ days: 13, endDate: TODAY })
+    expect(byKey.get('assignment:done')).toMatchObject({ days: 196, endDate: TODAY, signOffDate: '2027-03-31' })
+    expect(byKey.get('manual:m')).toMatchObject({ days: 43, endDate: TODAY })
+    expect(records.every((r) => r.endDate === null || r.endDate <= TODAY)).toBe(true)
+  })
+
+  it('a period that starts after today is listed with 0 days, not counted and not "unknown length"', () => {
+    const records = mergeSeaService(
+      [contract('next', 's1', '2027-02-01', '2027-08-01'), contract('old', 's1', '2025-01-01', '2025-01-10')],
+      [ship('s1')],
+      [entry('typo', '2036-01-01', '2036-02-01'), entry('bad', '2036-02-01', '2036-01-01')],
+      TODAY,
+    )
+    const byKey = new Map(records.map((r) => [r.key, r]))
+    expect(byKey.get('assignment:next')).toMatchObject({ days: 0, endDate: null })
+    expect(byKey.get('manual:typo')).toMatchObject({ days: 0, endDate: null })
+    expect(byKey.get('manual:bad')).toMatchObject({ days: null })
+    const totals = seaServiceTotals(records, { targetMonths: 12, countingRanks: COUNTING })
+    expect(totals.totalDays).toBe(10)
+    expect(totals.undatedKeys).toEqual(['manual:bad'])
+    expect(totals.target?.countedDays).toBe(10)
+  })
+
+  it('rank totals still add up to the total with capped and overlapping periods', () => {
+    const records = mergeSeaService(
+      [contract('run', 's1', '2026-10-01', null, { isCurrent: true, rank: 'Third Officer' })],
+      [ship('s1')],
+      [
+        entry('m1', '2026-09-01', '2027-05-01', 'Deck Cadet'), // overlaps the contract and runs past today
+        entry('m2', '2026-12-10', '2027-01-10', '3/O'),
+        entry('m3', '2027-01-01', '2027-02-01', 'Bosun'),
+        entry('m4', '2024-01-01', '2024-03-31', 'Deck Cadet'),
+      ],
+      TODAY,
+    )
+    const totals = seaServiceTotals(records, { targetMonths: null, countingRanks: COUNTING })
+    expect(totals.byRank.reduce((sum, r) => sum + r.days, 0)).toBe(totals.totalDays)
+    // 2024-01-01..03-31 (91) + 2026-09-01..12-13 (104): nothing after today.
+    expect(totals.totalDays).toBe(91 + 104)
+    expect(totals.overlaps.every((o) => o.to <= TODAY)).toBe(true)
+  })
+
+  it('the form rejects a sign-off after today and a sign-on after the sign-off', () => {
+    const ok = { vesselName: 'MV Sample', rank: 'Deck Cadet', signOnDate: '2026-01-01', signOffDate: TODAY }
+    const schema = seaServiceEntryFormSchemaAt(TODAY)
+    expect(schema.safeParse(ok).success).toBe(true)
+    const future = schema.safeParse({ ...ok, signOffDate: '2026-12-14' })
+    expect(future.success).toBe(false)
+    expect(future.error?.issues[0]?.path).toEqual(['signOffDate'])
+    expect(schema.safeParse({ ...ok, signOnDate: '2026-12-14', signOffDate: '2026-12-13' }).success).toBe(false)
+    expect(seaServiceEntryFormSchema.safeParse({ ...ok, signOffDate: '2026-12-14' }).success).toBe(true)
+    expect(seaServiceDatesError('2026-01-01', TODAY, TODAY)).toBeNull()
+    expect(seaServiceDatesError('2026-01-01', '2026-12-14', TODAY)).toBe('future')
+    expect(seaServiceDatesError('2026-02-01', '2026-01-01', TODAY)).toBe('reversed')
+    expect(seaServiceDatesError(null, null, TODAY)).toBeNull()
   })
 })

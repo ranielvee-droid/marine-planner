@@ -4,6 +4,7 @@ import { createCertificate, renewCertificate } from '@/data/repositories/certifi
 import { combineProviders, emptyItemsProvider } from '@/features/home/statusProvider'
 import { initI18n } from '@/i18n'
 import { makeTestDb, seedPerson } from '@/test/utils'
+import { lockStore, resetLockStore } from '@/data/security/lockStore'
 import { certificateHref, certificatesProvider, createCertificatesProvider } from './dashboardProvider'
 
 const TODAY = '2026-12-13'
@@ -57,5 +58,37 @@ describe('certificatesProvider', () => {
     expect((await mine.overdue(query)).map((i) => i.title)).toEqual(['#Crane course'])
     expect((await combineProviders(emptyItemsProvider, certificatesProvider).overdue(query)).map((i) => i.daysLeft)).toEqual([-42, -12])
     expect(certificateHref('a/b')).toBe('/me/certificates/a%2Fb')
+  })
+})
+
+describe('certificatesProvider while the Me lock is on (R2-07)', () => {
+  afterEach(() => {
+    resetLockStore()
+  })
+
+  it('shows preset names or "Document" instead of custom labels while Me is locked', async () => {
+    const personId = (await seedPerson(db)).id
+    await createCertificate(db, { personId, customType: 'Private clinic note', category: 'medical', expiryDate: '2026-12-20' })
+    await createCertificate(db, { personId, typeKey: 'stcw_other', customType: 'Sample secret course', expiryDate: '2026-12-25' })
+    await createCertificate(db, { personId, typeKey: 'medical', expiryDate: '2026-12-30' })
+    const query = { db, today: TODAY, windowMonths: 3 }
+    const titles = async () => (await certificatesProvider.expiringSoon(query)).map((i) => i.title)
+
+    expect(await titles()).toEqual(['Private clinic note', 'Sample secret course', 'Medical certificate (PEME)'])
+    lockStore.getState().lock('me')
+    expect(await titles()).toEqual(['Document', 'Other training course', 'Medical certificate (PEME)'])
+    lockStore.getState().unlock('me')
+    expect(await titles()).toEqual(['Private clinic note', 'Sample secret course', 'Medical certificate (PEME)'])
+  })
+
+  it('redactCustom overrides the lock store and a caller label', async () => {
+    const personId = (await seedPerson(db)).id
+    await createCertificate(db, { personId, customType: 'Private clinic note', expiryDate: '2026-12-01' })
+    const query = { db, today: TODAY, windowMonths: 3 }
+    const redacted = createCertificatesProvider({ redactCustom: true, label: (c) => c.customType ?? '' })
+    expect((await redacted.overdue(query)).map((i) => i.title)).toEqual(['Document'])
+    lockStore.getState().lock('me')
+    const shown = createCertificatesProvider({ redactCustom: () => false })
+    expect((await shown.overdue(query)).map((i) => i.title)).toEqual(['Private clinic note'])
   })
 })

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
+import { isAlertSettingKey, requestAlertsReschedule } from '@/data/platform/alertsRescheduler'
 import { reportError } from '@/data/platform/errorReporting'
 import { setHapticsEnabled } from '@/data/platform/haptics'
 import { patchSetting, setSetting } from '@/data/repositories'
@@ -44,6 +45,11 @@ function markNightHintShown(): void {
 export interface SettingsProviderProps {
   initial: Settings
   children: ReactNode
+  /**
+   * Called after the `alerts`, `time` or `certificates` setting is saved, to re-plan the expiry
+   * notifications. Default: the debounced `requestAlertsReschedule(db)`. Tests inject a spy.
+   */
+  onAlertSettingsChange?: (key: SettingKey) => void
 }
 
 /**
@@ -52,10 +58,20 @@ export interface SettingsProviderProps {
  * language -> i18next. Theme changes made anywhere (the one-tap toggle in the app bar, the
  * ThemeSwitcher in Settings) are persisted to the `theme` setting from the theme store.
  */
-export function SettingsProvider({ initial, children }: SettingsProviderProps) {
+export function SettingsProvider({ initial, children, onAlertSettingsChange }: SettingsProviderProps) {
   const db = useDb()
   const [settings, setSettings] = useState<Settings>(initial)
   const stored = useRef<Settings['theme']>(initial.theme)
+
+  // Expiry notifications depend on these settings (data contract §8): re-plan after each change.
+  const afterSave = useCallback(
+    (key: SettingKey): void => {
+      if (!isAlertSettingKey(key)) return
+      if (onAlertSettingsChange) onAlertSettingsChange(key)
+      else requestAlertsReschedule(db)
+    },
+    [db, onAlertSettingsChange],
+  )
 
   const write = useCallback(
     async <K extends SettingKey>(key: K, value: SettingValue<K>): Promise<SettingValue<K>> => {
@@ -67,18 +83,20 @@ export function SettingsProvider({ initial, children }: SettingsProviderProps) {
       }
       if (key === 'language') await changeLanguage(saved as string)
       if (key === 'haptics') setHapticsEnabled(saved as boolean)
+      afterSave(key)
       return saved
     },
-    [db],
+    [db, afterSave],
   )
 
   const patch = useCallback(
     async <K extends ObjectSettingKey>(key: K, value: Partial<SettingValue<K>>): Promise<SettingValue<K>> => {
       const saved = await patchSetting(db, key, value)
       setSettings((prev) => ({ ...prev, [key]: saved }))
+      afterSave(key)
       return saved
     },
-    [db],
+    [db, afterSave],
   )
 
   // Vibration preference follows the stored setting (also after a restore + reload).

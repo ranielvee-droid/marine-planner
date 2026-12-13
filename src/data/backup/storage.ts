@@ -7,7 +7,7 @@ import { Capacitor } from '@capacitor/core'
 import { Directory, Filesystem } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
 import { nowIso } from '@/domain/ids'
-import { type Bytes, ensureDir, readResultToBytes, toBase64, toBytes } from '@/data/platform/files'
+import { type Bytes, ensureDir, readResultToBytes, shareCacheCopy, toBase64, toBytes } from '@/data/platform/files'
 import { BackupError, MIME_TYPE, assertSafeFileName, compareBackupNamesNewestFirst, isBackupFileName, parseBackupFileDate } from './format'
 
 export interface SavedBackup {
@@ -310,20 +310,13 @@ export async function shareBackup(
   fileName: string,
   bytes: Uint8Array,
   options: ShareOptions = {},
-  deps: { fs?: Pick<typeof Filesystem, 'writeFile'>; share?: Pick<typeof Share, 'share'>; isNative?: () => boolean } = {},
+  deps: { fs?: Pick<typeof Filesystem, 'writeFile'> & Partial<Pick<typeof Filesystem, 'deleteFile'>>; share?: Pick<typeof Share, 'share'>; isNative?: () => boolean } = {},
 ): Promise<boolean> {
   const native = deps.isNative?.() ?? Capacitor.isNativePlatform()
   if (!native) return false
   assertSafeFileName(fileName)
   const fs = deps.fs ?? Filesystem
   const share = deps.share ?? Share
-  const written = await fs.writeFile({ path: fileName, directory: Directory.Cache, data: toBase64(bytes) })
-  try {
-    await share.share({ title: options.title, dialogTitle: options.dialogTitle, files: [written.uri] })
-  } catch (err) {
-    // Closing the share sheet rejects with "Share canceled"; that is not an error.
-    if (/cancel/i.test(err instanceof Error ? err.message : String(err))) return false
-    throw err
-  }
-  return true
+  // A copy in Cache/share: deleted at once when not shared, else by the boot sweep (a day later).
+  return shareCacheCopy(fileName, bytes, options, fs, share)
 }

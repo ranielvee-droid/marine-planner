@@ -7,9 +7,14 @@
  * Overdue = expired records; expiring soon = inside `windowMonths` of the due date (or 6 months
  * for passports and visas). Superseded (renewed) records are left out. Links go to
  * `/me/certificates/<id>`.
+ *
+ * While the Me section is locked (`lockStore`), titles never show the owner's custom type label
+ * (it may be personal): a preset record shows its preset name, a custom one the generic
+ * "Document". Pass `redactCustom` to decide otherwise (tests, previews).
  */
 import type { DashboardItem, DashboardItemsProvider, DashboardItemsQuery } from '@/features/home/statusProvider'
 import { listActiveCertificates } from '@/data/repositories/certificates'
+import { lockStore } from '@/data/security/lockStore'
 import { certificateTypeLabel } from '@/domain/certificatePresets'
 import { type CertificateStatus, certificateStatus } from '@/domain/expiry'
 import type { Certificate } from '@/domain/types'
@@ -20,6 +25,11 @@ export interface CertificatesProviderOptions {
   label?: (cert: Certificate) => string
   /** Only this person's records (default: everyone's; the app has one user). */
   personId?: string
+  /**
+   * Hide custom type labels (preset names or "Document" instead), whatever `label` says.
+   * Default: while the Me lock is engaged (`lockStore.getState().locked.me`), read at each query.
+   */
+  redactCustom?: boolean | (() => boolean)
 }
 
 export function certificateHref(id: string): string {
@@ -27,6 +37,17 @@ export function certificateHref(id: string): string {
 }
 
 const defaultLabel = (cert: Certificate): string => certificateTypeLabel(cert, (key) => i18n.t(key))
+
+/** The label without the owner's custom text: the preset name, else the generic "Document". */
+export const redactedCertificateLabel = (cert: Pick<Certificate, 'typeKey'>): string =>
+  certificateTypeLabel({ typeKey: cert.typeKey, customType: null }, (key) => i18n.t(key))
+
+const meLocked = (): boolean => lockStore.getState().locked.me
+
+function shouldRedact(option: CertificatesProviderOptions['redactCustom']): boolean {
+  if (typeof option === 'boolean') return option
+  return (option ?? meLocked)()
+}
 
 async function evaluate(query: DashboardItemsQuery, options: CertificatesProviderOptions): Promise<Array<{ cert: Certificate; status: CertificateStatus }>> {
   const all = await listActiveCertificates(query.db)
@@ -41,12 +62,13 @@ function toItem(cert: Certificate, status: CertificateStatus, label: (cert: Cert
 }
 
 export function createCertificatesProvider(options: CertificatesProviderOptions = {}): DashboardItemsProvider {
-  const label = options.label ?? defaultLabel
-  const pick = async (query: DashboardItemsQuery, wanted: CertificateStatus['status']): Promise<DashboardItem[]> =>
-    (await evaluate(query, options))
+  const pick = async (query: DashboardItemsQuery, wanted: CertificateStatus['status']): Promise<DashboardItem[]> => {
+    const label = shouldRedact(options.redactCustom) ? redactedCertificateLabel : (options.label ?? defaultLabel)
+    return (await evaluate(query, options))
       .filter(({ status }) => status.status === wanted)
       .map(({ cert, status }) => toItem(cert, status, label))
       .sort((a, b) => a.daysLeft - b.daysLeft)
+  }
   return {
     overdue: (query) => pick(query, 'expired'),
     expiringSoon: (query) => pick(query, 'expiring_soon'),

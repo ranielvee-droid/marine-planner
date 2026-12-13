@@ -37,6 +37,11 @@
       "day": "Day theme",
       "dark": "Dark theme",
       "night": "Night red theme"
+    },
+    "short": {
+      "day": "Day",
+      "dark": "Dark",
+      "night": "Night"
     }
   },
   "nav": {

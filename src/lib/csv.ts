@@ -11,7 +11,8 @@
 
 export type CsvValue = string | number | boolean | null | undefined
 
-const FORMULA_START = /^[=+\-@\t\r]/
+/** Formula starters, also after leading whitespace (" =1" is still a formula in some spreadsheets). */
+const FORMULA_START = /^\s*[=+\-@\t\r]/
 
 /** Neutralises spreadsheet formulas in a text cell. */
 export function escapeFormula(text: string): string {

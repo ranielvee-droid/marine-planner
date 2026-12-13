@@ -6,11 +6,14 @@ import { cn } from '../cn'
 import { ICON_SIZES, ICON_STROKE, LoaderCircle, type LucideIcon } from '../icons'
 import { disabledLook, transition } from './styles'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'tonal' | 'ghost' | 'danger'
+export type ButtonVariant = 'primary' | 'secondary' | 'tonal' | 'ghost' | 'danger' | 'danger-ghost'
 export type ButtonSize = 'md' | 'lg'
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** primary = filled action, secondary = outlined, tonal, ghost = text, danger = destructive. */
+  /**
+   * primary = filled action, secondary = outlined, tonal, ghost = text, danger = destructive (filled, for
+   * the confirm step), danger-ghost = the quiet Delete entry point (red text + Trash2; Night action-fg).
+   */
   variant?: ButtonVariant
   /** md 48 dp; lg 56 dp (the screen's primary action at the bottom on phone). */
   size?: ButtonSize
@@ -34,6 +37,10 @@ const VARIANTS: Record<ButtonVariant, string> = {
   // button renders like the filled action (a red frame on #1A0000); Trash2 and its verb identify it.
   danger:
     'bg-status-overdue-solid text-status-overdue-on-solid border-status-overdue-solid ring-1 ring-status-overdue-border active:ring-2 night:bg-action-bg night:text-action-fg night:border-action-border night:ring-0 night:active:bg-action-pressed',
+  // The entry point to a delete (it opens the confirm, which carries the filled danger button): a text
+  // button in the overdue text colour. Night: red carries no meaning, so it takes action-fg like any
+  // action and is told apart by Trash2 and its verb ("Delete record").
+  'danger-ghost': 'bg-transparent text-status-overdue-fg border-transparent hover:bg-state-hover active:bg-state-pressed night:text-action-fg',
 }
 
 /** Min height, not a fixed height: a long label (or 1.3x font scale) wraps instead of truncating (DESIGN.md §8). */

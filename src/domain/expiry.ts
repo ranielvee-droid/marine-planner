@@ -120,9 +120,14 @@ export function toKitWorkflow(workflow: CertificateWorkflow): 'inRenewal' | 'sub
   return workflow === 'in_renewal' ? 'inRenewal' : workflow === 'submitted_to_agency' ? 'submittedToAgency' : null
 }
 
-/** Expiry or revalidation, whichever comes first. Null for "No expiry" or no usable date. */
+/**
+ * Expiry or revalidation, whichever comes first. Null for "No expiry" or no usable date, and also
+ * when an expiry date is entered but is not a calendar date: the revalidation date alone must not
+ * hide a broken expiry (`certificateStatus` then reports `invalid_date`).
+ */
 export function certificateDueDate(cert: ExpiryInput): { date: Ymd; kind: 'expiry' | 'revalidation' } | null {
   if (cert.noExpiry) return null
+  if (cert.expiryDate != null && cert.expiryDate !== '' && !isValidYmd(cert.expiryDate)) return null
   const expiry = isValidYmd(cert.expiryDate) ? cert.expiryDate : null
   const revalidation = isValidYmd(cert.revalidationDate) ? cert.revalidationDate : null
   if (expiry && revalidation) return compareYmd(revalidation, expiry) < 0 ? { date: revalidation, kind: 'revalidation' } : { date: expiry, kind: 'expiry' }

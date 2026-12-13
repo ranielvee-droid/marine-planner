@@ -123,8 +123,8 @@ export function safeExportFileName(name: string): string {
 }
 
 export interface ExportDeps {
-  fs?: Pick<typeof Filesystem, 'writeFile' | 'mkdir'>
-  share?: { share: (options: { title?: string; dialogTitle?: string; files?: string[] }) => Promise<unknown> }
+  fs?: Pick<typeof Filesystem, 'writeFile' | 'mkdir'> & Partial<Pick<typeof Filesystem, 'deleteFile'>>
+  share?: ShareApi
   isNative?: () => boolean
   /** Web download (default: a Blob object URL and a temporary `<a download>`). */
   download?: (fileName: string, bytes: Bytes, mime: string) => void
@@ -176,9 +176,111 @@ export async function saveExportFile(fileName: string, data: Uint8Array, mime: s
   return { fileName: name, uri: written.uri, downloaded: false }
 }
 
+// ---------------------------------------------------------------------------------------------
+// Share copies: the share sheet needs a file uri, so the bytes are copied to Cache/share first.
+
+/** Sub-folder of `Directory.Cache` that holds the copies handed to the share sheet. */
+export const SHARE_CACHE_DIR = 'share'
+/** Share copies older than this are removed at boot (`sweepShareCopies`). */
+export const SHARE_COPY_MAX_AGE_MS = 24 * 60 * 60 * 1000
+
+export interface ShareApi {
+  share: (options: { title?: string; dialogTitle?: string; files?: string[] }) => Promise<unknown>
+}
+
+type ShareFs = Pick<typeof Filesystem, 'writeFile'> & Partial<Pick<typeof Filesystem, 'deleteFile'>>
+
+function isShareCancel(err: unknown): boolean {
+  return /cancel/i.test(err instanceof Error ? err.message : String(err))
+}
+
+async function removeShareCopy(fs: ShareFs, path: string): Promise<void> {
+  try {
+    await fs.deleteFile?.({ path, directory: Directory.Cache })
+  } catch {
+    // Best effort: the boot sweep removes it later.
+  }
+}
+
 /**
- * Opens the share sheet for an export (Android: written to the cache folder first). On the web it
- * falls back to a download and returns false. Closing the share sheet is not an error (false).
+ * Native: copies `bytes` to `Cache/share/<name>` and opens the share sheet with it. Returns false
+ * when the sheet is closed without sharing. A copy that was not shared (closed, or the sheet
+ * failed) is deleted at once. A shared copy is left for `sweepShareCopies` (removed after a day):
+ * Android's sheet returns as soon as a target app opens, and that app (Drive, Bluetooth, mail)
+ * may read the file later, so deleting it at once would break the share.
+ */
+export async function shareCacheCopy(name: string, bytes: Uint8Array, options: { title?: string; dialogTitle?: string }, fs: ShareFs, share: ShareApi): Promise<boolean> {
+  const path = `${SHARE_CACHE_DIR}/${name}`
+  const written = await fs.writeFile({ path, directory: Directory.Cache, data: toBase64(bytes), recursive: true })
+  try {
+    await share.share({ title: options.title, dialogTitle: options.dialogTitle, files: [written.uri] })
+  } catch (err) {
+    await removeShareCopy(fs, path)
+    if (isShareCancel(err)) return false
+    throw err
+  }
+  return true
+}
+
+/** Files in the cache root that older builds wrote for the share sheet (and camera leftovers). */
+const LEGACY_CACHE_COPY = /\.(pdf|csv|seabak|jpe?g|png)$/i
+
+export interface SweepDeps {
+  fs?: Pick<typeof Filesystem, 'readdir' | 'deleteFile'>
+  isNative?: () => boolean
+  now?: () => number
+  maxAgeMs?: number
+}
+
+/**
+ * Boot maintenance: deletes share copies (and legacy copies in the cache root: exports, backups,
+ * camera images) older than `maxAgeMs` (one day). Native only; never throws; returns the count.
+ */
+export async function sweepShareCopies(deps: SweepDeps = {}): Promise<number> {
+  if (!(deps.isNative ?? isNativeDefault)()) return 0
+  const fs = deps.fs ?? Filesystem
+  const cutoff = (deps.now ?? Date.now)() - (deps.maxAgeMs ?? SHARE_COPY_MAX_AGE_MS)
+  let removed = 0
+  const sweep = async (dir: string, matches: (name: string) => boolean): Promise<void> => {
+    let files: Awaited<ReturnType<typeof Filesystem.readdir>>['files']
+    try {
+      files = (await fs.readdir({ path: dir, directory: Directory.Cache })).files
+    } catch {
+      return // no such folder yet
+    }
+    for (const f of files) {
+      if (f.type !== 'file' || !matches(f.name) || !(Number(f.mtime) < cutoff)) continue
+      try {
+        await fs.deleteFile({ path: dir ? `${dir}/${f.name}` : f.name, directory: Directory.Cache })
+        removed += 1
+      } catch {
+        // Try again next boot.
+      }
+    }
+  }
+  await sweep(SHARE_CACHE_DIR, () => true)
+  await sweep('', (name) => LEGACY_CACHE_COPY.test(name))
+  return removed
+}
+
+/**
+ * Best-effort delete of a temporary file the app was handed by a plugin (the camera's JPEG).
+ * Only plain paths and `file://` uris: `content://` uris belong to other apps. Never throws.
+ */
+export async function removeTempFile(path: string | null | undefined, fs: Pick<typeof Filesystem, 'deleteFile'> = Filesystem): Promise<boolean> {
+  if (!path || /^(content|https?|blob|data|capacitor):/i.test(path)) return false
+  try {
+    await fs.deleteFile({ path })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Opens the share sheet for an export (Android: a copy in `Cache/share`, see `shareCacheCopy`).
+ * On the web it falls back to a download and returns false. Closing the share sheet is not an
+ * error (false).
  */
 export async function shareExportFile(
   fileName: string,
@@ -194,13 +296,6 @@ export async function shareExportFile(
     return false
   }
   const fs = deps.fs ?? Filesystem
-  const written = await fs.writeFile({ path: name, directory: Directory.Cache, data: toBase64(bytes) })
   const share = deps.share ?? (await import('@capacitor/share')).Share
-  try {
-    await share.share({ title: options.title, dialogTitle: options.dialogTitle, files: [written.uri] })
-  } catch (err) {
-    if (/cancel/i.test(err instanceof Error ? err.message : String(err))) return false
-    throw err
-  }
-  return true
+  return shareCacheCopy(name, bytes, options, fs, share)
 }

@@ -13,12 +13,18 @@ export interface ThemeSwitcherProps {
   /** Icon-only 48 x 48 segments (phone app bar), each named "Day theme"…; labels from medium up. */
   iconOnly?: boolean
   /**
-   * `vertical`: the navigation-rail variant, three stacked 64 dp wide segments with icon over a
-   * caption label, so the rail control is labelled like every other rail item.
+   * `vertical`: the navigation-rail variant, three stacked 56 dp wide segments with icon over a short
+   * caption label ("Night", named "Night red"), so the rail control is labelled like every other rail
+   * item and no label wraps.
    */
   orientation?: 'horizontal' | 'vertical'
   /** Accessible name of the group; defaults to "Theme". */
   label?: string
+  /**
+   * `track` (horizontal): the lighter shell look for the app bar, see Segmented `appearance`. The rail
+   * variant always uses it. `default` (Settings, onboarding, lock) keeps the 2 dp control frame.
+   */
+  appearance?: 'default' | 'track'
   fullWidth?: boolean
   className?: string
   /** Called after the theme is applied (the shell persists it to settings here). */
@@ -28,9 +34,9 @@ export interface ThemeSwitcherProps {
 /**
  * The three-way theme choice Day / Dark / Night (DESIGN.md §7, Night rule 10): one tap reaches any
  * theme, instant cut (no transition), `selectionChanged` haptic. Radio-group semantics; selection is
- * carried by `aria-checked`, the accent-muted fill, a 2 dp inner accent edge and the accent label.
+ * carried by `aria-checked` plus the selected look of the chosen appearance (never colour alone).
  */
-export function ThemeSwitcher({ iconOnly = false, orientation = 'horizontal', label, fullWidth, className, onChange }: ThemeSwitcherProps) {
+export function ThemeSwitcher({ iconOnly = false, orientation = 'horizontal', label, appearance = 'default', fullWidth, className, onChange }: ThemeSwitcherProps) {
   const { t } = useTranslation('common')
   const resolved = useThemeStore((state) => state.resolved)
   const setTheme = useThemeStore((state) => state.setTheme)
@@ -50,10 +56,26 @@ export function ThemeSwitcher({ iconOnly = false, orientation = 'horizontal', la
     label: iconOnly ? t(`theme.a11y.${theme}`) : t(`theme.${theme}`),
     icon: THEME_ICONS[theme],
   }))
-  return <Segmented options={options} value={resolved} onChange={apply} label={groupLabel} iconOnly={iconOnly} fullWidth={fullWidth} className={className} />
+  return (
+    <Segmented
+      options={options}
+      value={resolved}
+      onChange={apply}
+      label={groupLabel}
+      iconOnly={iconOnly}
+      fullWidth={fullWidth}
+      appearance={appearance}
+      className={className}
+    />
+  )
 }
 
-/** Rail variant: same tokens and grammar as Segmented, stacked, with the label under the icon. */
+/**
+ * Rail variant: the track look (1 dp `border` on `bg-sunken`; the selected segment a raised thumb with
+ * an `accent-text` glyph and label, Night adds the 2 dp `selection-edge`), stacked, label under the
+ * icon. The visible label is the short name ("Night"); the accessible name stays the full one ("Night
+ * red"), which starts with the visible words (WCAG 2.5.3 label in name).
+ */
 function VerticalThemeSwitcher({ value, onSelect, label, className }: { value: Theme; onSelect: (theme: Theme) => void; label: string; className?: string }) {
   const { t } = useTranslation('common')
   const refs = useRef<(HTMLButtonElement | null)[]>([])
@@ -81,7 +103,14 @@ function VerticalThemeSwitcher({ value, onSelect, label, className }: { value: T
     select(next, true)
   }
   return (
-    <div role="radiogroup" aria-label={label} aria-orientation="vertical" onKeyDown={onKeyDown} className={cn('flex w-16 flex-col rounded-segmented border-2 border-border-strong bg-surface', className)}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      aria-orientation="vertical"
+      data-appearance="track"
+      onKeyDown={onKeyDown}
+      className={cn('flex w-16 flex-col gap-0.5 rounded-segmented border border-border bg-bg-sunken p-0.5', className)}
+    >
       {THEMES.map((theme, index) => {
         const checked = theme === value
         const Icon = THEME_ICONS[theme]
@@ -94,15 +123,18 @@ function VerticalThemeSwitcher({ value, onSelect, label, className }: { value: T
             type="button"
             role="radio"
             aria-checked={checked}
+            aria-label={t(`theme.${theme}`)}
             tabIndex={index === checkedIndex ? 0 : -1}
             onClick={() => select(index, false)}
             className={cn(
-              'flex min-h-14 w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-segmented)-2px)] px-1 py-1.5 text-center text-caption leading-tight font-strong transition-colors duration-(--duration-1) ease-out',
-              checked ? 'bg-accent-muted text-accent-text ring-2 ring-accent ring-inset' : 'text-text-muted hover:bg-state-hover active:bg-state-pressed',
+              'flex min-h-14 w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-segmented)-3px)] px-1 py-1.5 text-center text-caption leading-tight font-strong whitespace-nowrap transition-colors duration-(--duration-1) ease-out',
+              checked
+                ? 'bg-surface text-accent-text shadow-(--shadow-1) dark:bg-surface-raised night:bg-surface-raised night:ring-2 night:ring-selection-edge night:ring-inset'
+                : 'text-text-muted hover:bg-state-hover active:bg-state-pressed day:text-text',
             )}
           >
             <Icon aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
-            <span className="max-w-full break-words">{t(`theme.${theme}`)}</span>
+            <span>{t(`theme.short.${theme}`)}</span>
           </button>
         )
       })}

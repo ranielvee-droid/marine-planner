@@ -73,14 +73,20 @@ export function ScanSlot({ slot, state, label, thumbnailSrc, thumbnailAlt, fileN
         aria-label={t('scan.addNamed', { slot: noun })}
         data-state="empty"
         className={cn(
-          'flex min-h-56 w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed p-4 text-center transition-colors duration-(--duration-1) ease-out',
+          '@container/slot flex min-h-56 w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed p-3 text-center transition-colors duration-(--duration-1) ease-out',
           disabled ? 'cursor-not-allowed border-border bg-disabled-bg text-disabled-fg' : 'border-border-strong bg-surface text-text hover:bg-state-hover active:bg-state-pressed',
           className,
         )}
       >
         <span className="text-label font-strong text-text-muted">{title}</span>
         <SlotIcon aria-hidden size={ICON_SIZES.xl} strokeWidth={ICON_STROKE} className={disabled ? 'text-disabled-fg' : 'text-text-faint'} />
-        <span className={cn('inline-flex min-h-12 items-center gap-2 rounded-button px-4 text-body font-strong', disabled ? 'text-disabled-fg' : 'bg-accent-muted text-accent-text')}>
+        {/* "Add scan" never wraps; in a narrow slot (two columns on a 360 dp phone) the plus stacks over the words instead. */}
+        <span
+          className={cn(
+            'inline-flex min-h-12 items-center gap-2 rounded-button px-4 text-body font-strong whitespace-nowrap @max-[10rem]/slot:flex-col @max-[10rem]/slot:gap-0.5 @max-[10rem]/slot:px-3 @max-[10rem]/slot:py-1.5',
+            disabled ? 'text-disabled-fg' : 'bg-accent-muted text-accent-text',
+          )}
+        >
           <Plus aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} />
           {t('scan.add')}
         </span>

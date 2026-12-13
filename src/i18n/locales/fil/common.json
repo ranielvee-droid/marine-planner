@@ -33,6 +33,11 @@
       "day": "Temang araw",
       "dark": "Temang madilim",
       "night": "Temang pulang gabi"
+    },
+    "short": {
+      "day": "Araw",
+      "dark": "Madilim",
+      "night": "Gabi"
     }
   },
   "nav": {

@@ -6,7 +6,7 @@
  */
 import { AttachmentError, prepareScan, type ImageEncoder, type PreparedFile } from '@/data/attachments'
 import { isNative } from '@/data/platform/capacitor'
-import { fromBase64, toBytes } from '@/data/platform/files'
+import { fromBase64, removeTempFile, toBytes } from '@/data/platform/files'
 
 /** Longest side of a stored profile photo (a circle of at most 96 dp, and the CV). */
 export const PHOTO_MAX_EDGE = 800
@@ -46,7 +46,12 @@ export async function takeCameraPhoto(): Promise<PickedImage | null> {
     return null
   }
   if (!uri) return null
-  const file = await Filesystem.readFile({ path: uri })
-  const bytes = typeof file.data === 'string' ? fromBase64(file.data) : toBytes(await file.data.arrayBuffer())
-  return { bytes, fileName: 'photo.jpg', mime: 'image/jpeg' }
+  try {
+    const file = await Filesystem.readFile({ path: uri })
+    const bytes = typeof file.data === 'string' ? fromBase64(file.data) : toBytes(await file.data.arrayBuffer())
+    return { bytes, fileName: 'photo.jpg', mime: 'image/jpeg' }
+  } finally {
+    // The camera's full-size JPEG sits in the app cache; only the compressed copy is kept.
+    await removeTempFile(uri, Filesystem)
+  }
 }

@@ -356,6 +356,14 @@ export const seaServiceEntryFormSchema = seaServiceEntryPatchSchema
   })
   .refine((v) => !reversed(v.signOnDate, v.signOffDate), { path: ['signOffDate'], message: 'Sign-off is before sign-on' })
 
+/**
+ * The sea-service form as of ship's `today`: also rejects a sign-off after today (past service
+ * only; a running contract lives on the Ship tab). Sign-on after sign-off stays an error.
+ */
+export function seaServiceEntryFormSchemaAt(today: string) {
+  return seaServiceEntryFormSchema.refine((v) => !reversed(v.signOffDate, today), { path: ['signOffDate'], message: 'Sign-off is after today' })
+}
+
 // home_leave_plan ------------------------------------------------------------
 
 export const homeLeavePlanInputSchema = z.object({

@@ -56,13 +56,12 @@
     "next": "Next page",
     "position": "{{index}} of {{total}}",
     "pages": "Pages",
-    "trueColours": "Show true colours",
-    "trueColoursWarning": "Bright light. This breaks night vision.",
-    "redFilter": "Red filter on for Night theme.",
     "loadError": "Can't show this scan. The file may be damaged.",
     "pdfCard": "PDF document",
     "pdfNoPreview": "No page preview for this PDF.",
-    "keys": "Drag or pinch to zoom. Arrow keys change page."
+    "keys": "Drag or pinch to zoom. Arrow keys change page.",
+    "nightTrueColours": "Switch to Dark theme to see true colours.",
+    "switchToDark": "Switch to Dark"
   },
   "scan": {
     "slots": {
