@@ -4,7 +4,7 @@ import type { RouteObject } from 'react-router'
 import type { RouteHandle } from '@/app/shell/routeHandle'
 
 // eslint-disable-next-line react-refresh/only-export-components
-const DashboardScreen = lazy(() => import('./DashboardScreen'))
+const DashboardScreen = lazy(() => import('./DashboardRoute'))
 
 export const routes: RouteObject[] = [
   {

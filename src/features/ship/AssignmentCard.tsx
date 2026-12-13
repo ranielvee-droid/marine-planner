@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
 
 import { useDb, useRepos } from '@/app/providers'
 import { reportError } from '@/data/platform/errorReporting'
@@ -7,7 +8,7 @@ import { haptics } from '@/data/platform/haptics'
 import type { AssignmentPatch } from '@/data/repositories'
 import { derivePlannedSignOff } from '@/data/repositories/assignments'
 import { AutosaveIndicator, Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, SelectField, type SelectOption } from '@/design/components'
-import { LogOut } from '@/design/icons'
+import { CalendarDays, LogOut } from '@/design/icons'
 import type { ShipAssignment, WatchPattern, WatchSchedule } from '@/domain/types'
 import { formatYmd } from '@/lib/dates'
 
@@ -33,6 +34,7 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
   const { t } = useTranslation('ship')
   const db = useDb()
   const repos = useRepos()
+  const navigate = useNavigate()
   // Remounts the planned sign-off field when the repository re-derived it from another field.
   const [plannedKey, setPlannedKey] = useState(0)
   const [watchStatus, setWatchStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
@@ -173,9 +175,12 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
           data-testid="ship-field-notes"
         />
       </div>
-      <CardFooter className="justify-start">
+      <CardFooter className="flex-wrap justify-start gap-2">
         <Button variant="secondary" leadingIcon={LogOut} onClick={onSignOff} data-testid="ship-sign-off">
           {t('assignment.signOff')}
+        </Button>
+        <Button variant="ghost" leadingIcon={CalendarDays} onClick={() => void navigate('/me/contract')} data-testid="ship-open-tracker">
+          {t('assignment.tracker')}
         </Button>
       </CardFooter>
     </Card>

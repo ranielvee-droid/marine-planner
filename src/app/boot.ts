@@ -207,8 +207,28 @@ export async function runBackupSchedulerPass(db: Database): Promise<void> {
 }
 
 /**
- * Default background services: the App listener at once, and the backup scheduler (only once a
- * person exists) after the first paint, through a dynamic import of the backup module.
+ * Certificate upkeep after the first paint (data contract §6.3, §8): delete orphaned attachment rows
+ * and files (a scan whose record is gone, a file whose save never finished), then re-plan the expiry
+ * notifications. Each step is guarded: failures are logged, never thrown. Exported for tests.
+ */
+export async function runCertificateMaintenance(db: Database): Promise<void> {
+  try {
+    const { cleanupOrphans, getDefaultAttachmentStore } = await import('@/data/attachments')
+    await cleanupOrphans(db, getDefaultAttachmentStore())
+  } catch (err) {
+    reportError(err, { source: 'boot.attachmentCleanup' })
+  }
+  try {
+    const { rescheduleCertificateAlerts } = await import('@/data/platform/certificateAlerts')
+    await rescheduleCertificateAlerts(db)
+  } catch (err) {
+    reportError(err, { source: 'boot.certificateAlerts' })
+  }
+}
+
+/**
+ * Default background services: the App listener at once, the backup scheduler (only once a
+ * person exists) and the certificate upkeep after the first paint, through dynamic imports.
  */
 export function startBackgroundServices(ctx: ServicesContext): () => void {
   // A person may be created later in this session (onboarding): ask again until one exists.
@@ -225,6 +245,9 @@ export function startBackgroundServices(ctx: ServicesContext): () => void {
       .catch((err: unknown) => reportError(err, { source: 'backup.scheduler' }))
   }
   runScheduler()
+  afterFirstPaint()
+    .then(() => (stopped ? undefined : runCertificateMaintenance(ctx.db)))
+    .catch((err: unknown) => reportError(err, { source: 'boot.certificates' }))
 
   // The security setting is read fresh at each resume (Settings may have changed it since boot);
   // the boot value is the fallback if the read fails.

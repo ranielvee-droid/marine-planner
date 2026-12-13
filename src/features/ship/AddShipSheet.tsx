@@ -7,7 +7,7 @@ import type { Ymd } from '@/domain/types'
 import { formatYmd } from '@/lib/dates'
 
 import type { NewShipInput } from './shipActions'
-import { readDate, readImo, readMonths, readName, readRank } from './shipForm'
+import { readDate, readImo, readMeasure, readMonths, readName, readRank } from './shipForm'
 
 export interface AddShipSheetProps {
   open: boolean
@@ -21,12 +21,12 @@ export interface AddShipSheetProps {
   onSubmit: (input: Omit<NewShipInput, 'personId'>) => void
 }
 
-type Field = 'name' | 'imo' | 'rank' | 'signOn' | 'months'
+type Field = 'name' | 'imo' | 'grt' | 'kw' | 'rank' | 'signOn' | 'months'
 
 /** Small sheet: a new ship and a current contract on it. */
 export function AddShipSheet({ open, defaultRank, openContractShip, today, language, busy, onCancel, onSubmit }: AddShipSheetProps) {
   const { t } = useTranslation('ship')
-  const [values, setValues] = useState<Record<Field, string>>({ name: '', imo: '', rank: defaultRank, signOn: today, months: '' })
+  const [values, setValues] = useState<Record<Field, string>>({ name: '', imo: '', grt: '', kw: '', rank: defaultRank, signOn: today, months: '' })
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   // With a contract still open, default to "ship only" so nothing is ended by surprise.
   const [startContract, setStartContract] = useState(openContractShip === null)
@@ -39,25 +39,30 @@ export function AddShipSheet({ open, defaultRank, openContractShip, today, langu
   const submit = (): void => {
     const name = readName(values.name)
     const imo = readImo(values.imo)
+    const grt = readMeasure(values.grt)
+    const kw = readMeasure(values.kw)
     const rank = readRank(values.rank)
     const signOn = readDate(values.signOn)
     const months = readMonths(values.months)
     const next: Partial<Record<Field, string>> = {}
     if (!name.ok) next.name = t(`errors.${name.error}`)
     if (!imo.ok) next.imo = t(`errors.${imo.error}`)
+    if (!grt.ok) next.grt = t(`errors.${grt.error}`)
+    if (!kw.ok) next.kw = t(`errors.${kw.error}`)
     if (startContract) {
       if (!rank.ok) next.rank = t(`errors.${rank.error}`)
       if (!signOn.ok) next.signOn = t(`errors.${signOn.error}`)
       if (!months.ok) next.months = t(`errors.${months.error}`)
     }
     setErrors(next)
-    if (!name.ok || !imo.ok) return
+    if (!name.ok || !imo.ok || !grt.ok || !kw.ok) return
+    const ship = { name: name.value, imo: imo.value, grt: grt.value, kw: kw.value }
     if (!startContract) {
-      onSubmit({ name: name.value, imo: imo.value, rank: '', signOnDate: null, contractMonths: null, startContract: false })
+      onSubmit({ ...ship, rank: '', signOnDate: null, contractMonths: null, startContract: false })
       return
     }
     if (!rank.ok || !signOn.ok || !months.ok) return
-    onSubmit({ name: name.value, imo: imo.value, rank: rank.value, signOnDate: signOn.value, contractMonths: months.value, startContract: true })
+    onSubmit({ ...ship, rank: rank.value, signOnDate: signOn.value, contractMonths: months.value, startContract: true })
   }
 
   const signOnRead = readDate(values.signOn)
@@ -99,6 +104,10 @@ export function AddShipSheet({ open, defaultRank, openContractShip, today, langu
           error={errors.imo}
           data-testid="ship-add-imo"
         />
+        <div className="grid grid-cols-2 gap-4">
+          <NumberField label={t('particulars.grt')} value={values.grt} onChange={set('grt')} error={errors.grt} data-testid="ship-add-grt" />
+          <NumberField label={t('particulars.kw')} unit={t('particulars.kwUnit')} value={values.kw} onChange={set('kw')} error={errors.kw} data-testid="ship-add-kw" />
+        </div>
         <Toggle
           checked={startContract}
           onChange={setStartContract}

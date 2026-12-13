@@ -7,7 +7,8 @@
   },
   "particulars": {
     "name": "Pangalan ng barko",
-    "flag": "Bandila"
+    "flag": "Bandila",
+    "kwUnit": "kW"
   },
   "assignment": {
     "title": "Ang kontrata mo",

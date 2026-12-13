@@ -1,8 +1,10 @@
 import { memo, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { Card, CardHeader, CardTitle, InlineNotice, Numeral, Skeleton, StatusChip } from '@/design/components'
 import { cn } from '@/design/cn'
+import { ChevronRight, ICON_SIZES, ICON_STROKE } from '@/design/icons'
 
 import type { DashboardItem, ItemsState } from '../statusProvider'
 
@@ -67,16 +69,37 @@ export const StatusCountCard = memo(function StatusCountCard({ variant, items, w
               <StatusChip kind={variant === 'overdue' ? 'overdue' : 'due'} tone="solid" size={tile ? 'lg' : 'md'} label={t(`${ns}.count`, { count })} />
             </div>
             <ul className="flex min-h-0 flex-col divide-y divide-divider">
-              {list.slice(0, MAX_ROWS).map((item) => (
-                <li key={item.id} className="flex min-h-12 items-center justify-between gap-3 py-1">
-                  <span className="min-w-0 text-body text-text">{item.title}</span>
+              {list.slice(0, MAX_ROWS).map((item) => {
+                const chip = (
                   <StatusChip
                     size="sm"
                     kind={item.daysLeft < 0 ? 'overdue' : 'due'}
                     label={item.daysLeft < 0 ? t('overdue.daysOver', { count: -item.daysLeft }) : t('expiring.daysLeft', { count: item.daysLeft })}
                   />
-                </li>
-              ))}
+                )
+                return (
+                  <li key={item.id} className="flex min-h-12 items-center py-1" data-testid={`home-${variant}-item`}>
+                    {item.href ? (
+                      // The whole row opens the item (a certificate's detail); 48 dp target.
+                      <Link
+                        to={item.href}
+                        className="-mx-2 flex min-h-12 w-full items-center justify-between gap-3 rounded-button px-2 text-left transition-colors duration-(--duration-1) ease-out hover:bg-state-hover active:bg-state-pressed"
+                      >
+                        <span className="min-w-0 text-body text-text">{item.title}</span>
+                        <span className="flex shrink-0 items-center gap-1">
+                          {chip}
+                          <ChevronRight aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="text-text-faint" />
+                        </span>
+                      </Link>
+                    ) : (
+                      <span className="flex w-full items-center justify-between gap-3">
+                        <span className="min-w-0 text-body text-text">{item.title}</span>
+                        {chip}
+                      </span>
+                    )}
+                  </li>
+                )
+              })}
               {count > MAX_ROWS ? <li className="py-2 text-label font-strong text-text-muted">{t(`${ns}.more`, { count: count - MAX_ROWS })}</li> : null}
             </ul>
           </>

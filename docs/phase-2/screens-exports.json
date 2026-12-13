@@ -1,0 +1,7 @@
+{
+  "routes": [
+    {"path": "/me/exports?seed=demo", "name": "exports", "waitFor": "[data-testid='export-card-registerCsv']", "seed": "demo", "state": "Demo seed: the Exports screen (inside the Me lock, which is off by default) with one card per export: CV (PDF), certificate register (PDF) and register (CSV). Phone: one column; tablet landscape: three columns."},
+    {"path": "/me/exports?seed=demo&options=cv", "name": "exports-options-cv", "waitFor": "[data-testid='export-options-cv']", "seed": "demo", "state": "URL state ?options=cv opens the CV options sheet (hide numbers, photo, next of kin; all off by default)."},
+    {"path": "/me/exports?seed=demo&options=registerPdf", "name": "exports-options-register", "waitFor": "[data-testid='export-options-registerPdf']", "seed": "demo", "state": "URL state ?options=registerPdf opens the register options sheet (All / Valid only / Expiring and expired, renewal history, hide numbers)."}
+  ]
+}

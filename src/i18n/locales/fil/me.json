@@ -13,5 +13,33 @@
   },
   "security": {
     "title": "Seguridad"
+  },
+  "sheet": {
+    "done": "Tapos na"
+  },
+  "delete": {
+    "action": "Burahin",
+    "cancel": "Huwag burahin"
+  },
+  "edit": {
+    "action": "I-edit"
+  },
+  "personal": {
+    "title": "Personal na detalye",
+    "dateOfBirth": "Petsa ng kapanganakan",
+    "placeOfBirth": "Lugar ng kapanganakan",
+    "nationality": "Nasyonalidad",
+    "height": "Taas",
+    "weight": "Timbang"
+  },
+  "contact": {
+    "address": "Tirahan sa bahay",
+    "mobile": "Numero ng mobile"
+  },
+  "leave": {
+    "title": "Bakasyon sa bahay"
+  },
+  "sizes": {
+    "title": "Mga sukat"
   }
 }

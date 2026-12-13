@@ -1,0 +1,172 @@
+{
+  "title": "Exports",
+  "intro": "Make files for your manning agency or principal. Everything is made on this device and nothing is sent anywhere.",
+  "hubCard": {
+    "title": "Exports",
+    "supporting": "CV and certificate register as PDF or CSV"
+  },
+  "loadError": "Your details could not be read from this device. Try again.",
+  "retry": "Retry",
+  "noPerson": "Finish the first-run setup first: the exports are made from your profile.",
+  "kinds": {
+    "cv": {
+      "title": "Seafarer's CV",
+      "format": "PDF · one A4 page",
+      "contains": {
+        "line1": "Name, rank, date of birth, nationality and contact details",
+        "line2": "Valid certificates and documents (renewed and expired ones left out)",
+        "line3": "Sea service with GRT / kW, dates and duration, and totals by rank"
+      },
+      "fitNote": "With a long history the text gets smaller to fit one page. If it still does not fit, the CV continues on a second page.",
+      "never": "Bank and allotment details are never included."
+    },
+    "registerPdf": {
+      "title": "Certificate register (PDF)",
+      "format": "PDF table · A4 landscape",
+      "contains": {
+        "line1": "Type, title, number, issuing authority, place, issue and expiry dates",
+        "line2": "Status in words, where the original is kept, and notes",
+        "line3": "Your name and the date it was made; page numbers on every page"
+      }
+    },
+    "registerCsv": {
+      "title": "Certificate register (CSV)",
+      "format": "CSV · opens in Excel or Sheets",
+      "contains": {
+        "line1": "The same columns as the PDF register, plus the category",
+        "line2": "Dates written as YYYY-MM-DD",
+        "line3": "UTF-8 text, so ñ and accents stay correct"
+      }
+    }
+  },
+  "actions": {
+    "createPdf": "Create PDF",
+    "createCsv": "Create CSV",
+    "share": "Share",
+    "downloadAgain": "Download again",
+    "cancel": "Cancel"
+  },
+  "optionsSummary": {
+    "masked": "Numbers: last 4 characters",
+    "fullNumbers": "Numbers: in full",
+    "photoOn": "Photo included",
+    "photoOff": "No photo",
+    "kinOn": "Next of kin included",
+    "kinOff": "No next of kin",
+    "history": "With renewal history"
+  },
+  "options": {
+    "titleCv": "CV options",
+    "titleRegisterPdf": "Register PDF options",
+    "titleRegisterCsv": "Register CSV options",
+    "description": "Choose what goes into the file. Everything here is off unless you turn it on.",
+    "maskNumbers": "Hide document numbers",
+    "maskNumbersHint": "Shows only the last 4 characters, e.g. •••• 000A",
+    "includePhoto": "Include my photo",
+    "includePhotoHint": "From your profile, top right of the CV",
+    "includeNextOfKin": "Include next of kin",
+    "includeNextOfKinHint": "Your main contact's name, relationship, phone and address",
+    "filter": "Documents",
+    "includeSuperseded": "Include renewal history",
+    "includeSupersededHint": "Adds older, renewed versions marked \"Superseded\"",
+    "includeSupersededOnlyAll": "Only with \"All documents\"",
+    "neverBank": "Bank and allotment details are never included in any export."
+  },
+  "filters": {
+    "all": "All documents",
+    "valid": "Valid only",
+    "attention": "Expiring and expired"
+  },
+  "filterHints": {
+    "all": "Every current document",
+    "valid": "Leaves out expired documents",
+    "attention": "Only documents that are expiring soon or have expired"
+  },
+  "progress": {
+    "reading": "Reading your documents…",
+    "building": "Building the file…",
+    "saving": "Saving…",
+    "label": "Creating the export"
+  },
+  "result": {
+    "savedTo": "Saved to Documents/SeafarerAssistant/Exports",
+    "downloaded": "Downloaded",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
+    "size": "{{value}} {{unit}}",
+    "shrunk": "Text made slightly smaller so the CV fits one page.",
+    "continued": "Your CV did not fit on one page even with smaller text, so it continues on page 2.",
+    "photoSkipped": "No profile photo could be added (none saved, or not a JPEG or PNG). The CV was made without it.",
+    "failed": "The file could not be made. Try again.",
+    "shareFailed": "The file could not be shared. It is still saved."
+  },
+  "status": {
+    "superseded": "Superseded",
+    "noDate": "No expiry date",
+    "noExpiry": "No expiry"
+  },
+  "columns": {
+    "category": "Category",
+    "type": "Type",
+    "title": "Title",
+    "number": "Number",
+    "issuingAuthority": "Issuing authority",
+    "place": "Place of issue",
+    "issued": "Issued",
+    "expires": "Expires",
+    "issuedIso": "Date of issue",
+    "expiresIso": "Expiry date",
+    "status": "Status",
+    "original": "Original kept",
+    "notes": "Notes",
+    "vessel": "Vessel",
+    "vesselType": "Type",
+    "grtKw": "GRT / kW",
+    "rank": "Rank",
+    "fromTo": "From – to",
+    "duration": "Duration"
+  },
+  "pdf": {
+    "footer": "Generated by Seafarer Assistant on {{date}}",
+    "page": "Page {{page}} of {{count}}",
+    "pageContinued": "Page {{page}} of {{count}} · continued on the next page"
+  },
+  "cv": {
+    "documentTitle": "Seafarer's CV",
+    "noName": "Name not set",
+    "dateOfBirth": "Date of birth",
+    "placeOfBirth": "Place of birth",
+    "nationality": "Nationality",
+    "mobile": "Mobile",
+    "email": "E-mail",
+    "address": "Address",
+    "certificates": "Certificates and documents",
+    "noCertificates": "No valid documents recorded.",
+    "seaService": "Sea service",
+    "noSeaService": "No sea service recorded.",
+    "present": "present",
+    "duration": "{{months}} mo {{days}} d",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "totalsByRank": "Totals by rank",
+    "totalAll": "Total sea service",
+    "totalValue_one": "{{count}} day ({{months}} mo {{days}} d)",
+    "totalValue_other": "{{count}} days ({{months}} mo {{days}} d)",
+    "nextOfKin": "Next of kin",
+    "kinName": "Name",
+    "kinRelationship": "Relationship",
+    "kinPhone": "Phone"
+  },
+  "register": {
+    "title": "Certificate register",
+    "name": "Name",
+    "rank": "Rank",
+    "generated": "Generated",
+    "shown": "Shown",
+    "withHistory": "with renewal history",
+    "count_one": "{{count}} document",
+    "count_other": "{{count}} documents",
+    "maskedNote": "Document numbers are shortened to their last 4 characters.",
+    "empty": "No documents match this choice."
+  }
+}

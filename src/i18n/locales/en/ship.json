@@ -23,7 +23,12 @@
     "type": "Ship type",
     "typePlaceholder": "e.g. Bulk carrier",
     "mmsi": "MMSI",
-    "mmsiHint": "Nine digits"
+    "mmsiHint": "Nine digits",
+    "grt": "Gross tonnage (GRT)",
+    "grtHint": "As on the tonnage certificate, e.g. 32000",
+    "kw": "Main engine power",
+    "kwHint": "Total main engine output",
+    "kwUnit": "kW"
   },
   "assignment": {
     "title": "Your contract",
@@ -59,7 +64,8 @@
       "12-4": "00:00 to 04:00 and 12:00 to 16:00",
       "custom": "Your own watch times",
       "none": "No watches"
-    }
+    },
+    "tracker": "Contract tracker and home leave"
   },
   "previous": {
     "title": "Earlier contracts on this ship",
@@ -104,7 +110,8 @@
     "date": "Enter the date as year-month-day, e.g. 2026-10-01.",
     "months": "Enter whole months from 0 to 60.",
     "plannedBeforeSignOn": "The planned sign-off can't be before the sign-on date.",
-    "signOffBeforeSignOn": "The sign-off can't be before the sign-on date."
+    "signOffBeforeSignOn": "The sign-off can't be before the sign-on date.",
+    "measure": "Enter a number from 0 to 1000000, e.g. 32000."
   },
   "datePlaceholder": "YYYY-MM-DD"
 }

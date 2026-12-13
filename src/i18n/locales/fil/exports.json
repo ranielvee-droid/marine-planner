@@ -1,0 +1,33 @@
+{
+  "title": "Mga export",
+  "retry": "Subukan muli",
+  "hubCard": {
+    "title": "Mga export"
+  },
+  "actions": {
+    "createPdf": "Gumawa ng PDF",
+    "createCsv": "Gumawa ng CSV",
+    "share": "Ibahagi",
+    "cancel": "Kanselahin"
+  },
+  "filters": {
+    "all": "Lahat ng dokumento",
+    "valid": "May bisa lamang"
+  },
+  "result": {
+    "savedTo": "Na-save sa Documents/SeafarerAssistant/Exports"
+  },
+  "pdf": {
+    "page": "Pahina {{page}} ng {{count}}"
+  },
+  "cv": {
+    "dateOfBirth": "Petsa ng kapanganakan",
+    "placeOfBirth": "Lugar ng kapanganakan",
+    "address": "Tirahan",
+    "nextOfKin": "Pinakamalapit na kamag-anak"
+  },
+  "register": {
+    "name": "Pangalan",
+    "rank": "Ranggo"
+  }
+}

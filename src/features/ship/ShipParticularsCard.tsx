@@ -7,7 +7,7 @@ import type { Ship } from '@/domain/types'
 import type { ShipPatch } from '@/data/repositories'
 
 import { AutosaveField } from './AutosaveField'
-import { readCallSign, readImo, readMmsi, readName, readOptionalText } from './shipForm'
+import { readCallSign, readImo, readMeasure, readMmsi, readName, readOptionalText, showMeasure } from './shipForm'
 
 const showText = (value: string | null): string => value ?? ''
 
@@ -18,7 +18,7 @@ export interface ShipParticularsCardProps {
   delay?: number
 }
 
-/** Name, IMO, call sign, flag, type and MMSI; every field saves itself. */
+/** Name, IMO, call sign, MMSI, flag, type, GRT and main engine kW; every field saves itself. */
 export function ShipParticularsCard({ ship, onSaved, delay }: ShipParticularsCardProps) {
   const { t } = useTranslation('ship')
   const db = useDb()
@@ -102,12 +102,41 @@ export function ShipParticularsCard({ ship, onSaved, delay }: ShipParticularsCar
           {...common}
           label={t('particulars.type')}
           placeholder={t('particulars.typePlaceholder')}
-          enterKeyHint="done"
           autoComplete="off"
           initial={ship.shipType ?? ''}
           parse={readOptionalText(100)}
           save={(shipType) => saveField({ shipType })}
           data-testid="ship-field-type"
+        />
+        <AutosaveField
+          {...common}
+          label={t('particulars.grt')}
+          hint={t('particulars.grtHint')}
+          numeric
+          inputMode="decimal"
+          spellCheck={false}
+          autoComplete="off"
+          initial={showMeasure(ship.grt)}
+          parse={readMeasure}
+          display={showMeasure}
+          save={(grt) => saveField({ grt })}
+          data-testid="ship-field-grt"
+        />
+        <AutosaveField
+          {...common}
+          label={t('particulars.kw')}
+          hint={t('particulars.kwHint')}
+          numeric
+          inputMode="decimal"
+          spellCheck={false}
+          suffix={t('particulars.kwUnit')}
+          enterKeyHint="done"
+          autoComplete="off"
+          initial={showMeasure(ship.kw)}
+          parse={readMeasure}
+          display={showMeasure}
+          save={(kw) => saveField({ kw })}
+          data-testid="ship-field-kw"
         />
       </div>
     </Card>

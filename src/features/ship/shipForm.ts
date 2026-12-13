@@ -20,6 +20,7 @@ export type ShipErrorKey =
   | 'months'
   | 'plannedBeforeSignOn'
   | 'signOffBeforeSignOn'
+  | 'measure'
 
 const ok = <T>(value: T): ReadResult<T> => ({ ok: true, value })
 const fail = (error: ShipErrorKey): ReadResult<never> => ({ ok: false, error })
@@ -89,4 +90,18 @@ export function readMonths(raw: string): ReadResult<number | null> {
   if (!/^\d{1,2}$/.test(v)) return fail('months')
   const n = Number(v)
   return n >= 0 && n <= 60 ? ok(n) : fail('months')
+}
+
+/** Gross tonnage or main engine kW: a number 0 to 1 000 000 (decimal point or comma); blank stores null. */
+export function readMeasure(raw: string): ReadResult<number | null> {
+  const v = raw.trim().replace(/[\s_]/g, '').replace(',', '.')
+  if (!v) return ok(null)
+  if (!/^\d+(\.\d+)?$/.test(v)) return fail('measure')
+  const n = Number(v)
+  return Number.isFinite(n) && n <= 1_000_000 ? ok(n) : fail('measure')
+}
+
+/** A stored measure shown in a field: `32000`, blank for null. */
+export function showMeasure(value: number | null): string {
+  return value === null ? '' : String(value)
 }
