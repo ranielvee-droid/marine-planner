@@ -89,3 +89,11 @@ Phase 2 starts after your approval: **Me: certificates and personal profile**. I
 - contract tracker
 
 It will also fill the Home overdue and expiring-soon cards and add the date picker.
+
+## Owner decisions (13 Dec 2026, at the start of Phase 2)
+
+- Automatic backups stay unencrypted (including scans), with the on-screen notice. Manual backups can still use a password.
+- Sea-service target toward 2nd Officer: no default; the owner enters it.
+- Repository: the owner will make it private. The email in the three early commits stays in the history.
+- Licences: OFL fonts and the ISC / 0BSD / Zlib libraries are approved; pdf-lib (MIT) is approved for PDF export.
+- Other Phase 1 questions are unanswered; the current behaviour stays until the owner decides.
