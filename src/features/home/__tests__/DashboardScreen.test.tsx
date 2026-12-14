@@ -47,7 +47,7 @@ describe('DashboardScreen', () => {
     expect(screen.getByTestId('home-expiring-ok')).toHaveTextContent('OK')
     expect(screen.queryByTestId('home-overdue-count')).toBeNull()
     expect(screen.getByText('Nothing has expired and nothing is overdue.')).toBeInTheDocument()
-    expect(screen.getByText('No documents expire in the next 3 months, and nothing on board needs attention soon.')).toBeInTheDocument()
+    expect(screen.getByText('No documents expire in the next 3 months.')).toBeInTheDocument()
     // "Coming in an app update" is a note about the future: flat, not a raised card.
     expect(screen.getByTestId('home-later')).toHaveAttribute('data-surface', 'flat')
     expect(within(screen.getByTestId('home-later')).getByText('Rest hours')).toBeInTheDocument()

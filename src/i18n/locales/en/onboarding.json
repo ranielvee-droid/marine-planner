@@ -42,7 +42,7 @@
   },
   "welcome": {
     "title": "Welcome to Seafarer Assistant",
-    "body": "A working companion for the officer of the watch. It keeps your certificates and contracts in order, tracks the ship's safety equipment and routine tasks, and checks your navigation sums with the working shown. Setup takes about two minutes, and every answer can be changed later.",
+    "body": "A working companion for the officer of the watch. It keeps your certificates and contracts in order, plans your watches and job orders, and checks your navigation sums with the working shown. Setup takes about two minutes, and every answer can be changed later.",
     "factsLabel": "How your data is kept",
     "facts": {
       "offline": {
@@ -160,10 +160,9 @@
   },
   "templates": {
     "title": "Templates",
-    "intro": "Later updates of the app bring ready-made lists for a Third Officer: a certificate list, the LSA and FFA items to inspect, and routine tasks for the watch.",
+    "intro": "Later updates of the app bring ready-made lists for a Third Officer: a certificate list and routine tasks for the watch.",
     "items": {
       "certificates": "Your certificates and documents, with their expiry dates",
-      "lsa": "LSA and FFA items with their inspection intervals",
       "tasks": "Routine tasks for the watch and the week"
     },
     "toggle": "Load the default Third Officer templates when available",

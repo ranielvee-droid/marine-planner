@@ -31,8 +31,8 @@ export interface SaveAttachmentInput extends Omit<AttachmentInput, 'sizeBytes' |
 const RECENT_WRITE_MS = 60_000
 const recentWrites = new Map<string, number>()
 
-/** Protects a file just written from `cleanupOrphans` for a minute (exported for the ship-record helpers). */
-export function markRecentWrite(id: string, now: number = Date.now()): void {
+/** Protects a file just written from `cleanupOrphans` for a minute. */
+function markRecentWrite(id: string, now: number = Date.now()): void {
   recentWrites.set(id, now)
   for (const [key, at] of recentWrites) if (now - at > RECENT_WRITE_MS) recentWrites.delete(key)
 }

@@ -188,7 +188,7 @@ describe('Alerts', () => {
 
   it('links the ship profile row to the Ship tab', async () => {
     const { router } = await open('/settings')
-    fireEvent.click(within(screen.getByTestId('settings-hub')).getByTestId('settings-row-ship'))
+    fireEvent.click(within(screen.getByTestId('settings-hub')).getByText('Ship profile'))
     await waitFor(() => expect(router.state.location.pathname).toBe('/ship'))
   })
 })

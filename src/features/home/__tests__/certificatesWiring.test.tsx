@@ -77,7 +77,7 @@ describe('Home with the certificate register wired in', () => {
     expect(expiring.textContent).not.toMatch(/\bdue\b/i)
   })
 
-  it('says "Nothing tracked yet" (not a green OK) while nothing is tracked, and links to add a document and equipment', async () => {
+  it('says "Nothing tracked yet" (not a green OK) while nothing is tracked, and links to add a document only', async () => {
     await seedPerson(db)
     await renderWithProviders(<DashboardRoute />, { db })
     expect(await screen.findByTestId('home-overdue-none')).toHaveTextContent('Nothing tracked yet')
@@ -89,9 +89,9 @@ describe('Home with the certificate register wired in', () => {
     const links = screen.getAllByRole('link', { name: 'Add your first document' })
     expect(links).toHaveLength(1)
     expect(links[0]).toHaveAttribute('href', '/me/certificates/new')
-    const equipment = screen.getAllByRole('link', { name: 'Add ship equipment' })
-    expect(equipment).toHaveLength(1)
-    expect(equipment[0]).toHaveAttribute('href', '/ship/equipment/new')
+    expect(screen.queryByRole('link', { name: /equipment/i })).toBeNull()
+    expect(screen.queryByTestId('home-add-equipment')).toBeNull()
+    expect(screen.getByTestId('home-overdue')).toHaveTextContent('Expired documents show here once you add them.')
   })
 
   it('shows OK once documents exist and none is expired or expiring', async () => {

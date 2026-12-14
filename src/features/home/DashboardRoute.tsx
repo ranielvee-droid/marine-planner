@@ -1,8 +1,7 @@
 import { certificatesProvider } from '@/data/certificates/dashboardProvider'
 import { listActiveCertificates } from '@/data/repositories/certificates'
-import { shipProvider } from '@/data/ship/dashboardProvider'
 
-import { DashboardItemsContext, combineProviders, type DashboardItemsProvider } from './statusProvider'
+import { DashboardItemsContext, type DashboardItemsProvider } from './statusProvider'
 import DashboardScreen from './DashboardScreen'
 
 /** The document register as a Home source, plus its size (an empty register is not "OK"). */
@@ -13,11 +12,10 @@ const documentsSource: DashboardItemsProvider = {
 }
 
 /**
- * Sources for the Overdue and Expiring soon cards: the personal document register (Me-locked labels)
- * and the current ship's register (equipment, ship certificates, survey windows, checklists; not
- * personal, so never Me-locked). `tracked` adds both, so "Nothing tracked yet" means both are empty.
+ * The source of the Overdue and Expiring soon cards: the personal document register (Me-locked labels).
+ * "Nothing tracked yet" means the register is empty.
  */
-const provider = combineProviders(documentsSource, shipProvider)
+const provider = documentsSource
 
 /** The Home route: the Dashboard with its item sources wired in. */
 export default function DashboardRoute() {

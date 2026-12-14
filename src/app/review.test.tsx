@@ -396,3 +396,32 @@ describe('route error screen', () => {
     spy.mockRestore()
   })
 })
+
+// ---------------------------------------------------------------------------------------------
+// Inventory after the scope change of 14 Dec 2026: the Phase 3 ship features are gone
+// ---------------------------------------------------------------------------------------------
+
+describe('inventory: no Phase 3 ship features', () => {
+  function paths(routes: readonly { path?: string; children?: unknown }[]): string[] {
+    return routes.flatMap((r) => [...(r.path ? [r.path] : []), ...(Array.isArray(r.children) ? paths(r.children as { path?: string }[]) : [])])
+  }
+
+  it('the Ship tab has only the ship screen and a ship by id', async () => {
+    const { buildRoutes } = await import('./router')
+    const ship = paths(buildRoutes()).filter((p) => p === '/ship' || p.startsWith('/ship/'))
+    expect(ship.sort()).toEqual(['/ship', '/ship/:shipId'])
+  })
+
+  it('has no ship register namespaces, tables, settings or screenshot routes', async () => {
+    const { existsSync } = await import('node:fs')
+    for (const ns of ['shipregister', 'ship-equipment', 'ship-checks']) expect(existsSync(resolve(ROOT, `src/i18n/locales/en/${ns}.json`))).toBe(false)
+    const { TABLES } = await import('@/data/db/tables')
+    const { TABLES_DROPPED_IN_V4 } = await import('@/data/db/migrations')
+    for (const table of TABLES_DROPPED_IN_V4) expect(TABLES).not.toContain(table)
+    const { SETTING_KEYS } = await import('@/domain/settings')
+    expect(SETTING_KEYS).not.toContain('shipAlerts')
+    expect(SETTING_KEYS).not.toContain('checklists')
+    const screens = JSON.parse(read('scripts/screenshot-routes.json')) as { routes: { name: string; path: string }[] }
+    expect(screens.routes.filter((r) => r.path.startsWith('/ship/') || (r.name.startsWith('ship-') && r.name !== 'ship'))).toEqual([])
+  })
+})

@@ -43,7 +43,7 @@
     "title": "Overdue",
     "emptyChip": "OK",
     "emptyBody": "Nothing has expired and nothing is overdue.",
-    "noneBody": "Expired documents and overdue equipment show here once you add them.",
+    "noneBody": "Expired documents show here once you add them.",
     "countLabel_one": "Item needs action now",
     "countLabel_other": "Items need action now",
     "more": "{{count}} more"
@@ -51,8 +51,8 @@
   "expiring": {
     "title": "Expiring soon",
     "emptyChip": "OK",
-    "emptyBody": "No documents expire in the next {{months}} months, and nothing on board needs attention soon.",
-    "noneBody": "Documents, equipment and checklists that need attention soon show here.",
+    "emptyBody": "No documents expire in the next {{months}} months.",
+    "noneBody": "Documents that expire soon show here once you add them.",
     "countLabel_one": "Item needs action soon",
     "countLabel_other": "Items need action soon",
     "more": "{{count}} more"
@@ -61,20 +61,12 @@
     "error": "These items could not be read. They are still saved.",
     "noneTitle": "Nothing tracked yet",
     "addFirst": "Add your first document",
-    "addEquipment": "Add ship equipment",
     "expired": "Expired {{count}} d ago",
     "expiresToday": "Expires today",
     "expiresIn": "Expires in {{count}} d",
     "overdue": "Overdue {{count}} d",
     "dueToday": "Due today",
-    "dueIn": "Due in {{count}} d",
-    "windowClosed": "Window closed {{count}} d ago",
-    "windowClosedToday": "Window closed today",
-    "windowCloses": "Window closes in {{count}} d",
-    "windowClosesToday": "Window closes today",
-    "windowOpens": "Window opens in {{count}} d",
-    "windowOpensToday": "Window opens today",
-    "notDoneYet": "Not done yet"
+    "dueIn": "Due in {{count}} d"
   },
   "contract": {
     "title": "Contract",

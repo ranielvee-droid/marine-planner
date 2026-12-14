@@ -820,7 +820,7 @@ Each component is defined once, with token names only. The state grammar applies
 
 The Readout is at least 96 dp tall. The **number tick** (the old value counts to the new one over `--duration-3` in tabular figures) is its only motion; the sign and the qualifier swap instantly. Invalid input shows "—" and an inline error under the field, never a red figure. On tablets the Readout sits left and the working steps right. In Night the value is #FF0000, the brightest text on the panel.
 
-**The placard** is one object at three sizes (20 badge, 32 chip, 48 dashboard tile) with one vocabulary (OK · Due · Overdue · Info). A certificate row, an LSA item, a rest-hours day and a gyro result all read the same way at a glance. In Night the placard becomes a pattern language (solid / framed / hairline / block) instead of a colour language. Everything else stays quiet so this reads first: the number is never accent-coloured, never surrounded by supporting stats and never inside a tinted tile.
+**The placard** is one object at three sizes (20 badge, 32 chip, 48 dashboard tile) with one vocabulary (OK · Due · Overdue · Info). A certificate row, a job order, a rest-hours day and a gyro result all read the same way at a glance. In Night the placard becomes a pattern language (solid / framed / hairline / block) instead of a colour language. Everything else stays quiet so this reads first: the number is never accent-coloured, never surrounded by supporting stats and never inside a tinted tile.
 
 ## Do's and Don'ts
 
@@ -916,7 +916,7 @@ What the rich tier adds (all automatic once a screen uses the kit):
 | 20 | Check draw | `Checkbox`, `FilterPill`, `Segmented` (`CheckMark`) | The `Check` draws from its short stroke, `--duration-2`, only when ticked after the screen opened. The theme control passes `animate={false}` |
 | 9/19 | DeX hover | interactive `Card`, any chevron / "Open …" arrow | Only under `(hover: hover) and (pointer: fine)`: hover the parent, move the child. The card changes only its shadow (Day and Dark `raised-1` → `raised-2`, set by `Card` itself) or, in Night, its border (`border-strong`); `ChevronRight` and link `ArrowRight` nudge 2 px |
 
-**API** (Phase 3 screens get the above from the kit; these are for new cases):
+**API** (screens get the above from the kit; these are for new cases):
 
 - `useMotionTier(): 'rich' | 'base'`, `useRichMotion(): boolean`, `getMotionTier()`, `motionTierFor({ screenWidth, screenHeight, reducedMotion })`, `installMotionTier()`, `refreshMotionTier()` from `@/design/motionTier`.
 - `useChangedSinceMount(value)` and `useChangeCount(value)`: gate an animation class on a change after mount, never on first render.

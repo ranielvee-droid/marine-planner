@@ -1,21 +1,19 @@
 import { useTranslation } from 'react-i18next'
 
 import { InlineNotice, PageContainer, SectionHeader } from '@/design/components'
-import { CalendarDays, ClipboardList, LifeBuoy, ShieldCheck, type LucideIcon } from '@/design/icons'
+import { CalendarDays, ClipboardList, type LucideIcon } from '@/design/icons'
 import { ClockStrip } from '@/features/home/ClockStrip'
 
 import { ToolPreviewList } from './ToolPreviewList'
 
 interface UpcomingArea {
-  id: 'watch' | 'duties' | 'maintenance' | 'inspections'
+  id: 'watch' | 'duties'
   icon: LucideIcon
 }
 
 const AREAS: readonly UpcomingArea[] = [
   { id: 'watch', icon: CalendarDays },
   { id: 'duties', icon: ClipboardList },
-  { id: 'maintenance', icon: LifeBuoy },
-  { id: 'inspections', icon: ShieldCheck },
 ]
 
 /**
@@ -23,7 +21,7 @@ const AREAS: readonly UpcomingArea[] = [
  * the live readout strip (UTC, ship time, next watch) from Home's clock. Then one compact notice
  * that the tools arrive in app updates, and what the tab holds as static entries (ToolPreviewList:
  * no targets, no chips). A hub, so it uses the width: the `wide` page, and from 840 dp the tools as
- * a grid of plain items (two columns: four tools make two even rows, never three and an orphan).
+ * a grid of plain items (two columns: the two tools side by side).
  */
 export default function PlannerScreen() {
   const { t } = useTranslation('planner')

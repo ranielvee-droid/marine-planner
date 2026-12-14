@@ -145,14 +145,15 @@ describe('migrate', () => {
     await db.run("INSERT INTO defect (id, ship_id, lsa_item_id, checklist_record_item_id, opened_date, created_at, updated_at) VALUES ('f1', 's1', 'i1', 'ri1', '2026-12-01', 't', 't')")
     await db.run("INSERT INTO ship_certificate (id, ship_id, created_at, updated_at) VALUES ('sc1', 's1', 't', 't')")
     const attachment = "INSERT INTO attachment (id, owner_table, owner_id, kind, file_name, mime, size_bytes, sha256, created_at) VALUES (?, ?, ?, 'photo', 'photo.jpg', 'image/jpeg', 1, 'x', 't')"
-    for (const [id, table, owner] of [
+    const owners: Array<[string, string, string]> = [
       ['att-lsa', 'lsa_item', 'i1'],
       ['att-line', 'checklist_record_item', 'ri1'],
       ['att-defect', 'defect', 'f1'],
       ['att-scan', 'ship_certificate', 'sc1'],
       ['att-cert', 'certificate', 'c1'],
       ['att-person', 'person', 'p1'],
-    ]) {
+    ]
+    for (const [id, table, owner] of owners) {
       await db.run(attachment, [id, table, owner])
     }
     const setting = "INSERT INTO app_setting (key, value_json, updated_at) VALUES (?, ?, 't')"

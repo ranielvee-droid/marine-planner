@@ -39,9 +39,10 @@ describe('Planner and Navigation landings', () => {
     expect(page.className).not.toMatch(/mx-auto/)
     expect(page.querySelectorAll('[data-notice]')).toHaveLength(1)
     const list = screen.getByRole('list', { name: 'Planner tools' })
-    expect(within(list).getAllByRole('listitem')).toHaveLength(4)
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2)
     expect(list.querySelectorAll('[data-status], [data-tag], button, a, [tabindex]')).toHaveLength(0)
     expect(within(list).getByText('Duties and tasks')).toBeInTheDocument()
+    expect(list.textContent).not.toMatch(/LSA|FFA|Maintenance|Inspections/)
     // Phone: one list container from the kit, never a card per row and no hand-written shadow.
     expect(list).toHaveAttribute('data-tool-list', 'rows')
     expect(page.innerHTML).not.toMatch(/--shadow-1\b/)

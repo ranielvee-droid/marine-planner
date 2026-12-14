@@ -1,3 +1,8 @@
+> **Removed on 14 Dec 2026 by owner decision.** The ship features described here (LSA/FFA register,
+> checklists, defects, ship certificates, ship reports and their alerts) were removed; see
+> `docs/scope-change-2026-12-14.md`. The soft-surface UI and the other changes of this round stay. Kept
+> for history.
+
 # Phase 3 summary: Ship (LSA/FFA register and ship certificates)
 
 Status: **built and checked. Waiting for your review.** Phase 4 has not started.

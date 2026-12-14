@@ -152,16 +152,7 @@
     "bank_account": "Bank accounts",
     "certificate": "Documents",
     "sea_service_entry": "Sea service entries",
-    "home_leave_plan": "Home leave plans",
-    "lsa_item": "LSA and FFA items",
-    "lsa_due": "LSA and FFA due dates",
-    "lsa_service_log": "LSA and FFA service records",
-    "checklist_template": "Checklists",
-    "checklist_template_item": "Checklist items",
-    "checklist_record": "Checklist records",
-    "checklist_record_item": "Checklist record items",
-    "defect": "Defects",
-    "ship_certificate": "Ship certificates"
+    "home_leave_plan": "Home leave plans"
   },
   "integrity": {
     "problems": {

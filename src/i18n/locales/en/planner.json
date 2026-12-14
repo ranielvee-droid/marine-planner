@@ -2,13 +2,11 @@
   "title": "Planner",
   "notice": {
     "title": "These tools arrive in app updates",
-    "body": "Watch duties, maintenance and inspections will be planned here, each with a due date and a status."
+    "body": "Your watches and job orders will be planned here, each with a due date and a status."
   },
   "upcoming": {
     "heading": "Planner tools",
     "watch": { "title": "Watch calendar and rest hours", "supporting": "Your watch pattern, hours of rest and work" },
-    "duties": { "title": "Duties and tasks", "supporting": "Daily and weekly jobs of the Third Officer" },
-    "maintenance": { "title": "Maintenance", "supporting": "Planned jobs for LSA and FFA equipment" },
-    "inspections": { "title": "Inspections and drills", "supporting": "Weekly and monthly checks with a dated record" }
+    "duties": { "title": "Duties and tasks", "supporting": "Job orders from the Chief Mate or Master, with due dates" }
   }
 }

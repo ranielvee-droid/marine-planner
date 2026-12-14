@@ -61,9 +61,9 @@ export function CardsSection() {
       <Specimen label={t('kit.states.elevation0')} stretch>
         <Card elevation={0}>
           <CardHeader trailing={<StatusChip kind="overdue" tone="solid" label={labels.overdue} />}>
-            <CardTitle>{t('kit.cards.lsaTitle')}</CardTitle>
+            <CardTitle>{t('kit.cards.jobTitle')}</CardTitle>
           </CardHeader>
-          <CardDescription><NoBreakDates text={t('kit.cards.lsaBody')} /></CardDescription>
+          <CardDescription><NoBreakDates text={t('kit.cards.jobBody')} /></CardDescription>
         </Card>
       </Specimen>
       <Specimen label={t('kit.states.elevation2')} stretch>

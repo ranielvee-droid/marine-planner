@@ -128,7 +128,7 @@
         "numeralXl": "Numeral XL 56",
         "sectionHeader": "Section header"
       },
-      "sectionTitle": "Ship certificates",
+      "sectionTitle": "Your documents",
       "sectionDescription": "Sorted by expiry, soonest first."
     },
     "actions": {
@@ -166,8 +166,8 @@
     "cards": {
       "cocTitle": "Certificate of Competency",
       "cocBody": "Officer in charge of a navigational watch, STCW II/1. Expires 2027-03-08.",
-      "lsaTitle": "Liferaft No. 2 service",
-      "lsaBody": "Annual service at an approved station. Last serviced 2025-11-30.",
+      "jobTitle": "Correct the charts for the next passage",
+      "jobBody": "Job order from the Master. Due 2025-11-30 at 18:00.",
       "contractTitle": "Current contract",
       "contractBody": "Signed on 2026-10-01 for 6 months. Planned sign-off 2027-04-01.",
       "shipTitle": "MV Coral Meridian",
@@ -215,7 +215,7 @@
       "rank": "Rank",
       "rankPlaceholder": "Choose your rank",
       "shipType": "Ship type",
-      "shipTypeError": "Choose a ship type so the right LSA templates load.",
+      "shipTypeError": "Choose a ship type.",
       "watch": "Watch",
       "units": "Distance unit",
       "disabledHint": "Set by the ship profile.",

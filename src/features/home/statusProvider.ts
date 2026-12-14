@@ -2,8 +2,7 @@
  * Where the Dashboard's "Overdue" and "Expiring soon" cards get their items.
  *
  * The default provider returns empty lists. The Home route (DashboardRoute) plugs the sources in
- * without touching the cards: `combineProviders(certificatesProvider, shipProvider)` (personal
- * documents, then the ship's equipment, certificates, survey windows and checklists).
+ * without touching the cards: the personal document register (`combineProviders` joins several sources).
  */
 import { createContext, useContext, useEffect, useState } from 'react'
 
@@ -12,24 +11,13 @@ import type { Database } from '@/data/db/Database'
 import { selectLocked, useLockStore } from '@/data/security'
 import type { Ymd } from '@/domain/types'
 
-/** The kind of ship record behind an item (`@/data/ship/dashboardProvider`), for its icon and status words. */
-export type DashboardShipSource = 'equipment' | 'ship_certificate' | 'survey_window' | 'checklist'
-
-/** One thing that needs attention: a certificate, a task, an LSA item… */
+/** One thing that needs attention: a certificate, a task… */
 export interface DashboardItem {
   id: string
   /** Already translated title ("COC renewal"). */
   title: string
-  /** Where it comes from, for the icon and the link. Ship records are 'other' with a `shipSource`. */
+  /** Where it comes from, for the icon, the status words and the link. */
   source: 'certificate' | 'task' | 'other'
-  /** Ship records only: which register the item comes from (equipment, ship certificate, survey window, checklist). */
-  shipSource?: DashboardShipSource
-  /**
-   * Ship records only: the record's status word (`expired` / `overdue` / `due_soon` for equipment,
-   * `expired` / `expiring_soon` for ship certificates, `missed` / `open` / `upcoming` for survey windows,
-   * `overdue` / `due_soon` / `never_done` for checklists). Home picks its words from it.
-   */
-  status?: string
   /** Days to the due date; negative when overdue. */
   daysLeft: number
   /** In-app route that opens the item. */

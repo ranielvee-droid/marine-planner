@@ -5,11 +5,11 @@ import { Link } from 'react-router'
 
 import { Card, CardHeader, CardTitle, InlineNotice, Readout, Skeleton, StatusChip } from '@/design/components'
 import { cn } from '@/design/cn'
-import { Calendar, ChevronRight, FileText, ICON_SIZES, ICON_STROKE, LifeBuoy, ListChecks, Plus, Ship, type LucideIcon } from '@/design/icons'
+import { ChevronRight, FileText, ICON_SIZES, ICON_STROKE, Plus, type LucideIcon } from '@/design/icons'
 
 import type { DashboardItem, ItemsState } from '../statusProvider'
 
-/** One "add" link of the empty state ("Add your first document", "Add ship equipment"). */
+/** One "add" link of the empty state ("Add your first document"). */
 export interface StatusAddLink {
   href: string
   label: string
@@ -37,50 +37,23 @@ const FIGURE_SLOT = 'flex min-h-24 flex-wrap items-end gap-x-4 gap-y-2'
 
 /** The leading glyph of a row: what kind of record it is (bare, `text-muted`, never a tinted disc). */
 function itemIcon(item: DashboardItem): LucideIcon | null {
-  switch (item.shipSource) {
-    case 'equipment':
-      return LifeBuoy
-    case 'ship_certificate':
-      return Ship
-    case 'survey_window':
-      return Calendar
-    case 'checklist':
-      return ListChecks
-    default:
-      return item.source === 'certificate' ? FileText : null
-  }
+  return item.source === 'certificate' ? FileText : null
 }
 
-/**
- * The item's status word, in its own register's words: documents and ship certificates "Expired 12 d
- * ago" / "Expires in 20 d"; equipment services and checklists "Overdue 3 d" / "Due in 12 d", while
- * pyrotechnics and batteries (status `expired`) say "Expired"; survey windows say when they close or open.
- */
+/** The item's status word: documents "Expired 12 d ago" / "Expires in 20 d"; anything else "Overdue 3 d" / "Due in 12 d". */
 function itemLabel(item: DashboardItem, t: TFunction<'home'>): string {
   const days = item.daysLeft
   const ago = -days
   const expiryWords = (): string => (days < 0 ? t('items.expired', { count: ago }) : days === 0 ? t('items.expiresToday') : t('items.expiresIn', { count: days }))
   const dueWords = (): string => (days < 0 ? t('items.overdue', { count: ago }) : days === 0 ? t('items.dueToday') : t('items.dueIn', { count: days }))
-  if (item.source === 'certificate' || item.shipSource === 'ship_certificate') return expiryWords()
-  switch (item.shipSource) {
-    case 'equipment':
-      return item.status === 'expired' ? expiryWords() : dueWords()
-    case 'survey_window':
-      if (item.status === 'missed') return days === 0 ? t('items.windowClosedToday') : t('items.windowClosed', { count: Math.max(ago, 0) })
-      if (item.status === 'upcoming') return days <= 0 ? t('items.windowOpensToday') : t('items.windowOpens', { count: days })
-      return days <= 0 ? t('items.windowClosesToday') : t('items.windowCloses', { count: days })
-    case 'checklist':
-      return item.status === 'never_done' ? t('items.notDoneYet') : dueWords()
-    default:
-      return dueWords()
-  }
+  return item.source === 'certificate' ? expiryWords() : dueWords()
 }
 
 /**
  * One of the two status tiles. Above zero the count is the Readout's figure with its label under the
  * ledger; the tile title names the state and each row carries its own placard, so neither the number nor
- * the word is said twice. Zero is one OK placard and a sentence; when nothing is tracked yet (no documents and no
- * ship records) the tile says so, never an OK it cannot vouch for, and offers what to add.
+ * the word is said twice. Zero is one OK placard and a sentence; when nothing is tracked yet (no documents) the
+ * tile says so, never an OK it cannot vouch for, and offers what to add.
  */
 export const StatusCountCard = memo(function StatusCountCard({ variant, items, windowMonths, maxRows = 3, addLinks, className, style }: StatusCountCardProps) {
   const { t } = useTranslation('home')
@@ -153,7 +126,7 @@ export const StatusCountCard = memo(function StatusCountCard({ variant, items, w
                 </>
               )
               return (
-                <li key={item.id} className="@container" data-testid={`home-${variant}-item`} data-source={item.shipSource ?? item.source}>
+                <li key={item.id} className="@container" data-testid={`home-${variant}-item`} data-source={item.source}>
                   {item.href ? (
                     // The whole row opens the item (its detail); at least 48 dp tall.
                     <Link

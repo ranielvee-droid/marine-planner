@@ -1,3 +1,8 @@
+> **Removed on 14 Dec 2026 by owner decision.** The owner removed every Phase 3 ship feature (LSA/FFA
+> register, inspection checklists, defects, ship certificates and ship reports); see
+> `docs/scope-change-2026-12-14.md`. Migration 4 (`src/data/db/migrations/004_remove_ship_register.ts`)
+> drops the tables listed here. This document is kept for history only: nothing in it is built.
+
 # Phase 3 brief: Ship (LSA/FFA register and ship certificates)
 
 Owner's plan, phase 3: "Ship: LSA/FFA register and ship certificates: expiry engine, inspection checklists,
