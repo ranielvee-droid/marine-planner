@@ -47,7 +47,7 @@ const GROUPS: readonly { id: 'lines' | 'compass' | 'reference'; items: readonly 
  * checks, almanac and log). Each group is one list container (one raised surface, hairline rows, a chevron
  * because each row opens a tool), never a card per tool or a row of icon cards (craft rules D7, D14). Phone:
  * the groups stack; from 840 dp they sit in the page grid, three across from 1200 dp. Recent results take
- * one cell of the same grid, so each result sits near its title instead of across the page.
+ * one cell of the same grid, each result under its title (as in the log) instead of across the page.
  */
 export default function NavigationScreen() {
   const { t } = useTranslation('navigation')
@@ -113,8 +113,13 @@ function RecentResults() {
           <ListItem
             key={e.id}
             title={entryTitle(e, t, bodyName)}
-            supporting={<span className="numerals whitespace-nowrap">{astro.formatUtc(new Date(e.observedAt))}</span>}
-            trailing={<FigureText text={entryResult(e, astro, t)} className="text-right text-body text-text" />}
+            supporting={
+              // The result under its title (as in the log), then the time: the value never drifts across the row.
+              <span className="flex flex-col gap-0.5">
+                <FigureText text={entryResult(e, astro, t)} className="text-body text-text" data-testid="nav-recent-result" />
+                <span className="numerals whitespace-nowrap">{astro.formatUtc(new Date(e.observedAt))}</span>
+              </span>
+            }
             chevron
             onSelect={() => void navigate(logEntryPath(e.id))}
           />

@@ -632,7 +632,7 @@ Rules:
 - Numerals are never italic.
 - Titles use `text-wrap: balance`, and there is no hyphenation.
 - Body text is at least 16 px everywhere.
-- Status words are sentence case at `label` strong ("Overdue 3 d", "Due in 12 d", "OK", "Info"). Only Readout qualifiers ("HIGH", "LOW", "E", "W") are capitals, because that is how they are written on the bridge.
+- Status words are sentence case at `label` strong ("Overdue 3 d", "Due in 12 d", "OK", "Info"). Readout qualifiers are sentence case too ("Toward", "Away", "High", "Low", "Nil"; craft rule C8), set at the size of the unit. Only compass letters ("N", "E", "S", "W") stay capitals.
 - System font scaling (WebView text zoom) is honoured, and layouts are checked at 1.3×.
 
 ## Layout

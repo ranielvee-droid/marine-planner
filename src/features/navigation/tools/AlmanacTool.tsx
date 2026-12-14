@@ -2,10 +2,11 @@ import { Fragment, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 
-import { Button, Card, DateField, DisclaimerBanner, KeyValue, PageContainer, SectionHeader, toast } from '@/design/components'
+import { Button, Card, DateField, DisclaimerBanner, InlineNotice, KeyValue, PageContainer, SectionHeader, toast } from '@/design/components'
 import { cn } from '@/design/cn'
 import { reportError } from '@/data/platform/errorReporting'
-import { CircleAlert, FileText, ICON_SIZES, ICON_STROKE } from '@/design/icons'
+import { ArrowDown, CircleAlert, FileText, ICON_SIZES, ICON_STROKE } from '@/design/icons'
+import { REDUCED_MOTION_QUERY } from '@/design/motionTier'
 import { formatYmdDisplay } from '@/design/dates'
 import { todayYmd } from '@/domain/ymd'
 import type { BodyPosition } from '@/lib/astro'
@@ -120,6 +121,26 @@ export function AlmanacTool({ astro }: { astro: Astro }) {
               )}
             </p>
           </section>
+
+          <InlineNotice
+            kind="info"
+            title={t('almanac.check.title')}
+            data-testid="nav-almanac-check-lead"
+            action={
+              <Button
+                variant="ghost"
+                trailingIcon={ArrowDown}
+                onClick={() => {
+                  const el = document.getElementById('almanac-check')
+                  el?.scrollIntoView({ block: 'start', behavior: window.matchMedia(REDUCED_MOTION_QUERY).matches ? 'auto' : 'smooth' })
+                }}
+              >
+                {t('almanac.check.goTo')}
+              </Button>
+            }
+          >
+            {t('almanac.check.lead')}
+          </InlineNotice>
 
           {page ? (
             <>
@@ -263,10 +284,10 @@ function AlmanacCheck({ astro }: { astro: Astro }) {
   }
 
   return (
-    <section aria-labelledby="almanac-check" className="mt-10" data-testid="nav-almanac-check">
+    <section aria-labelledby="almanac-check" className="mt-10 scroll-mt-6" data-testid="nav-almanac-check">
       <SectionHeader
         as="h3"
-        title={<span id="almanac-check">{t('almanac.check.title')}</span>}
+        title={<span id="almanac-check" className="scroll-mt-6">{t('almanac.check.title')}</span>}
         description={t('almanac.check.description')}
         action={
           <Button variant="secondary" leadingIcon={FileText} loading={busy} busyLabel={t('almanac.check.busy')} onClick={() => void print()} data-testid="nav-almanac-check-print">

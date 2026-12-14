@@ -80,8 +80,16 @@ export function Segmented<V extends string>({
       // The usable width is the content box: clientWidth still includes the track's padding.
       const style = getComputedStyle(group)
       const inner = group.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0)
-      const next = layoutFor(count, Math.max(0, ...widths), Math.max(0, inner))
-      setLayout((prev) => (prev === next ? prev : next))
+      // The gaps between segments count too, and a list only goes back to a row with 4 px to spare,
+      // so a box right at the fit width doesn't flip between the two on every measure.
+      const gapPx = (parseFloat(getComputedStyle(group.ownerDocument.documentElement).fontSize) || 16) * 0.125 // gap-0.5 in row mode
+      const gaps = Math.max(0, count - 1) * gapPx
+      const avail = Math.max(0, inner - gaps)
+      const need = Math.max(0, ...widths)
+      setLayout((prev) => {
+        const next = layoutFor(count, need, prev === 'list' ? avail - 4 : avail)
+        return prev === next ? prev : next
+      })
     }
     update()
     if (typeof ResizeObserver === 'undefined') return
@@ -148,8 +156,12 @@ export function Segmented<V extends string>({
       className={cn(
         'relative',
         list
-          ? // Radio list: no control frame, so it sits in a Card like any list.
-            'flex w-full flex-col'
+          ? // Radio list: the same frame and padding as the row, so every option reads as one of a set
+            // (Night included) and the measured width is the same in both layouts.
+            cn(
+              'flex w-full flex-col rounded-segmented border p-0.5',
+              disabled ? 'border-border' : 'border-edge night:border-2 night:border-border-strong',
+            )
           : cn(
               // An inset track (soft-surface.md §6): the selected segment is the one raised key in it.
               'gap-0.5 rounded-segmented border p-0.5',

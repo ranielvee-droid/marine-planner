@@ -23,7 +23,7 @@ function niceScale(rangeNm: number): number {
   return best
 }
 
-/** A label's top-left kept inside the frame: `chars` wide at 13 px mono (about 7.8 px a character). */
+/** A label's top-left kept inside the frame: `chars` wide at about 7.8 px a character (a safe width at 12 px). */
 function clampLabel(x: number, y: number, chars: number): { x: number; y: number } {
   const w = chars * 7.8
   return { x: Math.min(SIZE - 10 - w, Math.max(10, x)), y: Math.min(SIZE - 34, Math.max(64, y)) }
@@ -62,7 +62,7 @@ function NorthMark() {
     <g aria-hidden className="stroke-text-muted fill-text-muted">
       <line x1={SIZE - 24} y1={46} x2={SIZE - 24} y2={18} strokeWidth={2} strokeLinecap="round" />
       <path d={`M ${SIZE - 24} 12 l -5 9 h 10 z`} stroke="none" />
-      <text x={SIZE - 24} y={62} textAnchor="middle" fontSize={13} stroke="none" fontWeight={600}>
+      <text x={SIZE - 24} y={62} textAnchor="middle" fontSize={12} stroke="none" fontWeight={600}>
         N
       </text>
     </g>
@@ -78,7 +78,7 @@ function ScaleBar({ nm, pxPerNm }: { nm: number; pxPerNm: number }) {
       <line x1={x} y1={y} x2={x + len} y2={y} strokeWidth={2} />
       <line x1={x} y1={y - 5} x2={x} y2={y + 1} strokeWidth={2} />
       <line x1={x + len} y1={y - 5} x2={x + len} y2={y + 1} strokeWidth={2} />
-      <text x={x} y={y - 9} fontSize={12} stroke="none" className="font-numeral">
+      <text x={x} y={y - 9} fontSize={11} stroke="none" className="font-numeral">
         {fmtNm(nm)} nm
       </text>
     </g>
@@ -131,7 +131,7 @@ export function LopPlot({ zn, interceptNm, znFigure, interceptFigure, direction 
       <line x1={px(0)} y1={py(0)} x2={px(ip.e)} y2={py(ip.n)} className="stroke-accent-text" strokeWidth={4} strokeLinecap="round" />
       <circle cx={px(ip.e)} cy={py(ip.n)} r={5} className="fill-accent-text" />
       <circle cx={px(0)} cy={py(0)} r={6} className="fill-surface stroke-text" strokeWidth={2} />
-      <g className="fill-text stroke-bg" fontSize={13} fontWeight={600} strokeWidth={5} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>
+      <g className="fill-text stroke-bg" fontSize={12} fontWeight={600} strokeWidth={5} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>
         <text x={drLabel.x} y={drLabel.y}>
           DR
         </text>
@@ -140,7 +140,7 @@ export function LopPlot({ zn, interceptNm, znFigure, interceptFigure, direction 
         </text>
       </g>
       {/* Legend, top left: the azimuth and the intercept, so no label sits on a line. */}
-      <g className="fill-text" fontSize={13} fontWeight={600}>
+      <g className="fill-text" fontSize={12} fontWeight={600}>
         <text x={14} y={24}>
           Zn{'\u00A0'}
           <tspan className="font-numeral">{znFigure}</tspan>
@@ -213,7 +213,7 @@ export function FixPlot({ lines, ellipse, dr, caption }: FixPlotProps) {
         return (
           <g key={`${l.number}-${l.label}`} data-testid="nav-fix-line">
             <line x1={px(l.e - d.e * far)} y1={py(l.n - d.n * far)} x2={px(l.e + d.e * far)} y2={py(l.n + d.n * far)} className="stroke-text" strokeWidth={2} strokeDasharray={DASHES[i % DASHES.length]} />
-            <text x={at.x} y={at.y} className="fill-text stroke-bg" fontSize={12} fontWeight={600} strokeWidth={5} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>
+            <text x={at.x} y={at.y} className="fill-text stroke-bg" fontSize={11} fontWeight={600} strokeWidth={5} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>
               <tspan className="font-numeral">{l.number}</tspan>
               {l.label ? `\u00A0${l.label}` : null}
             </text>
@@ -237,7 +237,7 @@ export function FixPlot({ lines, ellipse, dr, caption }: FixPlotProps) {
       {dr ? (
         <g>
           <circle cx={px(dr.e)} cy={py(dr.n)} r={5} className="fill-surface stroke-text-muted" strokeWidth={2} />
-          <text x={px(dr.e) + 9} y={py(dr.n) + 4} className="fill-text-muted stroke-bg" fontSize={12} fontWeight={600} strokeWidth={5} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>
+          <text x={px(dr.e) + 9} y={py(dr.n) + 4} className="fill-text-muted stroke-bg" fontSize={11} fontWeight={600} strokeWidth={5} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>
             DR
           </text>
         </g>

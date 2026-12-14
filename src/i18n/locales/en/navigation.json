@@ -320,6 +320,8 @@
     "check": {
       "title": "Check against the Nautical Almanac",
       "description": "The app's GHA (SHA for a star) and declination at the five check dates. On board, write the printed Nautical Almanac values in the empty columns: each must agree within 0.2′. The app's values are rounded to 0.1′ like the almanac's, so a 0.1′ difference can come from rounding alone.",
+      "lead": "Compare the app's values with the printed Nautical Almanac at the five check dates. They must agree within 0.2′.",
+      "goTo": "Go to the check tables",
       "print": "Print the check sheet",
       "busy": "Making the sheet…",
       "dateTitle": "{{date}}, {{time}} UT",

@@ -324,8 +324,8 @@ export function PositionReadout({ lat, lon, label, meta, testId }: { lat: string
   return (
     <div role="group" aria-labelledby={id} data-readout="" data-testid={testId} className="flex min-w-0 flex-col">
       <div className="flex min-h-24 min-w-0 flex-col justify-end rounded-[10px] border border-border bg-surface-inset px-4 py-3 shadow-(--shadow-soft-inset) night:rounded-none night:border-0 night:bg-transparent night:p-0">
-        <Numeral value={lat} size="l" className="block" />
-        <Numeral value={lon} size="l" className="block" />
+        <Numeral value={lat} size="l" className="block tracking-[-0.04em]" />
+        <Numeral value={lon} size="l" className="block tracking-[-0.04em]" />
         <div aria-hidden className="my-2 h-px w-full bg-divider" />
         <span id={id} className="text-body font-strong text-text">
           {label}

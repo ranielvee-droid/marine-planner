@@ -164,6 +164,10 @@ describe('Mono rule', () => {
   it('splits figures from words', () => {
     expect(splitFigures('17 of 25')).toEqual(['', '17', ' of ', '25', ''])
     expect(splitFigures('Writing file…')).toEqual(['Writing file…'])
+    // A date, with or without its time, is one figure run: its month is not set apart from its digits.
+    expect(splitFigures('Due 13\u00A0Dec\u00A02026, 16:00')).toEqual(['Due ', '13\u00A0Dec\u00A02026, 16:00', ''])
+    expect(splitFigures('Valid to 02 Jan 2027 at sea')).toEqual(['Valid to ', '02 Jan 2027', ' at sea'])
+    expect(splitFigures('21\u00A0Jun\u00A02026 08:30:00 UTC')).toEqual(['', '21\u00A0Jun\u00A02026 08:30:00', ' UTC'])
   })
 
   it('Figures and ProgressBar set only the numbers in mono', () => {
