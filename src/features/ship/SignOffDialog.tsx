@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button, Dialog, TextField } from '@/design/components'
+import { LogOut } from '@/design/icons'
 import type { ShipAssignment, Ymd } from '@/domain/types'
-import { formatYmd } from '@/lib/dates'
+import { formatYmdDisplay as formatYmd } from '@/design/dates'
 
 import { readDateNotBefore } from './shipForm'
 
@@ -45,10 +46,10 @@ export function SignOffDialog({ open, shipName, assignment, today, language, bus
       description={t('signOff.body')}
       actions={
         <>
-          <Button variant="ghost" onClick={onCancel}>
+          <Button variant="secondary" onClick={onCancel}>
             {t('signOff.cancel')}
           </Button>
-          <Button variant="primary" loading={busy} onClick={confirm} data-testid="ship-sign-off-confirm">
+          <Button variant="primary" leadingIcon={LogOut} loading={busy} onClick={confirm} data-testid="ship-sign-off-confirm">
             {t('signOff.confirm')}
           </Button>
         </>

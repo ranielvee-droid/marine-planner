@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useMatch, useNavigate, useParams, useSearchParams } from 'react-router'
 
@@ -53,6 +53,17 @@ export default function EquipmentScreen({ autosaveDelay }: EquipmentScreenProps 
   }, [isNew, itemId, entries, capacity, shown])
   const photo = useItemPhoto(selected?.item.id ?? null)
 
+  // `?open=<preset key>` opens the first item of that type (deep links from Home, screenshots).
+  const openType = searchParams.get('open')
+  useEffect(() => {
+    if (!openType || itemId || isNew || load.state !== 'ready') return
+    const target = entries.find((e) => e.item.typeKey === openType)
+    const params = new URLSearchParams(location.search)
+    params.delete('open')
+    const qs = params.toString()
+    void navigate(target ? `${EQUIPMENT_BASE}/${target.item.id}${qs ? `?${qs}` : ''}` : `${EQUIPMENT_BASE}${qs ? `?${qs}` : ''}`, { replace: true })
+  }, [openType, itemId, isNew, load.state, entries, location.search, navigate])
+
   const go = useCallback((path: string, replace = false) => void navigate(`${path}${location.search}`, { replace }), [navigate, location.search])
   const setFilters = useCallback(
     (next: EquipmentFilters) => {
@@ -87,17 +98,23 @@ export default function EquipmentScreen({ autosaveDelay }: EquipmentScreenProps 
 
   let detail: ReactNode = undefined
   if (isNew) {
-    const locations = [...new Set(data.items.map((x) => x.item.location.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    // The most used locations first (recognition over recall), at most eight.
+    const uses = new Map<string, number>()
+    for (const { item } of data.items) if (item.location.trim()) uses.set(item.location.trim(), (uses.get(item.location.trim()) ?? 0) + 1)
+    const locations = [...uses.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], undefined, { numeric: true })).map(([loc]) => loc).slice(0, 8)
     detail = (
       <CreateEquipment
         shipId={data.ship.id}
         today={today}
         locations={locations}
-        initialType={searchParams.get('type')}
+        initialType={searchParams.get('preset')}
         onCreated={(created) => {
           setOpenedKey(created.item.id)
           upsertItem(created)
-          go(`${EQUIPMENT_BASE}/${created.item.id}`, true)
+          const params = new URLSearchParams(location.search)
+          params.delete('preset')
+          const qs = params.toString()
+          void navigate(`${EQUIPMENT_BASE}/${created.item.id}${qs ? `?${qs}` : ''}`, { replace: true })
         }}
         onCancel={() => (capacity > 1 || window.history.length <= 1 ? go(EQUIPMENT_BASE, true) : void navigate(-1))}
       />

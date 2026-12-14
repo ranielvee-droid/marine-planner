@@ -38,14 +38,14 @@ export function ShipParticularsCard({ ship, onSaved, delay }: ShipParticularsCar
   }
 
   return (
-    <Card as="section" aria-labelledby="ship-particulars-title" data-testid="ship-particulars">
+    <Card as="section" aria-labelledby="ship-particulars-title" className="@container/card" data-testid="ship-particulars">
       <CardHeader>
         <CardTitle id="ship-particulars-title" as="h2">
           {t('particulars.title')}
         </CardTitle>
         <CardDescription>{t('particulars.description')}</CardDescription>
       </CardHeader>
-      <div className="mt-4 grid grid-cols-1 gap-4 @min-[45rem]/page:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 @min-[34rem]/card:grid-cols-2">
         <AutosaveField
           {...common}
           label={t('particulars.name')}

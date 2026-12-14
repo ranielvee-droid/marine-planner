@@ -230,8 +230,6 @@
       }
     },
     "list": {
-      "intro_one": "{{count}} certificate of this ship.",
-      "intro_other": "{{count}} certificates of this ship.",
       "add": "Add certificate",
       "attention": "Needs attention",
       "others": "Everything else",

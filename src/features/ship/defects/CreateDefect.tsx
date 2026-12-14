@@ -71,7 +71,7 @@ export function CreateDefect({ shipId, today, equipment, initialItemId, onCreate
       >
         <Card className="flex flex-col gap-4">
           <FieldFrame id={id} label={t('defects.description')} required hintId={`${id}-hint`} errorId={`${id}-error`} hint={t('defects.descriptionHint')} error={errors.description} className="group/field">
-            <div className={cn(fieldBoxClass({ error: Boolean(errors.description) }), 'h-auto items-stretch px-0')}>
+            <div className={cn(fieldBoxClass({ error: Boolean(errors.description) }), 'h-auto! items-stretch!')}>
               <textarea
                 id={id}
                 rows={3}
@@ -82,7 +82,7 @@ export function CreateDefect({ shipId, today, equipment, initialItemId, onCreate
                   setDescription(e.target.value)
                   setErrors((x) => ({ ...x, description: undefined }))
                 }}
-                className="min-h-24 w-full resize-y bg-transparent px-4 py-3 text-body text-text outline-none"
+                className="min-h-24 w-full resize-y bg-transparent px-0 py-3 text-body text-text outline-none"
                 data-testid="defect-new-description"
               />
             </div>

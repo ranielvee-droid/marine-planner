@@ -94,7 +94,7 @@ export function ChecklistList({ shipId, entries, layout, selectedId, onOpen, onO
           leadingIcon={History}
           title={t('records.title')}
           supporting={t('records.rowHint')}
-          chevron
+          chevron={selectedId !== 'records'}
           selected={selectedId === 'records'}
           onSelect={onOpenRecords}
           data-testid="checklists-records-link"
@@ -102,9 +102,12 @@ export function ChecklistList({ shipId, entries, layout, selectedId, onOpen, onO
       </ListGroup>
 
       <div className="flex flex-col items-start gap-2">
-        <InlineNotice kind="caution" compact data-testid="checklists-verify">
-          {tAll(CHECKLIST_VERIFY_NOTE_KEY)}
-        </InlineNotice>
+        {/* Beside a checklist (tablet) the detail carries the note; on its own the list does. */}
+        {layout === 'phone' ? (
+          <InlineNotice kind="caution" compact data-testid="checklists-verify">
+            {tAll(CHECKLIST_VERIFY_NOTE_KEY)}
+          </InlineNotice>
+        ) : null}
         {missingDefaults > 0 ? (
           <Button variant="ghost" leadingIcon={ListChecks} loading={loading} onClick={() => void loadDefaults()} className="-ml-3" data-testid="checklists-load-missing">
             {t('list.loadMissing', { count: missingDefaults })}

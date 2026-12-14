@@ -93,8 +93,9 @@
       "dialogs": "Dialogs and sheets",
       "numerals": "Numerals",
       "particulars": "Particulars",
-      "themeControls": "Theme controls",
-      "numberFields": "Number fields with units"
+      "numberFields": "Number fields with units",
+      "themeBar": "Theme control, app bar",
+      "themeRail": "Theme control, navigation rail"
     },
     "variants": {
       "primary": "Primary",

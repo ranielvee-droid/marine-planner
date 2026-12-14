@@ -184,7 +184,6 @@ export function SurveyWindows({ cert, windows, today, language, onSaved }: Surve
         </div>
       ) : null}
 
-
       <InlineNotice kind="caution" compact data-testid="survey-verify">
         {tAll('shipregister:verifyNoteSurvey')}
       </InlineNotice>

@@ -111,9 +111,11 @@ export function ChoicesSection() {
           onChange={setCardWatch}
         />
       </Specimen>
-      <Specimen label={t('kit.states.themeControls')}>
-        {/* The one theme control (bar and rail placements); the old ThemeToggleButton is deprecated and not shown. */}
+      {/* The one theme control (bar and rail placements); the deprecated ThemeToggleButton is not shown. */}
+      <Specimen label={t('kit.states.themeBar')}>
         <ThemeControl label={t('kit.toolbar.theme')} />
+      </Specimen>
+      <Specimen label={t('kit.states.themeRail')}>
         <ThemeControl placement="rail" label={t('kit.toolbar.theme')} />
       </Specimen>
     </GallerySection>

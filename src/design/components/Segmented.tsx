@@ -77,7 +77,10 @@ export function Segmented<V extends string>({
     if (!group || !measure) return
     const update = (): void => {
       const widths = Array.from(measure.children, (child) => (child as HTMLElement).getBoundingClientRect().width)
-      const next = layoutFor(count, Math.max(0, ...widths), group.clientWidth)
+      // The usable width is the content box: clientWidth still includes the track's padding.
+      const style = getComputedStyle(group)
+      const inner = group.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0)
+      const next = layoutFor(count, Math.max(0, ...widths), Math.max(0, inner))
       setLayout((prev) => (prev === next ? prev : next))
     }
     update()

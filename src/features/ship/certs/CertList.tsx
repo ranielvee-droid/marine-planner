@@ -41,10 +41,7 @@ export function CertList({ entries, layout, selectedId, onSelect, onAdd, today, 
   const { attention, rest } = groupEntries(entries)
   return (
     <PageContainer variant="dashboard" className="flex flex-col gap-4" data-testid="ship-certs-list">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="min-w-0 flex-1 text-body text-text-muted">{t('certs.list.intro', { count: entries.length })}</p>
-        {add}
-      </div>
+      <div className="flex">{add}</div>
       <div className="flex flex-col gap-5" data-testid="ship-cert-groups">
         {attention.length > 0 ? (
           <Group id="attention" title={t('certs.list.attention')} entries={attention} selectedId={selectedId} onSelect={onSelect} today={today} language={language} />

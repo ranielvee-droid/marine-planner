@@ -18,7 +18,9 @@
     "expiresPlain": "Expires {{date}}",
     "expiredPlain": "Expired {{date}}",
     "noDate": "{{label}}: no date entered",
-    "nothingTracked": "No dates tracked"
+    "nothingTracked": "No dates tracked",
+    "duePlain": "Due {{date}}",
+    "noDateShort": "No date entered"
   },
   "hub": {
     "title": "Ship's register",
@@ -76,7 +78,7 @@
     "quantityOf": "{{count}} here, {{total}} on board",
     "emptyTitle": "No equipment yet",
     "emptyBody": "Add the ship's life-saving and fire-fighting equipment. The app works out when each service, test or expiry falls due.",
-    "emptyAction": "Add your first equipment",
+    "emptyAction": "Add equipment",
     "noMatchTitle": "Nothing matches",
     "noMatchBody": "No equipment matches these filters. Clear them to see the whole register.",
     "clearFilters": "Clear filters",
@@ -133,7 +135,8 @@
     "submit": "Add equipment",
     "cancel": "Go back",
     "done": "{{label}} added",
-    "failed": "The equipment could not be added. Try again."
+    "failed": "The equipment could not be added. Try again.",
+    "fittedOf": "{{name}}, date fitted"
   },
   "quick": {
     "plus1y": "In 1 year",
@@ -349,7 +352,11 @@
     "downloaded": "Downloaded as",
     "share": "Share file",
     "shareFailed": "The file could not be shared. Try again.",
-    "failed": "The report could not be created. Try again."
+    "failed": "The report could not be created. Try again.",
+    "registerEmpty": "The register is empty. Add equipment first, then export it for the next inspection.",
+    "certificatesEmpty": "No ship certificates have been added yet. Add them first, then export the list.",
+    "addEquipment": "Add equipment",
+    "addCertificates": "Add ship certificates"
   },
   "settings": {
     "title": "Ship equipment and certificates",

@@ -18,7 +18,7 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
 export function EmptyState({ icon: Icon, title, body, action, headingLevel = 2, className, ...rest }: EmptyStateProps) {
   const Heading = `h${headingLevel}` as const
   return (
-    <div className={cn('mx-auto flex max-w-[44ch] flex-col items-center gap-2 px-4 py-10 text-center', className)} {...rest}>
+    <div className={cn('flex max-w-[60ch] flex-col items-start gap-2 px-4 py-10 text-left', className)} {...rest}>
       <Icon aria-hidden size={ICON_SIZES.xl} strokeWidth={ICON_STROKE} className="text-text-faint" />
       <Heading className="mt-2 text-title font-strong text-text">{title}</Heading>
       <p className="text-body text-text-muted">{body}</p>

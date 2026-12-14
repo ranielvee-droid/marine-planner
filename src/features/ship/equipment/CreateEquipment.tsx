@@ -21,7 +21,7 @@ export interface CreateEquipmentProps {
   today: Ymd
   /** Locations already used on this ship (recognition over recall). */
   locations: readonly string[]
-  /** `?type=<preset key>` preselects the type. */
+  /** `?preset=<preset key>` preselects the type. */
   initialType?: string | null
   onCreated: (entry: LsaItemWithDues) => void
   onCancel: () => void
@@ -189,7 +189,7 @@ export function CreateEquipment({ shipId, today, locations, initialType, onCreat
               return (
                 <div key={`${draft.kind}-${index}`} data-testid={`create-due-${draft.kind}`}>
                   <DateField
-                    label={draft.mode === 'expiry' ? t('create.expiryOf', { name }) : t('create.lastDoneOf', { name })}
+                    label={draft.mode === 'expiry' ? t('create.expiryOf', { name }) : draft.kind === 'hru_expiry' ? t('create.fittedOf', { name: t('ship-equipment:subject.hru') }) : t('create.lastDoneOf', { name })}
                     hint={draft.mode === 'interval' ? dueScheduleText({ mode: 'interval', intervalMonths: draft.intervalMonths ?? null }, tAll) : undefined}
                     value={dates[index] ?? null}
                     today={today}

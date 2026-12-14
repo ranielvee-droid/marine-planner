@@ -297,7 +297,7 @@ export function EquipmentDetail({ entry, defects, person, today, photoLayout, ph
         {status.dues.length === 0 ? (
           <p className="text-body text-text-muted">{entry.counted ? t('detail.noDatesCounted') : t('detail.noDates')}</p>
         ) : (
-          <ul className="-mx-4 m-0 flex list-none flex-col p-0 medium:-mx-5" aria-label={t('detail.dates')}>
+          <ul className="-mx-4 my-0 flex list-none flex-col p-0 medium:-mx-5" aria-label={t('detail.dates')}>
             {status.dues.map((row, index) => (
               <DueRow
                 key={row.due.id}
@@ -568,7 +568,7 @@ function DueRow({
             <DueStatusChip status={status.status} data-testid="due-status" />
           </span>
           <span className="mt-1 block text-body text-text" data-testid="due-line">
-            <Figures text={dueLine(due, status, t, formatDate)} />
+            <Figures text={dueLine(due, status, t, formatDate, true)} />
           </span>
           <span className="block text-label text-text-muted">
             <Figures text={dueScheduleText(due, t)} />

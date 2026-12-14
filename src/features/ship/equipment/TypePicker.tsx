@@ -32,8 +32,8 @@ export function TypePicker({ initialCategory = 'lsa', selectedKey = null, onPick
         label={t('create.category')}
         fullWidth
         options={[
-          { value: 'lsa', label: t('shipregister:categories.lsa') },
-          { value: 'ffa', label: t('shipregister:categories.ffa') },
+          { value: 'lsa', label: t('shipregister:categoryShort.lsa') },
+          { value: 'ffa', label: t('shipregister:categoryShort.ffa') },
         ]}
         value={category}
         onChange={setCategory}

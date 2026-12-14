@@ -78,7 +78,7 @@ export function AutosaveText({ label, initial, check, save, source, delay, rows 
           enterKeyHint="done"
           aria-invalid={shownError ? true : undefined}
           aria-describedby={shownError ? `${id}-error` : undefined}
-          className="w-full resize-none bg-transparent text-body text-inherit outline-none focus-visible:outline-none"
+          className="field-sizing-content min-h-12 w-full resize-none bg-transparent text-body text-inherit outline-none focus-visible:outline-none"
         />
       </div>
     </FieldFrame>

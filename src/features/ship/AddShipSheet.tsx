@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, InlineNotice, NumberField, Sheet, TextField, Toggle } from '@/design/components'
 import { Plus } from '@/design/icons'
 import type { Ymd } from '@/domain/types'
-import { formatYmd } from '@/lib/dates'
+import { formatYmdDisplay as formatYmd } from '@/design/dates'
 
 import type { NewShipInput } from './shipActions'
 import { readDate, readImo, readMeasure, readMonths, readName, readRank } from './shipForm'
@@ -104,7 +104,7 @@ export function AddShipSheet({ open, defaultRank, openContractShip, today, langu
           error={errors.imo}
           data-testid="ship-add-imo"
         />
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 min-[22rem]:grid-cols-2">
           <NumberField label={t('particulars.grt')} value={values.grt} onChange={set('grt')} error={errors.grt} data-testid="ship-add-grt" />
           <NumberField label={t('particulars.kw')} unit={t('particulars.kwUnit')} value={values.kw} onChange={set('kw')} error={errors.kw} data-testid="ship-add-kw" />
         </div>

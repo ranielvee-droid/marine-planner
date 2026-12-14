@@ -10,7 +10,7 @@ import { derivePlannedSignOff } from '@/data/repositories/assignments'
 import { AutosaveIndicator, Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, SelectField, type SelectOption } from '@/design/components'
 import { CalendarDays, LogOut } from '@/design/icons'
 import type { ShipAssignment, WatchPattern, WatchSchedule } from '@/domain/types'
-import { formatYmd } from '@/lib/dates'
+import { formatYmdDisplay as formatYmd } from '@/design/dates'
 
 import { AutosaveField } from './AutosaveField'
 import { readDate, readDateNotBefore, readMonths, readOptionalText, readRank } from './shipForm'
@@ -96,14 +96,14 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
   }
 
   return (
-    <Card as="section" aria-labelledby="ship-assignment-title" data-testid="ship-assignment">
+    <Card as="section" aria-labelledby="ship-assignment-title" className="@container/card" data-testid="ship-assignment">
       <CardHeader>
         <CardTitle id="ship-assignment-title" as="h2">
           {t('assignment.title')}
         </CardTitle>
         <CardDescription>{t('assignment.descriptionCurrent')}</CardDescription>
       </CardHeader>
-      <div className="mt-4 grid grid-cols-1 gap-4 @min-[45rem]/page:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 @min-[34rem]/card:grid-cols-2">
         <AutosaveField
           {...common}
           label={t('assignment.rank')}

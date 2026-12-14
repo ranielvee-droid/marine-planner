@@ -32,12 +32,20 @@ function expirySubject(due: Pick<LsaDue, 'kind' | 'customLabel'>, t: Translate):
  * The data line of one tracked date: "Service due 02 Jan 2027", "Battery expires 01 Mar 2027",
  * "Expired 01 Dec 2026", "Annual test: no date entered". Dates are pre-formatted by `formatDate`.
  */
-export function dueLine(due: Pick<LsaDue, 'kind' | 'customLabel'>, status: Pick<DueStatus, 'nextDue' | 'daysLeft' | 'expires'>, t: Translate, formatDate: (ymd: string) => string): string {
-  if (!status.nextDue) return t('ship-equipment:line.noDate', { label: dueName(due, t) })
+export function dueLine(
+  due: Pick<LsaDue, 'kind' | 'customLabel'>,
+  status: Pick<DueStatus, 'nextDue' | 'daysLeft' | 'expires'>,
+  t: Translate,
+  formatDate: (ymd: string) => string,
+  /** Under a heading that already names the date ("Annual test"): "Due 14 Mar 2027". */
+  short = false,
+): string {
+  if (!status.nextDue) return short ? t('ship-equipment:line.noDateShort') : t('ship-equipment:line.noDate', { label: dueName(due, t) })
   const date = formatDate(status.nextDue)
+  const past = (status.daysLeft ?? 0) < 0
+  if (short) return t(status.expires ? (past ? 'ship-equipment:line.expiredPlain' : 'ship-equipment:line.expiresPlain') : 'ship-equipment:line.duePlain', { date })
   if (status.expires) {
     const subject = expirySubject(due, t)
-    const past = (status.daysLeft ?? 0) < 0
     if (subject === null) return t(past ? 'ship-equipment:line.expiredPlain' : 'ship-equipment:line.expiresPlain', { date })
     return t(past ? 'ship-equipment:line.expired' : 'ship-equipment:line.expires', { label: subject, date })
   }
@@ -53,8 +61,10 @@ export function dueScheduleText(due: Pick<LsaDue, 'mode' | 'intervalMonths'>, t:
 /** What a preset tracks, in one plain line: "Service every 12 months, HRU expiry every 24 months". */
 export function presetSummary(preset: LsaPreset, t: Translate): string {
   if (preset.dues.length === 0) return preset.countByLocation ? t('ship-equipment:types.counted') : t('ship-equipment:types.noDates')
-  const parts = preset.dues.map((due) => {
-    const name = dueName({ kind: due.kind, customLabel: null }, t)
+  const parts = preset.dues.map((due, index) => {
+    const label = dueName({ kind: due.kind, customLabel: null }, t)
+    // Later parts start lower case ("…, renewal every 60 months"); acronyms such as HRU keep their capitals.
+    const name = index > 0 && /^[A-Z][a-z]/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label
     return due.mode === 'interval' ? t('ship-equipment:types.every', { name, schedule: dueScheduleText(due, t).toLowerCase() }) : t('ship-equipment:types.fixed', { name })
   })
   const text = parts.join(t('ship-equipment:types.joiner'))

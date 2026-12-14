@@ -28,7 +28,7 @@ import {
   toast,
 } from '@/design/components'
 import { formatYmdDisplay } from '@/design/dates'
-import { FileText, Image as ImageIcon, Share2, Trash2, TriangleAlert } from '@/design/icons'
+import { CircleCheck, FileText, ICON_STROKE, Image as ImageIcon, Minus, Share2, Trash2, TriangleAlert } from '@/design/icons'
 import { useSuccessFlash } from '@/design/motionHooks'
 import { groupBySection } from '@/domain/checklistRun'
 import { formatZoneOffset } from '@/lib/dates'
@@ -264,7 +264,15 @@ export function RecordDetail({ recordId, onDeleted, onChanged }: RecordDetailPro
                     <li key={line.id} className="flex flex-col gap-1 border-b border-divider py-3 last:border-b-0" data-testid="record-line" data-result={line.result}>
                       <div className="flex items-start justify-between gap-3">
                         <span className="min-w-0 text-body text-text">{line.text}</span>
-                        <StatusChip kind={chip.kind} label={chip.label} size="sm" />
+                        {line.result === 'defect' ? (
+                          <StatusChip kind={chip.kind} label={chip.label} size="sm" />
+                        ) : (
+                          // OK and N/A stay quiet (icon + word, no fill) so the defects stand out (Von Restorff, E3).
+                          <span className="inline-flex shrink-0 items-center gap-1.5 pt-0.5 text-label font-strong text-text-muted">
+                            {line.result === 'ok' ? <CircleCheck aria-hidden size={16} strokeWidth={ICON_STROKE} /> : <Minus aria-hidden size={16} strokeWidth={ICON_STROKE} />}
+                            {chip.label}
+                          </span>
+                        )}
                       </div>
                       {line.note ? <p className="text-body text-text-muted">{line.note}</p> : null}
                       {photo ? (
