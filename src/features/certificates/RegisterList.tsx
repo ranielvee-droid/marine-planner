@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { useNavigate } from 'react-router'
 
-import { Button, EmptyState, FilterChipGroup, FilterPill, IconButton, ListGroup, PageContainer, SearchField, useToastStore } from '@/design/components'
+import { Button, EmptyState, FilterChipGroup, FilterPill, IconButton, ListGroup, ListItem, PageContainer, SearchField, useToastStore } from '@/design/components'
 import { cn } from '@/design/cn'
-import { Calendar, Check, ChevronRight, CircleAlert, FileText, ICON_SIZES, ICON_STROKE, ListChecks, ListFilter, Plus, Search } from '@/design/icons'
+import { Calendar, Check, CircleAlert, FileText, ICON_SIZES, ICON_STROKE, ListChecks, ListFilter, Plus, Search } from '@/design/icons'
 import { categoryLabelKey } from '@/domain/certificatePresets'
 import type { Ymd } from '@/domain/types'
 
 import { CATEGORY_ICONS } from './categoryIcons'
 import { FilterSheet } from './FilterSheet'
-import { SHORT_WINDOW_QUERY, useHiddenOnScrollDown, useMediaQuery } from './layoutHooks'
+import { EXTENDED_FAB_QUERY, SHORT_WINDOW_QUERY, useFabOnScroll, useMediaQuery } from './layoutHooks'
 import {
   DEFAULT_FILTERS,
   HEALTH_FILTERS,
@@ -56,11 +56,16 @@ export interface RegisterListProps {
  */
 export function RegisterList({ entries, filters, onFiltersChange, selectedId, onSelect, onAdd, layout = 'phone', failingIds, nextContract, revealId = null, today }: RegisterListProps) {
   const { t } = useTranslation('certificates')
+  const navigate = useNavigate()
   const short = useMediaQuery(SHORT_WINDOW_QUERY)
   const [sheetOpen, setSheetOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const phone = layout === 'phone'
-  const fabHidden = useHiddenOnScrollDown(rootRef, phone && entries.length > 0)
+  const scrolledFab = useFabOnScroll(rootRef, phone && entries.length > 0)
+  // The extended FAB (about 205 dp) needs a window of 400 dp or more to clear the placards, which start at
+  // the row's left edge; narrower phones use the 56 dp icon FAB from the start.
+  const roomForExtended = useMediaQuery(EXTENDED_FAB_QUERY)
+  const fab = scrolledFab === 'extended' && !roomForExtended ? 'icon' : scrolledFab
   // A snackbar sits where the FAB is (16 above the bar): the FAB steps aside while one shows.
   const toastShowing = useToastStore((s) => s.toasts.length > 0)
 
@@ -141,11 +146,14 @@ export function RegisterList({ entries, filters, onFiltersChange, selectedId, on
       />
     ) : null
 
-  const nextContractRow = <NextContractRow summary={nextContract ?? null} />
+  const nextContractRow = <NextContractRow summary={nextContract ?? null} onOpen={() => void navigate('/me/certificates/next-contract')} />
+  const fabHidden = fab === 'hidden' || toastShowing
 
   return (
     <div ref={rootRef} className="relative flex min-h-full flex-col" data-testid="cert-list" data-short={short || undefined}>
-      <PageContainer variant="dashboard" className={cn('flex flex-col gap-3', phone && 'pb-24')}>
+      {/* Phone: the list ends 88 dp above the bottom bar (the 56 dp FAB, its 16 dp offset and 16 dp of air),
+          so the last row scrolls clear of the FAB. */}
+      <PageContainer variant="dashboard" className={cn('flex flex-col gap-3', phone && 'pb-22')}>
         {phone || short ? null : (
           // The list header on tablets: the one filled Add (the app bar already names the screen).
           <div className="flex">
@@ -189,7 +197,7 @@ export function RegisterList({ entries, filters, onFiltersChange, selectedId, on
         ) : (
           <div className="mt-1 flex flex-col gap-5" data-testid="cert-groups">
             {sections.map((section) => (
-              <Section key={section.key} section={section} selectedId={selectedId} onSelect={onSelect} today={today} />
+              <Section key={section.key} section={section} selectedId={selectedId} onSelect={onSelect} today={today} chipInline={phone} />
             ))}
           </div>
         )}
@@ -197,25 +205,24 @@ export function RegisterList({ entries, filters, onFiltersChange, selectedId, on
       </PageContainer>
 
       {phone ? (
-        // Extended FAB (DESIGN.md: the register's Add on phone): 16 above the bottom bar, hidden while the list scrolls down.
+        // The register's Add on phone: 16 above the bottom bar. Extended at the top of the list, an icon FAB
+        // once scrolled, hidden while the list scrolls down. Rows put their status beside the date on phone
+        // (left), so the FAB at rest never covers a status placard (final review #6).
         <div
           className={cn(
             'fixed right-[calc(var(--spacing)*4+var(--safe-right))] bottom-[calc(var(--spacing)*20+var(--safe-bottom))] z-30 transition-[translate,opacity] duration-(--duration-2) ease-out motion-reduce:transition-none',
-            (fabHidden || toastShowing) && 'pointer-events-none translate-y-[calc(100%+var(--spacing)*24)] opacity-0',
+            fabHidden && 'pointer-events-none translate-y-[calc(100%+var(--spacing)*24)] opacity-0',
           )}
-          aria-hidden={fabHidden || toastShowing || undefined}
+          aria-hidden={fabHidden || undefined}
+          data-fab={fabHidden ? 'hidden' : fab}
         >
-          <Button
-            variant="primary"
-            size="lg"
-            leadingIcon={Plus}
-            onClick={onAdd}
-            tabIndex={fabHidden || toastShowing ? -1 : undefined}
-            className="rounded-fab shadow-(--shadow-2)"
-            data-testid="cert-add"
-          >
-            {t('list.add')}
-          </Button>
+          {fab === 'icon' ? (
+            <IconButton icon={Plus} variant="filled" size="lg" label={t('list.add')} onClick={onAdd} tabIndex={fabHidden ? -1 : undefined} className="rounded-fab" data-testid="cert-add" />
+          ) : (
+            <Button variant="primary" size="lg" leadingIcon={Plus} onClick={onAdd} tabIndex={fabHidden ? -1 : undefined} className="rounded-fab" data-testid="cert-add">
+              {t('list.add')}
+            </Button>
+          )}
         </div>
       ) : null}
 
@@ -224,7 +231,7 @@ export function RegisterList({ entries, filters, onFiltersChange, selectedId, on
   )
 }
 
-function Section({ section, selectedId, onSelect, today }: { section: ListSection; selectedId: string | null; onSelect: (id: string) => void; today: Ymd }) {
+function Section({ section, selectedId, onSelect, today, chipInline }: { section: ListSection; selectedId: string | null; onSelect: (id: string) => void; today: Ymd; chipInline: boolean }) {
   const { t } = useTranslation('certificates')
   const Icon = section.key === 'attention' ? CircleAlert : section.key === 'all' ? Calendar : CATEGORY_ICONS[section.key]
   const title = section.key === 'attention' ? t('list.attention') : section.key === 'all' ? t('list.byExpiry') : t(categoryLabelKey(section.key))
@@ -238,7 +245,7 @@ function Section({ section, selectedId, onSelect, today }: { section: ListSectio
       </h2>
       <ListGroup label={title} inset={false}>
         {section.entries.map((entry) => (
-          <CertificateRow key={entry.cert.id} entry={entry} selected={entry.cert.id === selectedId} onSelect={() => onSelect(entry.cert.id)} today={today} />
+          <CertificateRow key={entry.cert.id} entry={entry} selected={entry.cert.id === selectedId} onSelect={() => onSelect(entry.cert.id)} today={today} chipInline={chipInline} />
         ))}
       </ListGroup>
     </section>
@@ -246,10 +253,12 @@ function Section({ section, selectedId, onSelect, today }: { section: ListSectio
 }
 
 /**
- * One document: the title with the status placard (sm) on the right, wrapping under the title when the
- * row is narrow; "Expires 13 Aug 2027" (mono date); "No. •••• 000A" small and muted, with the workflow tag.
+ * One document: the title; the status placard (sm); "Expires 13 Aug 2027" (mono date); "No. •••• 000A"
+ * small and muted, with the workflow tag. Beside a detail panel the placard sits on the right of the title
+ * (wrapping under it when the row is narrow). On phone (`chipInline`) it leads the date line on the left,
+ * so the FAB in the bottom-right corner never covers a status.
  */
-function CertificateRow({ entry, selected, onSelect, today }: { entry: RegisterEntry; selected: boolean; onSelect: () => void; today: Ymd }) {
+function CertificateRow({ entry, selected, onSelect, today, chipInline }: { entry: RegisterEntry; selected: boolean; onSelect: () => void; today: Ymd; chipInline: boolean }) {
   const c = entry.cert
   const onKey = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -257,6 +266,23 @@ function CertificateRow({ entry, selected, onSelect, today }: { entry: RegisterE
       onSelect()
     }
   }
+  const title = <span className={cn('min-w-0 text-body-lg font-strong break-words', selected ? 'text-accent-text' : 'text-text')}>{entry.label}</span>
+  const expiry = (
+    <span className="block text-body text-text" data-testid="cert-row-expiry">
+      <ExpiryLine cert={c} today={today} />
+    </span>
+  )
+  const meta =
+    c.number || c.workflow !== 'none' ? (
+      <span className={cn('flex flex-wrap items-center gap-x-3 gap-y-1', !chipInline && '@min-[20rem]/row:col-span-2')}>
+        {c.number ? (
+          <span className="text-label text-text-muted" data-testid="cert-row-number">
+            <MaskedNumberLine number={c.number} />
+          </span>
+        ) : null}
+        <WorkflowTag workflow={c.workflow} size="sm" />
+      </span>
+    ) : null
   return (
     <li className="list-none" data-testid="cert-row" data-cert-id={c.id}>
       <div
@@ -272,25 +298,25 @@ function CertificateRow({ entry, selected, onSelect, today }: { entry: RegisterE
         )}
       >
         <div className="@container/row min-w-0 flex-1">
-          <div className="grid grid-cols-1 gap-y-1 @min-[20rem]/row:grid-cols-[minmax(0,1fr)_auto] @min-[20rem]/row:gap-x-3">
-            <span className={cn('min-w-0 text-body-lg font-strong break-words', selected ? 'text-accent-text' : 'text-text')}>{entry.label}</span>
-            <span className="flex items-start @min-[20rem]/row:justify-end @min-[20rem]/row:pt-0.5">
-              <CertificateStatusChip entry={entry} size="sm" />
-            </span>
-            <span className="block text-body text-text @min-[20rem]/row:col-span-2" data-testid="cert-row-expiry">
-              <ExpiryLine cert={c} today={today} />
-            </span>
-            {c.number || c.workflow !== 'none' ? (
-              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 @min-[20rem]/row:col-span-2">
-                {c.number ? (
-                  <span className="text-label text-text-muted" data-testid="cert-row-number">
-                    <MaskedNumberLine number={c.number} />
-                  </span>
-                ) : null}
-                <WorkflowTag workflow={c.workflow} size="sm" />
+          {chipInline ? (
+            <div className="flex flex-col gap-y-1">
+              {title}
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <CertificateStatusChip entry={entry} size="sm" />
+                {expiry}
               </span>
-            ) : null}
-          </div>
+              {meta}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-y-1 @min-[20rem]/row:grid-cols-[minmax(0,1fr)_auto] @min-[20rem]/row:gap-x-3">
+              {title}
+              <span className="flex items-start @min-[20rem]/row:justify-end @min-[20rem]/row:pt-0.5">
+                <CertificateStatusChip entry={entry} size="sm" />
+              </span>
+              <span className="@min-[20rem]/row:col-span-2">{expiry}</span>
+              {meta}
+            </div>
+          )}
         </div>
         {selected ? <Check aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0 text-accent-text" /> : null}
       </div>
@@ -298,22 +324,13 @@ function CertificateRow({ entry, selected, onSelect, today }: { entry: RegisterE
   )
 }
 
-/** The entry to the next-contract check, with its result in one line. */
-function NextContractRow({ summary }: { summary: NextContractSummary | null }) {
+/** The entry to the next-contract check, with its result in one line: a one-row ListGroup (kit surface). */
+function NextContractRow({ summary, onOpen }: { summary: NextContractSummary | null; onOpen: () => void }) {
   const { t } = useTranslation('certificates')
   const line = !summary || !summary.date ? t('list.nextContractNoDate') : summary.failing === 0 ? t('list.nextContractOk', { date: summary.date }) : t('list.nextContractFail', { count: summary.failing, date: summary.date })
   return (
-    <Link
-      to="/me/certificates/next-contract"
-      data-testid="cert-next-contract-link"
-      className="flex min-h-16 items-center gap-3 rounded-card border border-border bg-surface px-4 py-2 text-text shadow-(--shadow-1) transition-colors duration-(--duration-1) ease-out hover:bg-state-hover active:bg-state-pressed"
-    >
-      <ListChecks aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-muted" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-body font-strong">{t('list.nextContractLink')}</span>
-        <span className="block text-label text-text-muted">{line}</span>
-      </span>
-      <ChevronRight aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-faint" />
-    </Link>
+    <ListGroup label={t('list.nextContractLink')}>
+      <ListItem leadingIcon={ListChecks} title={t('list.nextContractLink')} supporting={line} chevron onSelect={onOpen} data-testid="cert-next-contract-link" />
+    </ListGroup>
   )
 }

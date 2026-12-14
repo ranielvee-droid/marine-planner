@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button, InlineNotice, ProgressBar, Sheet } from '@/design/components'
+import { PROGRESS_DELAY_MS, useDelayedFlag } from '@/design/motionHooks'
 import { FileText, KeyRound, RotateCcw, TriangleAlert } from '@/design/icons'
 
 import { BackupPreview } from './BackupPreview'
@@ -56,7 +57,8 @@ export function RestoreSheet({ flow, time, language, onReload }: RestoreSheetPro
     )
     actions = (
       <>
-        <Button variant="secondary" onClick={flow.cancel} disabled={restoring}>
+        {/* Cancel at the start, the destructive verb at the end: never side by side (craft rules C5). */}
+        <Button variant="secondary" onClick={flow.cancel} disabled={restoring} className="mr-auto">
           {t('restore.cancel')}
         </Button>
         {canRestore ? (
@@ -111,11 +113,16 @@ export function RestoreSheet({ flow, time, language, onReload }: RestoreSheetPro
   )
 }
 
+/**
+ * What is running, in words at once; the progress bar joins only once the work has taken a second
+ * (Doherty threshold, craft rules F17), so a quick check never flashes a bar.
+ */
 function Working({ label, value, testId }: { label: string; value: string; testId: string }) {
+  const showProgress = useDelayedFlag(true, PROGRESS_DELAY_MS)
   return (
-    <div className="flex flex-col gap-2" data-testid={testId}>
+    <div role="status" className="flex flex-col gap-2" data-testid={testId}>
       <p className="text-label font-strong text-text">{label}</p>
-      <ProgressBar label={label} valueText={value} />
+      {showProgress ? <ProgressBar label={label} valueText={value} /> : null}
     </div>
   )
 }

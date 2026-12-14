@@ -17,14 +17,14 @@ import {
   KeyValue,
   ListGroup,
   ListItem,
-  Numeral,
   ProgressBar,
+  Readout,
   StatusChip,
   Tag,
   TAG_ICONS,
 } from '@/design/components'
 import { formatYmdDisplay } from '@/design/dates'
-import { ChevronRight, FileText, Pencil, Plus, Ship as ShipIcon } from '@/design/icons'
+import { FileText, Pencil, Plus, Ship as ShipIcon } from '@/design/icons'
 import { certificateTypeLabel } from '@/domain/certificatePresets'
 import { documentsForNextContract } from '@/domain/expiry'
 import type { HomeLeavePlan, Ymd } from '@/domain/types'
@@ -65,12 +65,7 @@ export default function ContractScreen() {
         {contract ? (
           <ContractCard contract={contract} />
         ) : (
-          <Card as="section" aria-labelledby="me-contract-title">
-            <CardHeader>
-              <CardTitle id="me-contract-title" as="h2">
-                {t('contract.title')}
-              </CardTitle>
-            </CardHeader>
+          <Card as="section" variant="flat" aria-label={t('contract.title')}>
             <EmptyState
               className="py-4"
               icon={ShipIcon}
@@ -112,20 +107,17 @@ function ContractCard({ contract }: { contract: CurrentContract }) {
   return (
     <Card as="section" aria-labelledby="me-contract-title" className="flex flex-col gap-3" data-testid="me-contract">
       <CardHeader trailing={chip ? <StatusChip kind={chip.kind} label={chip.label} /> : <Tag icon={TAG_ICONS.current} size="md" label={t('service.current')} data-testid="current-badge" />}>
+        {/* The app bar already says "Contract": the card is named by the ship, not by a second "Contract". */}
         <CardTitle id="me-contract-title" as="h2">
-          {t('contract.title')}
+          {ship?.name || t('service.unknownShip')}
         </CardTitle>
-        <p className="mt-1 text-body-lg font-strong text-text">{ship?.name || t('service.unknownShip')}</p>
         <p className="text-body text-text-muted">{assignment.rank || notSet}</p>
       </CardHeader>
 
       {days === null ? (
         <p className="text-body text-text-muted">{t('contract.noPlanned')}</p>
       ) : (
-        <div className="flex flex-col">
-          <span className="text-label font-strong text-text-muted">{t('contract.countdown')}</span>
-          <Numeral data-testid="me-contract-days" size="xl" value={Math.abs(days)} qualifier={days < 0 ? t('contract.daysOver') : t('contract.daysLeft')} />
-        </div>
+        <Readout data-testid="me-contract-days" value={Math.abs(days)} qualifier={days < 0 ? t('contract.daysOver') : t('contract.daysLeft')} label={t('contract.countdown')} />
       )}
 
       {summary.totalDays !== null && summary.contractDay !== null ? (
@@ -224,26 +216,30 @@ function HomeLeaveCard({ data, contract }: { data: MeData; contract: CurrentCont
         <CardDescription>{t('leave.description')}</CardDescription>
       </CardHeader>
 
+      {/* Two Readouts: the figure, the ledger line, then its name under it (no eyebrow). "—" until set. */}
       <div className="grid grid-cols-2 gap-4">
-        <div className="flex flex-col">
-          <span className="text-label font-strong text-text-muted">{t('leave.remaining')}</span>
-          {summary.daysRemaining !== null ? (
-            <Numeral data-testid="me-leave-remaining" size="l" value={summary.daysRemaining} qualifier={t('units.days')} />
-          ) : (
-            <span className="text-body text-text-muted" data-testid="me-leave-remaining-unset">
-              {t('leave.remainingUnset')}
-            </span>
-          )}
-          {summary.phase ? <span className="text-label text-text-muted">{t(`leave.phase.${summary.phase}`, { count: summary.totalDays ?? 0 })}</span> : null}
-        </div>
-        <div className="flex flex-col">
-          <span className="text-label font-strong text-text-muted">{t('leave.toJoining')}</span>
-          {summary.daysToJoining !== null ? (
-            <Numeral data-testid="me-leave-to-joining" size="l" value={Math.abs(summary.daysToJoining)} qualifier={summary.daysToJoining < 0 ? t('leave.daysAgo') : t('units.days')} />
-          ) : (
-            <span className="text-body text-text-muted">{t('leave.joiningUnset')}</span>
-          )}
-        </div>
+        <Readout
+          size="l"
+          data-testid={summary.daysRemaining !== null ? 'me-leave-remaining' : undefined}
+          value={summary.daysRemaining ?? '—'}
+          qualifier={summary.daysRemaining !== null ? t('units.days') : undefined}
+          label={t('leave.remaining')}
+          meta={
+            summary.daysRemaining === null ? (
+              <span data-testid="me-leave-remaining-unset">{t('leave.remainingUnset')}</span>
+            ) : summary.phase ? (
+              t(`leave.phase.${summary.phase}`, { count: summary.totalDays ?? 0 })
+            ) : undefined
+          }
+        />
+        <Readout
+          size="l"
+          data-testid={summary.daysToJoining !== null ? 'me-leave-to-joining' : undefined}
+          value={summary.daysToJoining !== null ? Math.abs(summary.daysToJoining) : '—'}
+          qualifier={summary.daysToJoining === null ? undefined : summary.daysToJoining < 0 ? t('leave.daysAgo') : t('units.days')}
+          label={t('leave.toJoining')}
+          meta={summary.daysToJoining === null ? t('leave.joiningUnset') : undefined}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-4 @min-[560px]:grid-cols-2">
@@ -307,7 +303,7 @@ function HomeLeaveCard({ data, contract }: { data: MeData; contract: CurrentCont
       </div>
 
       <section aria-labelledby="me-docs-title" className="flex flex-col gap-2" data-testid="me-leave-docs">
-        <h3 id="me-docs-title" className="text-body-lg font-strong text-text">
+        <h3 id="me-docs-title" className="mt-2 text-body-lg font-strong text-text">
           {t('leave.docsTitle')}
         </h3>
         {!summary.documentsCheckDate ? (
@@ -320,7 +316,8 @@ function HomeLeaveCard({ data, contract }: { data: MeData; contract: CurrentCont
         ) : (
           <>
             <p className="text-body text-text-muted">{t('leave.docsBody', { count: issues.length, date: formatYmdDisplay(summary.documentsCheckDate, language) })}</p>
-            <ListGroup label={t('leave.docsTitle')} data-testid="me-leave-doc-list">
+            {/* Rows inside the card: one raised level per region, so the list is plain here. */}
+            <ListGroup variant="plain" label={t('leave.docsTitle')} className="-mx-4 medium:-mx-5" data-testid="me-leave-doc-list">
               {issues.map((issue) => {
                 const name = certificateTypeLabel(issue.certificate, (key) => t(key))
                 const open = (): void => void navigate(`/me/certificates/${issue.certificate.id}`)
@@ -364,7 +361,7 @@ function HomeLeaveCard({ data, contract }: { data: MeData; contract: CurrentCont
           </>
         )}
         <div className="-mx-2">
-          <Button variant="ghost" trailingIcon={ChevronRight} onClick={() => void navigate('/me/certificates/next-contract')} data-testid="me-leave-docs-link">
+          <Button variant="ghost" onClick={() => void navigate('/me/certificates/next-contract')} data-testid="me-leave-docs-link">
             {t('leave.docsLink')}
           </Button>
         </div>

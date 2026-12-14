@@ -62,24 +62,37 @@ export default function NextOfKinScreen() {
 
   const editingRecord = editing?.id ? (data.kin.find((k) => k.id === editing.id) ?? null) : null
 
+  const add = (): void => setEditing({ id: null, key: nextSheetKey() })
   return (
-    <SectionPage testId="me-kin-screen">
+    <SectionPage testId="me-kin-screen" variant="dashboard" className="@container">
       <div className="flex flex-col">
         <SectionHeader
           title={t('nextOfKin.listTitle')}
           description={t('nextOfKin.description')}
           action={
-            <Button variant="tonal" leadingIcon={Plus} onClick={() => setEditing({ id: null, key: nextSheetKey() })} data-testid="me-kin-add">
+            <Button variant="tonal" leadingIcon={Plus} onClick={add} data-testid="me-kin-add">
               {t('nextOfKin.add')}
             </Button>
           }
         />
         {data.kin.length === 0 ? (
-          <Card>
-            <EmptyState className="py-4" icon={Users} title={t('nextOfKin.emptyTitle')} body={t('nextOfKin.emptyBody')} />
+          <Card variant="flat" className="max-w-4xl">
+            <EmptyState
+              className="py-4"
+              icon={Users}
+              title={t('nextOfKin.emptyTitle')}
+              body={t('nextOfKin.emptyBody')}
+              action={
+                <Button variant="tonal" leadingIcon={Plus} onClick={add}>
+                  {t('nextOfKin.addFirst')}
+                </Button>
+              }
+            />
           </Card>
         ) : (
-          <ul className="m-0 flex list-none flex-col gap-4 p-0" data-testid="me-kin-list">
+          // Two columns once the panel is 720 dp wide (final review #1). A container query, not the viewport
+          // PageGrid: on a tablet this screen sits in the detail panel beside the sections list; each card is one contact with its own actions.
+          <ul className="m-0 list-none p-0 grid grid-cols-1 content-start items-start gap-4 medium:gap-6 [grid-auto-rows:min-content] @min-[720px]:grid-cols-2" data-testid="me-kin-list">
             {data.kin.map((kin) => (
               <li key={kin.id}>
                 <KinCard kin={kin} showPrimary={data.kin.length > 1} onEdit={() => setEditing({ id: kin.id, key: nextSheetKey() })} onDelete={() => setDeleting(kin)} />
@@ -105,6 +118,7 @@ export default function NextOfKinScreen() {
         title={t('nextOfKin.deleteTitle', { name: deleting?.name || t('nextOfKin.noName') })}
         body={t('nextOfKin.deleteBody')}
         busy={busy}
+        confirmLabel={t('nextOfKin.delete')}
         onCancel={() => setDeleting(null)}
         onConfirm={() => void confirmDelete()}
       />
@@ -138,12 +152,13 @@ function KinCard({ kin, showPrimary, onEdit, onDelete }: { kin: NextOfKin; showP
       ) : (
         <p className="text-body text-text-muted">{t('nextOfKin.noPhone')}</p>
       )}
-      <div className="-mx-2 flex flex-wrap justify-end gap-2">
+      {/* Delete on the far side from Edit (craft rule C5). */}
+      <div className="-mx-2 flex flex-wrap items-center justify-between gap-2">
         <Button variant="danger-ghost" onClick={onDelete} aria-label={t('delete.named', { name })}>
-          {t('delete.action')}
+          {t('nextOfKin.delete')}
         </Button>
         <Button variant="secondary" leadingIcon={Pencil} onClick={onEdit} aria-label={t('edit.named', { name })} data-testid="me-kin-edit">
-          {t('edit.action')}
+          {t('nextOfKin.edit')}
         </Button>
       </div>
     </Card>
@@ -195,7 +210,7 @@ function KinSheet({
       extraAction={
         onDelete ? (
           <Button variant="danger-ghost" onClick={onDelete}>
-            {t('delete.action')}
+            {t('nextOfKin.delete')}
           </Button>
         ) : undefined
       }

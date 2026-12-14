@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ThemeSwitcher, ToastViewport } from '@/design/components'
+import { ThemeControl, ToastViewport } from '@/design/components'
 import { useWindowClass } from '@/lib/layout'
 
 import { ButtonsSection, IconButtonsSection, TypographySection } from './sections/TypeAndButtons'
@@ -59,10 +59,10 @@ export function KitGallery() {
   const { t } = useTranslation('dev')
   const windowClass = useWindowClass()
   const width = useViewportWidth()
-  const compact = windowClass === 'compact'
   return (
     <div className="min-h-dvh bg-bg text-text">
-      <header className="sticky top-0 z-40 border-b border-border bg-surface pt-safe shadow-(--shadow-1)">
+      {/* Flat like the app bar (soft-surface.md §5b): the panel colour and a 1 dp divider, no shadow. */}
+      <header className="sticky top-0 z-40 border-b border-divider bg-bg pt-safe">
         <div role="toolbar" aria-label={t('kit.toolbar.label')} className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 medium:px-6 expanded:px-8">
           <h1 className="text-title font-strong medium:text-headline">{t('kit.title')}</h1>
           <div className="flex items-center gap-4">
@@ -72,7 +72,7 @@ export function KitGallery() {
                 {t(`kit.windowClass.${windowClass}`)} <span className="numerals text-text-muted">{t('kit.toolbar.width', { width })}</span>
               </span>
             </p>
-            <ThemeSwitcher iconOnly={compact} label={t('kit.toolbar.theme')} />
+            <ThemeControl label={t('kit.toolbar.theme')} />
           </div>
         </div>
       </header>

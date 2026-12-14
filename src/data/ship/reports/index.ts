@@ -4,7 +4,7 @@
  *
  *   const register = await loadShipRegister(db, shipId)
  *   const ctx = { t, today, formatDate: (d) => formatYmd(d, lang), ship: register.ship }
- *   const { bytes, fileName, mime } = await reports.generateRegisterPdf(register.items, settings.alerts, ctx)
+ *   const { bytes, fileName, mime } = await reports.generateRegisterPdf(register.items, settings.shipAlerts.dueSoon, ctx)
  *   await saveExportFile(fileName, bytes, mime)
  */
 export * from './model'

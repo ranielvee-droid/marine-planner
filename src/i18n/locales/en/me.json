@@ -68,7 +68,8 @@
     "named": "Delete {{name}}",
     "cancel": "Cancel",
     "confirm": "Delete",
-    "failed": "It could not be deleted. Try again."
+    "failed": "It could not be deleted. Try again.",
+    "busy": "Deleting…"
   },
   "errors": {
     "required": "This can't be empty. Enter it, or delete the record.",
@@ -106,7 +107,7 @@
     "remove": "Remove photo",
     "removeTitle": "Remove your photo?",
     "removeBody": "The photo is deleted from this device. You can add another at any time.",
-    "removeConfirm": "Remove",
+    "removeConfirm": "Remove photo",
     "saved": "Photo saved",
     "errors": {
       "too_large": "This photo is too large. Choose a smaller one.",
@@ -238,7 +239,7 @@
     "ranksEmpty": "No ranks count yet. Add the ranks your company accepts.",
     "addRankLabel": "Add a rank",
     "addRankPlaceholder": "e.g. Third Officer",
-    "addRank": "Add",
+    "addRank": "Add rank",
     "removeRank": "Remove {{rank}}",
     "rankRemoved": "{{rank}} no longer counts",
     "rankRequired": "Type the rank first.",
@@ -306,7 +307,7 @@
     "docExpired": "Expired",
     "docRenew": "Renew",
     "docNoDate": "No date",
-    "docsLink": "Documents for next contract",
+    "docsLink": "Open the next-contract check",
     "docExpiringSoon": "Expiring soon",
     "docAddDate": "Add date",
     "docOpenNamed": "{{action}}: {{name}}",
@@ -342,7 +343,10 @@
     "emptyBody": "Add the person the company should contact for you, with their numbers.",
     "deleted": "Contact deleted",
     "deleteTitle": "Delete {{name}}?",
-    "deleteBody": "This contact and their numbers are removed from this device."
+    "deleteBody": "This contact and their numbers are removed from this device.",
+    "edit": "Edit contact",
+    "delete": "Delete contact",
+    "addFirst": "Add your first contact"
   },
   "employers": {
     "title": "Employers",
@@ -368,7 +372,9 @@
     "editTitle": "Edit {{kind}}",
     "deleted": "Employer deleted",
     "deleteTitle": "Delete {{name}}?",
-    "deleteBody": "This employer and its contact details are removed from this device."
+    "deleteBody": "This employer and its contact details are removed from this device.",
+    "edit": "Edit employer",
+    "delete": "Delete employer"
   },
   "bank": {
     "title": "Bank and allotment",
@@ -397,7 +403,10 @@
     "sheetWarning": "These details are stored on this device and included in your backups. Keep your backups safe.",
     "deleted": "Bank account deleted",
     "deleteTitle": "Delete {{name}}?",
-    "deleteBody": "This account and its allotment notes are removed from this device."
+    "deleteBody": "This account and its allotment notes are removed from this device.",
+    "edit": "Edit account",
+    "delete": "Delete account",
+    "addFirst": "Add your first account"
   },
   "security": {
     "title": "Security",

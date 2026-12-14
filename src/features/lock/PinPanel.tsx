@@ -1,11 +1,9 @@
-import { motion } from 'motion/react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button, PinDots, PinKeypad } from '@/design/components'
 import { cn } from '@/design/cn'
-import { EASINGS, SHAKE_X_PX, useReducedMotion } from '@/design/motion'
-import { useRichMotion } from '@/design/motionTier'
+import { useShake } from '@/design/motionHooks'
 import { PIN_MAX_LENGTH } from '@/data/security'
 
 export type PinPanelLayout = 'screen' | 'inline' | 'sheet'
@@ -50,10 +48,6 @@ export interface PinPanelProps {
  */
 export const MIN_DOT_SLOTS = 4
 
-const SHAKE = { x: [0, -10, 10, -6, 6, 0] }
-/** Tablets (rich tier): the kit's error shake, at most 6 px over 240 ms. Phones keep SHAKE. */
-const RICH_SHAKE = { x: [...SHAKE_X_PX] }
-
 /**
  * Panels that listen to the hardware keyboard, oldest first. Only the newest one handles keys:
  * when the app lock covers a settings sheet that also holds a PIN prompt, typed digits and Enter
@@ -94,8 +88,12 @@ export function PinPanel({
   'data-testid': testId,
 }: PinPanelProps) {
   const { t } = useTranslation('lock')
-  const reduced = useReducedMotion()
-  const rich = useRichMotion()
+  // The kit's error shake (useShake: 6 px at most over 240 ms, transform only; tablets only, none under
+  // reduced motion). The dots' error style and the message carry the meaning on every device.
+  const { ref: shakeRef, shake } = useShake<HTMLDivElement>()
+  useEffect(() => {
+    if (shakeKey > 0) shake()
+  }, [shakeKey, shake])
   const Heading = headingLevel
   const handlers = useRef({ onDigit, onBackspace, onSubmit, disabled })
   useEffect(() => {
@@ -152,14 +150,9 @@ export function PinPanel({
             {body ? <p className="text-body text-text-muted">{body}</p> : null}
           </div>
         ) : null}
-        <motion.div
-          key={shakeKey}
-          animate={shakeKey > 0 && !reduced ? (rich ? RICH_SHAKE : SHAKE) : undefined}
-          transition={rich ? { duration: 0.24, ease: EASINGS.inOut } : { duration: 0.24, ease: 'easeOut' }}
-          className="flex min-h-12 items-center justify-center"
-        >
+        <div ref={shakeRef} data-testid="pin-dots" className="flex min-h-12 items-center justify-center">
           <PinDots length={pin.length} max={Math.max(MIN_DOT_SLOTS, Math.min(pin.length, PIN_MAX_LENGTH))} label={dotsLabel} error={error} />
-        </motion.div>
+        </div>
         <div aria-live="polite" className="flex min-h-12 w-full flex-col items-center justify-center" data-testid="pin-message">
           {message}
         </div>

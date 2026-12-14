@@ -2,7 +2,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { useSettings } from '@/app/providers'
-import { Figures, KeyValue, ListGroup, ListItem, Numeral, ProgressBar, StatusChip, Tag, TAG_ICONS } from '@/design/components'
+import { Figures, KeyValue, ListGroup, ListItem, Numeral, ProgressBar, Readout, StatusChip, Tag, TAG_ICONS } from '@/design/components'
 import { cn } from '@/design/cn'
 import { formatYmdDisplay } from '@/design/dates'
 import { ICON_SIZES, ICON_STROKE, Lock, Smartphone } from '@/design/icons'
@@ -44,7 +44,7 @@ export default function MeScreen() {
   const { t } = useTranslation('me')
   const navigate = useNavigate()
   const { settings } = useSettings()
-  const { data, today, language } = useMe()
+  const { data, today, language, besideList } = useMe()
   const { person, profile } = data
   const open = (path: string) => () => void navigate(path)
 
@@ -88,7 +88,7 @@ export default function MeScreen() {
 
         <CertificatesSummaryCard personId={person.id} />
 
-        {/* The Phase 1 Readout: label, value + unit on one baseline, ledger line, then the meta. */}
+        {/* The kit Readout: value + unit on one baseline, the ledger line, then the label and the meta under it. */}
         <HubCard
           id="me-hub-service"
           title={t('service.title')}
@@ -96,11 +96,14 @@ export default function MeScreen() {
           onOpen={open('/me/sea-service')}
           data-testid="me-service"
         >
-          <div data-testid="me-service-readout" className="flex flex-col">
-            <span className="text-label font-strong text-text-muted">{t('service.total')}</span>
-            <Numeral data-testid="me-service-total" size="xl" value={totals.totalDays} qualifier={t('service.totalUnit')} className="mt-1" />
-            <div aria-hidden className="my-2 h-px bg-divider" />
-            <p className="text-caption text-text-muted">{recordCount === 0 ? t('service.emptyBody') : t('service.totalMeta', { count: recordCount })}</p>
+          <div data-testid="me-service-readout">
+            <Readout
+              data-testid="me-service-total"
+              value={totals.totalDays}
+              qualifier={t('service.totalUnit')}
+              label={t('service.total')}
+              meta={recordCount === 0 ? t('service.emptyBody') : t('service.totalMeta', { count: recordCount })}
+            />
           </div>
           {totals.target ? (
             <ProgressBar
@@ -206,9 +209,13 @@ export default function MeScreen() {
 
         <ExportsCard />
 
-        <ListGroup label={t('security.title')}>
-          <ListItem leadingIcon={Lock} title={t('security.title')} supporting={t('security.supporting')} chevron onSelect={open('/settings/security')} data-testid="me-security" />
-        </ListGroup>
+        {/* Beside the sections list (tablets) Security is already a row there, so it is not repeated as an
+            orphan card. On phone it closes the hub as a full-width row (final review #8). */}
+        {besideList ? null : (
+          <ListGroup label={t('security.title')} className="col-span-full">
+            <ListItem leadingIcon={Lock} title={t('security.title')} supporting={t('security.supporting')} chevron onSelect={open('/settings/security')} data-testid="me-security" />
+          </ListGroup>
+        )}
       </div>
     </SectionPage>
   )

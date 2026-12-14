@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { useSettings } from '@/app/providers'
-import { Card, FilterPill, NumberField, Numeral, SettingRow } from '@/design/components'
+import { Card, FilterPill, NumberField, Readout, SettingRow } from '@/design/components'
 import { isValidYmd } from '@/domain/ymd'
 import { formatYmd, todayYmd } from '@/lib/dates'
 
@@ -64,19 +64,22 @@ export function ContractStep({ draft, update, errorFor, touch, headingId }: Step
         />
       </div>
 
-      <Card as="section" padding="none" aria-labelledby={`${headingId}-planned`}>
-        <div className="flex flex-col gap-2 px-4 py-4 medium:px-5">
-          <h3 id={`${headingId}-planned`} className="text-label font-strong text-text-muted">
-            {t('contract.plannedSignOff')}
-          </h3>
-          {/* The readout is the date as people say it (DD Mon YYYY); ISO is only what is typed in a field. */}
+      <Card as="section" padding="none" aria-label={t('contract.plannedSignOff')}>
+        <div className="px-4 py-4 medium:px-5">
+          {/*
+            The Readout (DESIGN.md §11): the date as people say it (DD Mon YYYY; ISO is only what is typed in
+            a field), the ledger, then what it is under it, never as an eyebrow above the figure.
+          */}
           {planned ? (
-            <>
-              <Numeral data-testid="planned-sign-off" value={formatYmd(planned, i18n.language)} size="l" />
-              <p className="text-label text-text-muted">{overriding ? t('contract.setByHand') : t('contract.derivedFrom', { count: months ?? 0 })}</p>
-            </>
+            <Readout
+              data-testid="planned-sign-off"
+              size="l"
+              value={formatYmd(planned, i18n.language)}
+              label={t('contract.plannedSignOff')}
+              meta={overriding ? t('contract.setByHand') : t('contract.derivedFrom', { count: months ?? 0 })}
+            />
           ) : (
-            <p className="text-body text-text-muted">{t('contract.plannedEmpty')}</p>
+            <Readout size="l" value="—" label={t('contract.plannedSignOff')} meta={t('contract.plannedEmpty')} />
           )}
         </div>
         <SettingRow

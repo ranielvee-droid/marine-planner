@@ -11,7 +11,7 @@ import { AppError } from '@/domain/errors'
 import type { Certificate, Ymd } from '@/domain/types'
 
 import { requestAlertsReschedule } from './alerts'
-import { type DraftErrors, validateDraft } from './draft'
+import { type DraftErrors, numberError, validateDraft } from './draft'
 import { ExpiryField } from './fields'
 import type { RegisterEntry } from './model'
 
@@ -84,10 +84,10 @@ export function RenewSheet({ open, entry, today, onClose, onRenewed }: RenewShee
       description={t('renew.body')}
       actions={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" disabled={busy} onClick={onClose}>
             {t('common:actions.cancel')}
           </Button>
-          <Button variant="primary" leadingIcon={RotateCw} loading={busy} onClick={() => void submit()} data-testid="renew-submit">
+          <Button variant="primary" leadingIcon={RotateCw} loading={busy} busyLabel={t('renew.busy')} onClick={() => void submit()} data-testid="renew-submit">
             {t('renew.submit')}
           </Button>
         </>
@@ -100,8 +100,22 @@ export function RenewSheet({ open, entry, today, onClose, onRenewed }: RenewShee
           required
           numeric
           value={number}
+          validate={(value) => {
+            const key = numberError(value)
+            return key ? t(key) : null
+          }}
           error={errors.number ? t(errors.number) : undefined}
-          onChange={(e) => setNumber(e.target.value)}
+          onChange={(e) => {
+            setNumber(e.target.value)
+            if (errors.number) setErrors((prev) => ({ ...prev, number: undefined }))
+          }}
+          // The one typed field: Enter renews (craft rule B5); the dates are picked, not typed.
+          enterKeyHint="done"
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+            e.preventDefault()
+            if (!busy) void submit()
+          }}
           data-testid="renew-number"
           autoComplete="off"
         />
@@ -114,7 +128,10 @@ export function RenewSheet({ open, entry, today, onClose, onRenewed }: RenewShee
             today={today}
             max={expiry.value ?? undefined}
             error={errors.issueDate ? t(errors.issueDate) : undefined}
-            onChange={(value) => setIssueDate(value)}
+            onChange={(value) => {
+              setIssueDate(value)
+              setErrors((prev) => ({ ...prev, issueDate: undefined }))
+            }}
           />
         </div>
         <div data-testid="renew-expiry">

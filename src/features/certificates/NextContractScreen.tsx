@@ -65,7 +65,7 @@ export default function NextContractScreen() {
 
   return (
     <PageContainer className="flex flex-col gap-4 medium:gap-5" data-testid="next-contract">
-      <p className="text-body text-text-muted">{t('nextCheck.intro')}</p>
+      <p className="max-w-[68ch] text-body text-text-muted">{t('nextCheck.intro')}</p>
 
       <Card as="section" aria-labelledby="next-basis-title" className="flex flex-col gap-3">
         <CardHeader>
@@ -164,7 +164,8 @@ export default function NextContractScreen() {
         </Card>
       ) : null}
 
-      <Card as="section" aria-labelledby="next-progress-title" className="flex flex-col gap-3" data-testid="next-in-progress">
+      {/* A list earns the raised surface; with nothing in progress it is one flat note. */}
+      <Card as="section" variant={inProgress.length === 0 ? 'flat' : 'raised'} aria-labelledby="next-progress-title" className="flex flex-col gap-3" data-testid="next-in-progress">
         <CardHeader>
           <CardTitle id="next-progress-title" as="h2">
             {t('nextCheck.inProgress')}

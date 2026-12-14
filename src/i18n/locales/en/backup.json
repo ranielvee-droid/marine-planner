@@ -28,8 +28,8 @@
   },
   "actions": {
     "backupNow": "Back up now",
-    "shareLatest": "Share latest",
-    "restore": "Restore from file…",
+    "shareLatest": "Share latest backup",
+    "restore": "Restore from file",
     "share": "Share {{name}}",
     "download": "Download {{name}}",
     "delete": "Delete {{name}}"
@@ -52,7 +52,7 @@
     "tooShort": "Use at least 6 characters, or leave both fields empty.",
     "working": "Writing backup",
     "workingValue": "Working…",
-    "start": "Back up",
+    "start": "Back up now",
     "backingUp": "Backing up…",
     "backedUp": "Backed up",
     "cancel": "Cancel",
@@ -145,7 +145,23 @@
     "ship_assignment": "Contracts",
     "watch_schedule": "Watch schedules",
     "app_setting": "Settings",
-    "attachment": "Attachments"
+    "attachment": "Attachments",
+    "person_profile": "Profile details",
+    "next_of_kin": "Next of kin",
+    "employer": "Employers",
+    "bank_account": "Bank accounts",
+    "certificate": "Documents",
+    "sea_service_entry": "Sea service entries",
+    "home_leave_plan": "Home leave plans",
+    "lsa_item": "LSA and FFA items",
+    "lsa_due": "LSA and FFA due dates",
+    "lsa_service_log": "LSA and FFA service records",
+    "checklist_template": "Checklists",
+    "checklist_template_item": "Checklist items",
+    "checklist_record": "Checklist records",
+    "checklist_record_item": "Checklist record items",
+    "defect": "Defects",
+    "ship_certificate": "Ship certificates"
   },
   "integrity": {
     "problems": {

@@ -59,11 +59,17 @@ describe('Home with the certificate register wired in', () => {
     })
     await renderWithProviders(<DashboardRoute />, { db })
     const overdueItem = await screen.findByTestId('home-overdue-item')
-    expect(within(overdueItem).getByText('Expired · 12 d')).toBeInTheDocument()
-    expect(within(screen.getByTestId('home-expiring-item')).getByText('In 20 d')).toBeInTheDocument()
+    expect(within(overdueItem).getByText('Expired 12 d ago')).toBeInTheDocument()
+    expect(within(screen.getByTestId('home-expiring-item')).getByText('Expires in 20 d')).toBeInTheDocument()
+    // No dot joiners anywhere on the tiles (craft rule D2).
+    expect(screen.getByTestId('home-overdue').textContent).not.toContain('·')
     // The figure is the count; the placard is the word alone (never "1 overdue" beside a big "1").
     const overdue = screen.getByTestId('home-overdue')
-    expect(within(overdue).getByTestId('home-overdue-count')).toHaveTextContent('1')
+    // The count is a Readout: the figure, then its label under the ledger line.
+    const count = within(overdue).getByTestId('home-overdue-count')
+    expect(count).toHaveAttribute('data-readout')
+    expect(count).toHaveTextContent('1')
+    expect(count).toHaveAccessibleName('Item needs action now')
     expect(within(overdue).getByText('Overdue', { selector: '[data-status] span' })).toBeInTheDocument()
     expect(within(overdue).queryByText(/\d+ overdue/i)).toBeNull()
     const expiring = screen.getByTestId('home-expiring')
@@ -71,18 +77,21 @@ describe('Home with the certificate register wired in', () => {
     expect(expiring.textContent).not.toMatch(/\bdue\b/i)
   })
 
-  it('says "No documents yet" (not a green OK) while the register is empty, and links to add one', async () => {
+  it('says "Nothing tracked yet" (not a green OK) while nothing is tracked, and links to add a document and equipment', async () => {
     await seedPerson(db)
     await renderWithProviders(<DashboardRoute />, { db })
-    expect(await screen.findByTestId('home-overdue-none')).toHaveTextContent('No documents yet')
+    expect(await screen.findByTestId('home-overdue-none')).toHaveTextContent('Nothing tracked yet')
     expect(screen.getByTestId('home-overdue-none')).toHaveAttribute('data-status', 'info')
-    expect(screen.getByTestId('home-expiring-none')).toHaveTextContent('No documents yet')
+    expect(screen.getByTestId('home-expiring-none')).toHaveTextContent('Nothing tracked yet')
     expect(screen.queryByTestId('home-overdue-ok')).toBeNull()
     expect(screen.queryByTestId('home-expiring-ok')).toBeNull()
     // One link, on the first tile only.
     const links = screen.getAllByRole('link', { name: 'Add your first document' })
     expect(links).toHaveLength(1)
     expect(links[0]).toHaveAttribute('href', '/me/certificates/new')
+    const equipment = screen.getAllByRole('link', { name: 'Add ship equipment' })
+    expect(equipment).toHaveLength(1)
+    expect(equipment[0]).toHaveAttribute('href', '/ship/equipment/new')
   })
 
   it('shows OK once documents exist and none is expired or expiring', async () => {

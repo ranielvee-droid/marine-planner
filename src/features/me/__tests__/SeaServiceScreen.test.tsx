@@ -42,7 +42,10 @@ describe('Sea service', () => {
     const list = screen.getByTestId('me-service-list')
     expect(within(list).getByText('MV Sample Trader')).toBeInTheDocument()
     // Grouped figures before their units, never "GRT 32500 9480kW".
-    expect(within(list).getByTestId('me-period-measures')).toHaveTextContent('32,500 GRT · 9,480 kW')
+    // Separate facts (a list), never joined with " · " (craft rule D2).
+    const measures = within(within(list).getByTestId('me-period-measures')).getAllByRole('listitem')
+    expect(measures.map((item) => item.textContent?.replace(/\s+/g, ' '))).toEqual(['32,500 GRT', '9,480 kW'])
+    expect(list).not.toHaveTextContent('·')
     expect(within(list).getByText('Added by hand')).toBeInTheDocument()
   })
 

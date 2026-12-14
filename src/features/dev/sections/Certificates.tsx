@@ -6,6 +6,7 @@ import {
   Button,
   CERTIFICATE_STATUS_KIND,
   DateField,
+  FactList,
   FilterChipGroup,
   ImageViewer,
   InlineNotice,
@@ -50,7 +51,7 @@ import {
 
 import backUrl from '../assets/sample-scan-back.svg'
 import frontUrl from '../assets/sample-scan-front.svg'
-import { GallerySection, NoBreakDates, Specimen } from '../Specimen'
+import { GallerySection, Specimen } from '../Specimen'
 
 export function DatesSection() {
   const { t } = useTranslation('dev')
@@ -330,7 +331,14 @@ export function CertStatusSection() {
           <ListItem
             leadingIcon={Stethoscope}
             title={t('kit.p2.cert.rowTitle')}
-            supporting={<NoBreakDates text={t('kit.p2.cert.rowMeta')} />}
+            supporting={
+              <FactList
+                facts={[
+                  { id: 'number', label: t('kit.p2.cert.rowNumberLabel'), value: t('kit.p2.cert.rowNumber'), numeric: true },
+                  { id: 'expires', label: t('kit.p2.cert.rowExpiresLabel'), value: t('kit.p2.cert.rowExpires'), numeric: true },
+                ]}
+              />
+            }
             trailing={
               <span className="flex flex-col items-end gap-1">
                 <StatusChip kind="overdue" size="sm" label={t('kit.p2.cert.expired')} />

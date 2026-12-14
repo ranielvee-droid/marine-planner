@@ -8,7 +8,7 @@ import { isNative } from '@/data/platform/capacitor'
 import { reportError } from '@/data/platform/errorReporting'
 import { type SavedExport, saveExportFile, shareExportFile } from '@/data/platform/files'
 import { haptics } from '@/data/platform/haptics'
-import { InlineNotice, PageContainer, toast } from '@/design/components'
+import { InlineNotice, PageContainer, PageGrid, toast } from '@/design/components'
 import { formatYmdDisplay } from '@/design/dates'
 import { todayYmd } from '@/lib/dates'
 
@@ -40,8 +40,10 @@ function defaultShare(file: ExportFile, dialogTitle: string): Promise<boolean> {
 /**
  * `/me/exports` (inside the Me lock): one card per export. "Create" opens the options, then the
  * file is made on the device, saved (Android: Documents/SeafarerAssistant/Exports; web: a
- * download) and can be shared. One column at the form width; from about 600 dp of card the
- * contents list sits beside the action.
+ * download) and can be shared. One column on phones and medium tablets (each card puts its contents
+ * beside its action from about 600 dp of card); a card grid from 840 dp: the CV across the top and
+ * the two registers under it, then three columns from 1200 dp (final review #1). The Create buttons
+ * stay secondary: the one primary of a flow is the options sheet's Create.
  */
 export default function ExportsScreen({ native = isNative(), save = saveExportFile, share = defaultShare, store, now = () => new Date() }: ExportsScreenProps = {}) {
   const { t, i18n } = useTranslation('exports')
@@ -133,16 +135,17 @@ export default function ExportsScreen({ native = isNative(), save = saveExportFi
   }
 
   return (
-    <PageContainer className="flex flex-col gap-4 medium:gap-5" data-testid="exports-screen">
+    <PageContainer variant="dashboard" className="flex flex-col gap-4 medium:gap-5" data-testid="exports-screen">
+      {/* The intro and the shared-folder note are guidance: flat, at a reading width. */}
       <p className="max-w-[68ch] text-body text-text-muted">{t('intro')}</p>
-      <InlineNotice kind="caution" compact data-testid="exports-shared-folder">
+      <InlineNotice kind="caution" compact className="max-w-[68ch]" data-testid="exports-shared-folder">
         {t('sharedFolderNote')} {t('sharedFolderDelete')}
       </InlineNotice>
-      {/* One column at the form width on every device: each card puts what it contains beside its action. */}
-      <div className="flex flex-col gap-4 medium:gap-5">
+      <PageGrid columns={3}>
         {EXPORT_KINDS.map((kind) => (
           <ExportCard
             key={kind}
+            className={kind === 'cv' ? 'expanded:col-span-2 wide:col-span-1' : undefined}
             kind={kind}
             options={options[kind]}
             run={runs[kind]}
@@ -151,7 +154,7 @@ export default function ExportsScreen({ native = isNative(), save = saveExportFi
             onShare={(file) => void shareFile(file)}
           />
         ))}
-      </div>
+      </PageGrid>
       {openKind ? (
         <ExportOptionsDialog
           key={openKind}

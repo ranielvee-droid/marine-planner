@@ -1,7 +1,7 @@
 import { memo, type CSSProperties } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
-import { Button, Card, CardHeader, CardTitle, Numeral, ProgressBar, StatusChip, Tag, TAG_ICONS } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, Numeral, ProgressBar, Readout, StatusChip, Tag, TAG_ICONS } from '@/design/components'
 import { cn } from '@/design/cn'
 import { Plus } from '@/design/icons'
 import type { Ship, ShipAssignment, Ymd } from '@/domain/types'
@@ -93,7 +93,8 @@ export const ContractCard = memo(function ContractCard({ assignment, ship, today
         {days === null ? (
           <p className="text-body text-text-muted">{t('contract.noSignOff')}</p>
         ) : (
-          <Numeral data-testid="home-contract-days" size="xl" value={Math.abs(days)} qualifier={days < 0 ? t('contract.daysOver') : t('contract.daysLeft')} />
+          // The Readout: the days are the figure; what they count is named under the ledger, not above it.
+          <Readout data-testid="home-contract-days" value={Math.abs(days)} unit={t('contract.unitDays')} maxChars={4} label={days < 0 ? t('contract.daysOverLabel') : t('contract.daysLeftLabel')} />
         )}
 
         {summary.totalDays !== null && summary.contractDay !== null ? (

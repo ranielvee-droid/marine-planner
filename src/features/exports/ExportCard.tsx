@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
-import { Button, Card, CardHeader, CardTitle, InlineNotice, ProgressBar, SuccessCheck } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, FactList, InlineNotice, ProgressBar, SuccessCheck } from '@/design/components'
+import { cn } from '@/design/cn'
 import { PROGRESS_DELAY_MS, useDelayedFlag, useSuccessFlash } from '@/design/motionHooks'
 import { Download, FileSpreadsheet, FileText, ICON_SIZES, ICON_STROKE, RotateCcw, Share2, ShieldCheck } from '@/design/icons'
 
@@ -17,6 +18,7 @@ export interface ExportCardProps<K extends ExportKind> {
   native: boolean
   onCreate: () => void
   onShare: (file: ExportFile) => void
+  className?: string
 }
 
 function optionsSummary(kind: ExportKind, options: CvOptions | RegisterOptions, t: (key: string) => string): string[] {
@@ -39,7 +41,7 @@ function optionsSummary(kind: ExportKind, options: CvOptions | RegisterOptions, 
  * screen never shows three filled buttons side by side. From about 600 dp of card the two sit side
  * by side.
  */
-export function ExportCard<K extends ExportKind>({ kind, options, run, native, onCreate, onShare }: ExportCardProps<K>) {
+export function ExportCard<K extends ExportKind>({ kind, options, run, native, onCreate, onShare, className }: ExportCardProps<K>) {
   const { t, i18n } = useTranslation('exports')
   // Widened from K: template-literal keys over a generic confuse i18next's key types.
   const id: ExportKind = kind
@@ -55,7 +57,7 @@ export function ExportCard<K extends ExportKind>({ kind, options, run, native, o
   const lines = ['line1', 'line2', 'line3'].map((line) => t(`kinds.${id}.contains.${line}`))
 
   return (
-    <Card as="section" aria-labelledby={titleId} data-testid={`export-card-${kind}`} data-phase={run.phase} className="@container">
+    <Card as="section" aria-labelledby={titleId} data-testid={`export-card-${kind}`} data-phase={run.phase} className={cn('@container', className)}>
       <CardHeader>
         <div className="flex items-start gap-3">
           <Icon aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0 text-text-muted" />
@@ -63,7 +65,8 @@ export function ExportCard<K extends ExportKind>({ kind, options, run, native, o
             <CardTitle id={titleId} as="h2">
               {t(`kinds.${id}.title`)}
             </CardTitle>
-            <p className="text-label font-strong text-text-muted">{t(`kinds.${id}.format`)}</p>
+            {/* "PDF" and "One A4 page" as separate facts, never joined with " · " (craft rule D2). */}
+            <FactList facts={[t(`kinds.${id}.fileType`), t(`kinds.${id}.format`)]} className="font-strong" data-testid={`export-format-${kind}`} />
           </div>
         </div>
       </CardHeader>
@@ -87,9 +90,7 @@ export function ExportCard<K extends ExportKind>({ kind, options, run, native, o
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
-          <p className="text-label text-text-muted" data-testid={`export-summary-${kind}`}>
-            {optionsSummary(kind, options, t).join(' · ')}
-          </p>
+          <FactList facts={optionsSummary(kind, options, t)} data-testid={`export-summary-${kind}`} />
           <Button
             variant="secondary"
             leadingIcon={Icon}
@@ -136,7 +137,7 @@ export function ExportCard<K extends ExportKind>({ kind, options, run, native, o
 function ExportResultView({ file, native, onShare, language }: { file: ExportFile; native: boolean; onShare: (file: ExportFile) => void; language: string }) {
   const { t } = useTranslation('exports')
   const size = formatFileSize(file.bytes.byteLength, language)
-  const meta = [file.pageCount !== null ? t('result.pages', { count: file.pageCount }) : null, t('result.size', size)].filter(Boolean).join(' · ')
+  const meta = [file.pageCount !== null ? t('result.pages', { count: file.pageCount }) : null, t('result.size', size)]
   return (
     <div className="flex flex-col gap-3" data-testid={`export-result-${file.kind}`}>
       <div className="flex items-start gap-3 rounded-card border border-status-ok-border bg-status-ok-bg p-3">
@@ -147,7 +148,7 @@ function ExportResultView({ file, native, onShare, language }: { file: ExportFil
           <p className="font-numeral text-body break-all text-text" data-testid={`export-file-name-${file.kind}`}>
             {file.fileName}
           </p>
-          <p className="text-label text-text-muted">{meta}</p>
+          <FactList facts={meta} data-testid={`export-meta-${file.kind}`} />
         </div>
       </div>
       {file.fit === 'shrunk' ? <p className="text-label text-text-muted">{t('result.shrunk')}</p> : null}

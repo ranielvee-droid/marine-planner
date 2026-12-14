@@ -53,8 +53,8 @@
     "use24h": "24-oras na orasan"
   },
   "errors": {
-    "copyAll": "Kopyahin lahat",
-    "clear": "Burahin",
+    "copyAll": "Kopyahin ang talaan",
+    "clear": "Burahin ang talaan",
     "emptyTitle": "Walang naitalang error"
   },
   "about": {

@@ -4,7 +4,8 @@
   "today": {
     "title": "Mga tungkulin ngayon",
     "shipTime": "Oras ng barko",
-    "onWatch": "Naka-watch"
+    "onWatch": "Naka-watch",
+    "nextWatch": "Susunod na watch"
   },
   "overdue": {
     "title": "Lampas na",
@@ -23,11 +24,12 @@
     "title": "Backup",
     "backUpNow": "Mag-backup ngayon",
     "saved": "Na-save ang backup",
-    "reminderDone": "Tapos na",
-    "reminderLater": "Mamaya"
+    "reminderDone": "Markahang nakopya na",
+    "reminderLater": "Paalalahanan ako mamaya"
   },
   "items": {
-    "noneTitle": "Wala pang dokumento",
-    "addFirst": "Idagdag ang unang dokumento"
+    "noneTitle": "Wala pang sinusubaybayan",
+    "addFirst": "Idagdag ang unang dokumento",
+    "addEquipment": "Magdagdag ng kagamitan ng barko"
   }
 }

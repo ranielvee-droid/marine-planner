@@ -107,3 +107,22 @@ describe('validateSetting / serializeSetting', () => {
     expect(() => validateSetting('alerts', { monthsBefore: [1, 2, 3, 4, 5, 6, 7], onDay: true })).toThrow(ValidationError)
   })
 })
+
+describe('shipAlerts.dueSoon (lead decision 9)', () => {
+  it('defaults to 1 month (intervals of 12 months or less) and 3 months (the rest)', () => {
+    expect(SETTINGS.shipAlerts.dueSoon).toEqual({ shortIntervalMonths: 1, longMonths: 3 })
+  })
+
+  it('reads a value stored before the rule existed (backups too) with the default rule', () => {
+    const old = JSON.stringify({ equipment: false, certificates: true, surveyWindows: true })
+    expect(parseSetting('shipAlerts', old)).toEqual({ equipment: false, certificates: true, surveyWindows: true, dueSoon: { shortIntervalMonths: 1, longMonths: 3 } })
+  })
+
+  it('keeps a valid choice and repairs a broken one', () => {
+    const chosen = { equipment: true, certificates: true, surveyWindows: false, dueSoon: { shortIntervalMonths: 2, longMonths: 6 } }
+    expect(parseSetting('shipAlerts', JSON.stringify(chosen))).toEqual(chosen)
+    const broken = parseSetting('shipAlerts', JSON.stringify({ ...chosen, dueSoon: { shortIntervalMonths: 0, longMonths: 'x' } }))
+    expect(broken).toEqual({ ...chosen, dueSoon: { shortIntervalMonths: 1, longMonths: 3 } })
+    expect(() => validateSetting('shipAlerts', { ...chosen, dueSoon: { shortIntervalMonths: 13, longMonths: 3 } })).toThrow()
+  })
+})

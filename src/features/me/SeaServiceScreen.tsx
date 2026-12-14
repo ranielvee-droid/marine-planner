@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
@@ -13,12 +13,14 @@ import {
   CardHeader,
   CardTitle,
   EmptyState,
+  FactList,
   Figures,
   InlineNotice,
   ListGroup,
   ListItem,
   Numeral,
   ProgressBar,
+  Readout,
   SectionHeader,
   StatusChip,
   Tag,
@@ -143,7 +145,7 @@ export default function SeaServiceScreen() {
           }
         />
         {records.length === 0 ? (
-          <Card>
+          <Card variant="flat">
             <EmptyState
               className="py-4"
               icon={ShipIcon}
@@ -199,15 +201,16 @@ function YearsMonthsDays({ days, testId, className }: { days: number; testId?: s
 
 function TotalsCard({ totals, periods }: { totals: SeaServiceTotals; periods: number }) {
   const { t } = useTranslation('me')
+  // The kit Readout: the figure, the ledger line, then its name and the working under it (no eyebrow).
   return (
-    <Card as="section" aria-labelledby="me-total-title" className="flex flex-col" data-testid="me-service-readout">
-      <h2 id="me-total-title" className="text-label font-strong text-text-muted">
-        {t('service.total')}
-      </h2>
-      <Numeral data-testid="me-service-total" size="xl" value={totals.totalDays} qualifier={t('service.totalUnit')} className="mt-1" />
-      <YearsMonthsDays days={totals.totalDays} testId="me-service-split" className="text-body-lg text-text" />
-      <div aria-hidden className="my-2 h-px bg-divider" />
-      <p className="text-caption text-text-muted">{t('service.periodsMeta', { count: periods })}</p>
+    <Card as="section" aria-label={t('service.total')} className="flex flex-col" data-testid="me-service-readout">
+      <Readout
+        data-testid="me-service-total"
+        value={totals.totalDays}
+        qualifier={t('service.totalUnit')}
+        label={t('service.total')}
+        meta={<FactList layout="stack" facts={[<YearsMonthsDays key="split" days={totals.totalDays} testId="me-service-split" className="text-text" />, t('service.periodsMeta', { count: periods })]} />}
+      />
     </Card>
   )
 }
@@ -243,10 +246,7 @@ function TargetCard({ totals, onEdit }: { totals: SeaServiceTotals; onEdit: () =
         </CardTitle>
         <CardDescription>{t('target.setBody', { count: target.targetMonths })}</CardDescription>
       </CardHeader>
-      <div className="flex flex-col">
-        <span className="text-label font-strong text-text-muted">{t('target.remaining')}</span>
-        <Numeral data-testid="me-target-remaining" size="l" value={target.remainingDays} qualifier={t('service.totalUnit')} />
-      </div>
+      <Readout data-testid="me-target-remaining" size="l" value={target.remainingDays} qualifier={t('service.totalUnit')} label={t('target.remaining')} />
       <ProgressBar
         label={t('target.progress')}
         value={target.countedDays}
@@ -304,7 +304,8 @@ function PeriodRow({
   const { t } = useTranslation('me')
   const from = r.signOnDate ? formatYmdDisplay(r.signOnDate, language) : t('notSet')
   const to = r.signOffDate ? formatYmdDisplay(r.signOffDate, language) : r.isCurrent ? t('service.now') : t('notSet')
-  // "32,000 GRT · 9,000 kW": grouped figures (mono) before their units (UI face); a measure never breaks.
+  // Separate facts, never joined with " · " (craft rule D2): grouped figures (mono) before their units; a
+  // measure never breaks.
   const measures = [r.grt !== null ? `${numberFormat(r.grt)} ${t('service.grt')}` : null, r.kw !== null ? `${numberFormat(r.kw)} ${t('service.kwUnit')}` : null].filter((m): m is string => m !== null)
   return (
     <ListItem
@@ -312,20 +313,8 @@ function PeriodRow({
       title={r.vesselName || t('service.unknownShip')}
       supporting={
         <span className="flex flex-col gap-0.5">
-          <span>
-            {r.rank || t('service.noRank')}
-            {r.vesselType ? ` · ${r.vesselType}` : ''}
-          </span>
-          {measures.length > 0 ? (
-            <span data-testid="me-period-measures">
-              {measures.map((m, i) => (
-                <Fragment key={m}>
-                  {i > 0 ? ' · ' : null}
-                  <Figures text={m} className="whitespace-nowrap" />
-                </Fragment>
-              ))}
-            </span>
-          ) : null}
+          <FactList facts={[r.rank || t('service.noRank'), r.vesselType]} className="text-text-muted" />
+          {measures.length > 0 ? <FactList data-testid="me-period-measures" facts={measures.map((m) => <Figures key={m} text={m} className="whitespace-nowrap" />)} /> : null}
           <span>
             <span className="numerals whitespace-nowrap">{from}</span> {t('service.rangeTo')}{' '}
             {r.signOffDate ? <span className="numerals whitespace-nowrap">{to}</span> : to}

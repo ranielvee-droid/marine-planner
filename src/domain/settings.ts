@@ -83,13 +83,28 @@ export const certificatesSettingSchema = z.object({
 })
 
 /**
+ * When ship equipment and ship certificates turn "due soon" (lead decision 9): services repeating
+ * every 12 months or less `shortIntervalMonths` before the date; longer intervals, fixed expiry dates
+ * and ship certificates `longMonths` before it. Alerts go out on those dates and on the day.
+ */
+export const shipDueSoonSettingSchema = z.object({
+  shortIntervalMonths: z.number().int().min(1).max(12),
+  longMonths: z.number().int().min(1).max(24),
+})
+
+export const SHIP_DUE_SOON_DEFAULT = { shortIntervalMonths: 1, longMonths: 3 } as const
+
+/**
  * Ship alerts (Phase 3): separate switches for equipment due dates, ship certificate expiry and
- * survey-window openings. Same windows (`alerts`), hour (`certificates.notifyHour`) and ship time.
+ * survey-window openings, and the ship's own "due soon" rule (`dueSoon`, not the personal `alerts`
+ * windows). Same hour (`certificates.notifyHour`) and ship time as personal documents.
  */
 export const shipAlertsSettingSchema = z.object({
   equipment: z.boolean(),
   certificates: z.boolean(),
   surveyWindows: z.boolean(),
+  /** Defaults when missing, so settings and backups written before decision 9 still read. */
+  dueSoon: shipDueSoonSettingSchema.default({ ...SHIP_DUE_SOON_DEFAULT }),
 })
 
 /** Inspection checklists (Phase 3): show the next due checklists on Home. */
@@ -140,7 +155,7 @@ export const SETTINGS: Readonly<Settings> = {
   haptics: true,
   seaService: { targetMonths: null, countingRanks: ['Third Officer', '3rd Officer', '3/O'] },
   certificates: { notifyHour: 9 },
-  shipAlerts: { equipment: true, certificates: true, surveyWindows: true },
+  shipAlerts: { equipment: true, certificates: true, surveyWindows: true, dueSoon: { ...SHIP_DUE_SOON_DEFAULT } },
   checklists: { showOnHome: true },
 }
 

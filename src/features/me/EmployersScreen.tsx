@@ -69,9 +69,11 @@ export default function EmployersScreen() {
   const editingRecord = editing?.id ? (data.employers.find((e) => e.id === editing.id) ?? null) : null
 
   return (
-    <SectionPage testId="me-employers-screen" className="@container">
+    <SectionPage testId="me-employers-screen" variant="dashboard" className="@container">
       <SectionIntro description={t('employers.description')} />
-      <div className="grid grid-cols-1 items-start gap-x-5 gap-y-6 @min-[720px]:grid-cols-2">
+      {/* The two slots side by side once the panel is 720 dp wide (final review #1): a container query,
+          because on tablets this screen sits in the detail panel beside the sections list. */}
+      <div className="grid grid-cols-1 items-start gap-x-6 gap-y-6 @min-[720px]:grid-cols-2">
         {KINDS.map((kind) => {
           const list = ofKind(kind)
           const current = list[0] ?? null
@@ -89,7 +91,8 @@ export default function EmployersScreen() {
                   </Button>
                 }
               />
-              <Card as="article" aria-label={current ? name : undefined} className="flex flex-col gap-3">
+              {/* An empty slot is a flat note under its header (the Add button is in the header). */}
+              <Card as="article" variant={current ? 'raised' : 'flat'} aria-label={current ? name : undefined} className="flex flex-col gap-3">
                 {current ? (
                   <>
                     <CardHeader>
@@ -110,9 +113,10 @@ export default function EmployersScreen() {
                         <CallLink phone={current.phone} label={t('employers.call', { name: current.name || kindLabel, phone: current.phone })} />
                       </div>
                     ) : null}
-                    <div className="-mx-2 flex flex-wrap justify-end gap-2">
+                    {/* Delete on the far side from Edit (craft rule C5). */}
+                    <div className="-mx-2 flex flex-wrap items-center justify-between gap-2">
                       <Button variant="danger-ghost" onClick={() => setDeleting(current)} aria-label={t('delete.named', { name })}>
-                        {t('delete.action')}
+                        {t('employers.delete')}
                       </Button>
                       <Button
                         variant="secondary"
@@ -121,7 +125,7 @@ export default function EmployersScreen() {
                         aria-label={t('edit.named', { name })}
                         data-testid={`me-employer-${kind}-edit`}
                       >
-                        {t('edit.action')}
+                        {t('employers.edit')}
                       </Button>
                     </div>
                     {earlier.length > 0 ? (
@@ -168,6 +172,7 @@ export default function EmployersScreen() {
         title={t('employers.deleteTitle', { name: deleting?.name || t('employers.noName') })}
         body={t('employers.deleteBody')}
         busy={busy}
+        confirmLabel={t('employers.delete')}
         onCancel={() => setDeleting(null)}
         onConfirm={() => void confirmDelete()}
       />
@@ -223,7 +228,7 @@ function EmployerSheet({
       extraAction={
         onDelete ? (
           <Button variant="danger-ghost" onClick={onDelete}>
-            {t('delete.action')}
+            {t('employers.delete')}
           </Button>
         ) : undefined
       }

@@ -1,5 +1,5 @@
 /** "Expiring in the next N days" (lead interpretation 7): on screen, PDF and CSV. */
-import { type AlertSettings, type ExpiringEntry, expiringWithin } from '@/domain/shipDue'
+import { type DueWindowRule, type ExpiringEntry, expiringWithin } from '@/domain/shipDue'
 import { addDaysYmd } from '@/domain/ymd'
 import { type CsvValue, toCsvBytes } from '@/lib/csv'
 import type { ShipRegisterSnapshot } from '../register'
@@ -23,8 +23,8 @@ export interface ExpiringRow {
 }
 
 /** The rows: everything due within `days` of `ctx.today`, overdue first (by date). */
-export function expiringRows(register: Pick<ShipRegisterSnapshot, 'items' | 'certificates' | 'checklists'>, days: number, alerts: AlertSettings, ctx: Pick<ReportContext, 't' | 'today'>): ExpiringRow[] {
-  const entries = expiringWithin({ items: register.items, certificates: register.certificates, checklists: register.checklists }, ctx.today, days, alerts)
+export function expiringRows(register: Pick<ShipRegisterSnapshot, 'items' | 'certificates' | 'checklists'>, days: number, rule: DueWindowRule, ctx: Pick<ReportContext, 't' | 'today'>): ExpiringRow[] {
+  const entries = expiringWithin({ items: register.items, certificates: register.certificates, checklists: register.checklists }, ctx.today, days, rule)
   return entries.map((entry) => ({
     entry,
     source: ctx.t(`shipregister:reports.sources.${entry.source}`),

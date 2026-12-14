@@ -4,9 +4,9 @@ import { useLocation, useNavigate } from 'react-router'
 
 import { useSettings } from '@/app/providers'
 import { PanelLayout } from '@/app/shell/PanelLayout'
+import { usePanelCapacity } from '@/app/shell/panels'
 import { ListGroup, ListItem, PageContainer } from '@/design/components'
 import { useThemeStore } from '@/design/theme'
-import { useWindowClass } from '@/lib/layout'
 
 import { DEFAULT_SECTION, SETTINGS_GROUPS, sectionFromPath, type InlineSectionId, type SettingsSection } from './sections'
 import { AboutSection } from './sections/AboutSection'
@@ -27,15 +27,16 @@ export interface SettingsScreenProps {
 }
 
 /**
- * `/settings` hub and `/settings/<section>`. Phone: the hub list, or one section full screen.
- * Tablet: the hub on the left, the chosen section on the right (Appearance when none is chosen).
+ * `/settings` hub and `/settings/<section>`. One panel: the hub list, or one section full screen.
+ * Two panels: the hub on the left, the chosen section on the right (Appearance when none is chosen).
  */
 export default function SettingsScreen({ section: sectionProp, delay = 0 }: SettingsScreenProps) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const windowClass = useWindowClass()
+  // One panel (phones, and tablets under 800 dp): the hub, or one section full screen. From two panels
+  // the hub stays beside the section, the same rule PanelLayout uses.
+  const compact = usePanelCapacity() === 1
   const fromUrl = sectionProp ?? sectionFromPath(pathname)
-  const compact = windowClass === 'compact'
   const selected = fromUrl ?? (compact ? undefined : DEFAULT_SECTION)
 
   const open = (target: SettingsSection): void => {
@@ -119,7 +120,7 @@ function useSummaries(): Record<SettingsSection['id'], ReactNode> {
   const units = settings.units
   const time = settings.time
   const months = [...settings.alerts.monthsBefore].sort((a, b) => b - a)
-  const unitText = [units.distance, units.depth, units.speed, units.temperature, units.pressure].map((u) => t(`units.values.${u}`)).join(' · ')
+  const unitText = [units.distance, units.depth, units.speed, units.temperature, units.pressure].map((u) => t(`units.values.${u}`)).join(', ')
   return {
     appearance: t('sections.appearance.summary', { theme: t(`appearance.themes.${theme}`) }),
     language: t(`language.${settings.language}`),

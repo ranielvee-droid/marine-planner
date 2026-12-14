@@ -6,7 +6,7 @@ import { appVersion, platform } from '@/data/platform/capacitor'
 import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
 import { clearErrorLog, listErrorLog } from '@/data/repositories'
-import { Button, Dialog, EmptyState, InlineNotice, Skeleton, StatusChip, toast, type StatusKind } from '@/design/components'
+import { Button, Dialog, EmptyState, InlineNotice, ListGroup, Skeleton, StatusChip, toast, type StatusKind } from '@/design/components'
 import { ChevronDown, CircleCheck, Copy, ICON_SIZES, ICON_STROKE, RotateCcw, Trash2 } from '@/design/icons'
 import type { ErrorLevel, ErrorLogEntry } from '@/domain/types'
 import { nowIso } from '@/domain/ids'
@@ -38,6 +38,7 @@ export function ErrorLogSection({ copy = copyText }: ErrorLogSectionProps) {
   const [version, setVersion] = useState(0)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
+  const [copying, setCopying] = useState(false)
   const reload = useCallback(() => setVersion((v) => v + 1), [])
 
   useEffect(() => {
@@ -59,6 +60,16 @@ export function ErrorLogSection({ copy = copyText }: ErrorLogSectionProps) {
   const entries = load.state === 'ready' ? load.entries : []
 
   const copyAll = async (): Promise<void> => {
+    if (copying) return
+    setCopying(true)
+    try {
+      await copyEntries()
+    } finally {
+      setCopying(false)
+    }
+  }
+
+  const copyEntries = async (): Promise<void> => {
     const version = await appVersion()
     const text = formatErrorLogText(entries, { header: t('errors.reportHeader'), appVersion: `${version.version} (${version.build})`, platform: platform(), generatedAt: nowIso() })
     if (await copy(text)) {
@@ -107,29 +118,29 @@ export function ErrorLogSection({ copy = copyText }: ErrorLogSectionProps) {
           {t('errors.loadError')}
         </InlineNotice>
       ) : entries.length === 0 ? (
-        <div className="rounded-card border border-border bg-surface">
-          <EmptyState data-testid="errors-empty" icon={CircleCheck} title={t('errors.emptyTitle')} body={t('errors.emptyBody')} />
-        </div>
+        // Flat on the background (soft-surface §5b): nothing to act on, so no surface.
+        <EmptyState data-testid="errors-empty" icon={CircleCheck} headingLevel={3} title={t('errors.emptyTitle')} body={t('errors.emptyBody')} />
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-body text-text-muted">
               <span className="numerals text-text">{formatNumeral(entries.length)}</span> {t('errors.count', { count: entries.length })}
             </p>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="tonal" leadingIcon={Copy} onClick={() => void copyAll()} data-testid="errors-copy">
-                {t('errors.copyAll')}
-              </Button>
-              <Button variant="secondary" leadingIcon={Trash2} onClick={() => setConfirmOpen(true)} data-testid="errors-clear">
-                {t('errors.clear')}
-              </Button>
-            </div>
+            <Button variant="tonal" leadingIcon={Copy} loading={copying} onClick={() => void copyAll()} data-testid="errors-copy">
+              {t('errors.copyAll')}
+            </Button>
           </div>
-          <ul aria-label={t('sections.errors.title')} className="m-0 flex list-none flex-col overflow-hidden rounded-card border border-border bg-surface p-0 shadow-(--shadow-1)" data-testid="errors-list">
-            {entries.map((entry, index) => (
-              <ErrorRow key={entry.id} entry={entry} first={index === 0} time={settings.time} language={i18n.language} />
+          <ListGroup label={t('sections.errors.title')} inset={false} data-testid="errors-list">
+            {entries.map((entry) => (
+              <ErrorRow key={entry.id} entry={entry} time={settings.time} language={i18n.language} />
             ))}
-          </ul>
+          </ListGroup>
+          {/* Delete stays far from Copy (craft rules C5): a flat red text action under the list. */}
+          <div>
+            <Button variant="danger-ghost" leadingIcon={Trash2} onClick={() => setConfirmOpen(true)} className="-ml-5" data-testid="errors-clear">
+              {t('errors.clear')}
+            </Button>
+          </div>
         </>
       )}
       <Dialog
@@ -142,7 +153,7 @@ export function ErrorLogSection({ copy = copyText }: ErrorLogSectionProps) {
         description={t('errors.clearBody', { count: entries.length })}
         actions={
           <>
-            <Button variant="secondary" onClick={() => setConfirmOpen(false)} disabled={clearing}>
+            <Button variant="secondary" onClick={() => setConfirmOpen(false)} disabled={clearing} className="mr-auto">
               {t('common:actions.cancel')}
             </Button>
             <Button variant="danger" leadingIcon={Trash2} loading={clearing} onClick={() => void clearAll()} data-testid="errors-clear-confirm">
@@ -155,12 +166,12 @@ export function ErrorLogSection({ copy = copyText }: ErrorLogSectionProps) {
   )
 }
 
-function ErrorRow({ entry, first, time, language }: { entry: ErrorLogEntry; first: boolean; time: Parameters<typeof formatDateTime>[1]; language: string }) {
+function ErrorRow({ entry, time, language }: { entry: ErrorLogEntry; time: Parameters<typeof formatDateTime>[1]; language: string }) {
   const { t } = useTranslation('settings')
   const [open, setOpen] = useState(false)
   const detailsId = useId()
   return (
-    <li className={cn('flex flex-col', !first && 'border-t border-divider')} data-testid="error-row">
+    <li className="flex list-none flex-col" data-testid="error-row">
       <button
         type="button"
         aria-expanded={open}

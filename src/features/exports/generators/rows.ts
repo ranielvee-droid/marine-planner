@@ -54,13 +54,21 @@ export function sortForExport<C extends Pick<Certificate, 'category' | 'supersed
     .map(({ c }) => c)
 }
 
-/** The status as words (never colour only): "Valid", "Expired · In renewal", "Superseded". */
+/** The status as words (never colour only): "Valid", "Expired, in renewal", "Superseded". */
 export function statusWord(cert: Certificate, ctx: Pick<ExportContext, 't' | 'today' | 'alerts'>): string {
   const { t } = ctx
   if (cert.supersededById) return t('exports:status.superseded')
   const s = certificateStatus(cert, ctx.today, ctx.alerts)
   const word = s.reason === 'missing_date' || s.reason === 'invalid_date' ? t('exports:status.noDate') : t(`certificates:status.${s.status}`)
-  return cert.workflow === 'none' ? word : `${word} · ${t(`certificates:workflow.${cert.workflow}`)}`
+  return cert.workflow === 'none' ? word : t('exports:status.withWorkflow', { status: word, workflow: t(`exports:workflowInline.${cert.workflow}`) })
+}
+
+/** "Officer in charge of a navigational watch (II/1)", or whichever of the two is set. */
+export function titleWithGrade(title: string | null | undefined, grade: string | null | undefined): string {
+  const name = title?.trim() ?? ''
+  const extra = grade?.trim() ?? ''
+  if (name && extra) return `${name} (${extra})`
+  return name || extra
 }
 
 /** Whether a current record passes a register filter. */
@@ -91,7 +99,8 @@ export function registerRows(certs: readonly Certificate[], options: RegisterOpt
     certificate: c,
     category: t(`certificates:categories.${c.category}`),
     type: certificateTypeLabel(c, (key) => t(key)),
-    title: [c.title?.trim(), c.grade?.trim()].filter(Boolean).join(' · '),
+    // "Title (grade)", as the CV writes "Type (grade)": no " · " joiner (craft rule D2).
+    title: titleWithGrade(c.title, c.grade),
     number: documentNumber(c.number, options.maskNumbers),
     issuingAuthority: (c.issuingAuthority ?? c.trainingCentre ?? '').trim(),
     place: (c.placeOfIssue ?? '').trim(),

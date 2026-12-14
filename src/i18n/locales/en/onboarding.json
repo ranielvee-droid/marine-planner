@@ -2,7 +2,7 @@
   "title": "Set up",
   "stepsLabel": "Setup steps",
   "stepOf": "Step {{current}} of {{total}}",
-  "stepOfNamed": "Step {{current}} of {{total}} · {{name}}",
+  "stepOfNamed": "Step {{current}} of {{total}}: {{name}}",
   "steps": {
     "welcome": "Welcome",
     "profile": "Profile",
@@ -17,7 +17,7 @@
     "getStarted": "Get started",
     "next": "Next",
     "back": "Back",
-    "finish": "Finish",
+    "finish": "Finish setup",
     "skip": "Skip for now",
     "goHome": "Go to Home",
     "retry": "Try again",
@@ -37,7 +37,8 @@
   },
   "summary": {
     "title": "Your answers so far",
-    "notSet": "Not set"
+    "notSet": "Not set",
+    "empty": "Your answers show here as you fill in each step."
   },
   "welcome": {
     "title": "Welcome to Seafarer Assistant",
@@ -221,7 +222,7 @@
     "imoCheck": "These 7 digits fail the IMO check digit, so one is probably mistyped. Compare them with the ship's certificates.",
     "callSignFormat": "A call sign has 2 to 8 letters or digits.",
     "mmsiFormat": "An MMSI has exactly 9 digits. Leave it blank if you do not have it yet.",
-    "dateFormat": "Enter a real date as year-month-day, for example 2027-01-15.",
+    "dateFormat": "Enter a valid date as year-month-day, for example 2027-01-15.",
     "monthsRange": "Enter a whole number of months from 1 to 12.",
     "signOffBeforeSignOn": "The sign-off date must be after the sign-on date.",
     "blockOrder": "A watch must end after it starts.",

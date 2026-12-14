@@ -108,6 +108,9 @@ describe('CV', () => {
     for (const expected of ['Sample Officer', 'Third Officer', 'Filipino', '14 Mar 1998', 'sample.officer@example.com', 'P0000000A', 'COC-0000002', 'MV Example Carrier', 'MV Sample Trader', 'Totals by rank', 'Deck Cadet', 'Sample Relative', 'Page 1 of 1']) {
       expect(text).toContain(expected)
     }
+    // One-line facts are comma prose, never joined with " · " (craft rule D2).
+    expect(text).not.toContain('·')
+    expect(text).toMatch(/Sample Relative \(Mother\), \+63/)
     // Bank details are never printed, whatever the options.
     expect(text).not.toContain(DEMO_BANK_ACCOUNT_NUMBER)
     expect(text).not.toContain('Example Bank')
@@ -154,7 +157,7 @@ describe('CV', () => {
     expect(long.fit).toBe('continued')
     expect(long.pageCount).toBeGreaterThan(1)
     const pages = await pdfText(long.bytes)
-    expect(pages[0]).toContain(`Page 1 of ${long.pageCount} · continued on the next page`)
+    expect(pages[0]).toContain(`Page 1 of ${long.pageCount}, continued on the next page`)
     // The sea-service header repeats on the next page.
     expect(pages[1]).toContain('GRT / kW')
   })
@@ -167,9 +170,10 @@ describe('register PDF', () => {
     const { width, height } = doc.getPage(0).getSize()
     expect(width).toBeGreaterThan(height)
     const text = (await pdfText(result.bytes)).join('\n')
-    for (const expected of ['Certificate register', 'Sample Officer', '13 Dec 2026', 'All documents', 'Expired · In renewal', 'Valid', 'Expiring soon', 'At the agency', 'No expiry']) {
+    for (const expected of ['Certificate register', 'Sample Officer', '13 Dec 2026', 'All documents', 'Expired, in renewal', 'Valid', 'Expiring soon', 'At the agency', 'No expiry']) {
       expect(text).toContain(expected)
     }
+    expect(text).not.toContain('·')
     expect(text).not.toContain('COC-0000001')
     expect(text).not.toContain(DEMO_BANK_ACCOUNT_NUMBER)
   })

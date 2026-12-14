@@ -73,7 +73,7 @@ export function SectionPage({ children, testId, className, variant = 'form' }: {
 export function NoProfile({ onStart }: { onStart: () => void }) {
   const { t } = useTranslation('me')
   return (
-    <Card as="section">
+    <Card as="section" variant="flat">
       <EmptyState
         className="py-4"
         icon={UserRound}
@@ -90,8 +90,9 @@ export function NoProfile({ onStart }: { onStart: () => void }) {
 }
 
 /**
- * Delete confirmation (alertdialog): names what goes, "Cancel" then the destructive verb last. The verb
- * repeats the button that opened it ("Delete" confirms Delete, "Remove" confirms Remove photo).
+ * Delete confirmation (alertdialog): names what goes, "Cancel" on the left and the destructive verb on the
+ * right. The verb repeats the button that opened it ("Delete account" confirms Delete account, "Remove
+ * photo" confirms Remove photo).
  */
 export function ConfirmDelete({
   open,
@@ -121,10 +122,11 @@ export function ConfirmDelete({
       description={body}
       actions={
         <>
-          <Button variant="secondary" onClick={onCancel}>
+          {/* Cancel and the destructive verb on opposite sides of the row (craft rule C5). */}
+          <Button variant="secondary" disabled={busy} onClick={onCancel} className="mr-auto">
             {t('delete.cancel')}
           </Button>
-          <Button variant="danger" leadingIcon={Trash2} loading={busy} onClick={onConfirm} data-testid="me-confirm-delete">
+          <Button variant="danger" leadingIcon={Trash2} loading={busy} busyLabel={t('delete.busy')} onClick={onConfirm} data-testid="me-confirm-delete">
             {confirmLabel ?? t('delete.confirm')}
           </Button>
         </>

@@ -13,6 +13,8 @@
  * - tracked: equipment items + ship certificates + checklist templates of the current ship.
  * - Equipment flagged out of service or landed for service is left out (shown in the register).
  * - Checklists follow the `checklists.showOnHome` setting (read at each query) unless overridden.
+ * - "Due soon" follows the ship's own rule (`shipAlerts.dueSoon`, lead decision 9, read at each query),
+ *   not the personal document windows (`query.windowMonths` is not used for ship records).
  * - Ship records are not personal: nothing here depends on the Me lock.
  *
  * `source` is 'other' (the kit's union has no ship value yet); `shipSource` says which kind it is
@@ -23,7 +25,7 @@ import type { DashboardItem, DashboardItemsProvider, DashboardItemsQuery } from 
 import { getSetting } from '@/data/repositories/settings'
 import type { Executor } from '@/data/repositories/_shared'
 import { dueLabel, lsaTypeLabel, shipCertificateLabel } from '@/domain/shipPresets'
-import { type ExpiringEntry, attentionWindows, checklistDue, dueStatus, shipCertificateStatus, surveyWindows } from '@/domain/shipDue'
+import { DEFAULT_SHIP_DUE_SOON, type DueWindowRule, type ExpiringEntry, attentionWindows, checklistDue, dueStatus, shipCertificateStatus, surveyWindows } from '@/domain/shipDue'
 import type { LsaDue, LsaItem, ShipCertificate } from '@/domain/types'
 import { i18n } from '@/i18n'
 import { type ShipRegisterSnapshot, getCurrentShipId, loadShipRegister, shipCertificateHref, shipChecklistHref, shipEquipmentHref } from './register'
@@ -46,6 +48,8 @@ export interface ShipProviderOptions {
   shipId?: string | null | ((db: Executor) => Promise<string | null>)
   /** Include checklists; default: the `checklists.showOnHome` setting. */
   showChecklists?: boolean
+  /** The "due soon" rule; default: the `shipAlerts.dueSoon` setting. */
+  rule?: DueWindowRule
   /** Translate function; default i18next. */
   t?: (key: string, options?: Record<string, unknown>) => string
 }
@@ -70,9 +74,14 @@ interface Buckets {
 }
 
 /** Pure: sorts one ship's register into the two Home lists. Exported for tests and previews. */
-export function shipDashboardBuckets(register: ShipRegisterSnapshot, query: Pick<DashboardItemsQuery, 'today' | 'windowMonths'>, showChecklists: boolean, t: T): Buckets {
+export function shipDashboardBuckets(
+  register: ShipRegisterSnapshot,
+  query: Pick<DashboardItemsQuery, 'today'>,
+  showChecklists: boolean,
+  t: T,
+  rule: DueWindowRule = DEFAULT_SHIP_DUE_SOON,
+): Buckets {
   const { today } = query
-  const alerts = { monthsBefore: query.windowMonths > 0 ? [query.windowMonths] : [], onDay: true }
   const out: Buckets = { overdue: [], expiringSoon: [] }
   const push = (bucket: keyof Buckets, item: ShipDashboardItem): void => {
     out[bucket].push(item)
@@ -81,7 +90,7 @@ export function shipDashboardBuckets(register: ShipRegisterSnapshot, query: Pick
   for (const { item, dues } of register.items) {
     if (item.statusOverride !== 'none') continue
     for (const due of dues) {
-      const s = dueStatus(due, today, alerts)
+      const s = dueStatus(due, today, rule)
       if (s.daysLeft === null) continue
       const entry: ShipDashboardItem = {
         id: `lsa-due:${due.id}`,
@@ -98,7 +107,7 @@ export function shipDashboardBuckets(register: ShipRegisterSnapshot, query: Pick
   }
 
   for (const cert of register.certificates) {
-    const s = shipCertificateStatus(cert, today, alerts)
+    const s = shipCertificateStatus(cert, today, rule)
     if (s.daysLeft !== null && (s.status === 'expired' || s.status === 'expiring_soon')) {
       push(s.status === 'expired' ? 'overdue' : 'expiringSoon', {
         id: `ship-cert:${cert.id}`,
@@ -160,7 +169,8 @@ export function createShipProvider(options: ShipProviderOptions = {}): Dashboard
     const register = shipId ? await loadShipRegister(query.db, shipId) : null
     if (!register) return { overdue: [], expiringSoon: [] }
     const show = options.showChecklists ?? (await getSetting(query.db, 'checklists')).showOnHome
-    return shipDashboardBuckets(register, query, show, t)
+    const rule = options.rule ?? (await getSetting(query.db, 'shipAlerts')).dueSoon
+    return shipDashboardBuckets(register, query, show, t, rule)
   }
   return {
     overdue: async (query) => (await buckets(query)).overdue,

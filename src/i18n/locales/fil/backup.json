@@ -21,12 +21,12 @@
   },
   "actions": {
     "backupNow": "Mag-backup ngayon",
-    "shareLatest": "Ibahagi ang pinakabago",
-    "restore": "I-restore mula sa file…"
+    "shareLatest": "Ibahagi ang pinakabagong backup",
+    "restore": "I-restore mula sa file"
   },
   "now": {
     "title": "Mag-backup ngayon",
-    "start": "Mag-backup",
+    "start": "Mag-backup ngayon",
     "cancel": "Kanselahin",
     "passwordLabel": "Password (opsyonal)",
     "confirmLabel": "Ulitin ang password",

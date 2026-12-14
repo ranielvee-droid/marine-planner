@@ -47,6 +47,8 @@ export function BackupPreview({ result, fileName, time, language, warning }: Bac
       {preview ? (
         <KeyValue
           layout="auto"
+          // The sheet is already the right width: span it, so labels and values line up with the table below.
+          width="full"
           rows={[
             { label: t('restore.file'), value: <span className="font-body text-caption break-all">{fileName}</span> },
             { label: t('restore.created'), value: formatDateTime(preview.createdAt, time, language), numeric: true },
@@ -64,10 +66,10 @@ export function BackupPreview({ result, fileName, time, language, warning }: Bac
           <caption className="pb-2 text-left text-label font-strong text-text">{t('restore.countsTitle')}</caption>
           <thead>
             <tr className="border-b border-divider">
-              <th scope="col" className="h-10 px-3 text-left text-label font-strong text-text-muted">
+              <th scope="col" className="h-10 pr-3 text-left text-label font-strong text-text-muted">
                 {t('restore.countsTable')}
               </th>
-              <th scope="col" className="h-10 px-3 text-right text-label font-strong text-text-muted">
+              <th scope="col" className="h-10 pl-3 text-right text-label font-strong text-text-muted">
                 {t('restore.countsRows')}
               </th>
             </tr>
@@ -75,10 +77,10 @@ export function BackupPreview({ result, fileName, time, language, warning }: Bac
           <tbody>
             {counts.map(([table, count]) => (
               <tr key={table} className="border-b border-divider last:border-b-0">
-                <th scope="row" className="h-10 px-3 text-left font-body text-text">
+                <th scope="row" className="h-10 pr-3 text-left font-body text-text">
                   {t(`tables.${table}`, { defaultValue: table })}
                 </th>
-                <td className="h-10 px-3 text-right font-numeral font-figure text-text tabular-nums">{formatNumeral(count)}</td>
+                <td className="h-10 pl-3 text-right font-numeral font-figure text-text tabular-nums">{formatNumeral(count)}</td>
               </tr>
             ))}
           </tbody>

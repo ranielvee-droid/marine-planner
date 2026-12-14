@@ -2,9 +2,11 @@
  * Ship alerts (Phase 3, lead interpretation 5): local notifications for the current ship's
  * equipment dues, ship certificate expiry and survey-window openings.
  *
- * - Same rules as personal documents: the `alerts` windows (`monthsBefore`, `onDay`) on each next
- *   due / expiry date, at `certificates.notifyHour` ship time; survey windows alert on their opening
- *   date. Switches: `shipAlerts.equipment`, `shipAlerts.certificates`, `shipAlerts.surveyWindows`.
+ * - The ship's own "due soon" rule (lead decision 9, `shipAlerts.dueSoon`): services repeating every
+ *   12 months or less alert `shortIntervalMonths` before the date, longer intervals, fixed expiry
+ *   dates and ship certificates `longMonths` before it, and every one on the day itself, at
+ *   `certificates.notifyHour` ship time. Survey windows alert on their opening date.
+ *   Switches: `shipAlerts.equipment`, `shipAlerts.certificates`, `shipAlerts.surveyWindows`.
  * - Ids live in their own range (`SHIP_ALERT_ID_MIN`…`SHIP_ALERT_ID_MAX`), apart from certificate
  *   alerts and the backup reminder, unique within a plan.
  * - The text names the equipment type and what falls due, or the certificate name: never a serial
@@ -16,7 +18,7 @@
  *   Call `requestAlertsReschedule(db)` (`./alertsRescheduler`) after any ship record is saved.
  */
 import { getDueKindInfo, getShipCertificatePreset, lsaTypeLabel } from '@/domain/shipPresets'
-import { dueAlertDates, shipCertificateAlertDates, surveyWindows } from '@/domain/shipDue'
+import { DEFAULT_SHIP_DUE_SOON, type ShipDueSoon, dueAlertDates, shipCertificateAlertDates, surveyWindows } from '@/domain/shipDue'
 import type { LsaDueKind, Ymd } from '@/domain/types'
 import { compareYmd } from '@/domain/ymd'
 import type { ShipRegisterSnapshot } from '@/data/ship/register'
@@ -57,10 +59,10 @@ export interface PlannedShipAlert {
 }
 
 export interface ShipAlertPlanSettings {
-  alerts: { monthsBefore: readonly number[]; onDay: boolean }
   certificates: { notifyHour: number }
   time: { zoneOffsetMinutes: number }
-  shipAlerts: { equipment: boolean; certificates: boolean; surveyWindows: boolean }
+  /** `dueSoon` defaults to 1 month (intervals of 12 months or less) and 3 months (the rest). */
+  shipAlerts: { equipment: boolean; certificates: boolean; surveyWindows: boolean; dueSoon?: ShipDueSoon }
 }
 
 type Translate = (key: string, options?: Record<string, unknown>) => string
@@ -116,6 +118,7 @@ export function planShipAlerts(
   limit: number = MAX_SHIP_ALERTS,
 ): PlannedShipAlert[] {
   const planned: Array<Omit<PlannedShipAlert, 'title' | 'body'> & { input: ShipAlertTextInput }> = []
+  const rule = settings.shipAlerts.dueSoon ?? DEFAULT_SHIP_DUE_SOON
   const at = (date: Ymd): Date | null => {
     const instant = shipTimeToInstant(date, settings.certificates.notifyHour, settings.time.zoneOffsetMinutes)
     return instant && instant.getTime() > now.getTime() ? instant : null
@@ -125,7 +128,7 @@ export function planShipAlerts(
       if (item.statusOverride !== 'none') continue
       const itemLabel = short(lsaTypeLabel(item, (k) => label(k)))
       for (const due of dues) {
-        for (const alert of dueAlertDates(due, settings.alerts)) {
+        for (const alert of dueAlertDates(due, rule)) {
           const when = at(alert.date)
           if (!when) continue
           const key = `due:${due.id}`
@@ -147,7 +150,7 @@ export function planShipAlerts(
     const preset = getShipCertificatePreset(cert.typeKey)
     const certLabel = short(custom ? custom : label(preset ? preset.labelKey : 'shipregister:certTypes.unknown'))
     if (settings.shipAlerts.certificates) {
-      for (const alert of shipCertificateAlertDates(cert, settings.alerts)) {
+      for (const alert of shipCertificateAlertDates(cert, rule)) {
         const when = at(alert.date)
         if (!when) continue
         const key = `cert:${cert.id}`

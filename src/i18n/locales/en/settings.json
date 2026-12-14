@@ -47,6 +47,7 @@
   },
   "appearance": {
     "theme": "Theme",
+    "themeDescription": "Day is for sunlight, Dark for the cabin and Night red for the bridge at night.",
     "themes": {
       "day": "Day",
       "dark": "Dark",
@@ -68,6 +69,7 @@
     "previewValueNote": "HIGH"
   },
   "language": {
+    "intro": "The app's words change at once. Your records stay exactly as you typed them.",
     "label": "App language",
     "en": "English",
     "fil": "Filipino",
@@ -126,10 +128,10 @@
   },
   "errors": {
     "intro": "Problems the app noticed on this device. Nothing here is sent anywhere.",
-    "copyAll": "Copy all",
+    "copyAll": "Copy log",
     "copied": "Error log copied",
     "copyFailed": "Could not copy. Select the text and copy it by hand.",
-    "clear": "Clear",
+    "clear": "Clear log",
     "clearTitle": "Clear the error log?",
     "clearBody": "All {{count}} entries are deleted from this device. Your data is not affected.",
     "clearConfirm": "Clear log",

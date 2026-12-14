@@ -462,7 +462,10 @@
         "inRenewal": "In renewal",
         "submitted": "Submitted to agency",
         "rowTitle": "Medical certificate (PEME)",
-        "rowMeta": "No. MED-000123 · expires 2026-12-01"
+        "rowNumberLabel": "No.",
+        "rowNumber": "MED-000123",
+        "rowExpiresLabel": "Expires",
+        "rowExpires": "1 Dec 2026"
       },
       "listDetail": {
         "title": "Use the shell's PanelLayout: no new kit piece is needed",

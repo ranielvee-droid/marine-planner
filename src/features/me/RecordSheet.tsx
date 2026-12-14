@@ -77,7 +77,8 @@ export function RecordSheet<K extends string>({ open, onClose, title, descriptio
       description={description}
       actions={
         <>
-          {extraAction}
+          {/* Delete stays on the far side of the row from Done (craft rule C5). */}
+          {extraAction ? <span className="mr-auto">{extraAction}</span> : null}
           <Button variant="primary" size="lg" onClick={onClose} data-testid={`${testId}-done`}>
             {t('sheet.done')}
           </Button>
@@ -100,6 +101,7 @@ export function RecordSheet<K extends string>({ open, onClose, title, descriptio
                   delay={delay}
                   source={source}
                   last={index === fields.length - 1}
+                  onDone={onClose}
                   testId={`${testId}-${field.key}`}
                 />
               ),
@@ -118,6 +120,7 @@ function TextRecordField<K extends string>({
   delay,
   source,
   last,
+  onDone,
   testId,
 }: {
   field: RecordTextField<K>
@@ -126,6 +129,7 @@ function TextRecordField<K extends string>({
   delay?: number
   source: string
   last: boolean
+  onDone: () => void
   testId: string
 }) {
   const { t } = useTranslation('me')
@@ -147,6 +151,14 @@ function TextRecordField<K extends string>({
         enterKeyHint={last ? 'done' : 'next'}
         initial={initial}
         parse={field.parse}
+        // Enter moves to the next field; on the last one it saves and closes the sheet when the value
+        // reads (craft rule B5), and otherwise leaves the field so the message shows.
+        onKeyDown={(event) => {
+          if (!last || event.key !== 'Enter' || event.nativeEvent.isComposing || !field.parse(event.currentTarget.value).ok) return
+          event.preventDefault()
+          event.currentTarget.blur()
+          onDone()
+        }}
         display={field.show}
         formatError={(key) => t(`errors.${key}`)}
         save={(v) => save({ [field.key]: v } as Partial<Record<K, unknown>>)}

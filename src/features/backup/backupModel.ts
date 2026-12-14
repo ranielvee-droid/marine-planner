@@ -2,6 +2,7 @@
  * Pure decisions for the Backup screen: how fresh the newest backup is, where files live,
  * how sizes and times print, and how strong an optional backup password looks.
  */
+import { BACKUP_TABLES } from '@/data/db/tables'
 import type { StatusKind } from '@/design/components'
 import type { Settings } from '@/domain/settings'
 import type { Platform } from '@/data/platform/capacitor'
@@ -130,7 +131,8 @@ export function reminderDaysFromChoice(choice: string): number {
 }
 
 /** Known tables first, in a fixed order; anything else after them, alphabetically. */
-const TABLE_ORDER = ['person', 'ship', 'ship_assignment', 'watch_schedule', 'app_setting', 'attachment']
+/** Tables in the order a backup carries them (people and ships first); unknown names go last. */
+const TABLE_ORDER: readonly string[] = BACKUP_TABLES
 
 export function orderedCounts(counts: Record<string, number>): [string, number][] {
   return Object.entries(counts).sort(([a], [b]) => {

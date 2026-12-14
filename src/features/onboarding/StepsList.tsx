@@ -93,7 +93,8 @@ export function StepDots({ current, furthest, names, label }: StepDotsProps) {
             <span
               aria-hidden
               className={cn(
-                'block h-2 rounded-pill transition-[width] duration-(--duration-2) ease-out',
+                // No width transition: frequent UI, and width is never animated (craft rules A7, A20).
+                'block h-2 rounded-pill',
                 active ? 'w-6 bg-accent' : 'w-2',
                 done && 'bg-text-muted',
                 !active && !done && 'border border-border-strong',

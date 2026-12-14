@@ -1,5 +1,5 @@
 /** Ship certificates list with survey windows: PDF and CSV. */
-import { type AlertSettings, shipCertificateStatus, surveyWindows } from '@/domain/shipDue'
+import { type DueWindowRule, shipCertificateStatus, surveyWindows } from '@/domain/shipDue'
 import type { ShipCertificate } from '@/domain/types'
 import { type CsvValue, toCsvBytes } from '@/lib/csv'
 import { certName, surveyModeWord, windowName } from './labels'
@@ -9,11 +9,11 @@ import { safeRows, startPdf } from './pdfShared'
 const col = (ctx: ReportContext, k: string): string => ctx.t(`shipregister:reports.columns.${k}`)
 
 /** One row per survey window (certificate columns repeated); a certificate without windows gets one row. */
-export function generateCertificatesCsv(certs: readonly ShipCertificate[], alerts: AlertSettings, ctx: ReportContext): ReportResult {
+export function generateCertificatesCsv(certs: readonly ShipCertificate[], rule: DueWindowRule, ctx: ReportContext): ReportResult {
   const keys = ['certificate', 'number', 'authority', 'issuedIso', 'expiresIso', 'status', 'survey', 'window', 'opensIso', 'closesIso', 'windowStatus', 'doneIso', 'notes']
   const rows: CsvValue[][] = [keys.map((k) => col(ctx, k))]
   for (const cert of certs) {
-    const status = shipCertificateStatus(cert, ctx.today, alerts)
+    const status = shipCertificateStatus(cert, ctx.today, rule)
     const base: CsvValue[] = [certName(cert, ctx.t), cert.number ? numberCell(cert.number, ctx) : '', cert.issuingAuthority ?? '', cert.issueDate ?? '', cert.expiryDate ?? '', ctx.t(`shipregister:certStatus.${status.status}`), surveyModeWord(cert.surveyMode, ctx.t)]
     const windows = surveyWindows(cert, ctx.today)
     if (windows.length === 0) rows.push([...base, '', '', '', '', '', cert.notes ?? ''])
@@ -22,7 +22,7 @@ export function generateCertificatesCsv(certs: readonly ShipCertificate[], alert
   return { bytes: toCsvBytes(rows), pageCount: null, fileName: reportFileName('certificates', ctx.today, 'csv'), mime: REPORT_CSV_MIME }
 }
 
-export async function generateCertificatesPdf(certs: readonly ShipCertificate[], alerts: AlertSettings, ctx: ReportContext): Promise<ReportResult> {
+export async function generateCertificatesPdf(certs: readonly ShipCertificate[], rule: DueWindowRule, ctx: ReportContext): Promise<ReportResult> {
   const pdf = await startPdf(ctx, ctx.t('shipregister:reports.certificates.title'), { landscape: true })
   if (certs.length === 0) pdf.text(ctx.t('shipregister:reports.none'))
   else {
@@ -43,7 +43,7 @@ export async function generateCertificatesPdf(certs: readonly ShipCertificate[],
           textCell(c.issuingAuthority),
           dateCell(c.issueDate, ctx),
           c.noExpiry ? ctx.t('shipregister:certStatus.no_expiry') : dateCell(c.expiryDate, ctx),
-          ctx.t(`shipregister:certStatus.${shipCertificateStatus(c, ctx.today, alerts).status}`),
+          ctx.t(`shipregister:certStatus.${shipCertificateStatus(c, ctx.today, rule).status}`),
           surveyModeWord(c.surveyMode, ctx.t),
         ]),
       ),

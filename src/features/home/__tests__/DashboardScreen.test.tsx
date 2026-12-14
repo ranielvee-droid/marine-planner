@@ -36,14 +36,20 @@ describe('DashboardScreen', () => {
     await seedPerson(db)
     await renderWithProviders(<DashboardScreen />, { db })
     await screen.findByTestId('home-today')
-    const order = Array.from(document.querySelectorAll('[data-testid^="home-"][aria-labelledby]')).map((el) => el.getAttribute('data-testid'))
+    // The clocks are Readouts: the label sits under the ledger line, after the figure.
+    const utc = screen.getByTestId('home-clock-utc')
+    expect(utc).toHaveAttribute('data-readout')
+    expect(utc).toHaveAccessibleName('UTC')
+    const order = Array.from(document.querySelectorAll('section[data-testid^="home-"][aria-labelledby]')).map((el) => el.getAttribute('data-testid'))
     expect(order).toEqual(['home-today', 'home-contract', 'home-overdue', 'home-expiring', 'home-backup', 'home-later'])
     // Zero is one OK placard and one line, never a big "0".
     expect(await screen.findByTestId('home-overdue-ok')).toHaveTextContent('OK')
     expect(screen.getByTestId('home-expiring-ok')).toHaveTextContent('OK')
     expect(screen.queryByTestId('home-overdue-count')).toBeNull()
-    expect(screen.getByText('No documents expired')).toBeInTheDocument()
-    expect(screen.getByText('No documents expire in the next 3 months')).toBeInTheDocument()
+    expect(screen.getByText('Nothing has expired and nothing is overdue.')).toBeInTheDocument()
+    expect(screen.getByText('No documents expire in the next 3 months, and nothing on board needs attention soon.')).toBeInTheDocument()
+    // "Coming in an app update" is a note about the future: flat, not a raised card.
+    expect(screen.getByTestId('home-later')).toHaveAttribute('data-surface', 'flat')
     expect(within(screen.getByTestId('home-later')).getByText('Rest hours')).toBeInTheDocument()
     expect(screen.getByText('No current contract')).toBeInTheDocument()
     expect(screen.getByText('No watch schedule')).toBeInTheDocument()
@@ -89,8 +95,12 @@ describe('DashboardScreen', () => {
     const watches = await screen.findByTestId('home-watches')
     const block = watches.querySelector('li')!
     expect(block.hasAttribute('data-active') || block.hasAttribute('data-next')).toBe(true)
-    // "Next" is a neutral Tag (never the dashed-circle neutral placard).
-    if (block.hasAttribute('data-next')) expect(within(block).getByText('Next').closest('[data-tag]')).not.toBeNull()
+    // "Next" is the word alone: the kit's Next tag glyph is an arrow, which reads as an action (craft rule D1).
+    if (block.hasAttribute('data-next')) {
+      const word = within(block).getByText('Next')
+      expect(word).toHaveAttribute('data-next-word')
+      expect(word.querySelector('svg')).toBeNull()
+    }
     expect(watches.querySelector('[data-status="neutral"]')).toBeNull()
 
     const edit = screen.getByTestId('home-ship-time')
@@ -134,13 +144,13 @@ describe('DashboardScreen', () => {
     expect(await screen.findByTestId('home-backup-status')).toHaveTextContent('Backed up')
   })
 
-  it('shows the USB-C reminder when due and "Done" stores lastReminderAt', async () => {
+  it('shows the USB-C reminder when due and "Mark as copied" stores lastReminderAt', async () => {
     await seedPerson(db)
     await patchSetting(db, 'backup', { lastReminderAt: '2026-01-01T00:00:00.000Z' })
     useShellStore.getState().setBackupReminder(true)
     await renderWithProviders(<DashboardScreen />, { db })
     const reminder = await screen.findByTestId('home-backup-reminder')
-    fireEvent.click(within(reminder).getByRole('button', { name: 'Done' }))
+    fireEvent.click(within(reminder).getByRole('button', { name: 'Mark as copied' }))
     await waitFor(async () => expect((await getSetting(db, 'backup')).lastReminderAt).not.toBe('2026-01-01T00:00:00.000Z'))
     expect(useShellStore.getState().backupReminder).toBe(false)
     await waitFor(() => expect(screen.queryByTestId('home-backup-reminder')).toBeNull())

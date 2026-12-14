@@ -2,8 +2,15 @@
  * Due-date engine for the ship's register (Phase 3, lead interpretations 1, 3 and 4). Pure.
  *
  * All dates are ship-time `Ymd`: callers pass "today" as the ship's date
- * (`todayYmd(settings.time.zoneOffsetMinutes)` from `@/lib/dates`). `alerts` is the `alerts`
- * setting (`{ monthsBefore: [6, 3, 1], onDay: true }`), the same windows as personal documents.
+ * (`todayYmd(settings.time.zoneOffsetMinutes)` from `@/lib/dates`).
+ *
+ * "Due soon" rule (lead decision 9): pass the `shipAlerts.dueSoon` setting
+ * (`{ shortIntervalMonths: 1, longMonths: 3 }`, `ShipDueSoon`). Services repeating every 12 months
+ * or less turn "due soon" `shortIntervalMonths` before the date; longer intervals and fixed dates
+ * (pyrotechnics, batteries, HRUs, ship certificates) `longMonths` before it, which leaves time to
+ * order or book a survey. Alerts go out on that date and on the day. Every function that takes a
+ * `rule` also still accepts the personal `alerts` setting (`AlertSettings`: windows applied as they
+ * are), so older callers keep working; ship screens, alerts and reports pass `ShipDueSoon`.
  *
  * Equipment (`lsa_due` rows)
  * - Next due = the hand-set override when present; else interval mode: last done + interval months
@@ -43,6 +50,56 @@ import type {
 import { addDaysYmd, addMonthsYmd, compareYmd, diffDaysYmd, isValidYmd } from './ymd'
 
 export type { AlertSettings } from './expiry'
+
+// ---------------------------------------------------------------------------------------------
+// The ship "due soon" rule (lead decision 9)
+
+/** The `shipAlerts.dueSoon` setting: months before the date at which a ship record turns "due soon". */
+export interface ShipDueSoon {
+  /** Services and tests repeating every `SHORT_INTERVAL_MAX_MONTHS` months or less. Default 1. */
+  shortIntervalMonths: number
+  /** Longer intervals, fixed expiry dates and ship certificates. Default 3. */
+  longMonths: number
+}
+
+/** Default rule: 1 month before a short-interval service, 3 months before everything else. */
+export const DEFAULT_SHIP_DUE_SOON: Readonly<ShipDueSoon> = { shortIntervalMonths: 1, longMonths: 3 }
+
+/** Intervals up to this many months use the short window. */
+export const SHORT_INTERVAL_MAX_MONTHS = 12
+
+/** The choices Settings › Alerts offers (verify against the ship's PMS). */
+export const SHIP_SHORT_WINDOW_CHOICES = [1, 2, 3] as const
+export const SHIP_LONG_WINDOW_CHOICES = [1, 3, 6] as const
+
+/** What the engine accepts: the ship rule, or the personal `alerts` windows (applied as they are). */
+export type DueWindowRule = ShipDueSoon | AlertSettings
+
+export function isShipDueSoon(rule: DueWindowRule): rule is ShipDueSoon {
+  return typeof (rule as Partial<ShipDueSoon>).shortIntervalMonths === 'number' && typeof (rule as Partial<ShipDueSoon>).longMonths === 'number'
+}
+
+const positiveMonths = (value: number, fallback: number): number => (Number.isInteger(value) && value > 0 ? value : fallback)
+
+/** True when a due uses the short window: interval mode with an interval of 12 months or less. */
+export function usesShortWindow(due: Pick<DueInput, 'mode' | 'intervalMonths'>): boolean {
+  return due.mode === 'interval' && typeof due.intervalMonths === 'number' && due.intervalMonths > 0 && due.intervalMonths <= SHORT_INTERVAL_MAX_MONTHS
+}
+
+/** The "due soon" window (months) of one due under the ship rule. */
+export function dueSoonMonths(due: Pick<DueInput, 'mode' | 'intervalMonths'>, rule: ShipDueSoon): number {
+  return usesShortWindow(due) ? positiveMonths(rule.shortIntervalMonths, DEFAULT_SHIP_DUE_SOON.shortIntervalMonths) : positiveMonths(rule.longMonths, DEFAULT_SHIP_DUE_SOON.longMonths)
+}
+
+/** The alert windows that apply to one due: its one ship window and the day itself, or the personal windows as given. */
+export function dueWindows(due: Pick<DueInput, 'mode' | 'intervalMonths'>, rule: DueWindowRule): AlertSettings {
+  return isShipDueSoon(rule) ? { monthsBefore: [dueSoonMonths(due, rule)], onDay: true } : rule
+}
+
+/** The alert windows of a fixed date (ship certificates): the long window and the day itself. */
+export function fixedDateWindows(rule: DueWindowRule): AlertSettings {
+  return isShipDueSoon(rule) ? { monthsBefore: [positiveMonths(rule.longMonths, DEFAULT_SHIP_DUE_SOON.longMonths)], onDay: true } : rule
+}
 
 // ---------------------------------------------------------------------------------------------
 // Equipment dues
@@ -135,9 +192,9 @@ export interface DueAlertDate {
 }
 
 /** Alert dates of one due on its next due date: one per window, and the day itself when `onDay`. Oldest first. */
-export function dueAlertDates(due: DueInput, alerts: AlertSettings): DueAlertDate[] {
+export function dueAlertDates(due: DueInput, rule: DueWindowRule): DueAlertDate[] {
   const next = nextDueDate(due).date
-  return next ? alertDatesFor(next, alerts) : []
+  return next ? alertDatesFor(next, dueWindows(due, rule)) : []
 }
 
 /** Alert dates for any due date (shared by equipment and ship certificates). */
@@ -151,7 +208,8 @@ export function alertDatesFor(dueDate: Ymd, alerts: AlertSettings): DueAlertDate
   return [...byDate.values()].sort((a, b) => compareYmd(a.date, b.date))
 }
 
-export function dueStatus(due: DueInput, today: Ymd, alerts: AlertSettings): DueStatus {
+export function dueStatus(due: DueInput, today: Ymd, rule: DueWindowRule): DueStatus {
+  const alerts = dueWindows(due, rule)
   const expires = dueKindExpires(due.kind)
   const next = nextDueDate(due)
   const base = { expires, windowMonths: null, nextAlertDate: null }
@@ -201,8 +259,8 @@ function compareDueStatus(a: DueStatus, b: DueStatus): number {
 }
 
 /** The item's status: its worst due wins. The override is reported as `flag`, not folded in. */
-export function itemStatus<D extends DueInput>(item: Pick<LsaItem, 'statusOverride'>, dues: readonly D[], today: Ymd, alerts: AlertSettings): ItemStatus<D> {
-  const evaluated = dues.map((due) => ({ due, status: dueStatus(due, today, alerts) })).sort((a, b) => compareDueStatus(a.status, b.status))
+export function itemStatus<D extends DueInput>(item: Pick<LsaItem, 'statusOverride'>, dues: readonly D[], today: Ymd, rule: DueWindowRule): ItemStatus<D> {
+  const evaluated = dues.map((due) => ({ due, status: dueStatus(due, today, rule) })).sort((a, b) => compareDueStatus(a.status, b.status))
   const worst = evaluated[0] ?? null
   const status = worst?.status.status ?? 'no_date'
   const override = item.statusOverride
@@ -263,20 +321,21 @@ export type ShipCertificateStatusInput = Pick<ShipCertificate, 'expiryDate' | 'n
 /**
  * Expiry status of a ship certificate: valid / expiring_soon / expired / no_expiry, with the
  * personal-document rules (expired from the day after; the day itself is expiring soon; windows
- * from `alerts`). The 6-month passport rule never applies.
+ * from the ship rule's long window, or the personal windows when given). The 6-month passport rule
+ * never applies.
  */
-export function shipCertificateStatus(cert: ShipCertificateStatusInput, today: Ymd, alerts: AlertSettings): CertificateStatus {
+export function shipCertificateStatus(cert: ShipCertificateStatusInput, today: Ymd, rule: DueWindowRule): CertificateStatus {
   return certificateStatus(
     { typeKey: null, customType: null, category: 'other', expiryDate: cert.expiryDate, noExpiry: cert.noExpiry, revalidationDate: null, supersededById: null },
     today,
-    alerts,
+    fixedDateWindows(rule),
   )
 }
 
 /** Expiry alert dates of a ship certificate (none for "No expiry" or no date). */
-export function shipCertificateAlertDates(cert: ShipCertificateStatusInput, alerts: AlertSettings): DueAlertDate[] {
+export function shipCertificateAlertDates(cert: ShipCertificateStatusInput, rule: DueWindowRule): DueAlertDate[] {
   if (cert.noExpiry || !isValidYmd(cert.expiryDate)) return []
-  return alertDatesFor(cert.expiryDate, alerts)
+  return alertDatesFor(cert.expiryDate, fixedDateWindows(rule))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -475,7 +534,7 @@ export interface ExpiringOptions {
  * ones, and the latest missed one) and checklists. Overdue entries are included unless
  * `includeOverdue: false`. Sorted by date, then source.
  */
-export function expiringWithin(input: ExpiringInput, today: Ymd, days: number, alerts: AlertSettings, options: ExpiringOptions = {}): ExpiringEntry[] {
+export function expiringWithin(input: ExpiringInput, today: Ymd, days: number, rule: DueWindowRule, options: ExpiringOptions = {}): ExpiringEntry[] {
   if (!isValidYmd(today) || !Number.isFinite(days) || days < 0) return []
   const until = addDaysYmd(today, Math.trunc(days))
   if (!until) return []
@@ -490,7 +549,7 @@ export function expiringWithin(input: ExpiringInput, today: Ymd, days: number, a
       const flag = item.statusOverride === 'none' ? null : item.statusOverride
       if (flag && !includeFlagged) continue
       for (const due of dues) {
-        const s = dueStatus(due, today, alerts)
+        const s = dueStatus(due, today, rule)
         if (!s.nextDue || s.daysLeft === null || !inRange(s.nextDue, s.daysLeft)) continue
         out.push({ key: `equipment:${item.id}:${due.id}`, source: 'equipment', refId: item.id, date: s.nextDue, daysLeft: s.daysLeft, status: s.status, kind: s.kind, item, due, flag })
       }
@@ -498,7 +557,7 @@ export function expiringWithin(input: ExpiringInput, today: Ymd, days: number, a
   }
   if (sources.has('certificate')) {
     for (const certificate of input.certificates) {
-      const s = shipCertificateStatus(certificate, today, alerts)
+      const s = shipCertificateStatus(certificate, today, rule)
       if (!s.dueDate || s.daysLeft === null || !inRange(s.dueDate, s.daysLeft)) continue
       out.push({ key: `certificate:${certificate.id}`, source: 'certificate', refId: certificate.id, date: s.dueDate, daysLeft: s.daysLeft, status: s.status, kind: s.kind, certificate })
     }

@@ -8,7 +8,7 @@ import { Card, InlineNotice, Segmented, SettingRow, StatusDot } from '@/design/c
 import { Check, ICON_STROKE, Moon, MoonStar, Sun } from '@/design/icons'
 import { type Theme, type ThemePreference, useThemeStore } from '@/design/theme'
 
-import { Field, SectionFrame, SegmentedFrame } from '../SectionFrame'
+import { ControlRow, SectionFrame, SettingsGroup } from '../SectionFrame'
 
 /** The three looks; Auto (follow the phone) is its own switch below, so "Night red" never wraps at 412 dp. */
 const THEME_OPTIONS = [
@@ -19,7 +19,10 @@ const THEME_OPTIONS = [
 
 const SWATCHES: readonly Theme[] = ['day', 'dark', 'night']
 
-/** Theme (Day / Dark / Night red / Auto) with token-made mini previews, the Night red note, vibration. */
+/**
+ * Theme (Day / Dark / Night red, then Auto) in one block, the token-made mini previews with the Night
+ * red note flat beside them, then vibration in its own block.
+ */
 export function AppearanceSection({ delay = 0 }: { delay?: number }) {
   const { t } = useTranslation('settings')
   const { settings, setSetting } = useSettings()
@@ -57,9 +60,10 @@ export function AppearanceSection({ delay = 0 }: { delay?: number }) {
         void hapticsAutosave.retry()
       }}
     >
-      <div className="flex flex-col gap-3">
-        <Field label={t('appearance.theme')}>
-          <SegmentedFrame>
+      <SettingsGroup label={t('appearance.theme')} testId="appearance-theme">
+        <ControlRow title={t('appearance.theme')} description={t('appearance.themeDescription')}>
+          {/* On phones the track takes 8 dp of the row's side padding, so "Night red" keeps one line at 412 dp. */}
+          <div className="-mx-2 medium:mx-0">
             <Segmented
               label={t('appearance.theme')}
               options={options}
@@ -67,38 +71,40 @@ export function AppearanceSection({ delay = 0 }: { delay?: number }) {
               onChange={(value) => useThemeStore.getState().setTheme(value)}
               fullWidth
             />
-          </SegmentedFrame>
-        </Field>
-        <Card padding="none">
-          <SettingRow
-            title={t('appearance.themes.auto')}
-            description={t('appearance.autoNote')}
-            // Off keeps the look on screen now (the phone's choice) as an explicit theme: no flash.
-            toggle={{ checked: theme === 'auto', onChange: (auto) => useThemeStore.getState().setTheme(auto ? 'auto' : resolved) }}
-            data-testid="appearance-auto"
-          />
-        </Card>
-      </div>
-      <Field label={t('appearance.preview')}>
+          </div>
+        </ControlRow>
+        <SettingRow
+          title={t('appearance.themes.auto')}
+          description={t('appearance.autoNote')}
+          // Off keeps the look on screen now (the phone's choice) as an explicit theme: no flash.
+          toggle={{ checked: theme === 'auto', onChange: (auto) => useThemeStore.getState().setTheme(auto ? 'auto' : resolved) }}
+          data-testid="appearance-auto"
+        />
+      </SettingsGroup>
+      <section aria-labelledby="appearance-preview-title" className="flex flex-col gap-2">
+        <h3 id="appearance-preview-title" className="px-1 text-label font-strong text-text-muted">
+          {t('appearance.preview')}
+        </h3>
         {/* One row of three mini previews at every width (each one is drawn in its own theme's tokens). */}
-        <div className="grid grid-cols-3 gap-2 medium:gap-3" data-testid="theme-swatches">
+        <div className="grid max-w-xl grid-cols-3 gap-2 medium:gap-3" data-testid="theme-swatches">
           {swatches.map((name) => (
             <Swatch key={name} theme={name} active={name === resolved} />
           ))}
         </div>
-        {resolved === 'night' ? <p className="text-label font-body text-text-muted">{t('appearance.previewHidden')}</p> : null}
-      </Field>
-      <InlineNotice kind="info" title={t('appearance.nightTitle')}>
-        {t('appearance.nightBody')}
-      </InlineNotice>
-      <Card padding="none">
+        {resolved === 'night' ? <p className="px-1 text-label font-body text-text-muted">{t('appearance.previewHidden')}</p> : null}
+        {/* Guidance sits flat on the background (soft-surface §5b). */}
+        <InlineNotice kind="info" title={t('appearance.nightTitle')} className="mt-2">
+          {t('appearance.nightBody')}
+        </InlineNotice>
+      </section>
+      <SettingsGroup label={t('appearance.haptics')} testId="appearance-feedback">
         <SettingRow
           title={t('appearance.haptics')}
           description={t('appearance.hapticsDescription')}
           toggle={{ checked: hapticsOn, onChange: setHapticsOn }}
           data-testid="appearance-haptics"
         />
-      </Card>
+      </SettingsGroup>
     </SectionFrame>
   )
 }
@@ -113,8 +119,9 @@ function combineStatus(a: AutosaveStatus, b: AutosaveStatus): AutosaveStatus {
 
 /**
  * A mini theme preview drawn with that theme's own tokens: `data-theme` on the tile re-scopes every
- * CSS custom property, so the tile shows the real palette whatever the app is painted in. About
- * 96 dp tall with its caption: a figure in the numeral colour and the three status glyphs.
+ * CSS custom property (shadows included), so the tile shows the actual look whatever the app is
+ * painted in. Day and Dark: a lit raised face on the soft panel; Night red: the same face, flat (its
+ * shadow token is empty), red on black. About 96 dp tall with its caption.
  */
 function Swatch({ theme, active }: { theme: Theme; active: boolean }) {
   const { t } = useTranslation('settings')
@@ -124,17 +131,15 @@ function Swatch({ theme, active }: { theme: Theme; active: boolean }) {
         {active ? <Check aria-hidden size={16} strokeWidth={ICON_STROKE} className="shrink-0" /> : null}
         <span className="truncate">{t(`appearance.themes.${theme}`)}</span>
       </figcaption>
-      <div
-        data-theme={theme}
-        aria-hidden
-        className={cn('flex h-18 flex-col justify-between rounded-card border bg-bg px-3 py-2', active ? 'border-2 border-accent' : 'border-border')}
-      >
-        <span className="numerals text-title leading-none font-figure text-numeral-fg">{t('appearance.previewValue')}</span>
-        <span className="flex items-center gap-2">
-          <StatusDot kind="ok" label={t('appearance.previewOk')} />
-          <StatusDot kind="due" label={t('appearance.previewDue')} />
-          <StatusDot kind="overdue" label={t('appearance.previewOverdue')} />
-        </span>
+      <div data-theme={theme} aria-hidden className={cn('rounded-card border bg-bg p-2', active ? 'border-2 border-accent' : 'border-border')}>
+        <Card padding="none" className="flex flex-col gap-1.5 px-2.5 py-2" data-swatch-face="">
+          <span className="numerals text-title leading-none font-figure text-numeral-fg">{t('appearance.previewValue')}</span>
+          <span className="flex items-center gap-1.5">
+            <StatusDot kind="ok" label={t('appearance.previewOk')} />
+            <StatusDot kind="due" label={t('appearance.previewDue')} />
+            <StatusDot kind="overdue" label={t('appearance.previewOverdue')} />
+          </span>
+        </Card>
       </div>
     </figure>
   )

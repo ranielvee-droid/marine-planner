@@ -49,7 +49,7 @@ describe('planShipAlerts', () => {
     const register = {
       items: [
         { item: item({ id: 'raft' }), dues: [due({ id: 'svc' })] },
-        { item: item({ id: 'epirb', typeKey: 'epirb' }), dues: [due({ id: 'bat', kind: 'battery_expiry', mode: 'expiry', expiryDate: '2027-01-13' })] },
+        { item: item({ id: 'epirb', typeKey: 'epirb' }), dues: [due({ id: 'bat', kind: 'battery_expiry', mode: 'expiry', expiryDate: '2027-03-13' })] },
         { item: item({ id: 'fl', typeKey: 'hand_flare' }), dues: [due({ id: 'exp', kind: 'expiry', mode: 'expiry', expiryDate: '2027-01-13' })] },
       ],
       certificates: [cert({})],
@@ -58,16 +58,37 @@ describe('planShipAlerts', () => {
     const bodies = plan.map((p) => p.body)
     expect(bodies).toContain('Liferaft service due in 1 month')
     expect(bodies).toContain('Liferaft service due today')
-    expect(bodies).toContain('EPIRB battery expires in 1 month')
+    // Fixed dates and certificates use the long window (3 months by default, lead decision 9).
+    expect(bodies).toContain('EPIRB battery expires in 3 months')
+    expect(bodies).not.toContain('Liferaft service due in 3 months')
     expect(bodies).toContain('Hand flare expires today')
     expect(bodies).toContain('Safety Equipment survey window opens today')
-    expect(bodies).toContain('Safety Equipment expires in 6 months')
+    expect(bodies).toContain('Safety Equipment expires in 3 months')
+    expect(bodies).not.toContain('Safety Equipment expires in 6 months')
     expect(JSON.stringify(plan)).not.toMatch(/SECRET|Port/)
     expect(plan.find((p) => p.body === 'Liferaft service due in 1 month')).toMatchObject({ at: new Date('2027-01-13T09:00:00.000Z'), href: '/ship/equipment/raft', kind: 'equipment' })
     expect(plan.find((p) => p.kind === 'survey')).toMatchObject({ date: '2027-03-14', href: '/ship/certificates/c', title: 'Survey window' })
     expect(plan.every((p) => isShipAlertId(p.id))).toBe(true)
     expect(new Set(plan.map((p) => p.id)).size).toBe(plan.length)
     expect(plan.map((p) => p.at.getTime())).toEqual([...plan.map((p) => p.at.getTime())].sort((a, b) => a - b))
+  })
+
+  it('follows shipAlerts.dueSoon: the short window for a 12-month service, the long one for a 30-month interval', () => {
+    const register = {
+      items: [
+        { item: item({ id: 'raft' }), dues: [due({ id: 'svc', lastDoneDate: '2026-06-13' })] },
+        { item: item({ id: 'falls', typeKey: 'davit_falls' }), dues: [due({ id: 'e4e', kind: 'end_for_end', intervalMonths: 30, lastDoneDate: '2025-01-13' })] },
+      ],
+      certificates: [],
+    }
+    const rule = { ...SETTINGS_ON, shipAlerts: { ...SETTINGS_ON.shipAlerts, dueSoon: { shortIntervalMonths: 2, longMonths: 6 } } }
+    const plan = planShipAlerts(register, rule, NOW, makeShipAlertText(t), t)
+    expect(plan.map((p) => [p.key, p.date, p.body])).toEqual([
+      ['due:svc', '2027-04-13', 'Liferaft service due in 2 months'],
+      ['due:e4e', '2027-01-13', 'Davit falls end-for-end turn due in 6 months'],
+      ['due:svc', '2027-06-13', 'Liferaft service due today'],
+      ['due:e4e', '2027-07-13', 'Davit falls end-for-end turn due today'],
+    ].sort((a, b) => String(a[1]).localeCompare(String(b[1]))))
   })
 
   it('respects the three switches, skips flagged equipment and done windows, and only plans the future', () => {

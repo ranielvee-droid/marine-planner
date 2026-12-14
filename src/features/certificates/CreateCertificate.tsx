@@ -2,17 +2,19 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useDb } from '@/app/providers'
+import { DetailTitle } from '@/app/shell/pageTitle'
 import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
 import { createCertificate } from '@/data/repositories'
 import { Button, Card, DateField, PageContainer, TextField, toast } from '@/design/components'
 import { cn } from '@/design/cn'
+import { fieldBoxClass } from '@/design/components/styles'
 import { ChevronDown, ICON_SIZES, ICON_STROKE, Plus, ScanLine, TriangleAlert } from '@/design/icons'
 import { certificateTypeLabel, getCertificatePreset } from '@/domain/certificatePresets'
 import type { Certificate, Ymd } from '@/domain/types'
 
 import { requestAlertsReschedule } from './alerts'
-import { type DraftErrors, validateDraft } from './draft'
+import { type DraftErrors, numberError, validateDraft } from './draft'
 import { ExpiryField } from './fields'
 import { presetTypeLabel } from './model'
 import { PinnedScanPreview } from './ScanPreviewPanel'
@@ -120,11 +122,10 @@ export function CreateCertificate({ personId, today, initialType, onCreated, onC
         void submit()
       }}
     >
+      {/* One large title: "New document" moves into the app bar on a single-pane phone (final review #2). */}
       <header className="flex flex-col gap-1">
-        <h2 className="text-headline font-strong text-text" data-detail-heading>
-          {t('create.title')}
-        </h2>
-        <p className="text-body text-text-muted">{t('create.intro')}</p>
+        <DetailTitle data-testid="cert-create-title">{t('create.title')}</DetailTitle>
+        <p className="max-w-[68ch] text-body text-text-muted">{t('create.intro')}</p>
       </header>
       {scansLayout === 'panel' ? null : hasScans ? (scansLayout === 'pinned' ? null : scansSection) : (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="cert-create-scan-first">
@@ -149,10 +150,7 @@ export function CreateCertificate({ personId, today, initialType, onCreated, onC
             aria-describedby={errors.type ? 'cert-create-type-error' : undefined}
             onClick={() => setTypeOpen(true)}
             data-testid="cert-create-type"
-            className={cn(
-              'flex h-14 min-h-14 w-full cursor-pointer items-center gap-2 rounded-field border-2 bg-surface px-4 text-left text-body transition-colors duration-(--duration-1) ease-out hover:bg-state-hover',
-              errors.type ? 'border-status-overdue-border' : 'border-border-strong',
-            )}
+            className={cn(fieldBoxClass({ error: Boolean(errors.type) }), 'cursor-pointer text-left text-body hover:bg-state-hover')}
           >
             <span id="cert-create-type-value" className={cn('min-w-0 flex-1 truncate', typeLabel ? 'text-text' : 'text-text-muted')}>
               {typeLabel ?? t('create.pickType')}
@@ -175,6 +173,11 @@ export function CreateCertificate({ personId, today, initialType, onCreated, onC
           numeric
           autoComplete="off"
           value={number}
+          // Validates when the officer leaves the field (craft rule B7); Create reveals every message at once.
+          validate={(value) => {
+            const key = numberError(value)
+            return key ? t(key) : null
+          }}
           error={errors.number ? t(errors.number) : undefined}
           onChange={(e) => {
             setNumber(e.target.value)
@@ -215,10 +218,10 @@ export function CreateCertificate({ personId, today, initialType, onCreated, onC
       {/* Pinned above the form on a medium tablet: the slots (back, PDF, replace) follow the fields. */}
       {scansLayout === 'pinned' && hasScans ? scansSection : null}
       <div className="flex flex-wrap justify-end gap-3">
-        <Button variant="secondary" onClick={onCancel} data-testid="cert-create-cancel">
+        <Button variant="secondary" disabled={busy} onClick={onCancel} data-testid="cert-create-cancel">
           {t('create.cancel')}
         </Button>
-        <Button type="submit" variant="primary" size="lg" leadingIcon={Plus} loading={busy} data-testid="cert-create-submit">
+        <Button type="submit" variant="primary" size="lg" leadingIcon={Plus} loading={busy} busyLabel={t('create.busy')} data-testid="cert-create-submit">
           {t('create.submit')}
         </Button>
       </div>

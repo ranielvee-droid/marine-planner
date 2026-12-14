@@ -1,12 +1,14 @@
 /**
  * The seafarer's CV: one A4 page a manning agency can file.
  *
- *   Name (large) · rank · personal and contact details          [photo, optional]
- *   Particulars (one line)       crew ID · height · weight · coverall · boilersuit · shoes
- *   Next of kin (one line)       name (relationship) · phones · e-mail · address (optional, off by default)
- *   Certificates and documents   type · number · issued · expires · issuing authority
- *   Sea service                  vessel · type · GRT / kW · rank · from – to · duration
- *   Totals by rank               rank · days · duration (same table style as above)
+ *   Name (large), rank, personal and contact details              [photo, optional]
+ *   Particulars (one line)       crew ID, height, weight, coverall, boilersuit, shoes
+ *   Next of kin (one line)       name (relationship), phones, e-mail, address (optional, off by default)
+ *   Certificates and documents   columns: type, number, issued, expires, issuing authority
+ *   Sea service                  columns: vessel, type, GRT / kW, rank, from – to, duration
+ *   Totals by rank               columns: rank, days, duration (same table style as above)
+ *
+ * One-line facts are comma-separated prose, never joined with " · " (craft rule D2).
  *
  * Only current documents that are valid today are listed (renewed versions and expired ones are
  * left out). Bank details are never printed: they are not part of `ExportData`.
@@ -58,19 +60,19 @@ function duration(days: number | null, ctx: ExportContext): string {
   return formatServiceDuration(days, { years: ctx.t('exports:cv.units.years'), months: ctx.t('exports:cv.units.months'), days: ctx.t('exports:cv.units.days') })
 }
 
-/** "Crew ID 0000 · 172 cm · 70 kg · Coverall L · Boilersuit L · Shoes EU 42"; empty when none is set. */
+/** "Crew ID 0000, 172 cm, 70 kg, coverall L, boilersuit L, shoes EU 42"; empty when none is set. */
 function particulars(p: ExportData['profile'], ctx: ExportContext): string {
   if (!p) return ''
   const { t } = ctx
   const parts: string[] = []
   if (present(p.crewId)) parts.push(`${t('exports:cv.crewId')} ${p.crewId}`)
-  // Height and weight are told apart by their units, so they need no labels: "172 cm · 70 kg".
+  // Height and weight are told apart by their units, so they need no labels: "172 cm, 70 kg".
   if (p.heightCm !== null) parts.push(`${ctx.formatNumber(p.heightCm)} ${t('exports:cv.cm')}`)
   if (p.weightKg !== null) parts.push(`${ctx.formatNumber(p.weightKg)} ${t('exports:cv.kg')}`)
-  if (present(p.coverallSize)) parts.push(`${t('exports:cv.coverall')} ${p.coverallSize}`)
-  if (present(p.boilersuitSize)) parts.push(`${t('exports:cv.boilersuit')} ${p.boilersuitSize}`)
-  if (present(p.shoeSize)) parts.push(`${t('exports:cv.shoes')} ${p.shoeSize}`)
-  return parts.join(' · ')
+  if (present(p.coverallSize)) parts.push(`${t('exports:cv.coverallInline')} ${p.coverallSize}`)
+  if (present(p.boilersuitSize)) parts.push(`${t('exports:cv.boilersuitInline')} ${p.boilersuitSize}`)
+  if (present(p.shoeSize)) parts.push(`${t('exports:cv.shoesInline')} ${p.shoeSize}`)
+  return parts.join(', ')
 }
 
 function tonnage(grt: number | null, kw: number | null, ctx: ExportContext): string {
@@ -132,7 +134,7 @@ async function build(data: ExportData, options: CvOptions, ctx: ExportContext, l
   const kin = data.nextOfKin[0]
   if (options.includeNextOfKin && kin) {
     const who = present(kin.relationship) ? `${kin.name} (${kin.relationship})` : kin.name
-    lines.push([t('exports:cv.nextOfKin'), [who, kin.phone, kin.phoneAlt, kin.email, kin.address].filter(present).join(' · ')])
+    lines.push([t('exports:cv.nextOfKin'), [who, kin.phone, kin.phoneAlt, kin.email, kin.address].filter(present).join(', ')])
   }
   if (lines.length > 0) {
     const full = pdf.contentWidth

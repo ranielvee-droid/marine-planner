@@ -27,13 +27,15 @@ export async function generateRegisterPdf(data: Pick<ExportData, 'person' | 'cer
 
   pdf.heading(title, 1)
   const shown = t(`exports:filters.${options.filter}`)
-  const history = options.includeSuperseded && options.filter === 'all' ? ` · ${t('exports:register.withHistory')}` : ''
+  // Comma prose and a separate count, never joined with " · " (craft rule D2).
+  const history = options.includeSuperseded && options.filter === 'all' ? `, ${t('exports:register.withHistory')}` : ''
   pdf.keyValues(
     [
       [t('exports:register.name'), textCell(data.person.fullName)],
       [t('exports:register.generated'), date],
       [t('exports:register.rank'), textCell(data.person.rank)],
-      [t('exports:register.shown'), `${shown}${history} · ${t('exports:register.count', { count: rows.length })}`],
+      [t('exports:register.shown'), `${shown}${history}`],
+      [t('exports:register.documents'), ctx.formatNumber(rows.length)],
     ],
     { columns: 2, labelFraction: 0.26 },
   )

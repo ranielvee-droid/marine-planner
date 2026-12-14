@@ -29,6 +29,18 @@ async function watch(page: Page): Promise<Watch> {
   return result
 }
 
+/**
+ * The open record's one large title (final review #2): on a single-pane phone the record name is the
+ * app bar's h1 and the detail renders no heading of its own; beside the list it is the detail's heading.
+ */
+async function expectRecordTitle(page: Page, text: string): Promise<void> {
+  const own = page.getByTestId('cert-detail-title')
+  const bar = page.getByTestId('top-bar').locator('h1')
+  await expect.poll(async () => ((await own.count()) > 0 ? own.innerText() : bar.innerText())).toBe(text)
+  // Never two large titles with the record name.
+  if ((await own.count()) > 0) await expect(bar).not.toHaveText(text)
+}
+
 function expectClean(w: Watch): void {
   expect(w.consoleErrors, 'console errors').toEqual([])
   expect(w.external, 'non-localhost requests').toEqual([])
@@ -74,6 +86,19 @@ test('filter, open the passport, set the workflow, renew it and read the history
   // "Needs attention" comes first in Most urgent order.
   await expect(page.getByTestId('cert-groups').locator('section').first()).toHaveAttribute('data-testid', 'cert-group-attention')
 
+  // At rest the phone FAB never covers a status placard in the first viewport (final review #6).
+  const fab = await page.locator('[data-fab] [data-testid="cert-add"]').boundingBox()
+  const viewport = page.viewportSize()
+  const overlaps: string[] = []
+  if (fab && viewport) {
+    for (const chip of await page.getByTestId('cert-status').all()) {
+      const r = await chip.boundingBox()
+      if (!r || r.y + r.height <= 0 || r.y >= viewport.height) continue
+      if (r.x < fab.x + fab.width && r.x + r.width > fab.x && r.y < fab.y + fab.height && r.y + r.height > fab.y) overlaps.push(`${Math.round(r.x)},${Math.round(r.y)}`)
+    }
+  }
+  expect(overlaps, 'status placards under the FAB').toEqual([])
+
   // Filter: Expiring soon.
   await toggleStatus(page, /Expiring soon/)
   await expect(page).toHaveURL(/status=expiring_soon/)
@@ -88,7 +113,7 @@ test('filter, open the passport, set the workflow, renew it and read the history
 
   // Open the passport.
   await row(page, 'Passport').click()
-  await expect(page.getByTestId('cert-detail-title')).toHaveText('Passport')
+  await expectRecordTitle(page, 'Passport')
   await expect(page.getByTestId('cert-next-contract-issue')).toContainText('Under 6 months left')
   const oldUrl = page.url()
 
@@ -140,7 +165,7 @@ test('adds a new document, then its front scan and a PDF', async ({ page }) => {
   await pickDate(page, page.getByTestId('cert-create-issue'), '2026-11-20')
   await pickDate(page, page.getByTestId('cert-create-expiry'), '2031-11-19')
   await page.getByTestId('cert-create-submit').click()
-  await expect(page.getByTestId('cert-detail-title')).toHaveText('Ship security officer (SSO)')
+  await expectRecordTitle(page, 'Ship security officer (SSO)')
   await expect(page).toHaveURL(/\/me\/certificates\/[0-9a-f-]{36}/)
 
   // From 1200 dp the scans live in the preview panel (page tiles); below it, in the form's slots.

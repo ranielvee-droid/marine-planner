@@ -42,6 +42,7 @@ import {
 } from './fields'
 import { canUseCamera, prepareProfilePhoto, readPickedFile, takeCameraPhoto, type PickedImage } from './photoPicker'
 import { Avatar } from './ProfilePhoto'
+import { useAttachmentUrl } from './useAttachmentUrl'
 import { ConfirmDelete, NoProfile, SectionPage } from './ui'
 import { useMe } from './useMeData'
 import { useSaveStatus } from './useSaveStatus'
@@ -383,6 +384,10 @@ function PhotoControls({ personId, photoId }: { personId: string; photoId: strin
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [confirmRemove, setConfirmRemove] = useState(false)
+  // "Remove photo" only when a stored photo is shown (or hidden behind Show image in Night), never beside
+  // the silhouette placeholder: a missing or unreadable file has nothing to remove (final review #8).
+  const photo = useAttachmentUrl(photoId)
+  const hasPhoto = photo.state === 'ready'
 
   const store = async (picked: PickedImage | null): Promise<void> => {
     if (!picked) return
@@ -423,17 +428,17 @@ function PhotoControls({ personId, photoId }: { personId: string; photoId: strin
 
   return (
     <div className="mt-4 flex flex-wrap items-center gap-4" data-testid="me-photo-controls">
-      <Avatar attachmentId={photoId} size={96} revealInNight />
+      <Avatar attachmentId={photoId} photo={photo} size={96} revealInNight />
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" leadingIcon={ImageIcon} loading={busy} onClick={() => input.current?.click()} data-testid="me-photo-choose">
-          {photoId ? t('photo.change') : t('photo.choose')}
+          {hasPhoto ? t('photo.change') : t('photo.choose')}
         </Button>
         {canUseCamera() ? (
           <Button variant="secondary" leadingIcon={Camera} disabled={busy} onClick={() => void takeCameraPhoto().then(store)}>
             {t('photo.camera')}
           </Button>
         ) : null}
-        {photoId ? (
+        {hasPhoto ? (
           <Button variant="danger-ghost" disabled={busy} onClick={() => setConfirmRemove(true)} data-testid="me-photo-remove">
             {t('photo.remove')}
           </Button>

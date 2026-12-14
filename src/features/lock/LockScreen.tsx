@@ -5,9 +5,8 @@ import { AppMark } from '@/app/AppMark'
 import { useSettings } from '@/app/providers'
 import { haptics } from '@/data/platform/haptics'
 import { authenticateBiometric, hasPin, type LockScope, lockStore } from '@/data/security'
-import { IconButton, ThemeSwitcher } from '@/design/components'
+import { IconButton, ThemeControl } from '@/design/components'
 import { Fingerprint } from '@/design/icons'
-import { useWindowClass } from '@/lib/layout'
 
 import { biometricErrorKey, showBiometricButton, useBiometricAvailability } from './biometric'
 import { StatusLine, VerifyMessage } from './PinMessage'
@@ -30,7 +29,6 @@ export interface LockScreenProps {
 export function LockScreen({ scope, onUnlocked }: LockScreenProps) {
   const { t } = useTranslation('lock')
   const { settings } = useSettings()
-  const windowClass = useWindowClass()
   const availability = useBiometricAvailability()
   const biometricOn = showBiometricButton(availability, settings.security.biometric)
   const [bioBusy, setBioBusy] = useState(false)
@@ -123,7 +121,7 @@ export function LockScreen({ scope, onUnlocked }: LockScreenProps) {
       aside={
         scope === 'app' ? (
           <div className="hidden landscape:[@media(max-height:640px)]:block">
-            <ThemeSwitcher />
+            <ThemeControl />
           </div>
         ) : null
       }
@@ -141,7 +139,7 @@ export function LockScreen({ scope, onUnlocked }: LockScreenProps) {
   return (
     <div data-testid="lock-screen" data-lock-scope="app" className="flex min-h-full flex-col px-4 py-3 medium:px-6">
       <div className="flex min-h-14 items-center justify-end landscape:[@media(max-height:640px)]:hidden">
-        <ThemeSwitcher iconOnly={windowClass === 'compact'} />
+        <ThemeControl />
       </div>
       <div className="flex flex-1 items-center justify-center py-4 landscape:[@media(max-height:640px)]:py-1">{panel}</div>
     </div>

@@ -57,7 +57,8 @@
     "cancel": "Kanselahin"
   },
   "detail": {
-    "renew": "I-renew"
+    "renew": "I-renew ang dokumento",
+    "moreDetails": "Iba pang detalye"
   },
   "workflowOption": {
     "none": "Wala",

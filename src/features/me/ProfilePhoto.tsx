@@ -5,7 +5,7 @@ import { cn } from '@/design/cn'
 import { ICON_SIZES, ICON_STROKE, Image as ImageIcon, UserRound } from '@/design/icons'
 import { useThemeStore } from '@/design/theme'
 
-import { useAttachmentUrl } from './useAttachmentUrl'
+import { type PhotoState, useAttachmentUrl } from './useAttachmentUrl'
 
 export interface AvatarProps {
   attachmentId: string | null
@@ -13,6 +13,8 @@ export interface AvatarProps {
   size: 56 | 96
   /** Offer "Show image" in Night (profile screen); the hub shows only the placeholder in Night. */
   revealInNight?: boolean
+  /** The photo already read by the caller (so it is read once); by default the Avatar reads it. */
+  photo?: PhotoState
   className?: string
 }
 
@@ -20,11 +22,12 @@ export interface AvatarProps {
  * The profile photo as a circle. In Night it stays hidden behind "Show image" (Night rule 3) and,
  * once shown, is drawn through `.night-media` (red only).
  */
-export function Avatar({ attachmentId, size, revealInNight = false, className }: AvatarProps) {
+export function Avatar({ attachmentId, size, revealInNight = false, photo: given, className }: AvatarProps) {
   const { t } = useTranslation('me')
   const night = useThemeStore((s) => s.resolved) === 'night'
   const [shownAtNight, setShownAtNight] = useState(false)
-  const photo = useAttachmentUrl(attachmentId)
+  const read = useAttachmentUrl(given ? null : attachmentId)
+  const photo = given ?? read
   const box = size === 96 ? 'size-24' : 'size-14'
   const hidden = night && !shownAtNight
 

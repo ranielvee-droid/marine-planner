@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { useDb } from '@/app/providers'
+import { DetailTitle } from '@/app/shell/pageTitle'
 import { getDefaultAttachmentStore, deleteCertificateAndFiles } from '@/data/attachments'
 import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
@@ -25,7 +26,7 @@ import {
   type DateQuick,
 } from '@/design/components'
 import { formatYmdDisplay } from '@/design/dates'
-import { ArrowLeft, CircleDashed, History, ListChecks, Pencil, RotateCw, Send, Trash2 } from '@/design/icons'
+import { ArrowLeft, ChevronDown, CircleDashed, History, ListChecks, Pencil, RotateCw, Send, Trash2 } from '@/design/icons'
 import { getCertificatePreset, isCourseType } from '@/domain/certificatePresets'
 import type { NextContractReason } from '@/domain/expiry'
 import { CERTIFICATE_WORKFLOWS, ORIGINAL_LOCATIONS, type Certificate, type CertificateWorkflow, type OriginalLocation, type Ymd } from '@/domain/types'
@@ -79,6 +80,9 @@ export function CertificateDetail({ entry, scans, scansLayout, today, onSaved, o
   const [renewOpen, setRenewOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  // Progressive disclosure (craft rule E8): revalidation and the course fields are rare. When all of them
+  // are empty they wait behind "More details"; once opened (or once any has a value) they stay.
+  const [moreOpen, setMoreOpen] = useState(() => Boolean(cert.revalidationDate || cert.trainingCentre || cert.courseStartDate || cert.courseEndDate))
 
   useEffect(() => {
     let alive = true
@@ -124,7 +128,8 @@ export function CertificateDetail({ entry, scans, scansLayout, today, onSaved, o
   }
 
   const formatDate = (ymd: string | null): string => (ymd ? formatYmdDisplay(ymd, i18n.language) : '')
-  const showCourse = isCourseType(cert) || Boolean(cert.trainingCentre || cert.courseStartDate || cert.courseEndDate)
+  const hasCourse = Boolean(cert.trainingCentre || cert.courseStartDate || cert.courseEndDate)
+  const showCourse = isCourseType(cert) || hasCourse
   const text: FieldParse<string | null> = readOptionalText(300)
   const textError = (code: string): string => (code === 'required' ? t('fields.numberRequired') : t('fields.tooLong'))
   const shareLabel = presetTypeLabel(cert, (k) => t(k))
@@ -132,13 +137,9 @@ export function CertificateDetail({ entry, scans, scansLayout, today, onSaved, o
   // Renew sits beside the placard when the document needs it; otherwise under Renewal history.
   const renewUrgent = !readOnly && (bucket === 'expired' || bucket === 'expiring_soon' || Boolean(contractIssue))
 
-  const header = (
-    <header className="flex flex-col gap-1">
-      <h2 className="text-headline font-strong text-balance text-text" data-testid="cert-detail-title" data-detail-heading>
-        {entry.label}
-      </h2>
-    </header>
-  )
+  // The record name is the one large title: on a single-pane phone it moves into the app bar (and this
+  // renders nothing); beside the list it is the detail's own heading (final review #2).
+  const header = <DetailTitle data-testid="cert-detail-title">{entry.label}</DetailTitle>
 
   // The verb on the confirm repeats the button the officer tapped ("Delete document", "Delete this version").
   const deleteLabel = readOnly ? t('detail.deleteVersion') : t('detail.delete')
@@ -161,10 +162,11 @@ export function CertificateDetail({ entry, scans, scansLayout, today, onSaved, o
       description={deleteBody}
       actions={
         <>
-          <Button variant="secondary" onClick={() => setDeleteOpen(false)}>
+          {/* Cancel and the destructive verb sit on opposite sides of the row (craft rule C5). */}
+          <Button variant="secondary" disabled={deleting} onClick={() => setDeleteOpen(false)} className="mr-auto">
             {t('common:actions.cancel')}
           </Button>
-          <Button variant="danger" leadingIcon={Trash2} loading={deleting} onClick={() => void confirmDelete()} data-testid="cert-delete-confirm">
+          <Button variant="danger" leadingIcon={Trash2} loading={deleting} busyLabel={t('delete.busy')} onClick={() => void confirmDelete()} data-testid="cert-delete-confirm">
             {deleteLabel}
           </Button>
         </>
@@ -180,7 +182,14 @@ export function CertificateDetail({ entry, scans, scansLayout, today, onSaved, o
   )
 
   const historySection = (
-    <Card as="section" aria-labelledby="cert-history-title" className="flex flex-col gap-3" data-testid="cert-history">
+    // A history with nothing in it and no Renew inside is a plain note: flat, not a raised group.
+    <Card
+      as="section"
+      variant={history !== null && history.length === 0 && (readOnly || renewUrgent) ? 'flat' : 'raised'}
+      aria-labelledby="cert-history-title"
+      className="flex flex-col gap-3"
+      data-testid="cert-history"
+    >
       <CardHeader>
         <CardTitle id="cert-history-title" as="h3">
           {t('detail.history')}
@@ -231,7 +240,7 @@ export function CertificateDetail({ entry, scans, scansLayout, today, onSaved, o
         >
           {t('detail.oldVersionBody')}
         </InlineNotice>
-        <Card className="flex flex-col gap-2">
+        <Card variant="flat" className="flex flex-col gap-2">
           <KeyValue
             emptyText={t('fields.notSet')}
             rows={[
@@ -295,7 +304,7 @@ export function CertificateDetail({ entry, scans, scansLayout, today, onSaved, o
               <WorkflowTag workflow={cert.workflow} />
             </div>
             {renewUrgent ? (
-              <Button variant="tonal" leadingIcon={RotateCw} onClick={() => setRenewOpen(true)} data-testid="cert-renew">
+              <Button variant="tonal" leadingIcon={RotateCw} onClick={() => setRenewOpen(true)} className="shrink-0" data-testid="cert-renew">
                 {t('detail.renew')}
               </Button>
             ) : null}
@@ -439,20 +448,29 @@ export function CertificateDetail({ entry, scans, scansLayout, today, onSaved, o
           onSave={(expiryDate, noExpiry) => save(noExpiry ? { noExpiry: true } : { expiryDate, noExpiry: false })}
           testId="cert-field-expiry"
         />
-        <SavedDate
-          label={t('fields.revalidation')}
-          hint={t('fields.revalidationHint')}
-          value={cert.revalidationDate}
-          clearable
-          min={cert.issueDate ?? undefined}
-          today={today}
-          source="certificates.revalidation"
-          onSave={(revalidationDate) => save({ revalidationDate })}
-          testId="cert-field-revalidation"
-        />
+        {moreOpen ? (
+          <SavedDate
+            label={t('fields.revalidation')}
+            hint={t('fields.revalidationHint')}
+            value={cert.revalidationDate}
+            clearable
+            min={cert.issueDate ?? undefined}
+            today={today}
+            source="certificates.revalidation"
+            onSave={(revalidationDate) => save({ revalidationDate })}
+            testId="cert-field-revalidation"
+          />
+        ) : (
+          <div>
+            <Button variant="ghost" leadingIcon={ChevronDown} aria-expanded={false} onClick={() => setMoreOpen(true)} className="-ml-3" data-testid="cert-more-details">
+              {t('detail.moreDetails')}
+            </Button>
+            <p className="text-label text-text-muted">{showCourse ? t('detail.moreDetailsCourseHint') : t('detail.moreDetailsHint')}</p>
+          </div>
+        )}
       </Card>
 
-      {showCourse ? (
+      {showCourse && moreOpen ? (
         <Card as="section" aria-labelledby="cert-course-title" className="flex flex-col gap-4" data-testid="cert-course">
           <CardHeader>
             <CardTitle id="cert-course-title" as="h3">

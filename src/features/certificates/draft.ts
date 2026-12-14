@@ -15,6 +15,13 @@ export interface CertificateDraft {
 /** Field → i18n key (namespace `certificates`) of the message to show under it. */
 export type DraftErrors = Partial<Record<'type' | 'number' | 'issueDate' | 'expiryDate', string>>
 
+/** The document number rule (required, at most 100 characters): an i18n key, or null when it is fine. */
+export function numberError(raw: string): 'fields.numberRequired' | 'fields.tooLong' | null {
+  const number = raw.trim()
+  if (!number) return 'fields.numberRequired'
+  return number.length > 100 ? 'fields.tooLong' : null
+}
+
 /**
  * The create rules: a type (preset or own label), a number, a date of issue, and an expiry date
  * unless "No expiry", not before the issue date. Every field is checked at once (all messages show
@@ -26,8 +33,8 @@ export function validateDraft(draft: CertificateDraft): DraftErrors {
   if (!draft.typeKey && !custom) errors.type = 'create.typeRequired'
   else if (custom.length > 200) errors.type = 'fields.tooLong'
   const number = draft.number.trim()
-  if (!number) errors.number = 'fields.numberRequired'
-  else if (number.length > 100) errors.number = 'fields.tooLong'
+  const badNumber = numberError(draft.number)
+  if (badNumber) errors.number = badNumber
   if (!isValidYmd(draft.issueDate)) errors.issueDate = 'fields.issueRequired'
   if (!draft.noExpiry) {
     if (!isValidYmd(draft.expiryDate)) errors.expiryDate = 'fields.expiryRequired'

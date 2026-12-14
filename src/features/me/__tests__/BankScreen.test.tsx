@@ -84,4 +84,28 @@ describe('Bank and allotment', () => {
     await waitFor(async () => expect((await listBankAccounts(db, person.id))[0]?.swift).toBe('EXMPPHM1'))
     expect(await listBankAccounts(db, person.id)).toHaveLength(1)
   })
+
+  it('Enter on the last field saves and closes the sheet; Delete sits apart from Edit and Done', async () => {
+    const person = await seedPerson(db)
+    await createBankAccount(db, { personId: person.id, bankName: 'Example Bank', accountNumber: NUMBER })
+    await renderMe(db, '/me/bank')
+    const card = await screen.findByTestId('me-bank-card')
+    expect(within(card).getByRole('button', { name: 'Delete Example Bank' })).toHaveTextContent('Delete account')
+    expect(within(card).getByTestId('me-bank-edit')).toHaveTextContent('Edit account')
+    fireEvent.click(within(card).getByTestId('me-bank-edit'))
+    const sheet = await screen.findByTestId('me-bank-sheet')
+    expect(sheet).toBeInTheDocument()
+    const last = screen.getByTestId('me-bank-sheet-allotmentNotes')
+    fireEvent.change(last, { target: { value: 'Sample allotment, monthly' } })
+    fireEvent.keyDown(last, { key: 'Enter' })
+    await waitFor(() => expect(screen.queryByTestId('me-bank-sheet')).toBeNull())
+    await waitFor(async () => expect((await listBankAccounts(db, person.id))[0]?.allotmentNotes).toBe('Sample allotment, monthly'))
+  })
+
+  it('a new user sees what the screen is for and a button to add the first account', async () => {
+    await seedPerson(db)
+    await renderMe(db, '/me/bank')
+    fireEvent.click(await screen.findByRole('button', { name: 'Add your first account' }))
+    expect(await screen.findByTestId('me-bank-sheet')).toBeInTheDocument()
+  })
 })

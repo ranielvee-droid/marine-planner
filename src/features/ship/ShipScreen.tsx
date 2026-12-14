@@ -3,7 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 
 import { useDb, useSettings } from '@/app/providers'
+import { DetailTitle } from '@/app/shell/pageTitle'
 import { PanelLayout } from '@/app/shell/PanelLayout'
+import { usePanelCapacity } from '@/app/shell/panels'
+import { requestAlertsReschedule } from '@/data/platform/alertsRescheduler'
 import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
 import {
@@ -15,6 +18,7 @@ import {
   ListItem,
   Numeral,
   PageContainer,
+  PageGrid,
   SectionHeader,
   Skeleton,
   Tag,
@@ -23,12 +27,16 @@ import {
 } from '@/design/components'
 import { Anchor, Plus, RotateCcw, Ship as ShipIcon } from '@/design/icons'
 import type { Ship, ShipAssignment, WatchSchedule } from '@/domain/types'
-import { formatYmd, todayYmd } from '@/lib/dates'
+import { formatYmdDisplay } from '@/design/dates'
+import { todayYmd } from '@/lib/dates'
 import { DateRange } from '@/features/me/DateRange'
 import { assignmentSpan } from '@/features/me/seaService'
 
 import { AddShipSheet } from './AddShipSheet'
 import { AssignmentCard } from './AssignmentCard'
+import { ShipSections } from './hub/ShipSections'
+import { sectionSummaries } from './hub/summary'
+import { useShipClock, useShipRegister } from './register/useShipRegister'
 import { ShipParticularsCard } from './ShipParticularsCard'
 import { SignOffDialog } from './SignOffDialog'
 import { ShipFactsLine } from './ShipFactsLine'
@@ -40,9 +48,16 @@ export interface ShipScreenProps {
   autosaveDelay?: number
 }
 
-/** Ship tab: ships list (tablet: left), particulars and the current contract (right). */
+/**
+ * The Ship hub: the current ship's register sections (equipment, checklists, certificates, defects,
+ * reports) with what is due first, then its particulars and your contract. Phone: one column, the ships
+ * list under it. Tablet: the ships list beside the ship, the sections as tiles in the page grid.
+ */
 export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
   const { t, i18n } = useTranslation('ship')
+  const capacity = usePanelCapacity()
+  const register = useShipRegister()
+  const clock = useShipClock()
   const db = useDb()
   const { settings } = useSettings()
   const navigate = useNavigate()
@@ -113,6 +128,9 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
       const updated = await signOffAssignment(db, current.id, date)
       onAssignmentSaved(updated)
       setSignOffOpen(false)
+      // The current ship changed (none now): its register leaves Home and the alerts.
+      requestAlertsReschedule(db)
+      register.reload()
       void haptics.success()
       toast({
         message: t('signOff.done', { ship: ship.name }),
@@ -142,6 +160,11 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
         kind: 'success',
       })
       reload()
+      if (input.startContract !== false) {
+        // A new current contract moves the register, Home and the alerts to this ship.
+        requestAlertsReschedule(db)
+        register.reload()
+      }
       void navigate(`/ship/${created.id}`)
     } catch (err) {
       reportError(err, { source: 'ship.add' })
@@ -202,53 +225,60 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
 
   const list = <ShipList data={data} selectedId={ship.id} onSelect={(id) => void navigate(`/ship/${id}`)} onAdd={openAdd} />
 
+  // The register sections belong to the current contract's ship (ship records follow the ship).
+  const registerData = register.load.state === 'ready' ? register.load.data : null
+  const sections = registerData && registerData.ship.id === ship.id ? sectionSummaries(registerData, clock.today, clock.rule, (k, o) => t(k, o ?? {})) : null
+
   const detail = (
-    // Form width, left on the title gutter; a named container so the cards' fields go two-up from 45 rem.
-    <PageContainer className="@container/page flex flex-col gap-4 medium:gap-5" data-testid="ship-detail">
-      <header className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h2 className="min-w-0 text-headline font-strong text-balance text-text">{ship.name}</h2>
+    // A hub: full width, the sections as tiles from 840 dp; the forms keep their own width inside the grid.
+    <PageContainer variant="dashboard" className="@container/page flex flex-col gap-6 medium:gap-8" data-testid="ship-detail">
+      <header className="flex flex-col gap-2">
+        <DetailTitle>{ship.name}</DetailTitle>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {current ? <Tag icon={TAG_ICONS.current} size="md" data-testid="current-badge" label={t('list.current')} /> : null}
+          <ShipFactsLine ship={ship} language={language} />
         </div>
-        <ShipFactsLine ship={ship} language={language} />
       </header>
-      <ShipParticularsCard key={`p-${ship.id}`} ship={ship} onSaved={onShipSaved} delay={autosaveDelay} />
-      {current ? (
-        <AssignmentCard
-          key={`a-${current.id}`}
-          assignment={current}
-          schedule={data.schedule}
-          language={language}
-          onSaved={onAssignmentSaved}
-          onScheduleSaved={onScheduleSaved}
-          onSignOff={() => setSignOffOpen(true)}
-          delay={autosaveDelay}
-        />
-      ) : (
-        <InlineNotice
-          kind="info"
-          title={t('assignment.noCurrentTitle')}
-          action={
-            <Button variant="ghost" leadingIcon={Plus} onClick={openAdd}>
-              {t('signOff.addNew')}
-            </Button>
-          }
-        >
-          {t('assignment.noCurrentBody')}
-        </InlineNotice>
-      )}
-      <section aria-labelledby="ship-earlier-title">
-        <SectionHeader as="h2" title={<span id="ship-earlier-title">{t('previous.title')}</span>} />
-        {earlier.length === 0 ? (
-          <p className="mt-2 text-body text-text-muted">{t('previous.empty')}</p>
+      {sections ? <ShipSections sections={sections} layout={capacity > 1 ? 'tiles' : 'rows'} /> : null}
+      <PageGrid columns={2}>
+        <ShipParticularsCard key={`p-${ship.id}`} ship={ship} onSaved={onShipSaved} delay={autosaveDelay} />
+        {current ? (
+          <AssignmentCard
+            key={`a-${current.id}`}
+            assignment={current}
+            schedule={data.schedule}
+            language={language}
+            onSaved={onAssignmentSaved}
+            onScheduleSaved={onScheduleSaved}
+            onSignOff={() => setSignOffOpen(true)}
+            delay={autosaveDelay}
+          />
         ) : (
-          <ListGroup label={t('previous.title')} className="mt-2" data-testid="ship-earlier">
-            {earlier.map((a) => (
-              <ContractRow key={a.id} assignment={a} today={today} language={language} />
-            ))}
-          </ListGroup>
+          <InlineNotice
+            kind="info"
+            title={t('assignment.noCurrentTitle')}
+            action={
+              <Button variant="ghost" leadingIcon={Plus} onClick={openAdd}>
+                {t('signOff.addNew')}
+              </Button>
+            }
+          >
+            {t('assignment.noCurrentBody')}
+          </InlineNotice>
         )}
-      </section>
+        <section aria-labelledby="ship-earlier-title" className="col-span-full max-w-4xl">
+          <SectionHeader as="h2" title={<span id="ship-earlier-title">{t('previous.title')}</span>} />
+          {earlier.length === 0 ? (
+            <p className="mt-2 text-body text-text-muted">{t('previous.empty')}</p>
+          ) : (
+            <ListGroup label={t('previous.title')} className="mt-2" data-testid="ship-earlier">
+              {earlier.map((a) => (
+                <ContractRow key={a.id} assignment={a} today={today} language={language} />
+              ))}
+            </ListGroup>
+          )}
+        </section>
+      </PageGrid>
     </PageContainer>
   )
 
@@ -263,8 +293,8 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
 function ContractRow({ assignment, today, language }: { assignment: ShipAssignment; today: string; language: string }) {
   const { t } = useTranslation('ship')
   const span = assignmentSpan(assignment, today)
-  const from = assignment.signOnDate ? formatYmd(assignment.signOnDate, language) : t('notSet')
-  const to = assignment.signOffDate ? formatYmd(assignment.signOffDate, language) : assignment.isCurrent ? t('previous.ongoing') : t('notSet')
+  const from = assignment.signOnDate ? formatYmdDisplay(assignment.signOnDate, language) : t('notSet')
+  const to = assignment.signOffDate ? formatYmdDisplay(assignment.signOffDate, language) : assignment.isCurrent ? t('previous.ongoing') : t('notSet')
   return (
     <ListItem
       leadingIcon={Anchor}
@@ -278,7 +308,7 @@ function ContractRow({ assignment, today, language }: { assignment: ShipAssignme
 function ShipList({ data, selectedId, onSelect, onAdd }: { data: ShipData; selectedId: string; onSelect: (id: string) => void; onAdd: () => void }) {
   const { t } = useTranslation('ship')
   return (
-    <PageContainer className="flex flex-col gap-3" data-testid="ship-list">
+    <PageContainer variant="dashboard" className="flex flex-col gap-3" data-testid="ship-list">
       <SectionHeader as="h2" title={t('list.title')} />
       <ListGroup label={t('list.title')}>
         {data.ships.map((ship) => {
@@ -315,11 +345,12 @@ function ShipList({ data, selectedId, onSelect, onAdd }: { data: ShipData; selec
 
 function ShipSkeleton() {
   return (
-    <PageContainer className="flex flex-col gap-4" aria-hidden data-testid="ship-loading">
-      <Card className="flex flex-col gap-4">
-        <Skeleton width="30%" height={28} />
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} height={56} />
+    <PageContainer variant="dashboard" className="flex flex-col gap-4" aria-hidden data-testid="ship-loading">
+      <Skeleton width="40%" height={32} />
+      <Skeleton width="60%" height={24} />
+      <Card padding="none" className="flex flex-col">
+        {Array.from({ length: 5 }, (_, i) => (
+          <Skeleton key={i} height={72} />
         ))}
       </Card>
     </PageContainer>

@@ -15,6 +15,7 @@ import {
   CardTitle,
   Dialog,
   EmptyState,
+  FactList,
   IconButton,
   InlineNotice,
   ListGroup,
@@ -24,10 +25,11 @@ import {
   SectionHeader,
   Skeleton,
   StatusChip,
+  SuccessCheck,
   Tag,
   toast,
 } from '@/design/components'
-import { CircleCheck, Download, FolderOpen, HardDrive, ICON_SIZES, ICON_STROKE, Lock, RotateCcw, Save, Share2, Trash2, Usb } from '@/design/icons'
+import { Download, FolderOpen, HardDrive, ICON_SIZES, Lock, RotateCcw, Save, Share2, Trash2 } from '@/design/icons'
 import { useSuccessFlash } from '@/design/motionHooks'
 import { nowIso } from '@/domain/ids'
 import { VerifyPinSheet } from '@/features/lock/VerifyPinSheet'
@@ -219,6 +221,9 @@ export default function BackupScreen({
         variant="primary"
         leadingIcon={Save}
         onClick={() => gated('backupNow', openBackupNow)}
+        // Text state swap on tablets: Back up now → Backing up… → Backed up, with the drawn check.
+        loading={nowBusy}
+        busyLabel={t('now.backingUp')}
         successLabel={t('now.backedUp')}
         success={backedUpFlash}
         className="grow basis-44"
@@ -261,10 +266,20 @@ export default function BackupScreen({
             {t('loadError')}
           </InlineNotice>
         ) : backups.length === 0 ? (
-          // No second "Back up now" here: the one primary action sits in the status card above.
-          <Card>
-            <EmptyState data-testid="backup-empty" icon={HardDrive} title={t('list.emptyTitle')} body={t('list.emptyBody')} />
-          </Card>
+          // Flat on the background, with the next step as its CTA (craft rules C19). Tonal: the one
+          // filled button of the view stays in the status card above.
+          <EmptyState
+            data-testid="backup-empty"
+            icon={HardDrive}
+            headingLevel={3}
+            title={t('list.emptyTitle')}
+            body={t('list.emptyBody')}
+            action={
+              <Button variant="tonal" leadingIcon={Save} onClick={() => gated('backupNow', openBackupNow)} disabled={nowBusy} data-testid="backup-empty-now">
+                {t('actions.backupNow')}
+              </Button>
+            }
+          />
         ) : (
           <ListGroup label={t('list.title')} data-testid="backup-list" data-has-encrypted={backups.some((b) => b.encrypted)}>
             {backups.map((backup) => (
@@ -289,18 +304,19 @@ export default function BackupScreen({
       {/*
         One page on every size (PageContainer, dashboard width). Phone: one column, status with the
         actions first. From 840 dp: two columns that size to their content, the status and the files
-        on the left, the automatic-backup settings and the copy-off steps on the right.
+        on the left, the automatic-backup settings and the copy-off steps on the right. Sections sit
+        32 dp apart, so each heading is nearer its own content than the section above (C15).
       */}
-      <PageContainer variant="dashboard" className="grid grid-cols-1 items-start gap-4 pb-24 medium:gap-6 medium:pb-24 expanded:grid-cols-2" data-testid="backup-hub">
-        <div className="flex min-w-0 flex-col gap-4 medium:gap-6">
+      <PageContainer variant="dashboard" className="grid grid-cols-1 items-start gap-x-6 gap-y-8 pb-24 medium:pb-24 expanded:grid-cols-2" data-testid="backup-hub">
+        <div className="flex min-w-0 flex-col gap-8">
           <LoadingReveal loading={load.state === 'loading'} skeleton={<StatusSkeleton />}>
             <StatusCard backups={backups} autoDaily={settings.backup.autoDaily} now={now()} time={time} language={language} error={load.state === 'error'} actions={actions} />
           </LoadingReveal>
           {stored}
         </div>
-        <div className="flex min-w-0 flex-col gap-4 medium:gap-6">
+        <div className="flex min-w-0 flex-col gap-8">
           <BackupSettingsCard delay={autosaveDelay} onKeepChange={setKeep} />
-          <UsbCard native={native} />
+          <UsbSteps native={native} />
         </div>
       </PageContainer>
       <BackupNowSheet
@@ -333,7 +349,7 @@ export default function BackupScreen({
         description={toDelete ? t('list.deleteBody', { name: toDelete.fileName }) : undefined}
         actions={
           <>
-            <Button variant="secondary" onClick={() => setToDelete(null)} disabled={deleting}>
+            <Button variant="secondary" onClick={() => setToDelete(null)} disabled={deleting} className="mr-auto">
               {t('now.cancel')}
             </Button>
             <Button variant="danger" leadingIcon={Trash2} loading={deleting} onClick={() => void confirmDelete()} data-testid="backup-delete-confirm">
@@ -418,12 +434,16 @@ function BackupRow({ backup, time, language, native, onShare, onDelete }: Backup
       data-testid="backup-row"
       title={<span className="numerals block text-body font-strong">{formatDateTime(backup.createdAt, time, language)}</span>}
       supporting={
-        <span className="flex flex-col gap-1">
+        // Date (the title), then the file, then its facts as separate items: never joined with a dot (D2).
+        <span className="flex flex-col gap-1.5">
           <span className="font-body text-caption break-all">{backup.fileName}</span>
-          <span className="flex flex-wrap items-center gap-2">
-            <span className="numerals">{formatSize(backup.sizeBytes)}</span>
-            {backup.encrypted ? <Tag size="sm" icon={Lock} label={t('list.encrypted')} /> : null}
-          </span>
+          <FactList
+            className="items-center gap-y-1.5"
+            facts={[
+              { id: 'size', label: t('list.size'), value: formatSize(backup.sizeBytes), numeric: true },
+              backup.encrypted ? <Tag key="encrypted" size="sm" icon={Lock} label={t('list.encrypted')} /> : null,
+            ]}
+          />
         </span>
       }
       trailing={
@@ -440,20 +460,16 @@ function BackupRow({ backup, time, language, native, onShare, onDelete }: Backup
   )
 }
 
-function UsbCard({ native }: { native: boolean }) {
+/** How to copy a backup off the device: guidance, so it sits flat on the background (soft-surface §5b). */
+function UsbSteps({ native }: { native: boolean }) {
   const { t } = useTranslation('backup')
   const steps = native ? ['usb.android1', 'usb.android2', 'usb.android3'] : ['usb.web1', 'usb.web2', 'usb.web3']
   return (
-    <Card as="section" aria-labelledby="backup-usb-title" data-testid="backup-usb">
-      <CardHeader trailing={<Usb aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="text-text-muted" />}>
-        <h2 id="backup-usb-title" className="text-title font-strong text-balance text-text">
-          {t('usb.title')}
-        </h2>
-      </CardHeader>
-      <p className="mt-2 text-body text-text-muted">{t('usb.body')}</p>
-      <ol className="mt-3 flex flex-col gap-2">
+    <section aria-labelledby="backup-usb-title" className="flex flex-col gap-3" data-testid="backup-usb">
+      <SectionHeader as="h2" title={<span id="backup-usb-title">{t('usb.title')}</span>} description={t('usb.body')} className="mb-0" />
+      <ol className="m-0 flex max-w-[68ch] list-none flex-col gap-2 p-0">
         {steps.map((key, index) => (
-          <li key={key} className="flex gap-3 text-body text-text">
+          <li key={key} className="flex gap-3 text-left text-body text-text">
             <span aria-hidden className="numerals w-5 shrink-0 text-right text-text-muted">
               {index + 1}
             </span>
@@ -461,7 +477,7 @@ function UsbCard({ native }: { native: boolean }) {
           </li>
         ))}
       </ol>
-    </Card>
+    </section>
   )
 }
 
@@ -475,8 +491,9 @@ function RestoreDone({ fileName, createdAt, time, language, onReload }: { fileNa
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-bg pt-safe pb-safe px-safe"
       data-testid="restore-done"
     >
-      <div className="flex w-full max-w-md flex-col items-center gap-4 p-4 text-center medium:p-6">
-        <CircleCheck aria-hidden size={ICON_SIZES.xl} strokeWidth={ICON_STROKE} className="text-status-ok-fg" />
+      {/* The end of the flow (peak-end, craft rules E20): the drawn success check, then the next step. */}
+      <div className="flex w-full max-w-md flex-col items-start gap-4 p-4 text-left medium:p-6">
+        <SuccessCheck size={ICON_SIZES.xl} />
         <h2 id="restore-done-title" className="text-headline font-strong text-balance text-text">
           {t('restore.doneTitle')}
         </h2>

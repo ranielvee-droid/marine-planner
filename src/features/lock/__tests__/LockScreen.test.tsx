@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createAttemptGuard, resetLockStore, useLockStore } from '@/data/security'
 import { SETTINGS, type Settings } from '@/domain/settings'
+import { refreshMotionTier } from '@/design/motionTier'
 import { renderWithProviders } from '@/test/utils'
 
 import { resetLockGuard } from '../guard'
@@ -77,6 +78,33 @@ describe('LockScreen: PIN entry', () => {
     expect(onUnlocked).not.toHaveBeenCalled()
   })
 
+  it('tablets: a wrong PIN plays the kit error shake on the dots (6 px at most); the keys never move', async () => {
+    const tablet = { screen: { width: 1232, height: 1973 }, matchMedia: () => ({ matches: false }) }
+    const phone = { screen: { width: 412, height: 915 }, matchMedia: () => ({ matches: false }) }
+    refreshMotionTier(tablet as unknown as Window)
+    const animate = vi.fn(() => ({ cancel: () => undefined }) as unknown as Animation)
+    Object.defineProperty(HTMLElement.prototype, 'animate', { value: animate, configurable: true, writable: true })
+    try {
+      await show('app')
+      typePin('1111')
+      fireEvent.click(screen.getByTestId('pin-submit'))
+      await screen.findByTestId('pin-wrong')
+      await waitFor(() => expect(animate).toHaveBeenCalledTimes(1))
+      const calls = animate.mock.calls as unknown as [Keyframe[], KeyframeAnimationOptions][]
+      const [frames, options] = calls[0]!
+      expect(animate.mock.instances[0]).toBe(screen.getByTestId('pin-dots'))
+      const offsets = frames.map((frame) => Math.abs(Number(String(frame.transform).match(/-?\d+/)?.[0] ?? 0)))
+      expect(Math.max(...offsets)).toBeLessThanOrEqual(6)
+      expect(options.duration).toBe(240)
+      // A6: the PIN keys have no transition and no scale.
+      const key = screen.getByRole('button', { name: '5' })
+      expect(key.className).not.toMatch(/scale|transition/)
+    } finally {
+      delete (HTMLElement.prototype as { animate?: unknown }).animate
+      refreshMotionTier(phone as unknown as Window)
+    }
+  })
+
   it('asks for the full PIN when fewer than 4 digits are entered, without spending an attempt', async () => {
     await show('app')
     typePin('12')
@@ -114,7 +142,9 @@ describe('LockScreen: PIN entry', () => {
 
   it('keeps the theme control on the full-screen app lock', async () => {
     await show('app')
-    expect(screen.getAllByRole('radio', { name: 'Night red' }).length).toBeGreaterThan(0)
+    // The one theme control (ThemeControl): icon-only segments on phones, named "Night red theme".
+    expect(screen.getAllByRole('radio', { name: /^Night red/ }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('radiogroup', { name: 'Theme' }).length).toBeGreaterThan(0)
   })
 })
 

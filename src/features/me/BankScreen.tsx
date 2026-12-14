@@ -66,24 +66,37 @@ export default function BankScreen() {
 
   const editingRecord = editing?.id ? (data.bank.find((b) => b.id === editing.id) ?? null) : null
 
+  const add = (): void => setEditing({ id: null, key: nextSheetKey() })
   return (
-    <SectionPage testId="me-bank-screen">
+    <SectionPage testId="me-bank-screen" variant="dashboard" className="@container">
       <div className="flex flex-col">
         <SectionHeader
           title={t('bank.listTitle')}
           description={t('bank.description')}
           action={
-            <Button variant="tonal" leadingIcon={Plus} onClick={() => setEditing({ id: null, key: nextSheetKey() })} data-testid="me-bank-add">
+            <Button variant="tonal" leadingIcon={Plus} onClick={add} data-testid="me-bank-add">
               {t('bank.add')}
             </Button>
           }
         />
         {data.bank.length === 0 ? (
-          <Card>
-            <EmptyState className="py-4" icon={Banknote} title={t('bank.emptyTitle')} body={t('bank.emptyBody')} />
+          <Card variant="flat" className="max-w-4xl">
+            <EmptyState
+              className="py-4"
+              icon={Banknote}
+              title={t('bank.emptyTitle')}
+              body={t('bank.emptyBody')}
+              action={
+                <Button variant="tonal" leadingIcon={Plus} onClick={add}>
+                  {t('bank.addFirst')}
+                </Button>
+              }
+            />
           </Card>
         ) : (
-          <ul className="m-0 flex list-none flex-col gap-4 p-0" data-testid="me-bank-list">
+          // Two columns once the panel is 720 dp wide (final review #1). A container query, not the viewport
+          // PageGrid: on a tablet this screen sits in the detail panel beside the sections list; each card is one account with its own actions.
+          <ul className="m-0 list-none p-0 grid grid-cols-1 content-start items-start gap-4 medium:gap-6 [grid-auto-rows:min-content] @min-[720px]:grid-cols-2" data-testid="me-bank-list">
             {data.bank.map((account) => {
               const name = account.bankName || t('bank.noName')
               return (
@@ -107,12 +120,13 @@ export default function BankScreen() {
                       ]}
                       emptyText={t('notSet')}
                     />
-                    <div className="-mx-2 flex flex-wrap justify-end gap-2">
+                    {/* Delete on the far side from Edit (craft rule C5). */}
+                    <div className="-mx-2 flex flex-wrap items-center justify-between gap-2">
                       <Button variant="danger-ghost" onClick={() => setDeleting(account)} aria-label={t('delete.named', { name })}>
-                        {t('delete.action')}
+                        {t('bank.delete')}
                       </Button>
                       <Button variant="secondary" leadingIcon={Pencil} onClick={() => setEditing({ id: account.id, key: nextSheetKey() })} aria-label={t('edit.named', { name })} data-testid="me-bank-edit">
-                        {t('edit.action')}
+                        {t('bank.edit')}
                       </Button>
                     </div>
                   </Card>
@@ -122,7 +136,9 @@ export default function BankScreen() {
           </ul>
         )}
       </div>
-      <InlineNotice kind="info">{t('bank.storage')}</InlineNotice>
+      <InlineNotice kind="info" className="max-w-4xl">
+        {t('bank.storage')}
+      </InlineNotice>
       {editing ? (
         <BankSheet
           key={editing.key}
@@ -140,6 +156,7 @@ export default function BankScreen() {
         title={t('bank.deleteTitle', { name: deleting?.bankName || t('bank.noName') })}
         body={t('bank.deleteBody')}
         busy={busy}
+        confirmLabel={t('bank.delete')}
         onCancel={() => setDeleting(null)}
         onConfirm={() => void confirmDelete()}
       />
@@ -197,7 +214,7 @@ function BankSheet({
       extraAction={
         onDelete ? (
           <Button variant="danger-ghost" onClick={onDelete}>
-            {t('delete.action')}
+            {t('bank.delete')}
           </Button>
         ) : undefined
       }

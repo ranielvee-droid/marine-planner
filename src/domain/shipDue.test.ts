@@ -389,3 +389,62 @@ describe('quantityByType', () => {
     ])
   })
 })
+
+describe('ship "due soon" rule (lead decision 9)', () => {
+  const RULE = { shortIntervalMonths: 1, longMonths: 3 }
+
+  it('a 12-month service turns due soon 1 month before, not half a year before', () => {
+    const service = interval({ kind: 'service', intervalMonths: 12, lastDoneDate: '2026-06-15' }) // next due 15 Jun 2027
+    expect(dueStatus(service, '2026-12-15', RULE).status).toBe('ok')
+    expect(dueStatus(service, '2027-05-14', RULE).status).toBe('ok')
+    expect(dueStatus(service, '2027-05-15', RULE)).toMatchObject({ status: 'due_soon', reason: 'alert_window', windowMonths: 1 })
+    expect(dueAlertDates(service, RULE).map((a) => [a.date, a.months])).toEqual([
+      ['2027-05-15', 1],
+      ['2027-06-15', null],
+    ])
+    // The personal document windows still apply when a caller passes them.
+    expect(dueStatus(service, '2026-12-15', ALERTS)).toMatchObject({ status: 'due_soon', windowMonths: 6 })
+  })
+
+  it('a 30-month falls end-for-end interval uses the long window', () => {
+    const falls = interval({ kind: 'end_for_end', intervalMonths: 30, lastDoneDate: '2024-09-15' }) // next due 15 Mar 2027
+    expect(dueStatus(falls, '2026-12-14', RULE).status).toBe('ok')
+    expect(dueStatus(falls, '2026-12-15', RULE)).toMatchObject({ status: 'due_soon', windowMonths: 3 })
+    expect(dueAlertDates(falls, RULE).map((a) => a.date)).toEqual(['2026-12-15', '2027-03-15'])
+  })
+
+  it('a flare expiry (fixed date) uses the long window and reads Expired once past', () => {
+    const flares = fixed({ kind: 'expiry', expiryDate: '2027-03-31' })
+    expect(dueStatus(flares, '2026-12-30', RULE).status).toBe('ok')
+    expect(dueStatus(flares, '2026-12-31', RULE)).toMatchObject({ status: 'due_soon', windowMonths: 3 })
+    expect(dueStatus(flares, '2027-04-01', RULE).status).toBe('expired')
+    expect(dueAlertDates(flares, RULE).map((a) => [a.date, a.months])).toEqual([
+      ['2026-12-31', 3],
+      ['2027-03-31', null],
+    ])
+  })
+
+  it('a ship certificate uses the long window for status and alerts', () => {
+    const smc = { expiryDate: '2027-04-10', noExpiry: false }
+    expect(shipCertificateStatus(smc, '2027-01-09', RULE).status).toBe('valid')
+    expect(shipCertificateStatus(smc, '2027-01-10', RULE)).toMatchObject({ status: 'expiring_soon', windowMonths: 3 })
+    expect(shipCertificateAlertDates(smc, RULE).map((a) => a.date)).toEqual(['2027-01-10', '2027-04-10'])
+    // A wider choice in Settings (6 months) moves both.
+    expect(shipCertificateStatus(smc, '2026-10-10', { shortIntervalMonths: 1, longMonths: 6 }).status).toBe('expiring_soon')
+  })
+
+  it('the windows follow the setting and fall back to the defaults on bad values', () => {
+    const service = interval({ intervalMonths: 6, lastDoneDate: '2026-09-15' }) // next due 15 Mar 2027
+    expect(dueStatus(service, '2027-01-15', { shortIntervalMonths: 2, longMonths: 3 }).status).toBe('due_soon')
+    expect(dueStatus(service, '2027-01-15', { shortIntervalMonths: 0, longMonths: 3 }).status).toBe('ok')
+    expect(itemStatus(item(), [due('a', { intervalMonths: 12, lastDoneDate: '2026-01-20' })], '2026-12-20', RULE).status).toBe('due_soon')
+    expect(itemStatus(item(), [due('a', { intervalMonths: 12, lastDoneDate: '2026-01-21' })], '2026-12-20', RULE).status).toBe('ok')
+  })
+
+  it('expiringWithin and the HRU (24 months) follow the rule too', () => {
+    const hru = interval({ kind: 'hru_expiry', intervalMonths: 24, lastDoneDate: '2025-02-20' }) // 20 Feb 2027
+    expect(dueStatus(hru, TODAY, RULE).status).toBe('due_soon')
+    const entries = expiringWithin({ items: [{ item: item(), dues: [due('h', hru)] }], certificates: [], checklists: [] }, TODAY, 90, RULE)
+    expect(entries.map((e) => [e.status, e.date])).toEqual([['due_soon', '2027-02-20']])
+  })
+})

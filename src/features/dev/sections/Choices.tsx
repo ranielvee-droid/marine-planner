@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Checkbox, PillGroup, RadioCardGroup, Segmented, SelectField, ThemeSwitcher, ThemeToggleButton, Toggle } from '@/design/components'
+import { Checkbox, PillGroup, RadioCardGroup, Segmented, SelectField, ThemeControl, Toggle } from '@/design/components'
 import { Sun, Moon, MoonStar } from '@/design/icons'
 
 import { GallerySection, Specimen } from '../Specimen'
@@ -112,8 +112,9 @@ export function ChoicesSection() {
         />
       </Specimen>
       <Specimen label={t('kit.states.themeControls')}>
-        <ThemeSwitcher label={t('kit.toolbar.theme')} />
-        <ThemeToggleButton variant="outlined" />
+        {/* The one theme control (bar and rail placements); the old ThemeToggleButton is deprecated and not shown. */}
+        <ThemeControl label={t('kit.toolbar.theme')} />
+        <ThemeControl placement="rail" label={t('kit.toolbar.theme')} />
       </Specimen>
     </GallerySection>
   )

@@ -1,5 +1,5 @@
 /** The full LSA/FFA register: PDF (A4 landscape, grouped by category and location) and CSV (one row per tracked date). */
-import { type AlertSettings, dueStatus, itemStatus, quantityByType } from '@/domain/shipDue'
+import { type DueWindowRule, dueStatus, itemStatus, quantityByType } from '@/domain/shipDue'
 import { LSA_CATEGORIES } from '@/domain/types'
 import { type CsvValue, toCsvBytes } from '@/lib/csv'
 import type { LsaItemWithDues } from '@/data/repositories/lsaItems'
@@ -9,16 +9,16 @@ import { safeRows, startPdf } from './pdfShared'
 
 const col = (ctx: ReportContext, k: string): string => ctx.t(`shipregister:reports.columns.${k}`)
 
-export function generateRegisterCsv(items: readonly LsaItemWithDues[], alerts: AlertSettings, ctx: ReportContext): ReportResult {
+export function generateRegisterCsv(items: readonly LsaItemWithDues[], rule: DueWindowRule, ctx: ReportContext): ReportResult {
   const keys = ['category', 'type', 'location', 'quantity', 'serial', 'makeModel', 'manufacturedIso', 'trackedDate', 'mode', 'interval', 'lastDoneIso', 'nextDueIso', 'status', 'itemStatus', 'flag', 'notes']
   const rows: CsvValue[][] = [keys.map((k) => col(ctx, k))]
   for (const { item, dues } of items) {
-    const overall = itemStatus(item, dues, ctx.today, alerts)
+    const overall = itemStatus(item, dues, ctx.today, rule)
     const base: CsvValue[] = [categoryName(item.category, ctx.t), typeLabel(item, ctx.t), item.location, item.quantity, item.serialNumber ? numberCell(item.serialNumber, ctx) : '', item.makeModel ?? '', item.manufactureDate ?? '']
     const tail: CsvValue[] = [ctx.t(`shipregister:dueStatus.${overall.status}`), overrideWord(item.statusOverride, ctx.t), item.notes ?? '']
     if (dues.length === 0) rows.push([...base, '', '', '', '', '', ctx.t('shipregister:dueStatus.no_date'), ...tail])
     for (const due of dues) {
-      const s = dueStatus(due, ctx.today, alerts)
+      const s = dueStatus(due, ctx.today, rule)
       rows.push([
         ...base,
         dueName(due, ctx.t),
@@ -36,7 +36,7 @@ export function generateRegisterCsv(items: readonly LsaItemWithDues[], alerts: A
 
 const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true })
 
-export async function generateRegisterPdf(items: readonly LsaItemWithDues[], alerts: AlertSettings, ctx: ReportContext): Promise<ReportResult> {
+export async function generateRegisterPdf(items: readonly LsaItemWithDues[], rule: DueWindowRule, ctx: ReportContext): Promise<ReportResult> {
   const pdf = await startPdf(ctx, ctx.t('shipregister:reports.register.title'), { landscape: true })
   if (items.length === 0) pdf.text(ctx.t('shipregister:reports.none'))
   const columns = [
@@ -59,9 +59,9 @@ export async function generateRegisterPdf(items: readonly LsaItemWithDues[], ale
       const rows = inCategory
         .filter((i) => i.item.location.trim() === location)
         .map(({ item, dues }) => {
-          const overall = itemStatus(item, dues, ctx.today, alerts)
+          const overall = itemStatus(item, dues, ctx.today, rule)
           const lines = dues.map((due) => {
-            const next = dueStatus(due, ctx.today, alerts).nextDue
+            const next = dueStatus(due, ctx.today, rule).nextDue
             return next ? ctx.t('shipregister:reports.dueLine', { due: dueName(due, ctx.t), date: dateCell(next, ctx) }) : ctx.t('shipregister:reports.dueLineNoDate', { due: dueName(due, ctx.t) })
           })
           return [

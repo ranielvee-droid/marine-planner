@@ -99,6 +99,17 @@ describe('BackupScreen status and list', () => {
     expect(await screen.findByTestId('backup-empty')).toBeInTheDocument()
   })
 
+  it('offers Back up now as the next step of the empty state (tonal, so the status card keeps the one primary)', async () => {
+    const service = mockService()
+    await show(service)
+    const cta = within(await screen.findByTestId('backup-empty')).getByTestId('backup-empty-now')
+    expect(cta).toHaveTextContent('Back up now')
+    expect(cta).toHaveAttribute('data-variant', 'tonal')
+    expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1)
+    fireEvent.click(cta)
+    expect(await screen.findByTestId('backup-now-sheet')).toBeInTheDocument()
+  })
+
   it('lists stored backups newest first with size and the encrypted mark from the log', async () => {
     const files = [saved('seafarer-assistant-backup-20261212-090000.seabak', '2026-12-12T09:00:00.000Z', 12_700), saved('seafarer-assistant-backup-20261201-090000.seabak', '2026-12-01T09:00:00.000Z')]
     await addBackupLog(db, { kind: 'manual', at: '2026-12-12T09:00:00.000Z', fileName: files[0]!.fileName, sizeBytes: 12_700, encrypted: true })
@@ -108,6 +119,9 @@ describe('BackupScreen status and list', () => {
     expect(within(rows[0]!).getByText('Encrypted')).toBeInTheDocument()
     expect(within(rows[0]!).getByText('12.4 kB')).toBeInTheDocument()
     expect(within(rows[1]!).queryByText('Encrypted')).toBeNull()
+    // Size and the Encrypted tag are separate facts, never joined with a dot.
+    expect(rows[0]!.querySelector('[data-fact-list]')).not.toBeNull()
+    expect(rows[0]!.textContent).not.toContain('·')
     expect(screen.getByTestId('backup-status')).toHaveAttribute('data-freshness', 'ok')
   })
 
@@ -334,6 +348,29 @@ describe('BackupScreen: PIN before backup, share and restore when a lock is on',
 })
 
 describe('RestoreSheet: replace warning and destructive action', () => {
+  it('keeps Cancel and the destructive verb at opposite ends of the action row', async () => {
+    await show(mockService())
+    fireEvent.click(screen.getByTestId('backup-restore'))
+    const confirm = await screen.findByTestId('restore-confirm')
+    const sheet = screen.getByRole('dialog', { name: 'Restore from file' })
+    const cancel = within(sheet).getByRole('button', { name: 'Cancel' })
+    expect(cancel.className).toContain('mr-auto')
+    expect(cancel.compareDocumentPosition(confirm) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('names the file check in words at once and adds the progress bar only after a second', async () => {
+    let finish: (value: InspectResult) => void = () => undefined
+    const service = mockService({ inspect: vi.fn(() => new Promise<InspectResult>((resolve) => (finish = resolve))) })
+    await show(service)
+    fireEvent.click(screen.getByTestId('backup-restore'))
+    const checking = await screen.findByTestId('restore-checking')
+    expect(checking).toHaveTextContent('Checking file')
+    expect(within(checking).queryByRole('progressbar')).toBeNull()
+    expect(await within(checking).findByRole('progressbar', {}, { timeout: 2000 })).toBeInTheDocument()
+    finish(inspectResult())
+    expect(await screen.findByTestId('restore-confirm')).toBeInTheDocument()
+  })
+
   it('puts the warning right under the file check and labels the action "Replace my data"', async () => {
     await show(mockService())
     fireEvent.click(screen.getByTestId('backup-restore'))

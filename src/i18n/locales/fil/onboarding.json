@@ -2,7 +2,7 @@
   "title": "Pag-set up",
   "stepsLabel": "Mga hakbang ng pag-set up",
   "stepOf": "Hakbang {{current}} ng {{total}}",
-  "stepOfNamed": "Hakbang {{current}} ng {{total}} · {{name}}",
+  "stepOfNamed": "Hakbang {{current}} ng {{total}}: {{name}}",
   "steps": {
     "welcome": "Maligayang pagdating",
     "profile": "Profile",
@@ -17,7 +17,7 @@
     "getStarted": "Magsimula",
     "next": "Susunod",
     "back": "Bumalik",
-    "finish": "Tapusin",
+    "finish": "Tapusin ang setup",
     "skip": "Laktawan muna",
     "goHome": "Pumunta sa Home",
     "retry": "Subukan muli",

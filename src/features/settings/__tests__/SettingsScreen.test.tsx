@@ -49,6 +49,43 @@ describe('Settings hub', () => {
   })
 })
 
+describe('Settings layout (soft surface and craft rules)', () => {
+  it('joins the units summary with commas, never a dot joiner', async () => {
+    await open('/settings')
+    const units = screen.getByTestId('settings-row-units')
+    expect(units).toHaveTextContent('nm, m, kn, °C, hPa')
+    expect(units.textContent).not.toContain('·')
+  })
+
+  it('puts each settings block in one raised container and its guidance flat outside it', async () => {
+    await open('/settings/appearance')
+    const block = screen.getByTestId('appearance-theme')
+    const surface = block.querySelector('[data-surface="raised"]')
+    expect(surface).not.toBeNull()
+    // Theme choice and Auto share the block.
+    expect(within(surface as HTMLElement).getByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument()
+    expect(within(surface as HTMLElement).getByRole('switch', { name: /Auto/ })).toBeInTheDocument()
+    // The Night red note is not inside any raised surface.
+    const note = screen.getByText('About Night red')
+    expect(note.closest('[data-surface="raised"]')).toBeNull()
+  })
+
+  it('draws each theme preview on a face in its own theme (raised in Day and Dark, flat by token in Night)', async () => {
+    await open('/settings/appearance')
+    for (const name of ['day', 'dark', 'night']) {
+      const swatch = screen.getByTestId(`swatch-${name}`)
+      expect(swatch.querySelector(`[data-theme="${name}"] [data-swatch-face]`)).not.toBeNull()
+    }
+  })
+
+  it('shows the time preview as separate facts, never joined with a dot', async () => {
+    await renderWithProviders(<SettingsScreen section="time" />, { db, route: '/settings/time' })
+    const preview = screen.getByTestId('time-preview')
+    expect(preview.querySelector('[data-fact-list]')).not.toBeNull()
+    expect(preview.textContent).not.toContain('·')
+  })
+})
+
 describe('Appearance', () => {
   it('applies the theme at once and saves it, including Auto', async () => {
     await open('/settings/appearance')
@@ -168,6 +205,9 @@ describe('Error log', () => {
     expect(text).toContain('Second warning')
     await waitFor(() => expect(useToastStore.getState().toasts.some((t) => t.message === 'Error log copied')).toBe(true))
 
+    // Clear is a flat red text action, apart from Copy (craft rules C5), with a verb and an object.
+    expect(screen.getByTestId('errors-clear')).toHaveAttribute('data-variant', 'danger-ghost')
+    expect(screen.getByTestId('errors-clear')).toHaveTextContent('Clear log')
     fireEvent.click(screen.getByTestId('errors-clear'))
     expect(await countErrorLog(db)).toBe(2)
     fireEvent.click(await screen.findByTestId('errors-clear-confirm'))

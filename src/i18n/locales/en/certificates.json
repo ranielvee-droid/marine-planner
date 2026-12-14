@@ -230,7 +230,7 @@
     "course": "Course",
     "dates": "Dates",
     "scans": "Scans",
-    "renew": "Renew",
+    "renew": "Renew document",
     "renewHint": "Renew starts the new version from this one and keeps this one here.",
     "delete": "Delete document",
     "history": "Renewal history",
@@ -249,7 +249,10 @@
     "deleteVersion": "Delete this version",
     "historyTo": "to",
     "historyRowNoExpiry": "{{date}}, no expiry",
-    "historyEmptyOld": "No versions older than this one."
+    "historyEmptyOld": "No versions older than this one.",
+    "moreDetails": "More details",
+    "moreDetailsHint": "Add a revalidation or refresher date, where one applies.",
+    "moreDetailsCourseHint": "Add a revalidation date, the training centre and the course dates."
   },
   "create": {
     "title": "New document",
@@ -262,7 +265,8 @@
     "cancel": "Cancel",
     "scanFirst": "Add a scan first",
     "scanFirstHint": "Type the details while you look at the document.",
-    "scansFailed": "The document was added, but a scan could not be saved. Add it again on the document."
+    "scansFailed": "The document was added, but a scan could not be saved. Add it again on the document.",
+    "busy": "Creating…"
   },
   "typePicker": {
     "title": "Document type",
@@ -276,10 +280,11 @@
   "renew": {
     "title": "Renew {{label}}",
     "body": "The new version starts with this one's type, number, authority and grade. Enter the new dates. The current version moves to Renewal history and stops raising alerts.",
-    "submit": "Renew",
+    "submit": "Renew document",
     "done": "{{label}} renewed. The old version is under Renewal history.",
     "failed": "The renewal could not be saved. Nothing was changed.",
-    "alreadyRenewed": "This version was already renewed."
+    "alreadyRenewed": "This version was already renewed.",
+    "busy": "Renewing…"
   },
   "delete": {
     "title": "Delete {{label}}?",
@@ -292,7 +297,8 @@
     "olderTitle": "Delete this older version?",
     "olderBody": "This removes this older version and its scans from the renewal history. The current document stays as it is.",
     "currentWithHistoryBody": "This deletes the document and its scans. The previous version, which expires on {{date}}, becomes the current document again.",
-    "currentWithHistoryBodyNoDate": "This deletes the document and its scans. The previous version becomes the current document again."
+    "currentWithHistoryBodyNoDate": "This deletes the document and its scans. The previous version becomes the current document again.",
+    "busy": "Deleting…"
   },
   "scans": {
     "front": "Front",
@@ -305,7 +311,7 @@
     "chooseImage": "Choose an image",
     "chooseImageHint": "From the gallery or files",
     "choosePdf": "Choose a PDF",
-    "openPdf": "Open",
+    "openPdf": "Open PDF",
     "openPdfHint": "Open with another app",
     "saved": "Scan saved",
     "removed": "Scan removed",
@@ -379,7 +385,7 @@
     "status": "Status",
     "workflow": "Renewal progress",
     "category": "Category",
-    "reset": "Reset",
+    "reset": "Reset filters",
     "show_one": "Show {{count}} document",
     "show_other": "Show {{count}} documents"
   }

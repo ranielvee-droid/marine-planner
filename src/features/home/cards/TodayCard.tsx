@@ -2,7 +2,7 @@ import { Fragment, memo, useState, type CSSProperties, type ReactNode } from 're
 import { AnimatePresence, motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 
-import { Button, Card, CardHeader, CardTitle, IconButton, Numeral, StatusChip, Tag, TAG_ICONS } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, IconButton, Numeral, Readout, StatusChip } from '@/design/components'
 import { cn } from '@/design/cn'
 import { CalendarDays, Pencil, Ship } from '@/design/icons'
 import { useMotionVariants, fade } from '@/design/motion'
@@ -29,7 +29,12 @@ export interface TodayCardProps {
   style?: CSSProperties
 }
 
-function ClockFace({
+/**
+ * A clock as a Readout (DESIGN.md §11): the time on the value line, the ledger, then what it is ("UTC",
+ * "Ship time") under it like an instrument's legend, never as an eyebrow above the figure. The ship-time
+ * Pencil sits at the end of the label line (a 48 dp target pulled into the line, so it adds no height).
+ */
+export function ClockReadout({
   label,
   value,
   period,
@@ -41,33 +46,35 @@ function ClockFace({
   label: string
   value: string
   period?: string
-  meta?: string
+  /** One meta line: the zone ("Zone Z"), or the offset (pass figures inside a `numerals` span). */
+  meta?: ReactNode
   testId: string
   large?: boolean
-  /** A 48 dp control beside the label (ship time: the Pencil). Pulled into the label line, so it adds no height. */
   action?: ReactNode
 }) {
   return (
-    <>
-      <span className="flex min-h-5 items-center text-label font-strong text-text-muted">
-        {label}
-        {action ? <span className="-my-3.5 -ml-1">{action}</span> : null}
-      </span>
-      <Numeral data-testid={testId} size={large ? 'xl' : 'l'} value={value} maxChars={5} qualifier={period} className="mt-1" />
-      {meta ? <span className="numerals mt-1 block text-label text-text-muted">{meta}</span> : null}
-    </>
+    <Readout
+      data-testid={testId}
+      value={value}
+      qualifier={period}
+      maxChars={5}
+      size={large ? 'xl' : 'l'}
+      label={label}
+      status={action ? <span className="-my-3.5 -mr-3">{action}</span> : undefined}
+      meta={meta}
+    />
   )
 }
 
 /** "3 h 20 min": figures in the numeral face, units in the UI face beside them. */
-function Duration({ minutes }: { minutes: number }) {
+export function Duration({ minutes, testId = 'home-next-watch-in' }: { minutes: number; testId?: string }) {
   const { t } = useTranslation('home')
   const parts = splitMinutes(minutes)
   const shown: { value: number; unit: string }[] = []
   if (parts.hours > 0) shown.push({ value: parts.hours, unit: t('today.unitH') })
   if (parts.minutes > 0 || parts.hours === 0) shown.push({ value: parts.minutes, unit: t('today.unitMin') })
   return (
-    <span className="inline-flex items-baseline gap-x-1.5" data-testid="home-next-watch-in">
+    <span className="inline-flex items-baseline gap-x-1.5" data-testid={testId}>
       {shown.map((part) => (
         <Fragment key={part.unit}>
           <Numeral value={part.value} />
@@ -108,15 +115,16 @@ export const TodayCard = memo(function TodayCard({ time, schedule, hasContract, 
       <div className="grid min-h-0 grid-cols-1 content-start gap-4 @min-[560px]:grid-cols-2 @min-[560px]:gap-6">
         <div className="grid grid-cols-2 content-start gap-4">
           <div className="min-w-0">
-            <ClockFace testId="home-clock-utc" label={t('today.utc')} value={utc.time} period={utc.period} large={large} />
+            {/* The zone letter as the meta line, so both clocks have the same lines and their ledgers align. */}
+            <ClockReadout testId="home-clock-utc" label={t('today.utc')} value={utc.time} period={utc.period} meta={t('today.utcZone')} large={large} />
           </div>
           <div className="min-w-0">
-            <ClockFace
+            <ClockReadout
               testId="home-clock-ship"
               label={t('today.shipTime')}
               value={ship.time}
               period={ship.period}
-              meta={offsetText}
+              meta={<span className="numerals">{offsetText}</span>}
               large={large}
               action={
                 <IconButton
@@ -175,8 +183,10 @@ export const TodayCard = memo(function TodayCard({ time, schedule, hasContract, 
                             <StatusChip kind="info" size="sm" label={t('today.onWatch')} />
                           </motion.span>
                         ) : isNext ? (
-                          <motion.span key="next" variants={chipVariants} initial="initial" animate="animate" exit="exit">
-                            <Tag icon={TAG_ICONS.next} size="sm" label={t('today.next')} />
+                          // The word alone: the kit's Next tag glyph is an arrow, which reads as an action
+                          // here (craft rule D1), and Clock is reserved for "Due".
+                          <motion.span key="next" variants={chipVariants} initial="initial" animate="animate" exit="exit" data-next-word="" className="px-2 text-label font-strong text-text-muted">
+                            {t('today.next')}
                           </motion.span>
                         ) : null}
                       </AnimatePresence>

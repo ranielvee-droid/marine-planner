@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
@@ -45,8 +45,10 @@ function useContainerSize(ref: RefObject<HTMLElement | null>): {
   return size
 }
 
-/** Where "Add your first document" goes when the register is empty. */
+/** Where "Add your first document" goes when nothing is tracked yet. */
 const ADD_DOCUMENT_HREF = '/me/certificates/new'
+/** Where "Add ship equipment" goes when nothing is tracked yet (the ship register's add route). */
+const ADD_EQUIPMENT_HREF = '/ship/equipment/new'
 
 /** The Dashboard (Home tab). Order: what has data first, later-phase features last. */
 export default function DashboardScreen() {
@@ -128,6 +130,13 @@ export default function DashboardScreen() {
   }, [setReminderHidden])
 
   const goShip = useCallback(() => void navigate('/ship'), [navigate])
+  const addLinks = useMemo(
+    () => [
+      { href: ADD_DOCUMENT_HREF, label: t('items.addFirst'), testId: 'home-add-document' },
+      { href: ADD_EQUIPMENT_HREF, label: t('items.addEquipment'), testId: 'home-add-equipment' },
+    ],
+    [t],
+  )
 
   const ready = data.state === 'ready' ? data.data : null
 
@@ -165,7 +174,7 @@ export default function DashboardScreen() {
           items={items}
           windowMonths={EXPIRING_WINDOW_MONTHS}
           maxRows={tileRows(layout)}
-          addHref={ADD_DOCUMENT_HREF}
+          addLinks={addLinks}
           style={area('overdue')}
         />
         <StatusCountCard variant="expiring" items={items} windowMonths={EXPIRING_WINDOW_MONTHS} maxRows={tileRows(layout)} style={area('expiring')} />

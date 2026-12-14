@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { seedDemo } from '@/app/seed'
@@ -20,6 +20,13 @@ afterEach(() => {
 
 function switchNamed(name: RegExp): HTMLElement {
   return screen.getByRole('switch', { name })
+}
+
+/** The facts of a FactList, one string per item. */
+function facts(testId: string): (string | null)[] {
+  return within(screen.getByTestId(testId))
+    .getAllByRole('listitem')
+    .map((item) => item.textContent)
 }
 
 describe('ExportOptionsDialog', () => {
@@ -76,8 +83,11 @@ describe('ExportsScreen', () => {
     const { db } = await setup()
     expect(await screen.findByTestId('export-card-cv')).toHaveTextContent("Seafarer's CV")
     expect(screen.getByTestId('export-card-cv')).toHaveTextContent('Bank and allotment details are never included.')
-    expect(screen.getByTestId('export-summary-cv')).toHaveTextContent('Numbers: in full · No photo · No next of kin')
-    expect(screen.getByTestId('export-summary-registerPdf')).toHaveTextContent('All documents · Numbers: in full')
+    // Separate facts (a list), never joined with " · " (craft rule D2).
+    expect(facts('export-summary-cv')).toEqual(['Numbers: in full', 'No photo', 'No next of kin'])
+    expect(facts('export-summary-registerPdf')).toEqual(['All documents', 'Numbers: in full'])
+    expect(facts('export-format-cv')).toEqual(['PDF', 'One A4 page'])
+    expect(screen.getByTestId('exports-screen')).not.toHaveTextContent('·')
     expect(screen.getByTestId('export-create-registerCsv')).toHaveTextContent('Create CSV')
     await db.close()
   })
@@ -107,7 +117,7 @@ describe('ExportsScreen', () => {
     fireEvent.click(screen.getByTestId('export-options-create'))
     const result = await screen.findByTestId('export-result-cv', {}, { timeout: 10000 })
     expect(result).toHaveTextContent('CV_2026-12-13.pdf')
-    expect(result).toHaveTextContent(/1 page · \d+ KB/)
+    expect(facts('export-meta-cv')).toEqual([expect.stringMatching(/^1 page$/), expect.stringMatching(/^\d+(\.\d+)?\s?KB$/)])
     expect(screen.getByTestId('export-summary-cv')).toHaveTextContent('Numbers: last 4 characters')
     const [, bytes] = save.mock.calls[0] as unknown as [string, Uint8Array]
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-')

@@ -37,8 +37,9 @@ describe('GRT and kW', () => {
     fireEvent.change(kw, { target: { value: '9000' } })
     fireEvent.blur(kw)
     await waitFor(async () => expect(await getShip(db, a.shipId)).toMatchObject({ grt: 32000, kw: 9000 }))
-    // Under the ship's name: grouped thousands, figures in mono, units in the UI face.
-    await waitFor(() => expect(screen.getByTestId('ship-facts')).toHaveTextContent('32,000 GRT · 9,000 kW'))
+    // Under the ship's name: separate facts (no dot joiners), grouped thousands, figures in mono, units in the UI face.
+    await waitFor(() => expect(Array.from(screen.getByTestId('ship-facts').querySelectorAll('li')).map((li) => li.textContent?.replace(/\s+/g, ' '))).toEqual(['Bulk carrier', '32,000 GRT', '9,000 kW']))
+    expect(screen.getByTestId('ship-facts').textContent).not.toContain('·')
     expect(Array.from(screen.getByTestId('ship-facts').querySelectorAll('.numerals')).map((n) => n.textContent)).toEqual(['32,000', '9,000'])
     fireEvent.click(screen.getByTestId('ship-open-tracker'))
     await waitFor(() => expect(router.state.location.pathname).toBe('/me/contract'))

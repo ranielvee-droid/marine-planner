@@ -34,12 +34,12 @@ export function TargetSheet({ open, onClose, delay }: TargetSheetProps) {
         </Button>
       }
     >
-      {open ? <TargetForm delay={delay} /> : null}
+      {open ? <TargetForm delay={delay} onDone={onClose} /> : null}
     </Sheet>
   )
 }
 
-function TargetForm({ delay }: { delay?: number }) {
+function TargetForm({ delay, onDone }: { delay?: number; onDone: () => void }) {
   const { t } = useTranslation('me')
   const { settings, patchSetting } = useSettings()
   const [initialMonths] = useState(() => showNumber(settings.seaService.targetMonths))
@@ -95,6 +95,14 @@ function TargetForm({ delay }: { delay?: number }) {
           enterKeyHint="done"
           initial={initialMonths}
           parse={readWhole(600)}
+          // The sheet's one typed setting: Enter saves it and closes the sheet (craft rule B5) when the value
+          // reads; otherwise Enter leaves the field and the message shows.
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' || event.nativeEvent.isComposing || !readWhole(600)(event.currentTarget.value).ok) return
+            event.preventDefault()
+            event.currentTarget.blur()
+            onDone()
+          }}
           display={showNumber}
           formatError={(key) => t(`errors.${key}`)}
           save={async (targetMonths) => {

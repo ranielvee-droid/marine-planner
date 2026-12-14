@@ -205,4 +205,53 @@ describe('OnboardingScreen polish', () => {
     fireEvent.change(months, { target: { value: '6' } })
     expect(months.parentElement).toHaveTextContent('months')
   })
+
+  it('tablet: "Your answers so far" stands beside the form, and Back and Next stay on the form column', async () => {
+    const spy = vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query: string) =>
+        ({
+          matches: /min-width/.test(query),
+          media: query,
+          onchange: null,
+          addListener: () => {},
+          removeListener: () => {},
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          dispatchEvent: () => false,
+        }) as MediaQueryList,
+    )
+    try {
+      const { makeTestDb } = await import('@/test/utils')
+      const db = await makeTestDb()
+      await saveDraft(db, DRAFT_KEY, draftAt('ship', 2))
+      await open('/onboarding', db)
+      await screen.findByRole('heading', { level: 2, name: 'Current ship' })
+      // Before any answer the panel says what will appear there, instead of seven "Not set" rows.
+      const summary = screen.getByTestId('onboarding-summary')
+      expect(summary).toHaveTextContent('Your answers so far')
+      expect(summary).toHaveTextContent('Your answers show here as you fill in each step.')
+      expect(summary).toHaveAttribute('data-surface', 'flat')
+      fireEvent.change(screen.getByRole('textbox', { name: /^Ship name/ }), { target: { value: 'MV Example' } })
+      expect(summary).toHaveTextContent('MV Example')
+      // The footer row is the form column's width, with the summary's width kept free beside it.
+      const next = screen.getByTestId('onboarding-next')
+      expect(next.parentElement).toHaveClass('max-w-2xl')
+      // No arrows on the way forward or back (craft rule D1).
+      expect(next.querySelector('svg')).toBeNull()
+      expect(screen.getByRole('button', { name: 'Back' }).querySelector('svg')).toBeNull()
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  it('the contract step shows the planned sign-off as a Readout, its label under the ledger', async () => {
+    const { makeTestDb } = await import('@/test/utils')
+    const db = await makeTestDb()
+    await saveDraft(db, DRAFT_KEY, draftAt('contract', 3, { contract: { ...defaultDraft().contract, signOnDate: '2026-12-01', months: '6' } }))
+    await open('/onboarding', db)
+    const readout = await screen.findByTestId('planned-sign-off')
+    expect(readout).toHaveAttribute('data-readout')
+    expect(readout).toHaveTextContent('1 Jun 2027')
+    expect(readout).toHaveAccessibleName('Planned sign-off')
+  })
 })

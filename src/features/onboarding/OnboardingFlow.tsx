@@ -7,8 +7,9 @@ import { useDb, useSettings } from '@/app/providers'
 import { saveDraft, useAutosave } from '@/data/autosave'
 import { haptics } from '@/data/platform/haptics'
 import { reportError } from '@/data/platform/errorReporting'
-import { AutosaveIndicator, Button, InlineNotice, KeyValue, PageContainer, toast } from '@/design/components'
-import { ArrowLeft, Check, ChevronRight, KeyRound } from '@/design/icons'
+import { AutosaveIndicator, Button, Card, InlineNotice, KeyValue, PageContainer, toast } from '@/design/components'
+import { cn } from '@/design/cn'
+import { Check, KeyRound } from '@/design/icons'
 import { transitions, useReducedMotion } from '@/design/motion'
 import { isValidYmd } from '@/domain/ymd'
 import { formatYmd } from '@/lib/dates'
@@ -65,7 +66,7 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
   const windowClass = useWindowClass()
   const compact = windowClass === 'compact'
   // Large windows (tablet portrait 1232, landscape) have room beside the form column for a live
-  // summary of the answers so far; smaller ones keep the single column.
+  // summary of the answers so far (polish review #1); smaller ones keep the single column.
   const wide = windowClass === 'large'
   const reduced = useReducedMotion()
   const headingId = useId()
@@ -282,13 +283,15 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
   const offerPin = step === 'security' && securityPin !== 'set'
   const nextLabel = index === 0 ? t('actions.getStarted') : isLast ? t('actions.finish') : offerPin ? t('actions.skip') : t('actions.next')
   const summary = summaryRows(draft, t, i18n.language)
-  // The summary appears once it has something to show: seven "Not set" rows are noise.
-  const showSummary = wide && step !== 'welcome' && summary.some((row) => row.value !== '')
+  // On tablets the summary stands beside every step after Welcome, so the page uses its width and the
+  // officer sees the record take shape. It lists only what is answered (seven "Not set" rows are noise);
+  // before the first answer it says what will appear there.
+  const showSummary = wide && step !== 'welcome'
   const showFixNotice = attempted.has(step) && hasErrors(errors)
 
   const back =
     index > 0 ? (
-      <Button variant="secondary" size="lg" leadingIcon={ArrowLeft} onClick={goBack} className="shrink-0">
+      <Button variant="secondary" size="lg" onClick={goBack} className="shrink-0">
         {t('actions.back')}
       </Button>
     ) : null
@@ -297,7 +300,8 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
       type="submit"
       variant={offerPin ? 'secondary' : 'primary'}
       size="lg"
-      trailingIcon={isLast ? Check : offerPin ? undefined : ChevronRight}
+      // No arrow on the way forward (craft rule D1): the label says what happens; Finish keeps its Check.
+      trailingIcon={isLast ? Check : undefined}
       loading={finishing}
       className={compact ? 'min-w-0 flex-1' : 'min-w-40'}
       data-testid="onboarding-next"
@@ -383,14 +387,23 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
                   </div>
                   {setPin}
                 </div>
-              ) : (
-                <div className="flex w-full items-center gap-3 px-4 py-3 medium:px-6">
+              ) : compact ? (
+                <div className="flex w-full items-center gap-3 px-4 py-3">
                   {back}
-                  {/* Phone: Next fills the row; wider: Back on the left gutter, the way forward on the right. */}
-                  {compact ? null : <span aria-hidden className="flex-1" />}
                   {next}
-                  {setPin}
                 </div>
+              ) : (
+                // Bound to the form column (Fitts): the same flex row as the content above, so Back sits
+                // under the form's left edge and the way forward under its right edge, never a screen away.
+                <PageContainer variant="dashboard" padY={false} className="flex gap-10 py-3">
+                  <div className="flex w-full max-w-2xl min-w-0 flex-wrap items-center gap-3">
+                    {back}
+                    <span aria-hidden className="flex-1" />
+                    {next}
+                    {setPin}
+                  </div>
+                  {showSummary ? <span aria-hidden className={SUMMARY_WIDTH} /> : null}
+                </PageContainer>
               )}
             </div>
           </form>
@@ -399,6 +412,9 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
     </OnboardingFrame>
   )
 }
+
+/** Width of the summary column beside the form (and of its spacer in the footer row). */
+const SUMMARY_WIDTH = 'w-80 shrink-0 wide:w-88'
 
 /** The draft's answers without the position fields (step, furthest), for the "Saved" latch. */
 function answersKey(draft: OnboardingDraft): string {
@@ -434,16 +450,25 @@ function summaryRows(draft: OnboardingDraft, t: (key: string) => string, languag
  */
 function SetupSummary({ draft, rows }: { draft: OnboardingDraft; rows: readonly SummaryRow[] }) {
   const { t } = useTranslation('onboarding')
+  const answered = rows.filter((row) => row.value !== '')
   return (
-    <aside
+    // Flat (soft-surface.md §5b): read-only particulars, content on the panel with a hairline frame,
+    // not a raised group to act on. Every value is changed in its own step.
+    <Card
+      as="section"
+      variant="flat"
       aria-labelledby="onboarding-summary-title"
       data-testid="onboarding-summary"
-      className="sticky top-8 flex w-88 shrink-0 flex-col gap-5 rounded-card border border-border bg-surface p-5 shadow-(--shadow-1)"
+      className={cn('sticky top-8 flex flex-col gap-5', SUMMARY_WIDTH)}
     >
       <h2 id="onboarding-summary-title" className="text-title font-strong text-text">
         {t('summary.title')}
       </h2>
-      <KeyValue layout="inline" emptyText={t('summary.notSet')} rows={[...rows]} />
+      {answered.length > 0 ? (
+        <KeyValue layout="inline" emptyText={t('summary.notSet')} rows={answered} />
+      ) : (
+        <p className="text-body text-text-muted">{t('summary.empty')}</p>
+      )}
       <div className="flex flex-col gap-2 border-t border-divider pt-4">
         <p className="flex items-baseline justify-between gap-3">
           <span className="text-label font-strong text-text-muted">{t('steps.watch')}</span>
@@ -451,6 +476,6 @@ function SetupSummary({ draft, rows }: { draft: OnboardingDraft; rows: readonly 
         </p>
         <WatchStrip blocks={draft.watch.blocks} />
       </div>
-    </aside>
+    </Card>
   )
 }
