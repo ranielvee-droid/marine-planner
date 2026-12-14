@@ -65,3 +65,13 @@ describe('navigation bridge', () => {
     expect(pendingNavigation()).toBe('/me/certificates/after')
   })
 })
+
+describe('notification taps: ship alerts (Phase 3)', () => {
+  it('a ship alert opens its /ship route; anything else is refused', () => {
+    expect(notificationTapPath({ notification: { extra: { shipHref: '/ship/equipment/abc-1' } } })).toBe('/ship/equipment/abc-1')
+    expect(notificationTapPath({ notification: { extra: { shipHref: '/ship/certificates/x' } } })).toBe('/ship/certificates/x')
+    expect(notificationTapPath({ notification: { extra: { shipHref: 'https://example.com' } } })).toBeNull()
+    expect(notificationTapPath({ notification: { extra: { shipHref: '/ship/equipment/../../me' } } })).toBeNull()
+    expect(notificationTapPath({ notification: { extra: { certificateId: 'c1' } } })).toBe('/me/certificates/c1')
+  })
+})

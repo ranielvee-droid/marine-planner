@@ -43,7 +43,19 @@ describe('backup format', () => {
       'certificate',
       'sea_service_entry',
       'home_leave_plan',
+      'lsa_item',
+      'lsa_due',
+      'lsa_service_log',
+      'checklist_template',
+      'checklist_template_item',
+      'checklist_record',
+      'checklist_record_item',
+      'defect',
+      'ship_certificate',
     ])
+    expect(BACKUP_DELETE_ORDER.indexOf('lsa_due')).toBeLessThan(BACKUP_DELETE_ORDER.indexOf('lsa_item'))
+    expect(BACKUP_DELETE_ORDER.indexOf('defect')).toBeLessThan(BACKUP_DELETE_ORDER.indexOf('checklist_record_item'))
+    expect(BACKUP_DELETE_ORDER.indexOf('lsa_item')).toBeLessThan(BACKUP_DELETE_ORDER.indexOf('ship'))
     expect(BACKUP_DELETE_ORDER.indexOf('home_leave_plan')).toBeLessThan(BACKUP_DELETE_ORDER.indexOf('ship_assignment'))
     expect(BACKUP_DELETE_ORDER.indexOf('certificate')).toBeLessThan(BACKUP_DELETE_ORDER.indexOf('person'))
     expect(BACKUP_TABLES).not.toContain('error_log')

@@ -803,11 +803,50 @@ The Readout is at least 96 dp tall. The **number tick** (the old value counts to
 ### 9. Motion
 
 - **Durations.** `--duration-1` (120 ms) is for state: press, toggle, chip swap, focus. `--duration-2` (180 ms) is for feedback: snackbar in, check draw, selection pill. `--duration-3` (240 ms) is for panel transitions (sheet up; list → detail as shared-axis X with a 24 dp slide; tab fade-through) and number ticks. Exits run at two-thirds: `--duration-exit-1/2/3` = 80 / 120 / 160 ms.
-- **Curves.** Enter with `--ease-out` `cubic-bezier(0.16, 1, 0.3, 1)`, an exponential ease-out that starts visibly and settles fast. Exit with `--ease-in` `cubic-bezier(0.7, 0, 0.84, 0)`. No springs, no bounce, no overshoot. Use Motion (`motion` package) for the number tick and shared-axis panels, and CSS transitions for everything else.
+- **Curves.** Enter with `--ease-out` `cubic-bezier(0.16, 1, 0.3, 1)`, an exponential ease-out that starts visibly and settles fast. Exit with `--ease-in` `cubic-bezier(0.7, 0, 0.84, 0)` (the rich tier exits with `--ease-out`, and moving things use `--ease-in-out`: see 9a). No springs, no bounce, no overshoot. Use Motion (`motion` package) for the number tick and shared-axis panels, and CSS transitions for everything else.
 - **What animates.** State changes, feedback paired with haptics, panel transitions, and number ticks on results.
 - **What never animates.** Page load (screens render complete on the first frame), scrolling (no parallax, no reveal-on-scroll), decorative loops, backgrounds, icons at rest, layout bounds on press, history values, and **the theme switch, which is an instant cut**: a crossfade from navy to black would emit blue light into a dark bridge for a quarter of a second.
 - **Reduced motion** (`prefers-reduced-motion: reduce`, or Android "Remove animations"). All durations become 0 (the CSS does this) except `--duration-fade`, a 120 ms opacity crossfade for sheets and snackbars. Number ticks are off, the skeleton is static, and haptics stay.
 - **Predictive back.** The Android activity opts in with `android:enableOnBackInvokedCallback="true"`. System Back reaches the router through Capacitor `App.addListener('backButton', …)` (`@capacitor/app`). Back closes the open sheet, menu or dialog first, then pops the panel or route with the shared-axis reverse at 180 ms. On a root tab it calls `App.minimizeApp()` instead of trapping the user. Nothing listens on the edge-swipe zones: content uses `touch-action: manipulation` and `overscroll-behavior: contain`, and no horizontal-swipe gesture starts within 24 dp of a screen edge.
+
+### 9a. Motion tiers (tablet-only micro-interactions)
+
+The owner's rule (13 Dec 2026): rich micro-interactions run **on tablets only**; phones keep the quiet motion above, unchanged. `docs/design/craft-rules.md` sections A and F bind this tier.
+
+- **Tier rule** (`src/design/motionTier.ts`, the one source of truth): `rich` when `Math.min(screen.width, screen.height) >= 600` (Android sw600dp, so a phone in landscape stays a phone) **and** `prefers-reduced-motion` is not `reduce`; otherwise `base`. The screen, not the viewport, decides, so a tablet in split screen stays rich. `installMotionTier()` runs at boot (main.tsx), writes `data-motion="rich" | "base"` on `<html>` and re-reads it on resize, orientation change and a reduced-motion change. CSS scopes every rich rule under `html[data-motion="rich"]` inside `@media (prefers-reduced-motion: no-preference)` (`src/design/motion.css`); components read `useMotionTier()` / `useRichMotion()`.
+- **Easing tokens.** `--ease-out` `cubic-bezier(0.16, 1, 0.3, 1)` for entering **and, in the rich tier, exiting**; `--ease-in-out` `cubic-bezier(0.65, 0, 0.35, 1)` for things that move on screen (the error shake, a resizing panel); `--ease-in` stays for the phone exits above. JS mirrors: `EASINGS.out / in / inOut` (Motion) and `EASINGS_CSS` (Web Animations API). No `linear` (except the progress fill) and no default `ease`. Durations stay 120 / 180 / 240 ms; nothing runs over 300 ms.
+- **Never animated, in any tier:** navigation and screen entry (screens open instantly), key presses and the PIN keypad, tab switches, row-selection highlights, the theme switch (instant cut), scrolling, idle or looping decoration (in the rich tier the skeleton is a still block; the crossfade is its only motion). Nothing blocks input; every animation is interrupted by the next change; nothing plays on a screen's first render.
+- **Night.** No colour is ever set by motion: glyphs keep `currentColor`, surfaces their tokens, the success check uses `status-ok-fg`. No glow, flash or shimmer. The icon-swap blur is opacity-only in Night.
+- **Accessibility.** No animation carries meaning alone: the words, `aria-live` regions and accessible names are identical in both tiers (reserved labels and rolling digits are generated content, never text nodes).
+- **Exceptions to transform + opacity**, both on glyphs ≤ 48 px and owner-sanctioned: the check draw (`stroke-dashoffset`) and the 2 px icon-swap blur.
+
+What the rich tier adds (all automatic once a screen uses the kit):
+
+| # | Micro-interaction | Where | Spec |
+|---|---|---|---|
+| 1 | Press | `Button` (`data-variant`), interactive `Card` | scale 0.97, `--duration-1`, `--ease-out`. Not the PIN keys or any key. (Overrides the state grammar's "no scale" on tablets only.) |
+| 2 | Number roll | `Numeral`, `Badge`, `FilterPill` count (`RollingFigures`) | Only the changed digits roll, up when the value grows and down when it falls, `--duration-3`, in a clipped slot. Signs, units and qualifiers swap in place |
+| 3 | Text state swap | `Button` `busyLabel` / `successLabel` + `success`, `AutosaveIndicator`, `ProgressBar` step labels, `TextSwap` | New words rise 4 px over `--duration-2`; the slot reserves the widest label, so the button never changes width. Backup: "Back up now" / "Backing up…" / "Backed up"; export: "Create PDF" / "Creating…" / "Done" |
+| 6 | Icon swap | `IconButton`, `SwapIcon` (Eye ↔ EyeOff, Copy → Check) | Crossfade from a 2 px blur, `--duration-1` (Night: opacity only). A swap to `Check` draws instead |
+| 7 | Success check | `SuccessCheck`, success toasts, `Button` success, `AutosaveIndicator` "Saved", export result | Ring from 12 o'clock (180 ms), then the tick (120 ms, 120 ms delay): it finishes 60 ms after a 180 ms label swap (F5). `status-ok-fg` |
+| 10 | Error shake | `PinPanel` (wrong PIN), `FieldFrame` (every field), `Checkbox`; `useShake()` for anything else | ≤ 6 px, 240 ms, `--ease-in-out`, with the error haptic. Phones keep their original PIN shake |
+| 11 | Clear dissolve | `SearchField` only (autosaved fields never get a one-tap clear) | The cleared query fades and drifts 6 px over `--duration-2` as an `aria-hidden` copy; the box is empty and typeable at once |
+| 12 | Skeleton → content | `LoadingReveal` | Content fades in (180 ms) under the skeleton fading out (120 ms). No shimmer. Every tier: the skeleton only appears after 150 ms |
+| 13 | Detail reveal | `PanelLayout` (`detailKey` change, two or three panels) | The detail's sections fade and rise 8 px, 180 ms each, staggered 30 ms, capped at 4 steps (≤ 270 ms). Focus still moves to the detail heading |
+| 16 | Sheet / dialog / select morph | `Modal` (centred `Sheet`, `Dialog`, `SelectField`, `DateField`) | From scale 0.96 + opacity, `transform-origin` at the opener's centre, `--duration-3`; exits back to it at 160 ms. The phone bottom sheet is unchanged |
+| 17 | Toasts | `ToastViewport` | Rise in from y 16 and scale 0.98; the outgoing toast recedes up and behind (popped out of the layout); a queued toast shows as an `aria-hidden` edge peeking 6 px above |
+| 20 | Check draw | `Checkbox`, `FilterPill`, `Segmented` (`CheckMark`) | The `Check` draws from its short stroke, `--duration-2`, only when ticked after the screen opened. The theme control passes `animate={false}` |
+| 9/19 | DeX hover | interactive `Card`, any chevron / "Open …" arrow | Only under `(hover: hover) and (pointer: fine)`: hover the parent, move the child. The card changes only its shadow (Day `shadow-1` → `shadow-2`) or border (Dark, Night `border-strong`); `ChevronRight` and link `ArrowRight` nudge 2 px |
+
+**API** (Phase 3 screens get the above from the kit; these are for new cases):
+
+- `useMotionTier(): 'rich' | 'base'`, `useRichMotion(): boolean`, `getMotionTier()`, `motionTierFor({ screenWidth, screenHeight, reducedMotion })`, `installMotionTier()`, `refreshMotionTier()` from `@/design/motionTier`.
+- `useChangedSinceMount(value)` and `useChangeCount(value)`: gate an animation class on a change after mount, never on first render.
+- `useShake<T>()` → `{ ref, shake() }`; `useErrorShake<T>(error)` → `ref` (shakes, with the error haptic, when an error appears); `useSuccessFlash(signal, ms = 2000)` → `true` for a moment after each new truthy `signal` (drives `Button success`); `useDelayedFlag(active, ms)` with `SKELETON_DELAY_MS` 150 and `PROGRESS_DELAY_MS` 1000 (Doherty threshold, every tier) from `@/design/motionHooks`.
+- Components from `@/design/components`: `SuccessCheck` (`tone="ok" | "inherit"`, `animate`), `CheckMark` (`shown`, `still`), `SwapIcon` (`icon`, `still`), `TextSwap` (`text`, `reserve`, `align`), `LoadingReveal` (`loading`, `skeleton`, `delayMs`), `RollingFigures` (`text`, used inside `Numeral`), `Button` `busyLabel` / `successLabel` / `success`, `Segmented` `animate`.
+- Variants in `@/design/motion`: `morphIn`, `toastStack`, `SHAKE_X_PX`.
+
+Toasts (craft rules B9, every tier): the timer pauses on hover and focus; a toast with an action, and an error toast, never auto-dismisses.
 
 ## Night red rules
 

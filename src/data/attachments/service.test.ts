@@ -143,7 +143,7 @@ describe('deleting leaves no orphans', () => {
     await db.run('DELETE FROM certificate WHERE id = ?', [id])
     await store.write('stray', Uint8Array.from([1]))
     await addAttachment(db, { id: 'nofile', ownerTable: 'person', ownerId: personId, kind: 'photo', fileName: 'x.jpg' })
-    await addAttachment(db, { id: 'future', ownerTable: 'lsa_item', ownerId: 'x', kind: 'photo', fileName: 'x.jpg' })
+    await addAttachment(db, { id: 'future', ownerTable: 'study_note', ownerId: 'x', kind: 'photo', fileName: 'x.jpg' })
     const report = await findOrphans(db, store)
     expect(report.rowsWithoutOwner).toHaveLength(3)
     expect(report.filesWithoutRow).toEqual(['stray'])

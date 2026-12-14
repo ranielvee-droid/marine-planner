@@ -276,6 +276,13 @@ describe('tablets get the micro-interactions (rich tier)', () => {
     expect(container.querySelector('.motion-check-draw')).not.toBeNull()
   })
 
+  it('Checkbox draws when "check all" goes from indeterminate to ticked', () => {
+    tier('tablet')
+    const { container, rerender } = render(<Checkbox label="All" checked={false} indeterminate onChange={() => {}} />)
+    rerender(<Checkbox label="All" checked indeterminate={false} onChange={() => {}} />)
+    expect(container.querySelector('.motion-check-draw')).not.toBeNull()
+  })
+
   it('Numeral rolls only the digits that changed; the text stays the new value', () => {
     tier('tablet')
     const { container, rerender } = render(<Numeral value="041.5" unit="°" />)

@@ -330,7 +330,24 @@
       "closed": "Closed",
       "description": "Description",
       "closingNote": "Closing note",
-      "total": "Total"
+      "total": "Total",
+      "trackedDate": "Tracked date",
+      "mode": "Kind of date",
+      "interval": "Interval (months)",
+      "nextDue": "Next due",
+      "nextDueIso": "Next due (YYYY-MM-DD)",
+      "lastDoneIso": "Last done (YYYY-MM-DD)",
+      "manufacturedIso": "Made (YYYY-MM-DD)",
+      "itemStatus": "Item status",
+      "index": "No.",
+      "section": "Section",
+      "equipment": "Equipment",
+      "dateIso": "Date (YYYY-MM-DD)",
+      "opensIso": "Opens (YYYY-MM-DD)",
+      "closesIso": "Closes (YYYY-MM-DD)",
+      "doneIso": "Survey done (YYYY-MM-DD)",
+      "windowStatus": "Window status",
+      "done": "Survey done"
     },
     "open": "Open",
     "fields": {
@@ -339,7 +356,13 @@
       "date": "Date (ship time)",
       "by": "Done by",
       "notes": "Notes"
-    }
+    },
+    "dueLine": "{{due}}: {{date}}",
+    "dueLineNoDate": "{{due}}: no date entered",
+    "recordWhen": "{{date}} at {{time}}",
+    "noWindows": "None of these certificates has an annual survey window.",
+    "noRecords": "No checklist records were chosen.",
+    "otherLines": "Other lines"
   },
   "notificationKinds": {
     "service": "service",

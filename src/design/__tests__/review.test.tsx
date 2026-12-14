@@ -235,9 +235,10 @@ describe('Toast (review)', () => {
     vi.useFakeTimers()
     render(<ToastViewport />)
     act(() => {
-      useToastStore.getState().show({ message: 'Ship deleted', action: { label: 'Undo', onAction: () => undefined } })
+      // No action: a toast with an action never auto-dismisses (craft rules B9, tested in motionTier.test).
+      useToastStore.getState().show({ message: 'Ship saved' })
     })
-    const undo = screen.getByRole('button', { name: 'Undo' })
+    const undo = screen.getByRole('button', { name: /close/i })
     act(() => {
       vi.advanceTimersByTime(TOAST_DURATION_MS - 100)
     })

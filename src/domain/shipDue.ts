@@ -522,7 +522,13 @@ export function expiringWithin(input: ExpiringInput, today: Ymd, days: number, a
     }
   }
   const order: ExpiringSource[] = ['equipment', 'certificate', 'survey', 'checklist']
-  return out.sort((a, b) => compareYmd(a.date, b.date) || order.indexOf(a.source) - order.indexOf(b.source) || a.key.localeCompare(b.key))
+  return out.sort(
+    (a, b) =>
+      compareYmd(a.date, b.date) ||
+      order.indexOf(a.source) - order.indexOf(b.source) ||
+      (a.template?.position ?? 0) - (b.template?.position ?? 0) ||
+      a.key.localeCompare(b.key),
+  )
 }
 
 // ---------------------------------------------------------------------------------------------

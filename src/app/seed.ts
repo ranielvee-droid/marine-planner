@@ -8,6 +8,8 @@
  * Phase 2 adds a profile, a next of kin, an agency and a principal, a bank account (fictional
  * number 000123456789), 15 certificate records (every category and status; see `DEMO_CERTIFICATES`),
  * two manual sea-service entries, a home-leave plan and code-drawn "SAMPLE" scans.
+ * Phase 3 adds the demo ship's register (`./seedShip.ts`): about 29 LSA/FFA items, the four default
+ * checklists with past records and defects, 13 ship certificates and a few "SAMPLE" pictures.
  * Idempotent: does nothing when a person already exists.
  */
 import { type AttachmentFileStore, getDefaultAttachmentStore } from '@/data/attachments/store'
@@ -37,6 +39,7 @@ import { addDaysYmd, addMonthsYmd, todayYmd } from '@/domain/ymd'
 import { encodeAvatarPng, encodePlaceholderPng } from '@/lib/placeholderImage'
 import { readInitialTheme } from '@/design/theme'
 import { hasPin, setPin } from '@/data/security'
+import { DEMO_SHIP_PHOTOS, type SeedFile, seedShipRegister } from './seedShip'
 
 export const DEMO_PERSON = { fullName: 'Sample Officer', rank: 'Third Officer' } as const
 export const DEMO_SHIP = {
@@ -219,6 +222,11 @@ export async function seedDemo(db: Database, now: () => string = nowIso, deps: S
     const scan = await writeScan(store, lines)
     if (scan) scans.set(key, scan)
   }
+  const shipFiles = new Map<string, SeedFile>()
+  for (const [key, lines] of Object.entries(DEMO_SHIP_PHOTOS)) {
+    const file = await writeScan(store, [...lines])
+    if (file) shipFiles.set(key, file)
+  }
   await db.transaction(async (tx) => {
     const person = await personsRepo.create(tx, { ...DEMO_PERSON })
     const ship = await shipsRepo.create(tx, { ...DEMO_SHIP, grt: 32000, kw: 9000 })
@@ -232,7 +240,10 @@ export async function seedDemo(db: Database, now: () => string = nowIso, deps: S
       isCurrent: true,
     })
     await watchSchedulesRepo.upsert(tx, { assignmentId: assignment.id, pattern: '4-8' })
-    if (meData) await seedMe(tx, person.id, assignment.id, today, scans)
+    if (meData) {
+      await seedMe(tx, person.id, assignment.id, today, scans)
+      await seedShipRegister(tx, ship.id, today, shipFiles, DEMO_PERSON.fullName)
+    }
     await settingsRepo.patch(tx, 'onboarding', { completedAt: now() })
     // Keep the theme the page was opened with (screenshot runs set the localStorage mirror).
     const mirror = readInitialTheme()

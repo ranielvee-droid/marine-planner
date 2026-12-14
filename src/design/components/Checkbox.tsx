@@ -74,12 +74,10 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
                   : 'border-border-strong bg-surface',
           )}
         >
-          {indeterminate ? (
-            <Minus size={ICON_SIZES.sm} strokeWidth={3} />
-          ) : (
-            // Rich tier: the check draws itself when the box is ticked (not when the screen opens ticked).
-            <CheckMark shown={checked} size={ICON_SIZES.sm} strokeWidth={3} />
-          )}
+          {indeterminate ? <Minus size={ICON_SIZES.sm} strokeWidth={3} /> : null}
+          {/* Always mounted, so it knows when the box was ticked after the screen opened (rich tier
+              draws it then; a box that opens ticked just shows its check). */}
+          <CheckMark shown={checked && !indeterminate} size={ICON_SIZES.sm} strokeWidth={3} />
         </span>
         <span className="min-w-0 flex-1">
           <span className={cn('block text-body-lg', disabled ? 'text-disabled-fg' : 'text-text')}>{label}</span>
