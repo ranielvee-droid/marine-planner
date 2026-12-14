@@ -82,6 +82,12 @@ export const certificatesSettingSchema = z.object({
   notifyHour: z.number().int().min(0).max(23),
 })
 
+/** Duty calendar (schema v5): the view last chosen and whether done job orders stay in the agenda. */
+export const plannerSettingSchema = z.object({
+  view: z.enum(['day', 'week', 'month']),
+  showDone: z.boolean(),
+})
+
 export const settingSchemas = {
   theme: themeSchema,
   language: languageSchema,
@@ -96,6 +102,7 @@ export const settingSchemas = {
   haptics: z.boolean(),
   seaService: seaServiceSettingSchema,
   certificates: certificatesSettingSchema,
+  planner: plannerSettingSchema,
 } as const
 
 export type SettingSchemas = typeof settingSchemas
@@ -123,6 +130,7 @@ export const SETTINGS: Readonly<Settings> = {
   haptics: true,
   seaService: { targetMonths: null, countingRanks: ['Third Officer', '3rd Officer', '3/O'] },
   certificates: { notifyHour: 9 },
+  planner: { view: 'day', showDone: true },
 }
 
 /** A fresh copy of the default value (safe to mutate). */

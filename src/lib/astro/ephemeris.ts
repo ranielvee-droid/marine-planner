@@ -32,8 +32,6 @@ import { JD_J2000 } from './time'
 
 export type Vec3 = readonly [number, number, number]
 
-export { KM_PER_AU, C_AUDAY }
-
 const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 const len = (a: Vec3): number => Math.sqrt(dot(a, a))
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
@@ -192,4 +190,5 @@ export function raDec(dir: Vec3): { ra: number; dec: number } {
   return { ra: ra < 0 ? ra + 360 : ra, dec }
 }
 
+/** Kilometres per astronomical unit (astronomy-engine's IAU value). */
 export const kmPerAu = KM_PER_AU

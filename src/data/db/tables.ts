@@ -20,6 +20,8 @@ export const TABLES = [
   'sea_service_entry',
   'home_leave_plan',
   // v3 (Phase 3, Ship) added nine ship-register tables; v4 dropped them (scope change, 14 Dec 2026).
+  // v5: the duty calendar
+  'job_order',
 ] as const
 
 export type TableName = (typeof TABLES)[number]
@@ -39,6 +41,7 @@ export const BACKUP_TABLES: readonly TableName[] = [
   'certificate',
   'sea_service_entry',
   'home_leave_plan',
+  'job_order',
 ]
 
 export function isTableName(value: unknown): value is TableName {

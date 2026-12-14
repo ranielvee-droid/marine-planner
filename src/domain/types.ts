@@ -511,3 +511,75 @@ export interface HomeLeavePlanRow {
   created_at: string
   updated_at: string
 }
+
+// ---------------------------------------------------------------------------
+// job_order (schema v5): the duty calendar
+// ---------------------------------------------------------------------------
+
+export const JOB_ORDER_STATUSES = ['to_do', 'in_progress', 'done'] as const
+export type JobOrderStatus = (typeof JOB_ORDER_STATUSES)[number]
+
+/** When the reminder notification fires, relative to the due time. */
+export const JOB_ORDER_REMINDERS = ['none', 'at_due', 'hour_before', 'day_before'] as const
+export type JobOrderReminder = (typeof JOB_ORDER_REMINDERS)[number]
+
+export const JOB_ORDER_PRIORITIES = ['normal', 'high'] as const
+export type JobOrderPriority = (typeof JOB_ORDER_PRIORITIES)[number]
+
+/**
+ * A moment in ship's time, stored as the UTC instant plus the zone offset the ship kept when it was
+ * entered (so "14:00 at UTC+08:00" can be shown as it was given after the clocks change). Without a time
+ * (`hasTime: false`) it is a whole ship's day: `at` is 00:00 of that day at `offsetMinutes`.
+ */
+export interface ShipMoment {
+  /** ISO 8601 UTC instant. */
+  at: IsoDateTime
+  /** Ship's clock offset from UTC (minutes) when it was entered. */
+  offsetMinutes: number
+  hasTime: boolean
+}
+
+/**
+ * A job order: a job given to the officer (by the Chief Mate or Master) with a due date and a status.
+ * It belongs to the person and to the contract that was current when it was given (`assignmentId`), so
+ * the calendar shows the jobs of the ship the officer is on; the link is cleared if the contract is
+ * deleted, never the job.
+ */
+export interface JobOrder extends Timestamps {
+  id: string
+  personId: string
+  assignmentId: string | null
+  title: string
+  details: string | null
+  /** Free text: "Chief Mate", "Master". */
+  givenBy: string | null
+  start: ShipMoment | null
+  due: ShipMoment
+  status: JobOrderStatus
+  doneAt: IsoDateTime | null
+  notes: string | null
+  reminder: JobOrderReminder
+  priority: JobOrderPriority
+}
+
+export interface JobOrderRow {
+  id: string
+  person_id: string
+  assignment_id: string | null
+  title: string
+  details: string | null
+  given_by: string | null
+  start_at: string | null
+  start_offset_min: number | null
+  start_has_time: number
+  due_at: string
+  due_offset_min: number
+  due_has_time: number
+  status: string
+  done_at: string | null
+  notes: string | null
+  reminder: string
+  priority: string
+  created_at: string
+  updated_at: string
+}

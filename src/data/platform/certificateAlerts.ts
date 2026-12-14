@@ -12,6 +12,8 @@
  * - Web: a no-op.
  * - Passes are serialised (`rescheduleCertificateAlerts`): they never overlap, and requests made
  *   during a pass share one follow-up pass. The total stays within `MAX_SCHEDULED_ALERTS`.
+ * - The same pass also schedules the job order reminders (`jobOrderAlerts.ts`, their own id range), so
+ *   every caller (boot, saves, settings, restore) re-plans both and the passes never overlap.
  * - The Phase 3 build also scheduled ship alerts (equipment, ship certificates, survey windows) in
  *   `RETIRED_SHIP_ALERT_ID_MIN`…`RETIRED_SHIP_ALERT_ID_MAX`. Those features were removed on 14 Dec 2026;
  *   every pass still cancels any pending alert in that range, so none fires after the update.
@@ -19,11 +21,13 @@
 import { LocalNotifications } from '@capacitor/local-notifications'
 import type { Executor } from '@/data/repositories/_shared'
 import { listActiveCertificates } from '@/data/repositories/certificates'
+import { listJobOrdersWithReminders } from '@/data/repositories/jobOrders'
 import { getAllSettings } from '@/data/repositories/settings'
 import { getCertificatePreset } from '@/domain/certificatePresets'
 import { type AlertDate, alertDates } from '@/domain/expiry'
 import type { Certificate, Ymd } from '@/domain/types'
 import { fnv1a, shipTimeToInstant } from './alertTime'
+import { JOB_ALERT_KIND, type JobAlertTextBuilder, isJobOrderAlertId, makeJobAlertText, planJobOrderAlerts } from './jobOrderAlerts'
 
 export { shipTimeToInstant } from './alertTime'
 import { isNative } from './capacitor'
@@ -122,6 +126,8 @@ export interface CertificateAlertDeps {
   text?: AlertTextBuilder
   /** Translated type label; default from the presets through i18next. */
   typeLabel?: (cert: Certificate) => string
+  /** Job order reminder text; default `planner:notifications.*` through i18next. */
+  jobText?: JobAlertTextBuilder
 }
 
 export interface RescheduleResult {
@@ -160,12 +166,12 @@ function defaultTypeLabel(t: (key: string) => string): (cert: Certificate) => st
 
 async function cancelPending(api: LocalNotificationsApi): Promise<number> {
   const pending = await api.getPending()
-  const ids = pending.notifications.map((n) => n.id).filter((id) => isCertificateAlertId(id) || isRetiredShipAlertId(id))
+  const ids = pending.notifications.map((n) => n.id).filter((id) => isCertificateAlertId(id) || isRetiredShipAlertId(id) || isJobOrderAlertId(id))
   if (ids.length > 0) await api.cancel({ notifications: ids.map((id) => ({ id })) })
   return ids.length
 }
 
-/** Cancels every pending certificate alert (and any left from the removed ship alerts). No-op on web. */
+/** Cancels every pending certificate alert and job order reminder (and any left from the removed ship alerts). No-op on web. */
 export async function cancelCertificateAlerts(deps: CertificateAlertDeps = {}): Promise<number> {
   if (!(deps.isNative ?? isNative)()) return 0
   try {
@@ -179,6 +185,7 @@ interface ReadPlanDeps {
   now: () => Date
   text?: AlertTextBuilder
   typeLabel?: (cert: Certificate) => string
+  jobText?: JobAlertTextBuilder
 }
 
 /** One notification to schedule. */
@@ -190,25 +197,38 @@ interface Scheduled {
   extra: Record<string, string>
 }
 
-/** Reads the active records and the settings, and plans every alert (fresh each call). */
+/**
+ * Reads the active records, the job orders with a reminder and the settings, and plans every alert
+ * (fresh each call). Job reminders are near and few, so they go first; documents fill the rest of
+ * `MAX_SCHEDULED_ALERTS`.
+ */
 async function readPlan(db: Executor, deps: ReadPlanDeps): Promise<Scheduled[]> {
-  const [certs, settings] = await Promise.all([listActiveCertificates(db), getAllSettings(db)])
-  const t = deps.text && deps.typeLabel ? null : await i18nT()
+  const [certs, jobs, settings] = await Promise.all([listActiveCertificates(db), listJobOrdersWithReminders(db), getAllSettings(db)])
+  const t = deps.text && deps.typeLabel && deps.jobText ? null : await i18nT()
   const now = deps.now()
-  return planCertificateAlerts(
+  const jobAlerts = planJobOrderAlerts(jobs, settings, now, deps.jobText ?? makeJobAlertText(t ?? ((key) => key))).map((p) => ({
+    id: p.id,
+    at: p.at,
+    title: p.title,
+    body: p.body,
+    extra: { kind: JOB_ALERT_KIND, jobOrderId: p.jobOrderId },
+  }))
+  const certAlerts = planCertificateAlerts(
     certs,
     settings,
     now,
     deps.text ?? makeAlertText(t ?? ((key) => key)),
     deps.typeLabel ?? defaultTypeLabel(t ?? ((key) => key)),
+    MAX_SCHEDULED_ALERTS - jobAlerts.length,
   ).map((p) => ({ id: p.id, at: p.at, title: p.title, body: p.body, extra: { kind: 'certificate-alert', certificateId: p.certificateId } }))
+  return [...jobAlerts, ...certAlerts]
 }
 
 /** One full pass: plan, ask for permission if needed, re-plan, cancel, schedule. Never throws. */
 async function reschedulePass(db: Executor, deps: CertificateAlertDeps): Promise<RescheduleResult> {
   if (!(deps.isNative ?? isNative)()) return { scheduled: 0, cancelled: 0, skipped: 'web' }
   const api = deps.notifications ?? LocalNotifications
-  const planDeps: ReadPlanDeps = { now: deps.now ?? (() => new Date()), text: deps.text, typeLabel: deps.typeLabel }
+  const planDeps: ReadPlanDeps = { now: deps.now ?? (() => new Date()), text: deps.text, typeLabel: deps.typeLabel, jobText: deps.jobText }
   let cancelled = 0
   try {
     const first = await readPlan(db, planDeps)

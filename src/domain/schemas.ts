@@ -14,6 +14,9 @@ import {
   CERTIFICATE_WORKFLOWS,
   EMPLOYER_KINDS,
   ERROR_LEVELS,
+  JOB_ORDER_PRIORITIES,
+  JOB_ORDER_REMINDERS,
+  JOB_ORDER_STATUSES,
   ORIGINAL_LOCATIONS,
   WATCH_PATTERNS,
 } from './types'
@@ -384,6 +387,61 @@ export const homeLeavePlanFormSchema = homeLeavePlanPatchSchema
   .refine((v) => !reversed(v.leaveStartDate, v.targetJoiningDate), { path: ['targetJoiningDate'], message: 'Joining date is before the leave starts' })
 
 // ---------------------------------------------------------------------------
+// job_order (schema v5): the duty calendar
+// ---------------------------------------------------------------------------
+
+export const jobOrderStatusSchema = z.enum(JOB_ORDER_STATUSES)
+export const jobOrderReminderSchema = z.enum(JOB_ORDER_REMINDERS)
+export const jobOrderPrioritySchema = z.enum(JOB_ORDER_PRIORITIES)
+
+/** Ship's clock offset from UTC in minutes (the same ±14 h Settings > Time accepts). */
+export const zoneOffsetMinutesSchema = z.number().int().min(-14 * 60).max(14 * 60)
+
+/** A stored ship moment: the UTC instant, the offset it was entered at, and whether it has a time. */
+export const shipMomentSchema = z.object({
+  at: isoDateTimeSchema,
+  offsetMinutes: zoneOffsetMinutesSchema,
+  hasTime: z.boolean(),
+})
+
+/**
+ * A ship moment as typed (Postel's law): a date in any form the date parser reads ("2026-12-14",
+ * "14/12/2026", "14 Dec 2026", "20261214"), an optional time ("14:30", "1430", "14.30", "2:30 pm";
+ * blank for the whole day) and the ship's offset. The repository turns it into a `ShipMoment`.
+ */
+export const shipLocalMomentSchema = z.object({
+  date: z.string().trim().min(1).max(40),
+  time: z.string().trim().max(20).nullable().optional(),
+  offsetMinutes: zoneOffsetMinutesSchema,
+})
+
+export const jobOrderMomentInputSchema = z.union([shipMomentSchema, shipLocalMomentSchema])
+export type JobOrderMomentInput = z.infer<typeof jobOrderMomentInputSchema>
+
+export const jobOrderInputSchema = z.object({
+  personId: idSchema,
+  assignmentId: idSchema.nullable().optional(),
+  title: z.string().trim().max(200),
+  details: optionalText(4000),
+  givenBy: z.string().trim().max(100).nullable().optional(),
+  start: jobOrderMomentInputSchema.nullable().optional(),
+  due: jobOrderMomentInputSchema,
+  status: jobOrderStatusSchema.optional(),
+  doneAt: isoDateTimeSchema.nullable().optional(),
+  notes: optionalText(4000),
+  reminder: jobOrderReminderSchema.optional(),
+  priority: jobOrderPrioritySchema.optional(),
+})
+export type JobOrderInput = z.infer<typeof jobOrderInputSchema>
+export const jobOrderPatchSchema = jobOrderInputSchema.omit({ personId: true }).partial()
+export type JobOrderPatch = z.infer<typeof jobOrderPatchSchema>
+
+/** The finished create form: a title is required. */
+export const jobOrderFormSchema = z.object({
+  title: z.string().trim().min(1, 'A job order needs a title').max(200),
+})
+
+// ---------------------------------------------------------------------------
 // rows as stored (backup data.json)
 // ---------------------------------------------------------------------------
 
@@ -559,6 +617,26 @@ export const seaServiceEntryRowSchema = z.object({
   notes: textOrNull,
   ...timestampsRow,
 })
+export const jobOrderRowSchema = z.object({
+  id: idSchema,
+  person_id: idSchema,
+  assignment_id: textOrNull,
+  title: z.string(),
+  details: textOrNull,
+  given_by: textOrNull,
+  start_at: textOrNull,
+  start_offset_min: z.number().int().nullable(),
+  start_has_time: flag01,
+  due_at: z.string(),
+  due_offset_min: z.number().int(),
+  due_has_time: flag01,
+  status: z.string(),
+  done_at: textOrNull,
+  notes: textOrNull,
+  reminder: z.string(),
+  priority: z.string(),
+  ...timestampsRow,
+})
 export const homeLeavePlanRowSchema = z.object({
   id: idSchema,
   person_id: idSchema,
@@ -586,6 +664,7 @@ export const rowSchemas = {
   certificate: certificateRowSchema,
   sea_service_entry: seaServiceEntryRowSchema,
   home_leave_plan: homeLeavePlanRowSchema,
+  job_order: jobOrderRowSchema,
   error_log: errorLogRowSchema,
   backup_log: backupLogRowSchema,
 } as const

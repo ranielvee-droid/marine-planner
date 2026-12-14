@@ -9,6 +9,7 @@ import { initialMigration } from './001_initial'
 import { meRegisterMigration } from './002_me_register'
 import { shipRegisterMigration } from './003_ship_register'
 import { removeShipRegisterMigration } from './004_remove_ship_register'
+import { jobOrdersMigration } from './005_job_orders'
 import type { Migration } from './Migration'
 
 export type { Migration } from './Migration'
@@ -22,9 +23,16 @@ export {
   TABLES_DROPPED_IN_V4,
   removeShipRegisterMigration,
 } from './004_remove_ship_register'
+export { SCHEMA_V5_SQL, jobOrdersMigration } from './005_job_orders'
 
 /** Append-only registry. New phases add `00N_…` here. */
-export const MIGRATIONS: readonly Migration[] = [initialMigration, meRegisterMigration, shipRegisterMigration, removeShipRegisterMigration]
+export const MIGRATIONS: readonly Migration[] = [
+  initialMigration,
+  meRegisterMigration,
+  shipRegisterMigration,
+  removeShipRegisterMigration,
+  jobOrdersMigration,
+]
 
 export const LATEST_SCHEMA_VERSION: number = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 0
 

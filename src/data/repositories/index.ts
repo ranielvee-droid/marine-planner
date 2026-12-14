@@ -21,3 +21,5 @@ export * from './bankAccounts'
 export * from './certificates'
 export * from './seaServiceEntries'
 export * from './homeLeavePlans'
+// Schema v5: the duty calendar
+export * from './jobOrders'

@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { crossCheck } from './testing/compare'
+import { crossCheck, type DiffStats } from './testing/compare'
 import { crossCheckInstants } from './testing/instants'
 
 const instants = crossCheckInstants()
@@ -50,8 +50,12 @@ describe('almanac vs independent implementation (168 instants, 2024–2030)', ()
   })
 
   it('prints the max / RMS table', () => {
-    const rows = [['Aries', report.aries], ...['sun', 'moon', 'venus', 'mars', 'jupiter', 'saturn', 'Polaris'].map((k) => [k, report.bodies[k]!]), ['57 stars', report.stars57]] as const
-    const lines = rows.map(([k, s]) => `${String(k).padEnd(9)} GHA/SHA max ${s.maxGha.toFixed(4)}′ rms ${s.rmsGha.toFixed(4)}′  Dec max ${s.maxDec.toFixed(4)}′ rms ${s.rmsDec.toFixed(4)}′`)
+    const rows: [string, DiffStats][] = [
+      ['Aries', report.aries],
+      ...['sun', 'moon', 'venus', 'mars', 'jupiter', 'saturn', 'Polaris'].map((k): [string, DiffStats] => [k, report.bodies[k]!]),
+      ['57 stars', report.stars57],
+    ]
+    const lines = rows.map(([k, s]) => `${k.padEnd(9)} GHA/SHA max ${s.maxGha.toFixed(4)}′ rms ${s.rmsGha.toFixed(4)}′  Dec max ${s.maxDec.toFixed(4)}′ rms ${s.rmsDec.toFixed(4)}′`)
     console.log(lines.join('\n'))
     expect(lines.length).toBe(9)
   })
