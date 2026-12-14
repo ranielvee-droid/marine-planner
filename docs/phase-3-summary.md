@@ -71,4 +71,4 @@ Still open from earlier:
 5. **Night red:** in a dark room, nothing should look grey or white.
 
 ## Next: Phase 4
-Phase 4 starts after your approval, with the scope in section 9 of your plan.
+Phase 4 starts after your approval: **gyro error tools** (sun azimuth, amplitude, star and planet azimuth, logs and verification tests). It is the last phase before your next ship (phases 1–4), and accuracy is checked against reference data, with the working steps visible.
