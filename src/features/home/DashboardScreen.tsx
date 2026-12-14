@@ -140,6 +140,7 @@ export default function DashboardScreen() {
             style={area('today')}
             time={settings.time}
             schedule={ready.schedule}
+            jobs={ready.jobs}
             hasContract={ready.assignment !== null}
             language={language}
             onSetWatch={goShip}

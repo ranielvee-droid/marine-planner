@@ -364,6 +364,8 @@ describe('i18n completeness', () => {
     const { default: NavigationScreen } = await import('@/features/navigation/NavigationScreen')
     for (const Screen of [PlannerScreen, NavigationScreen]) {
       const { db, container, unmount } = await renderWithProviders(<Screen />)
+      // The Planner reads the database first (a skeleton until then); its no-profile state then shows.
+      if (Screen === PlannerScreen) await screen.findByTestId('planner-no-person')
       const text = container.textContent ?? ''
       expect(text.length).toBeGreaterThan(50)
       expect(text).not.toMatch(/\b(upcoming|tools|empty)\.[a-zA-Z]+/)

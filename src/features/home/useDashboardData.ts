@@ -2,18 +2,21 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { useDb, useRepos } from '@/app/providers'
 import { reportError } from '@/data/platform/errorReporting'
-import type { BackupLogEntry, Person, Ship, ShipAssignment, WatchSchedule } from '@/domain/types'
+import { listJobOrdersInScope } from '@/data/repositories/jobOrders'
+import type { BackupLogEntry, JobOrder, Person, Ship, ShipAssignment, WatchSchedule } from '@/domain/types'
 
 export interface DashboardData {
   person: Person | null
   assignment: ShipAssignment | null
   ship: Ship | null
   schedule: WatchSchedule | null
+  /** The current contract's job orders and those tied to no contract (the Planner's scope). */
+  jobs: JobOrder[]
 }
 
 export type Loadable<T> = { state: 'loading' } | { state: 'error' } | { state: 'ready'; data: T }
 
-/** Person, current contract, its ship and watch schedule. `reload()` re-reads them. */
+/** Person, current contract, its ship, watch schedule and job orders. `reload()` re-reads them. */
 export function useDashboardData(): { result: Loadable<DashboardData>; reload: () => void } {
   const db = useDb()
   const repos = useRepos()
@@ -29,7 +32,8 @@ export function useDashboardData(): { result: Loadable<DashboardData>; reload: (
         const [ship, schedule] = assignment
           ? await Promise.all([repos.ships.get(db, assignment.shipId), repos.watchSchedules.getForAssignment(db, assignment.id)])
           : [null, null]
-        if (alive) setResult({ state: 'ready', data: { person, assignment, ship, schedule } })
+        const jobs = person ? await listJobOrdersInScope(db, person.id, assignment?.id ?? null) : []
+        if (alive) setResult({ state: 'ready', data: { person, assignment, ship, schedule, jobs } })
       } catch (err) {
         reportError(err, { source: 'home.load' })
         if (alive) setResult({ state: 'error' })

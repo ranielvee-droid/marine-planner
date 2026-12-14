@@ -94,13 +94,13 @@ test('bottom tabs below 600 px, navigation rail from 600 px', async ({ page }) =
   expectClean(w)
 })
 
-test('tabs navigate to the Planner and Navigation landings', async ({ page }) => {
+test('tabs navigate to the Planner (duty calendar) and the Navigation landing', async ({ page }) => {
   const w = await watch(page)
   await page.goto('/?seed=demo')
   await expect(page.getByTestId('app-shell')).toBeVisible()
   await page.getByRole('link', { name: 'Planner' }).click()
   await expect(page).toHaveURL(/\/planner$/)
-  await expect(page.getByTestId('planner-empty')).toBeVisible()
+  await expect(page.getByTestId('planner-agenda')).toBeVisible()
   await page.getByRole('link', { name: 'Navigation' }).click()
   await expect(page).toHaveURL(/\/navigation$/)
   await expect(page.getByTestId('nav-disclaimer')).toBeVisible()

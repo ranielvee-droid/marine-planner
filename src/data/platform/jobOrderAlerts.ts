@@ -82,12 +82,4 @@ export function planJobOrderAlerts(
   return out
 }
 
-const JOB_ID = /^[A-Za-z0-9_-]{1,64}$/
-
-/** The route a tapped job order reminder opens, or null when the notification is not one. */
-export function jobOrderTapPath(extra: unknown): string | null {
-  if (!extra || typeof extra !== 'object') return null
-  const id = (extra as Record<string, unknown>).jobOrderId
-  if (typeof id !== 'string' || !JOB_ID.test(id)) return null
-  return `/planner/jobs/${encodeURIComponent(id)}`
-}
+export { jobOrderTapPath } from './jobOrderTap'

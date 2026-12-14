@@ -2,7 +2,8 @@
  * Where the Dashboard's "Overdue" and "Expiring soon" cards get their items.
  *
  * The default provider returns empty lists. The Home route (DashboardRoute) plugs the sources in
- * without touching the cards: the personal document register (`combineProviders` joins several sources).
+ * without touching the cards: the personal document register and the Planner's job orders
+ * (`combineProviders` joins several sources).
  */
 import { createContext, useContext, useEffect, useState } from 'react'
 
@@ -17,9 +18,11 @@ export interface DashboardItem {
   /** Already translated title ("COC renewal"). */
   title: string
   /** Where it comes from, for the icon, the status words and the link. */
-  source: 'certificate' | 'task' | 'other'
+  source: 'certificate' | 'jobOrder' | 'task' | 'other'
   /** Days to the due date; negative when overdue. */
   daysLeft: number
+  /** Already translated status words when the source counts in hours ("Overdue 3 h"); else built from `daysLeft`. */
+  statusLabel?: string
   /** In-app route that opens the item. */
   href?: string
 }

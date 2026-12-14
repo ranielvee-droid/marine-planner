@@ -34,7 +34,7 @@ export type TimeParse = { ok: true; minutes: number | null } | { ok: false }
 
 /**
  * A time of day as typed, in minutes from midnight; `minutes: null` for blank (the whole day).
- * Accepts `14:30`, `14.30`, `14h30`, `1430`, `930`, `14`, `1430 hrs`, `2pm`, `2:30 pm`, `12 am`.
+ * Accepts `14:30`, `14.30`, `14h30`, `14:30:00`, `1430`, `930`, `14`, `1430 hrs`, `2pm`, `2:30 pm`, `12 am`.
  * Never guesses: `24:00`, `25:10`, `14:60` and `13 pm` are refused.
  */
 export function parseTimeOfDay(raw: string | null | undefined): TimeParse {
@@ -50,7 +50,7 @@ export function parseTimeOfDay(raw: string | null | undefined): TimeParse {
   text = text.replace(/\s*h$/, '')
   let hours: number
   let minutes: number
-  let m = /^(\d{1,2})\s*[:.h]\s*(\d{2})$/.exec(text)
+  let m = /^(\d{1,2})\s*[:.h]\s*(\d{2})(?::\d{2})?$/.exec(text)
   if (m) {
     hours = Number(m[1])
     minutes = Number(m[2])
@@ -398,10 +398,13 @@ export function dayMarks(jobs: readonly JobOrder[], nowMs: number, offsetMinutes
   return marks
 }
 
-/** Job orders due on one ship's day, not done, most urgent first (Home's "Today's duties"). */
-export function jobsDueOn(jobs: readonly JobOrder[], day: Ymd, nowMs: number, offsetMinutes: number): AgendaJob[] {
+/**
+ * Job orders due on one ship's day in due-time order, whole-day jobs last (Home's "Today's duties").
+ * Done ones stay (muted on screen) unless `includeDone` is false.
+ */
+export function jobsDueOn(jobs: readonly JobOrder[], day: Ymd, nowMs: number, offsetMinutes: number, includeDone = true): AgendaJob[] {
   return jobs
     .map((job) => toAgendaJob(job, nowMs, offsetMinutes))
-    .filter((e) => e.date === day && e.health !== 'done')
+    .filter((e) => e.date === day && (includeDone || e.health !== 'done'))
     .sort((a, b) => (a.minutes ?? MINUTES_PER_DAY) - (b.minutes ?? MINUTES_PER_DAY) || a.job.title.localeCompare(b.job.title))
 }

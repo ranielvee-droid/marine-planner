@@ -1,4 +1,7 @@
-/** Planner and Navigation landings: honest static entries, one notice, the fixed cross-check note in it. */
+/**
+ * The Navigation landing (it uses the Planner's ToolPreviewList): honest static entries, one notice, the fixed
+ * cross-check note in it. The Planner itself is the duty calendar now (PlannerScreen.test.tsx).
+ */
 import { cleanup, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -6,7 +9,6 @@ import enCommon from '@/i18n/locales/en/common.json'
 import { renderWithProviders } from '@/test/utils'
 
 import NavigationScreen from '@/features/navigation/NavigationScreen'
-import PlannerScreen from '../PlannerScreen'
 
 afterEach(() => {
   cleanup()
@@ -30,27 +32,7 @@ function tabletWindow(): void {
   )
 }
 
-describe('Planner and Navigation landings', () => {
-  it('Planner: one compact notice, the wide hub page, static entries in one list container without chips or targets', async () => {
-    const { db } = await renderWithProviders(<PlannerScreen />)
-    const page = await screen.findByTestId('planner-empty')
-    // A hub uses the width (polish review #1): the wide page grid, never the form width.
-    expect(page).toHaveAttribute('data-page-container', 'wide')
-    expect(page.className).not.toMatch(/mx-auto/)
-    expect(page.querySelectorAll('[data-notice]')).toHaveLength(1)
-    const list = screen.getByRole('list', { name: 'Planner tools' })
-    expect(within(list).getAllByRole('listitem')).toHaveLength(2)
-    expect(list.querySelectorAll('[data-status], [data-tag], button, a, [tabindex]')).toHaveLength(0)
-    expect(within(list).getByText('Duties and tasks')).toBeInTheDocument()
-    expect(list.textContent).not.toMatch(/LSA|FFA|Maintenance|Inspections/)
-    // Phone: one list container from the kit, never a card per row and no hand-written shadow.
-    expect(list).toHaveAttribute('data-tool-list', 'rows')
-    expect(page.innerHTML).not.toMatch(/--shadow-1\b/)
-    // The live readout strip (UTC, ship time, next watch) is there for tablets.
-    expect(screen.getByTestId('clock-strip')).toBeInTheDocument()
-    await db.close()
-  })
-
+describe('Navigation landing (ToolPreviewList)', () => {
   it('Navigation: one notice with the arrival note and the cross-check sentence word for word, six static tools', async () => {
     const { db } = await renderWithProviders(<NavigationScreen />)
     const page = await screen.findByTestId('nav-landing')

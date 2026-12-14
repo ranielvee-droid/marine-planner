@@ -17,6 +17,11 @@ describe('notificationTapPath (R2-12)', () => {
     expect(notificationTapPath({ notification: { extra: null } })).toBeNull()
     expect(notificationTapPath({})).toBeNull()
   })
+
+  it('opens the job of a job order reminder', () => {
+    expect(notificationTapPath({ actionId: 'tap', notification: { extra: { kind: 'job-order-reminder', jobOrderId: 'j-1' } } })).toBe('/planner/jobs/j-1')
+    expect(notificationTapPath({ notification: { extra: { jobOrderId: '../../settings' } } })).toBeNull()
+  })
 })
 
 describe('listenForNotificationTaps', () => {

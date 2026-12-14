@@ -1,12 +1,161 @@
 {
   "title": "Planner",
-  "notice": {
-    "title": "These tools arrive in app updates",
-    "body": "Your watches and job orders will be planned here, each with a due date and a status."
+  "add": "Add job order",
+  "views": {
+    "label": "Calendar view",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month"
   },
-  "upcoming": {
-    "heading": "Planner tools",
-    "watch": { "title": "Watch calendar and rest hours", "supporting": "Your watch pattern, hours of rest and work" },
-    "duties": { "title": "Duties and tasks", "supporting": "Job orders from the Chief Mate or Master, with due dates" }
+  "calendar": {
+    "label": "Calendar",
+    "today": "Today",
+    "goToday": "Go to today",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "overdueCount_one": "{{count}} job order overdue",
+    "overdueCount_other": "{{count}} job orders overdue",
+    "openCount_one": "{{count}} job order due",
+    "openCount_other": "{{count}} job orders due"
+  },
+  "agenda": {
+    "weekOf": "Week of {{date}}",
+    "showDone": "Show done",
+    "overdue": "Overdue",
+    "inProgress": "In progress",
+    "dayHeading": "Watches and job orders",
+    "freeShort": "No job orders are due.",
+    "freeDay": "No job orders are due on this day.",
+    "freeDayWatches": "No job orders are due on this day, only your watches.",
+    "anyTime": "Any time",
+    "givenBy": "Given by {{name}}",
+    "dueOn": "Due {{when}}",
+    "onWatch": "On watch",
+    "watchesDaily": "Your watches every day: {{times}}",
+    "watchUntil": "Watch until {{end}}"
+  },
+  "watches": {
+    "source": "Watches come from your watch schedule on the Ship tab.",
+    "none": "No watch schedule is set, so only job orders show here.",
+    "dayWork": "Day work only. No watches are set for this contract.",
+    "change": "Change watch schedule",
+    "set": "Set your watches"
+  },
+  "empty": {
+    "title": "No job orders yet",
+    "body": "Add the jobs the Chief Mate or Master gives you. Each one shows here on its due date, beside your watches.",
+    "action": "Add your first job order"
+  },
+  "health": {
+    "done": "Done",
+    "overdue": "Overdue {{span}}",
+    "overdueNow": "Overdue",
+    "dueIn": "Due in {{span}}",
+    "dueNow": "Due now"
+  },
+  "span": {
+    "min": "{{count}} min",
+    "h": "{{count}} h",
+    "d": "{{count}} d"
+  },
+  "status": {
+    "to_do": "To do",
+    "in_progress": "In progress",
+    "done": "Done"
+  },
+  "priority": {
+    "high": "High priority"
+  },
+  "reminder": {
+    "none": "No reminder",
+    "at_due": "At the due time",
+    "hour_before": "1 h before",
+    "day_before": "1 day before"
+  },
+  "givenBy": {
+    "chiefMate": "Chief Mate",
+    "master": "Master"
+  },
+  "fields": {
+    "title": "Title",
+    "titleHint": "What the job is, in a few words.",
+    "titleRequired": "Enter a title for the job order.",
+    "tooLong": "This is too long. Shorten it.",
+    "givenBy": "Given by",
+    "givenByHint": "Who gave you the job. Tap a name below to fill it in.",
+    "givenBySuggestions": "Names you used before",
+    "details": "Details",
+    "dueDate": "Due date",
+    "dueTime": "Due time",
+    "timeHint": "Ship time, 24 h. Leave it blank for any time that day.",
+    "timeInvalid": "Enter a time such as 14:30.",
+    "dueRequired": "Choose the date the job is due.",
+    "startDate": "Start date",
+    "startTime": "Start time",
+    "startHint": "Optional. Ship time, 24 h.",
+    "startAfterDue": "The start is after the due time. Choose an earlier start.",
+    "dueBeforeStart": "The due time is before the start. Choose a later time.",
+    "reminder": "Reminder",
+    "reminderHint": "A notification on this device that shows the job's title only.",
+    "reminderHintDay": "With no due time, the reminder counts from your alert hour in Settings.",
+    "highPriority": "High priority",
+    "highPriorityHint": "Marks the job with a flag on the calendar.",
+    "notes": "Notes"
+  },
+  "detail": {
+    "untitled": "Untitled job order",
+    "status": "Status",
+    "doneAt": "Done {{when}}",
+    "dueAt": "Due {{when}}",
+    "dueBy": "Due by the end of {{date}}",
+    "start": "Start job",
+    "markDone": "Mark done",
+    "reopen": "Reopen job",
+    "starting": "Starting…",
+    "marking": "Saving…",
+    "reopening": "Reopening…",
+    "doneToast": "Job order marked done",
+    "startedToast": "Job order started",
+    "reopenedToast": "Job order moved back to to do",
+    "saveFailed": "The change could not be saved. Try again.",
+    "job": "Job",
+    "when": "When",
+    "enteredAt": "Given as {{time}} ship time, before the clocks changed.",
+    "delete": "Delete job order"
+  },
+  "delete": {
+    "title": "Delete this job order?",
+    "body": "This deletes “{{title}}” and its reminder. It cannot be undone.",
+    "busy": "Deleting…",
+    "done": "Job order deleted",
+    "failed": "The job order could not be deleted. Try again."
+  },
+  "create": {
+    "title": "New job order",
+    "submit": "Add job order",
+    "busy": "Adding…",
+    "cancel": "Cancel",
+    "done": "Job order added",
+    "failed": "The job order could not be added. Try again."
+  },
+  "screen": {
+    "retry": "Retry",
+    "loadError": "The calendar could not be read from this device. Try again.",
+    "noPersonTitle": "Set up your profile first",
+    "noPersonBody": "Job orders belong to you, so the app needs your name and rank first. It takes a minute.",
+    "noPersonAction": "Set up your profile",
+    "notFoundTitle": "Job order not found",
+    "notFound": "This job order is no longer on this device. It may have been deleted.",
+    "backToCalendar": "Back to the calendar",
+    "chooseTitle": "Choose a job order",
+    "chooseBody": "Its details, status and reminder show here.",
+    "detailEmptyTitle": "Job order details show here",
+    "detailEmptyBody": "Add a job order and its details, status and reminder open here."
+  },
+  "notifications": {
+    "title": "Job order reminder",
+    "untitled": "A job order is due."
   }
 }

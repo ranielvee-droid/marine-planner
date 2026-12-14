@@ -7,7 +7,8 @@
  * check-digit-valid example number used throughout the docs, not a real ship of ours.
  * Phase 2 adds a profile, a next of kin, an agency and a principal, a bank account (fictional
  * number 000123456789), 15 certificate records (every category and status; see `DEMO_CERTIFICATES`),
- * two manual sea-service entries, a home-leave plan and code-drawn "SAMPLE" scans.
+ * two manual sea-service entries, a home-leave plan and code-drawn "SAMPLE" scans. The duty calendar
+ * (schema v5) gets 8 job orders over this week and next (`demoJobOrders`).
  * Idempotent: does nothing when a person already exists.
  */
 import { type AttachmentFileStore, getDefaultAttachmentStore } from '@/data/attachments/store'
@@ -22,6 +23,7 @@ import {
   employersRepo,
   getFirstPerson,
   homeLeavePlansRepo,
+  jobOrdersRepo,
   nextOfKinRepo,
   personProfilesRepo,
   personsRepo,
@@ -30,7 +32,7 @@ import {
   shipsRepo,
   watchSchedulesRepo,
 } from '@/data/repositories'
-import type { CertificateInput } from '@/domain/schemas'
+import type { CertificateInput, JobOrderInput } from '@/domain/schemas'
 import { newId, nowIso } from '@/domain/ids'
 import type { CertificateScanKind } from '@/domain/types'
 import { addDaysYmd, addMonthsYmd, todayYmd } from '@/domain/ymd'
@@ -110,6 +112,39 @@ export function demoCertificates(today: string): DemoCert[] {
     { key: 'drug_test', typeKey: 'drug_alcohol_test', number: 'DAT-0000000', issuingAuthority: 'Example Medical Clinic', issueDate: d(-40), expiryDate: d(325) },
     { key: 'company', typeKey: 'familiarisation', number: 'FAM-0000000', customType: 'Example Shipping safety induction', trainingCentre: 'Example Shipping Co. Ltd.', issueDate: d(-48), expiryDate: m(22) },
   ]
+}
+
+type DemoJob = Omit<JobOrderInput, 'personId' | 'assignmentId' | 'due' | 'start'> & {
+  /** Days from today and the time on the ship's clock (UTC in the demo); null time = the whole day. */
+  due: [days: number, time: string | null]
+  start?: [days: number, time: string | null]
+  doneAtDays?: number
+}
+
+/**
+ * Eight fictional job orders around today (T), on the demo's ship clock (UTC): one overdue (T−1 16:00),
+ * one in progress (started T−2, due T+2), one done (T−1), one with a reminder and high priority (T+1),
+ * one due today with no time, and three more over this week and next.
+ */
+export function demoJobOrders(): DemoJob[] {
+  return [
+    { title: 'Check the pilot ladder and its securing points', givenBy: 'Chief Mate', due: [-1, '16:00'], details: 'Sample job: inspect the steps, side ropes and shackles, and note anything worn.' },
+    { title: 'Correct the charts from the latest Notices to Mariners', givenBy: 'Master', status: 'in_progress', start: [-2, '09:00'], due: [2, '17:00'], details: 'Sample job: the weekly corrections for the charts in use on this voyage.' },
+    { title: 'Test the bridge internal telephones', givenBy: 'Chief Mate', status: 'done', due: [-1, '10:00'], doneAtDays: -1 },
+    { title: 'Prepare the passage plan for the next port', givenBy: 'Master', due: [1, '15:00'], reminder: 'hour_before', priority: 'high', details: 'Sample job: berth to berth, with the pilot boarding area and the reporting points.' },
+    { title: 'Update the bridge notice board', givenBy: 'Master', due: [0, null] },
+    { title: 'Check the navigation lights and the spare lamps', givenBy: 'Chief Mate', due: [3, '10:00'] },
+    { title: 'Hand over the GMDSS log for review', givenBy: 'Master', due: [5, '09:00'], reminder: 'at_due' },
+    { title: 'Prepare the briefing for the monthly drill', givenBy: 'Chief Mate', due: [8, '14:00'], notes: 'Sample note: ask the Bosun for the muster list.' },
+  ]
+}
+
+async function seedJobOrders(tx: Executor, personId: string, assignmentId: string, today: string, now: string): Promise<void> {
+  const at = (days: number, time: string | null) => ({ date: addDaysYmd(today, days) ?? today, time, offsetMinutes: 0 })
+  for (const { due, start, doneAtDays, ...job } of demoJobOrders()) {
+    const doneAt = doneAtDays === undefined ? undefined : `${addDaysYmd(today, doneAtDays) ?? today}T09:30:00.000Z`
+    await jobOrdersRepo.create(tx, { ...job, personId, assignmentId, due: at(...due), start: start ? at(...start) : null, doneAt }, () => now)
+  }
 }
 
 async function writeScan(store: AttachmentFileStore | null, lines: readonly string[]): Promise<{ id: string; bytes: Uint8Array; sha256: string } | null> {
@@ -232,7 +267,10 @@ export async function seedDemo(db: Database, now: () => string = nowIso, deps: S
       isCurrent: true,
     })
     await watchSchedulesRepo.upsert(tx, { assignmentId: assignment.id, pattern: '4-8' })
-    if (meData) await seedMe(tx, person.id, assignment.id, today, scans)
+    if (meData) {
+      await seedMe(tx, person.id, assignment.id, today, scans)
+      await seedJobOrders(tx, person.id, assignment.id, today, now())
+    }
     await settingsRepo.patch(tx, 'onboarding', { completedAt: now() })
     // Keep the theme the page was opened with (screenshot runs set the localStorage mirror).
     const mirror = readInitialTheme()

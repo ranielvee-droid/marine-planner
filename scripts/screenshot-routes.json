@@ -8,10 +8,47 @@
       "state": "Demo seed (src/app/seed.ts): Sample Officer on MV Example Carrier, current 6-month contract signed on 45 days ago, 4-8 watch. The first route seeds; data persists per theme context. Tablet sizes render the grid that fills the window (no Quick actions card; Today shows the watch strip)."
     },
     {
-      "path": "/planner?seed=demo",
+      "path": "/planner?seed=demo&view=day",
       "name": "planner",
+      "waitFor": "[data-testid='planner-agenda'][data-view='day']",
+      "seed": "demo",
+      "state": "Duty calendar, Day view: the week strip (today framed), the overdue demo job pinned on top, the in-progress job kept in sight, then today's 4-8 watches as time blocks with the job due today. Tablet landscape: calendar left, agenda middle, job panel right (a prompt until a job is chosen)."
+    },
+    {
+      "path": "/planner?seed=demo&view=week",
+      "name": "planner-week",
+      "waitFor": "[data-testid='planner-agenda'][data-view='week']",
+      "seed": "demo",
+      "state": "Week view: the daily watches once on top, then a section per day with its job orders (high priority, in progress, due soon)."
+    },
+    {
+      "path": "/planner?seed=demo&view=month",
+      "name": "planner-month",
+      "waitFor": "[data-testid='planner-calendar'][data-shape='month']",
+      "seed": "demo",
+      "state": "Month view: the month grid with a count of open job orders under each date and the overdue glyph on yesterday, and the selected day's agenda."
+    },
+    {
+      "path": "/planner?seed=demo&view=day&open=overdue",
+      "name": "planner-job",
+      "waitFor": "[data-testid='planner-job-detail']",
+      "seed": "demo",
+      "state": "The demo's overdue job order opened (?open=overdue): Overdue placard, To do tag, Start job and Mark done, every field autosaved, Delete at the bottom. Phone: its own screen with the title in the app bar."
+    },
+    {
+      "path": "/planner/jobs/new?seed=demo&view=day",
+      "name": "planner-job-new",
+      "waitFor": "[data-testid='planner-new']",
+      "seed": "demo",
+      "state": "New job order: title, given by (recent names and Chief Mate, Master as pills), due date (today) and time, reminder (1 h before by default)."
+    },
+    {
+      "path": "/planner?seed=fresh&view=day",
+      "name": "planner-empty",
       "waitFor": "[data-testid='planner-empty']",
-      "seed": "demo"
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: a new user with a contract and no job orders: the empty state's one call to action, the watches below."
     },
     {
       "path": "/navigation?seed=demo",

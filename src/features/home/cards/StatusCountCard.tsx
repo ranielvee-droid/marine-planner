@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 
 import { Card, CardHeader, CardTitle, InlineNotice, Readout, Skeleton, StatusChip } from '@/design/components'
 import { cn } from '@/design/cn'
-import { ChevronRight, FileText, ICON_SIZES, ICON_STROKE, Plus, type LucideIcon } from '@/design/icons'
+import { ChevronRight, ClipboardList, FileText, ICON_SIZES, ICON_STROKE, Plus, type LucideIcon } from '@/design/icons'
 
 import type { DashboardItem, ItemsState } from '../statusProvider'
 
@@ -37,11 +37,12 @@ const FIGURE_SLOT = 'flex min-h-24 flex-wrap items-end gap-x-4 gap-y-2'
 
 /** The leading glyph of a row: what kind of record it is (bare, `text-muted`, never a tinted disc). */
 function itemIcon(item: DashboardItem): LucideIcon | null {
-  return item.source === 'certificate' ? FileText : null
+  return item.source === 'certificate' ? FileText : item.source === 'jobOrder' ? ClipboardList : null
 }
 
 /** The item's status word: documents "Expired 12 d ago" / "Expires in 20 d"; anything else "Overdue 3 d" / "Due in 12 d". */
 function itemLabel(item: DashboardItem, t: TFunction<'home'>): string {
+  if (item.statusLabel) return item.statusLabel
   const days = item.daysLeft
   const ago = -days
   const expiryWords = (): string => (days < 0 ? t('items.expired', { count: ago }) : days === 0 ? t('items.expiresToday') : t('items.expiresIn', { count: days }))

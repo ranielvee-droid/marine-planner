@@ -37,7 +37,11 @@
     "endsIn": "Ends in",
     "noScheduleShort": "No watch schedule is set yet.",
     "dayWorkShort": "Day work only. No watches are set.",
-    "utcZone": "Zone Z"
+    "utcZone": "Zone Z",
+    "jobsTitle": "Job orders today",
+    "jobsNone": "No job orders are due today.",
+    "openPlanner": "Open the planner",
+    "anyTime": "Any time"
   },
   "overdue": {
     "title": "Overdue",
