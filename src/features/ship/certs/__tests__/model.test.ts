@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
+import { DEFAULT_SHIP_DUE_SOON } from '@/domain/shipDue'
 import type { ShipCertificate } from '@/domain/types'
 
 import { explainStatus, groupEntries, statusChip, summaryCounts, toEntry, windowChip, windowLine } from '../model'
 
 const TODAY = '2026-12-14'
-const ALERTS = { monthsBefore: [6, 3, 1], onDay: true }
+const ALERTS = DEFAULT_SHIP_DUE_SOON
 const t = (key: string, o?: Record<string, unknown>) => (o ? `${key}|${JSON.stringify(o)}` : key)
 
 function cert(id: string, patch: Partial<ShipCertificate>): ShipCertificate {
@@ -51,6 +52,14 @@ describe('"Needs attention" grouping', () => {
     const later = toEntry(cert('b', { surveyMode: 'annual_intermediate', intermediateYear: 2, issueDate: '2026-06-01', expiryDate: '2031-06-01' }), TODAY, ALERTS, (k) => k)
     expect(later.window?.status).toBe('upcoming')
     expect(later.attention).toBe(false)
+  })
+})
+
+describe('the ship due-soon rule (lead decision 9)', () => {
+  it('reads "Expiring soon" from 3 months before expiry, not from the personal 6-month window', () => {
+    expect(toEntry(cert('a', { expiryDate: '2027-04-14' }), TODAY, ALERTS, (k) => k).status.status).toBe('valid')
+    expect(toEntry(cert('b', { expiryDate: '2027-03-14' }), TODAY, ALERTS, (k) => k).status.status).toBe('expiring_soon')
+    expect(toEntry(cert('c', { expiryDate: '2027-04-14' }), TODAY, { shortIntervalMonths: 1, longMonths: 6 }, (k) => k).status.status).toBe('expiring_soon')
   })
 })
 

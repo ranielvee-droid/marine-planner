@@ -13,12 +13,12 @@ import { formatYmdDisplay } from '@/design/dates'
 import { Trash2 } from '@/design/icons'
 import { getShipCertificatePreset } from '@/domain/shipPresets'
 import type { ShipCertificate, Ymd } from '@/domain/types'
-import { AutosaveNotes } from '@/features/certificates/fields'
 import { readOptionalText } from '@/features/certificates/fieldUtils'
 import { ScansSection } from '@/features/certificates/ScansSection'
 import { AutosaveField } from '@/features/ship/AutosaveField'
 
 import { WindowText } from './CertList'
+import { CertNotes } from './CertNotes'
 import { type ShipCertEntry, explainStatus, statusChip, windowLine } from './model'
 import { SavedDate } from './SavedDate'
 import { SurveyWindows } from './SurveyWindows'
@@ -198,15 +198,7 @@ export function CertDetail({ entry, today, language, onSaved, onDeleted, autosav
       </section>
 
       <Card as="section" aria-label={t('certs.fields.notes')}>
-        <AutosaveNotes
-          label={t('certs.fields.notes')}
-          initial={cert.notes ?? ''}
-          save={(notes) => save({ notes })}
-          source="shipCertificates.notes"
-          delay={autosaveDelay}
-          tooLongText={t('certs.errors.tooLong')}
-          data-testid="ship-cert-field-notes"
-        />
+        <CertNotes label={t('certs.fields.notes')} initial={cert.notes ?? ''} save={(notes) => save({ notes })} delay={autosaveDelay} tooLongText={t('certs.errors.tooLong')} />
       </Card>
 
       <div className="border-t border-divider pt-4">

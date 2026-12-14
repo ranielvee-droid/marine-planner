@@ -306,6 +306,159 @@
       "waitFor": "[data-testid='export-options-registerPdf']",
       "seed": "demo",
       "state": "URL state ?options=registerPdf opens the register options sheet (All / Valid only / Expiring and expired, renewal history, hide numbers)."
+    },
+    {
+      "path": "/ship?seed=demo",
+      "name": "ship-hub",
+      "waitFor": "[data-testid='ship-sections']",
+      "seed": "demo",
+      "state": "Demo seed (src/app/seedShip.ts): the Ship hub for MV Example Carrier. The register sections come first, what is due first (equipment and checklists overdue, certificates expiring, one open defect), Reports last; then particulars and the contract. Phone: one list of section rows; tablet: tiles in the page grid beside the ships list. Replaces the old 'ship' route, whose waitFor (ship-assignment) still works."
+    },
+    {
+      "path": "/ship/equipment?seed=demo",
+      "name": "ship-equipment",
+      "waitFor": "[data-testid='equipment-groups']",
+      "seed": "demo",
+      "state": "The LSA/FFA register: Needs attention first (liferaft service overdue, hand flares expired, EPIRB battery and falls due soon), then LSA and FFA by location. Tablet: the most urgent item opens beside the list; from 1200 dp its photo is in a third panel."
+    },
+    {
+      "path": "/ship/equipment?seed=demo&status=overdue",
+      "name": "ship-equipment-overdue",
+      "waitFor": "[data-testid='equipment-group-attention']",
+      "seed": "demo",
+      "state": "URL state ?status=overdue: the Overdue pill on (expired and overdue items only)."
+    },
+    {
+      "path": "/ship/equipment?seed=demo&open=epirb",
+      "name": "ship-equipment-item",
+      "waitFor": "[data-testid='equipment-dues']",
+      "seed": "demo",
+      "state": "URL state ?open=epirb opens the EPIRB: four tracked dates with Mark done or Mark replaced, the verify note, the SAMPLE photo, the fields, in service, history and defects."
+    },
+    {
+      "path": "/ship/equipment/new?seed=demo",
+      "name": "ship-equipment-new",
+      "waitFor": "[data-testid='equipment-type-picker']",
+      "seed": "demo",
+      "state": "Add equipment, step one: the grouped type picker (LSA or FFA), a custom type at the end."
+    },
+    {
+      "path": "/ship/equipment/new?seed=demo&preset=liferaft",
+      "name": "ship-equipment-new-preset",
+      "waitFor": "[data-testid='create-location']",
+      "seed": "demo",
+      "state": "URL state ?preset=liferaft: the details step with the location chips and the liferaft's tracked dates filled in, with the verify note."
+    },
+    {
+      "path": "/ship/defects?seed=demo",
+      "name": "ship-defects",
+      "waitFor": "[data-testid='defect-group-open']",
+      "seed": "demo",
+      "state": "Defects: the open painter defect first (linked to the port liferaft and the weekly LSA record), then the closed lifebuoy light. Tablet: the open defect beside the list with Close defect."
+    },
+    {
+      "path": "/ship/reports?seed=demo&days=90",
+      "name": "ship-reports",
+      "waitFor": "[data-testid='report-expiring-summary']",
+      "seed": "demo",
+      "state": "URL state ?days=90: Expiring in the next 90 days on screen with PDF and CSV, then the full register and the ship certificates as PDF or CSV."
+    },
+    {
+      "path": "/ship/equipment?seed=fresh",
+      "name": "ship-equipment-empty",
+      "waitFor": "[data-testid='equipment-empty']",
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: a current contract and no equipment. Empty state with Add equipment."
+    },
+    {
+      "path": "/ship/defects?seed=fresh",
+      "name": "ship-defects-empty",
+      "waitFor": "[data-testid='defects-empty']",
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: no defects. Empty state with Add defect."
+    },
+    {
+      "path": "/ship?seed=fresh",
+      "name": "ship-hub-empty",
+      "waitFor": "[data-testid='ship-sections']",
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: the hub of a new user's ship, every section empty and still one tap away."
+    },
+    {
+      "path": "/ship/reports?seed=fresh",
+      "name": "ship-reports-empty",
+      "waitFor": "[data-testid='report-register-empty']",
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: nothing falls due; the register and certificate exports offer Add equipment and Add ship certificates instead."
+    },
+    {
+      "path": "/ship/checklists?seed=demo",
+      "name": "ship-checklists",
+      "waitFor": "[data-testid='checklists-list']",
+      "seed": "demo",
+      "state": "Demo seed (src/app/seedShip.ts): the four default checklists; FFA weekly overdue comes first with Run the weekly check. Tablet: the list beside the checklist that is due first."
+    },
+    {
+      "path": "/ship/checklists?run=lsa_weekly&sample=1&seed=demo",
+      "name": "ship-checklist-run",
+      "waitFor": "[data-testid='checklist-run'] [data-testid='run-progress']",
+      "seed": "demo",
+      "state": "The weekly LSA run part-way through (?sample=1 answers the first 6 of 10 lines OK, not kept as a draft). Tablet: the sections list beside the lines."
+    },
+    {
+      "path": "/ship/checklists/records?open=lsa_weekly&seed=demo",
+      "name": "ship-checklist-record",
+      "waitFor": "[data-testid='checklist-record'] [data-testid='record-lines']",
+      "seed": "demo",
+      "state": "The latest weekly LSA record (T - 7): 2 defects, one closed, one open with a sample photo."
+    },
+    {
+      "path": "/ship/checklists?edit=lsa_weekly&seed=demo",
+      "name": "ship-checklist-edit",
+      "waitFor": "[data-testid='checklist-edit'] [data-testid='edit-sections']",
+      "seed": "demo",
+      "state": "Editing the weekly LSA checklist: name, how often, equipment, then each section with its lines and Move up / Move down / Remove."
+    },
+    {
+      "path": "/ship/certificates?seed=demo",
+      "name": "ship-certificates",
+      "waitFor": "[data-testid='ship-certs-list'] [data-testid='ship-cert-group-attention']",
+      "seed": "demo",
+      "state": "13 demo certificates: Needs attention first (ISM SMC expiring, Safety Equipment with its annual window open). Tablet: the list beside the first certificate that needs attention."
+    },
+    {
+      "path": "/ship/certificates?open=safety_equipment&seed=demo",
+      "name": "ship-certificate-detail",
+      "waitFor": "[data-testid='ship-cert-detail'] [data-testid='survey-window-list']",
+      "seed": "demo",
+      "state": "Safety Equipment: status, survey windows year by year (year 1 done, year 2 open with Mark survey done), details, the sample scan."
+    },
+    {
+      "path": "/ship/certificates/new?seed=demo",
+      "name": "ship-certificate-new",
+      "waitFor": "[data-testid='ship-cert-create']",
+      "seed": "demo",
+      "state": "Add a ship certificate: preset or custom name, number, issue and expiry dates, survey arrangement."
+    },
+    {
+      "path": "/ship/checklists?seed=fresh",
+      "name": "ship-checklists-empty",
+      "waitFor": "[data-testid='checklists-empty'] [data-testid='checklists-load-defaults']",
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: a ship with no checklists; the call to action is Load the default checklists."
+    },
+    {
+      "path": "/ship/certificates?seed=fresh",
+      "name": "ship-certificates-empty",
+      "waitFor": "[data-testid='ship-certs-empty'] [data-testid='ship-cert-add']",
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: no ship certificates; the call to action is Add certificate."
     }
   ]
 }

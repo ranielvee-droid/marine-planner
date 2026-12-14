@@ -4,7 +4,7 @@
  */
 import type { StatusKind } from '@/design/components'
 import type { CertificateStatus } from '@/domain/expiry'
-import { type AlertSettings, type SurveyWindow, attentionWindows, shipCertificateStatus, surveyWindows } from '@/domain/shipDue'
+import { type DueWindowRule, type SurveyWindow, attentionWindows, shipCertificateStatus, surveyWindows } from '@/domain/shipDue'
 import { shipCertificateLabel } from '@/domain/shipPresets'
 import type { ShipCertificate, Ymd } from '@/domain/types'
 
@@ -31,8 +31,9 @@ export function rowWindow(windows: readonly SurveyWindow[]): SurveyWindow | null
   return urgentWindow(windows) ?? windows.find((w) => w.status === 'upcoming') ?? null
 }
 
-export function toEntry(cert: ShipCertificate, today: Ymd, alerts: AlertSettings, t: (key: string) => string): ShipCertEntry {
-  const status = shipCertificateStatus(cert, today, alerts)
+/** `rule`: the ship's due-soon rule (`settings.shipAlerts.dueSoon`); certificates use its long window. */
+export function toEntry(cert: ShipCertificate, today: Ymd, rule: DueWindowRule, t: (key: string) => string): ShipCertEntry {
+  const status = shipCertificateStatus(cert, today, rule)
   const windows = surveyWindows(cert, today)
   const health = status.status
   const attention = health === 'expired' || health === 'expiring_soon' || status.reason === 'missing_date' || status.reason === 'invalid_date' || urgentWindow(windows) !== null

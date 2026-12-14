@@ -20,7 +20,7 @@ export function useShipCertificates(shipId: string | null): {
 } {
   const db = useDb()
   const { t } = useTranslation()
-  const { today, alerts } = useShipClock()
+  const { today, dueSoon } = useShipClock()
   const [version, setVersion] = useState(0)
   const [data, setData] = useState<{ state: 'loading' } | { state: 'error' } | { state: 'ready'; certs: ShipCertificate[] }>({ state: 'loading' })
   useEffect(() => {
@@ -52,8 +52,8 @@ export function useShipCertificates(shipId: string | null): {
   const load = useMemo<ShipCertsLoad>(() => {
     if (!shipId) return { state: 'ready', entries: [] }
     if (data.state !== 'ready') return data
-    return { state: 'ready', entries: [...data.certs].sort(byExpiry).map((c) => toEntry(c, today, alerts, (k) => t(k))) }
-  }, [data, shipId, today, alerts, t])
+    return { state: 'ready', entries: [...data.certs].sort(byExpiry).map((c) => toEntry(c, today, dueSoon, (k) => t(k))) }
+  }, [data, shipId, today, dueSoon, t])
   return { load, reload, upsert, remove }
 }
 

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createBackupService } from '@/data/backup'
 import { sha256Hex } from '@/data/backup/crypto'
 import { MemoryBackupStore } from '@/data/backup/storage'
@@ -170,8 +170,8 @@ describe('clean-up while a scan is being saved', () => {
       },
     })
     const saving = saveCertificateScan(slowDb, store, { certificateId: id, kind: 'front', bytes: front, fileName: 'f.png', mime: 'image/png' })
-    await new Promise((r) => setTimeout(r, 0))
-    expect(store.files.size).toBe(1)
+    // The file write follows an async SHA-256; wait for it rather than one macrotask (flaky under load).
+    await vi.waitFor(() => expect(store.files.size).toBe(1), { timeout: 2000 })
     const result = await cleanupOrphans(db, store)
     expect(result.removedFiles).toBe(0)
     release()

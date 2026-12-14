@@ -5,7 +5,7 @@ import { useDb, useSettings } from '@/app/providers'
 import { reportError } from '@/data/platform/errorReporting'
 import { getFirstPerson } from '@/data/repositories'
 import { getCurrentShip } from '@/data/ship/register'
-import type { AlertSettings } from '@/domain/shipDue'
+import type { ShipDueSoon } from '@/domain/shipDue'
 import type { Person, Ship, Ymd } from '@/domain/types'
 import { todayYmd } from '@/lib/dates'
 
@@ -38,11 +38,14 @@ export function useShipContext(): { load: ShipContextLoad; reload: () => void } 
   return { load, reload }
 }
 
-/** Ship's date, the alert windows and the ship's zone offset, from the settings. */
-export function useShipClock(): { today: Ymd; alerts: AlertSettings; zoneOffsetMinutes: number; language: string } {
+/**
+ * Ship's date, the ship's own "due soon" rule (lead decision 9: `shipAlerts.dueSoon`, never the
+ * personal document windows) and the ship's zone offset, from the settings.
+ */
+export function useShipClock(): { today: Ymd; dueSoon: ShipDueSoon; zoneOffsetMinutes: number; language: string } {
   const { settings } = useSettings()
   const { i18n } = useTranslation()
-  return { today: todayYmd(settings.time.zoneOffsetMinutes), alerts: settings.alerts, zoneOffsetMinutes: settings.time.zoneOffsetMinutes, language: i18n.language }
+  return { today: todayYmd(settings.time.zoneOffsetMinutes), dueSoon: settings.shipAlerts.dueSoon, zoneOffsetMinutes: settings.time.zoneOffsetMinutes, language: i18n.language }
 }
 
 /** `HH:mm` in ship time now. */
