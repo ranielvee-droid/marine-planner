@@ -1,0 +1,69 @@
+{
+  "routes": [
+    {
+      "path": "/ship/checklists?seed=demo",
+      "name": "ship-checklists",
+      "waitFor": "[data-testid='checklists-list']",
+      "seed": "demo",
+      "state": "Demo seed (src/app/seedShip.ts): the four default checklists; FFA weekly overdue comes first with Run the weekly check. Tablet: the list beside the checklist that is due first."
+    },
+    {
+      "path": "/ship/checklists?run=lsa_weekly&sample=1&seed=demo",
+      "name": "ship-checklist-run",
+      "waitFor": "[data-testid='checklist-run'] [data-testid='run-progress']",
+      "seed": "demo",
+      "state": "The weekly LSA run part-way through (?sample=1 answers the first 6 of 10 lines OK, not kept as a draft). Tablet: the sections list beside the lines."
+    },
+    {
+      "path": "/ship/checklists/records?open=lsa_weekly&seed=demo",
+      "name": "ship-checklist-record",
+      "waitFor": "[data-testid='checklist-record'] [data-testid='record-lines']",
+      "seed": "demo",
+      "state": "The latest weekly LSA record (T - 7): 2 defects, one closed, one open with a sample photo."
+    },
+    {
+      "path": "/ship/checklists?edit=lsa_weekly&seed=demo",
+      "name": "ship-checklist-edit",
+      "waitFor": "[data-testid='checklist-edit'] [data-testid='edit-sections']",
+      "seed": "demo",
+      "state": "Editing the weekly LSA checklist: name, how often, equipment, then each section with its lines and Move up / Move down / Remove."
+    },
+    {
+      "path": "/ship/certificates?seed=demo",
+      "name": "ship-certificates",
+      "waitFor": "[data-testid='ship-certs-list'] [data-testid='ship-cert-group-attention']",
+      "seed": "demo",
+      "state": "13 demo certificates: Needs attention first (ISM SMC expiring, Safety Equipment with its annual window open). Tablet: the list beside the first certificate that needs attention."
+    },
+    {
+      "path": "/ship/certificates?open=safety_equipment&seed=demo",
+      "name": "ship-certificate-detail",
+      "waitFor": "[data-testid='ship-cert-detail'] [data-testid='survey-window-list']",
+      "seed": "demo",
+      "state": "Safety Equipment: status, survey windows year by year (year 1 done, year 2 open with Mark survey done), details, the sample scan."
+    },
+    {
+      "path": "/ship/certificates/new?seed=demo",
+      "name": "ship-certificate-new",
+      "waitFor": "[data-testid='ship-cert-create']",
+      "seed": "demo",
+      "state": "Add a ship certificate: preset or custom name, number, issue and expiry dates, survey arrangement."
+    },
+    {
+      "path": "/ship/checklists?seed=fresh",
+      "name": "ship-checklists-empty",
+      "waitFor": "[data-testid='checklists-empty'] [data-testid='checklists-load-defaults']",
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: a ship with no checklists; the call to action is Load the default checklists."
+    },
+    {
+      "path": "/ship/certificates?seed=fresh",
+      "name": "ship-certificates-empty",
+      "waitFor": "[data-testid='ship-certs-empty'] [data-testid='ship-cert-add']",
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: no ship certificates; the call to action is Add certificate."
+    }
+  ]
+}

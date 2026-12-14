@@ -1,7 +1,7 @@
 import { forwardRef, type HTMLAttributes } from 'react'
 
 import { cn } from '../cn'
-import { Anchor, ArrowRight, CircleDashed, ICON_STROKE, type LucideIcon } from '../icons'
+import { Anchor, CircleDashed, Hourglass, ICON_STROKE, type LucideIcon } from '../icons'
 
 export interface TagProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** The word, always shown ("Current", "Next", "In renewal", "Submitted to agency"). */
@@ -28,7 +28,7 @@ export const TAG_ICONS = {
   /** "Current" contract, ship or assignment. */
   current: Anchor,
   /** "Next" (the upcoming one). */
-  next: ArrowRight,
+  next: Hourglass,
   /** "Coming" / planned, not started. */
   coming: CircleDashed,
 } as const satisfies Record<string, LucideIcon>

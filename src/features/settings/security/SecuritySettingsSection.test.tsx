@@ -154,7 +154,7 @@ describe('SecuritySettingsSection', () => {
     await show()
     expect(toggle('Encrypt database')).toHaveAttribute('aria-disabled', 'true')
     expect(screen.getByText('Verify on device')).toBeInTheDocument()
-    expect(screen.getByText(/switched on after it has been verified on a real phone/)).toBeInTheDocument()
+    expect(screen.getByText(/switched on after it has been verified on a phone/)).toBeInTheDocument()
     expect(screen.getByText('Your PIN is stored only on this device and is not included in backups.')).toBeInTheDocument()
   })
 

@@ -1,0 +1,92 @@
+{
+  "routes": [
+    {
+      "path": "/ship?seed=demo",
+      "name": "ship-hub",
+      "waitFor": "[data-testid='ship-sections']",
+      "seed": "demo",
+      "state": "Demo seed (src/app/seedShip.ts): the Ship hub for MV Example Carrier. The register sections come first, what is due first (equipment and checklists overdue, certificates expiring, one open defect), Reports last; then particulars and the contract. Phone: one list of section rows; tablet: tiles in the page grid beside the ships list. Replaces the old 'ship' route, whose waitFor (ship-assignment) still works."
+    },
+    {
+      "path": "/ship/equipment?seed=demo",
+      "name": "ship-equipment",
+      "waitFor": "[data-testid='equipment-groups']",
+      "seed": "demo",
+      "state": "The LSA/FFA register: Needs attention first (liferaft service overdue, hand flares expired, EPIRB battery and falls due soon), then LSA and FFA by location. Tablet: the most urgent item opens beside the list; from 1200 dp its photo is in a third panel."
+    },
+    {
+      "path": "/ship/equipment?seed=demo&status=overdue",
+      "name": "ship-equipment-overdue",
+      "waitFor": "[data-testid='equipment-group-attention']",
+      "seed": "demo",
+      "state": "URL state ?status=overdue: the Overdue pill on (expired and overdue items only)."
+    },
+    {
+      "path": "/ship/equipment?seed=demo&open=epirb",
+      "name": "ship-equipment-item",
+      "waitFor": "[data-testid='equipment-dues']",
+      "seed": "demo",
+      "state": "URL state ?open=epirb opens the EPIRB: four tracked dates with Mark done or Mark replaced, the verify note, the SAMPLE photo, the fields, in service, history and defects."
+    },
+    {
+      "path": "/ship/equipment/new?seed=demo",
+      "name": "ship-equipment-new",
+      "waitFor": "[data-testid='equipment-type-picker']",
+      "seed": "demo",
+      "state": "Add equipment, step one: the grouped type picker (LSA or FFA), a custom type at the end."
+    },
+    {
+      "path": "/ship/equipment/new?seed=demo&preset=liferaft",
+      "name": "ship-equipment-new-preset",
+      "waitFor": "[data-testid='create-location']",
+      "seed": "demo",
+      "state": "URL state ?preset=liferaft: the details step with the location chips and the liferaft's tracked dates filled in, with the verify note."
+    },
+    {
+      "path": "/ship/defects?seed=demo",
+      "name": "ship-defects",
+      "waitFor": "[data-testid='defect-group-open']",
+      "seed": "demo",
+      "state": "Defects: the open painter defect first (linked to the port liferaft and the weekly LSA record), then the closed lifebuoy light. Tablet: the open defect beside the list with Close defect."
+    },
+    {
+      "path": "/ship/reports?seed=demo&days=90",
+      "name": "ship-reports",
+      "waitFor": "[data-testid='report-expiring-summary']",
+      "seed": "demo",
+      "state": "URL state ?days=90: Expiring in the next 90 days on screen with PDF and CSV, then the full register and the ship certificates as PDF or CSV."
+    },
+    {
+      "path": "/ship/equipment?seed=fresh",
+      "name": "ship-equipment-empty",
+      "waitFor": "[data-testid='equipment-empty']",
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: a current contract and no equipment. Empty state with Add equipment."
+    },
+    {
+      "path": "/ship/defects?seed=fresh",
+      "name": "ship-defects-empty",
+      "waitFor": "[data-testid='defects-empty']",
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: no defects. Empty state with Add defect."
+    },
+    {
+      "path": "/ship?seed=fresh",
+      "name": "ship-hub-empty",
+      "waitFor": "[data-testid='ship-sections']",
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: the hub of a new user's ship, every section empty and still one tap away."
+    },
+    {
+      "path": "/ship/reports?seed=fresh",
+      "name": "ship-reports-empty",
+      "waitFor": "[data-testid='report-register-empty']",
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: nothing falls due; the register and certificate exports offer Add equipment and Add ship certificates instead."
+    }
+  ]
+}

@@ -48,7 +48,7 @@ describe('"Needs attention" grouping', () => {
     const open = toEntry(cert('a', { surveyMode: 'annual', issueDate: '2024-03-14', expiryDate: '2029-03-14' }), TODAY, ALERTS, (k) => k)
     expect(open.window?.status).toBe('open')
     expect(windowLine(open.window!)).toEqual({ key: 'ship-checks:certs.window.open.annual', date: open.window!.closes })
-    const later = toEntry(cert('b', { surveyMode: 'annual_intermediate', intermediateYear: 2, issueDate: '2025-07-13', expiryDate: '2030-07-13' }), TODAY, ALERTS, (k) => k)
+    const later = toEntry(cert('b', { surveyMode: 'annual_intermediate', intermediateYear: 2, issueDate: '2026-06-01', expiryDate: '2031-06-01' }), TODAY, ALERTS, (k) => k)
     expect(later.window?.status).toBe('upcoming')
     expect(later.attention).toBe(false)
   })
