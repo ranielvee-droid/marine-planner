@@ -26,7 +26,6 @@ import { cn } from '@/design/cn'
 import { Camera, CircleCheck, RotateCcw, Save, Trash2 } from '@/design/icons'
 import { useRichMotion } from '@/design/motionTier'
 import { useShake } from '@/design/motionHooks'
-import { CHECKLIST_VERIFY_NOTE_KEY } from '@/domain/checklistTemplates'
 import { type ChecklistAnswer, type ChecklistDraft, allOkAnswers, answersToRecordItems, blankAnswers, checklistProgress, groupBySection, setAnswer } from '@/domain/checklistRun'
 import type { ChecklistResult, ChecklistTemplate, ChecklistTemplateItem } from '@/domain/types'
 import { CaptureCancelled, captureScan } from '@/features/certificates/capture'
@@ -35,6 +34,7 @@ import { alignAnswers, missingAnswers } from './model'
 import { NotesField } from './NotesField'
 import { checklistHref, checklistRecordHref } from './paths'
 import { shipTimeNow, useShipClock } from './useShipContext'
+import { VerifyNote } from '../register/parts'
 
 /** A photo taken for a defect line, kept in memory until the record is saved. */
 interface LinePhoto {
@@ -458,9 +458,7 @@ function RunForm({ template, lines, draft, personName, onRestart }: RunFormProps
           </section>
 
           {template.presetKey ? (
-            <InlineNotice kind="caution" compact>
-              {tAll(CHECKLIST_VERIFY_NOTE_KEY)}
-            </InlineNotice>
+            <VerifyNote kind="checklist" testId="checklist-verify" />
           ) : null}
 
           <div ref={summaryRef} className="flex flex-col gap-3 border-t border-divider pt-4">

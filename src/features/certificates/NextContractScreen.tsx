@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
-import { Button, Card, CardHeader, CardTitle, InlineNotice, ListGroup, ListItem, PageContainer, PillGroup, Skeleton, StatusChip } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, Figures, InlineNotice, ListGroup, ListItem, PageContainer, PillGroup, Skeleton, StatusChip } from '@/design/components'
 import { formatYmdDisplay } from '@/design/dates'
 import { ArrowLeft, ChevronRight, ICON_SIZES, ICON_STROKE, RotateCcw } from '@/design/icons'
 import { certificateTypeLabel } from '@/domain/certificatePresets'
@@ -116,7 +116,7 @@ export default function NextContractScreen() {
               {issues.map((issue) => {
                 const c = issue.certificate
                 const Icon = CATEGORY_ICONS[c.category]
-                const date = issue.dueDate ? <span className="numerals whitespace-nowrap">{formatYmdDisplay(issue.dueDate, i18n.language)}</span> : null
+                const date = issue.dueDate ? <Figures text={formatYmdDisplay(issue.dueDate, i18n.language)} className="whitespace-nowrap" /> : null
                 const chip =
                   issue.reason === 'expired'
                     ? { kind: 'overdue' as const, label: t('status.expired') }

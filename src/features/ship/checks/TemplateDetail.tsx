@@ -5,16 +5,16 @@ import { useDb } from '@/app/providers'
 import { DetailTitle } from '@/app/shell/pageTitle'
 import { reportError } from '@/data/platform/errorReporting'
 import { getChecklistRecord, listChecklistRecords, listChecklistTemplateItems } from '@/data/repositories'
-import { Button, Card, CardHeader, CardTitle, FactList, InlineNotice, ListGroup, PageContainer, ProgressBar, SectionHeader, Skeleton, StatusChip } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, FactList, Figures, InlineNotice, ListGroup, PageContainer, ProgressBar, SectionHeader, Skeleton, StatusChip } from '@/design/components'
 import { formatYmdDisplay } from '@/design/dates'
 import { ClipboardList, ListChecks, Pencil } from '@/design/icons'
-import { CHECKLIST_VERIFY_NOTE_KEY } from '@/domain/checklistTemplates'
 import { checklistProgress, groupBySection } from '@/domain/checklistRun'
 import type { ChecklistRecord, ChecklistTemplateItem } from '@/domain/types'
 
 import { type ChecklistEntry, dueChip, runLabel } from './model'
 import { RecordRow } from './RecordsList'
 import { useShipClock } from './useShipContext'
+import { VerifyNote } from '../register/parts'
 
 export interface TemplateDetailProps {
   entry: ChecklistEntry
@@ -77,8 +77,8 @@ export function TemplateDetail({ entry, onRun, onEdit, onOpenRecord }: TemplateD
           facts={[
             { label: t('template.frequency'), value: tAll(`shipregister:checklists.frequency.${template.frequency}`) },
             { label: t('template.kind'), value: tAll(`shipregister:categories.${template.kind}`) },
-            { label: t('template.lastRun'), value: entry.lastRecord ? date(entry.lastRecord.performedDate) : t('template.never'), numeric: Boolean(entry.lastRecord) },
-            { label: t('template.nextDue'), value: date(entry.due.nextDue), numeric: true },
+            { label: t('template.lastRun'), value: entry.lastRecord ? <Figures text={date(entry.lastRecord.performedDate)} /> : t('template.never') },
+            { label: t('template.nextDue'), value: <Figures text={date(entry.due.nextDue)} /> },
           ]}
         />
         {progress ? (
@@ -129,9 +129,7 @@ export function TemplateDetail({ entry, onRun, onEdit, onOpenRecord }: TemplateD
           </div>
         )}
         {template.presetKey ? (
-          <InlineNotice kind="caution" compact>
-            {tAll(CHECKLIST_VERIFY_NOTE_KEY)}
-          </InlineNotice>
+          <VerifyNote kind="checklist" testId="checklist-verify" />
         ) : null}
       </section>
 

@@ -103,7 +103,7 @@ describe('Register list', () => {
     expect(passportRow).not.toHaveTextContent('P0000000A')
 
     const affRow = screen.getAllByTestId('cert-row')[0] as HTMLElement
-    expect(within(affRow).getByTestId('cert-row-expiry')).toHaveTextContent(/^Expired /)
+    expect(within(affRow).getByTestId('cert-row-expiry')).toHaveTextContent(/^Expiry date /)
     const chip = within(affRow).getByTestId('cert-status')
     expect(chip).toHaveTextContent('Expired')
     expect(within(chip).getByTestId('status-icon')).toBeInTheDocument()

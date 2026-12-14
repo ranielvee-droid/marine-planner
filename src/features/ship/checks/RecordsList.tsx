@@ -5,7 +5,7 @@ import { useDb } from '@/app/providers'
 import { DetailTitle } from '@/app/shell/pageTitle'
 import { reportError } from '@/data/platform/errorReporting'
 import { listChecklistRecords } from '@/data/repositories'
-import { EmptyState, FactList, InlineNotice, ListGroup, ListItem, PageContainer, Skeleton, StatusChip } from '@/design/components'
+import { EmptyState, FactList, Figures, InlineNotice, ListGroup, ListItem, PageContainer, Skeleton, StatusChip } from '@/design/components'
 import { formatYmdDisplay } from '@/design/dates'
 import { ClipboardList } from '@/design/icons'
 import type { ChecklistRecord } from '@/domain/types'
@@ -62,11 +62,11 @@ export function RecordRow({ record, defects, showTitle = true, onSelect }: { rec
   const date = formatYmdDisplay(record.performedDate, language)
   return (
     <ListItem
-      title={showTitle ? record.templateTitle : <span className="numerals">{date}</span>}
+      title={showTitle ? record.templateTitle : <Figures text={date} />}
       supporting={
         <FactList
           facts={[
-            showTitle ? { value: date, numeric: true } : null,
+            showTitle ? <Figures key="date" text={date} /> : null,
             record.performedTime ? { value: record.performedTime, numeric: true } : null,
             record.performedBy ? t('records.by', { name: record.performedBy }) : null,
           ]}

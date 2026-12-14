@@ -63,17 +63,17 @@ describe('Home with the certificate register wired in', () => {
     expect(within(screen.getByTestId('home-expiring-item')).getByText('Expires in 20 d')).toBeInTheDocument()
     // No dot joiners anywhere on the tiles (craft rule D2).
     expect(screen.getByTestId('home-overdue').textContent).not.toContain('·')
-    // The figure is the count; the placard is the word alone (never "1 overdue" beside a big "1").
+    // The figure is the count; the tile title names the state, so there is no tile-level placard repeating it.
     const overdue = screen.getByTestId('home-overdue')
     // The count is a Readout: the figure, then its label under the ledger line.
     const count = within(overdue).getByTestId('home-overdue-count')
     expect(count).toHaveAttribute('data-readout')
     expect(count).toHaveTextContent('1')
     expect(count).toHaveAccessibleName('Item needs action now')
-    expect(within(overdue).getByText('Overdue', { selector: '[data-status] span' })).toBeInTheDocument()
+    expect(within(overdue).queryByText('Overdue', { selector: '[data-status] span' })).toBeNull()
     expect(within(overdue).queryByText(/\d+ overdue/i)).toBeNull()
     const expiring = screen.getByTestId('home-expiring')
-    expect(within(expiring).getByText('Expiring soon', { selector: '[data-status] span' })).toBeInTheDocument()
+    expect(within(expiring).queryByText('Expiring soon', { selector: '[data-status] span' })).toBeNull()
     expect(expiring.textContent).not.toMatch(/\bdue\b/i)
   })
 

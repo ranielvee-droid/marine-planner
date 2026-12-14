@@ -2,7 +2,7 @@ import { memo, type CSSProperties } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 
-import { Button, Card, CardHeader, CardTitle, InlineNotice, Numeral, Skeleton, StatusChip } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, Figures, InlineNotice, Numeral, Skeleton, StatusChip } from '@/design/components'
 import { cn } from '@/design/cn'
 import { HardDrive, ICON_SIZES, ICON_STROKE, Usb } from '@/design/icons'
 import { rise, useMotionVariants } from '@/design/motion'
@@ -74,7 +74,7 @@ export const BackupCard = memo(function BackupCard({
         <div>
           <p className="text-label font-strong text-text-muted">{t('backup.last')}</p>
           <p className="mt-0.5 flex flex-wrap gap-x-3" data-testid="home-backup-last">
-            <Numeral value={formatYmd(todayYmd(offset, entry.at), language)} />
+            <Figures text={formatYmd(todayYmd(offset, entry.at), language)} className="text-body text-text" />
             <Numeral
               value={formatIsoTime(entry.at, {
                 use24h: time.use24h,

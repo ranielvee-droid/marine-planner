@@ -49,7 +49,11 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
         transition,
         size === 'lg' ? 'size-14' : 'size-12',
         disabled
-          ? cn(disabledLook, 'border-2')
+          ? // Disabled means flat: a standard (text-like) button keeps no surface at all, only the disabled
+            // glyph colour; keys keep the flat disabled fill, never a shadow (soft-surface.md §6).
+            variant === 'standard'
+            ? 'cursor-not-allowed border-2 border-transparent bg-transparent text-disabled-fg'
+            : cn(disabledLook, 'border-2')
           : pressed
             ? 'border-2 border-accent bg-accent-muted text-accent-text active:bg-accent-muted-pressed'
             : VARIANTS[variant],

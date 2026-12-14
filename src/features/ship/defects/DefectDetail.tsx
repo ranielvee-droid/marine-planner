@@ -140,7 +140,7 @@ export function DefectDetail({ entry, equipment, today, autosaveDelay, onSaved, 
           </CardHeader>
           <KeyValue
             rows={[
-              { label: t('defects.closedDate'), value: defect.closedDate ? formatDate(defect.closedDate) : '', numeric: true },
+              { label: t('defects.closedDate'), value: defect.closedDate ? <Figures text={formatDate(defect.closedDate)} /> : '' },
               { label: t('defects.closingNote'), value: defect.closingNote ?? '' },
             ]}
           />

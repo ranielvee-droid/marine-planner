@@ -31,7 +31,6 @@ import {
   toast,
 } from '@/design/components'
 import { ArrowDown, ArrowUp, Check, Plus, RotateCcw, Trash2 } from '@/design/icons'
-import { CHECKLIST_VERIFY_NOTE_KEY } from '@/domain/checklistTemplates'
 import { groupBySection } from '@/domain/checklistRun'
 import { CHECKLIST_FREQUENCIES, LSA_CATEGORIES, type ChecklistFrequency, type ChecklistTemplate, type ChecklistTemplateItem, type LsaCategory } from '@/domain/types'
 import { readOptionalText, useImmediateSave } from '@/features/certificates/fieldUtils'
@@ -40,6 +39,7 @@ import { AutosaveField } from '@/features/ship/AutosaveField'
 import { AutosaveText } from './AutosaveText'
 import { lineMove } from './model'
 import { CHECKLISTS_BASE, checklistHref } from './paths'
+import { VerifyNote } from '../register/parts'
 
 const LINE_MAX = 500
 const SECTION_MAX = 100
@@ -360,9 +360,7 @@ function TemplateEditor({ template, items, autosaveDelay, onItems, onTemplate }:
       </div>
 
       {template.presetKey ? (
-        <InlineNotice kind="caution" compact>
-          {tAll(CHECKLIST_VERIFY_NOTE_KEY)}
-        </InlineNotice>
+        <VerifyNote kind="checklist" testId="checklist-verify" />
       ) : null}
 
       <div className="flex flex-col gap-4 border-t border-divider pt-4 medium:flex-row medium:items-center medium:justify-between">

@@ -32,11 +32,11 @@
     "next": {
       "draft": "{{title}} was started and {{done}} of {{total}} lines are checked. It is not saved yet.",
       "overdue_one": "{{title}} is overdue by {{count}} day.",
-      "overdue_other": "{{title}} is overdue by {{count}} days.",
+      "overdue_other": "{{title}} is overdue by {{count, number}} days.",
       "never": "{{title}} has not been run on this ship yet.",
       "today": "{{title}} is due today.",
       "soon_one": "{{title}} is due tomorrow.",
-      "soon_other": "{{title}} is due in {{count}} days.",
+      "soon_other": "{{title}} is due in {{count, number}} days.",
       "ok": "Nothing is due now. {{title}} is next, on {{date}}."
     }
   },
@@ -204,12 +204,12 @@
       "noExpiry": "This certificate has no expiry date.",
       "noDate": "Add the expiry date, or tick No expiry, so the app can track this certificate.",
       "expired_one": "It expired on {{date}}, {{count}} day ago.",
-      "expired_other": "It expired on {{date}}, {{count}} days ago.",
+      "expired_other": "It expired on {{date}}, {{count, number}} days ago.",
       "today": "It expires today.",
       "soon_one": "It expires on {{date}}, in {{count}} day.",
-      "soon_other": "It expires on {{date}}, in {{count}} days.",
+      "soon_other": "It expires on {{date}}, in {{count, number}} days.",
       "valid_one": "It is valid until {{date}}, {{count}} day from now.",
-      "valid_other": "It is valid until {{date}}, {{count}} days from now."
+      "valid_other": "It is valid until {{date}}, {{count, number}} days from now."
     },
     "window": {
       "open": {
@@ -235,7 +235,7 @@
       "others": "Everything else",
       "all": "By expiry date",
       "expires": "Expires {{date}}",
-      "expired": "Expired {{date}}",
+      "expired": "Expiry date {{date}}",
       "noDate": "No expiry date entered",
       "allClear": "No certificate is expiring and no survey window is open.",
       "emptyTitle": "No ship certificates yet",
@@ -290,7 +290,6 @@
       "mode": "Surveys",
       "intermediateYear": "Intermediate survey in",
       "intermediateHint": "The intermediate survey takes the place of the annual survey in that window.",
-      "none": "This certificate has no annual survey windows.",
       "needDates": "Survey windows are worked out from the issue and expiry dates. Add both to see them.",
       "annual": "annual survey",
       "intermediate": "intermediate survey",

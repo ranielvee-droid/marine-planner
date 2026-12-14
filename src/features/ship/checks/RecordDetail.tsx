@@ -12,11 +12,9 @@ import { haptics } from '@/data/platform/haptics'
 import { type ChecklistRecordWithItems, getChecklistRecord, getShip, listAttachmentsFor } from '@/data/repositories'
 import {
   Button,
-  Card,
-  CardHeader,
-  CardTitle,
   Dialog,
   FactList,
+  Figures,
   ImageViewer,
   InlineNotice,
   ListGroup,
@@ -179,17 +177,16 @@ export function RecordDetail({ recordId, onDeleted, onChanged }: RecordDetailPro
     <PageContainer className="flex flex-col gap-5" data-testid="checklist-record" data-record-id={record.id}>
       <DetailTitle>{record.templateTitle}</DetailTitle>
 
-      <Card as="section" aria-labelledby="record-summary-title" className="flex flex-col gap-4">
-        <CardHeader>
-          <CardTitle id="record-summary-title" as="h3">
-            {t('record.summaryTitle')}
-          </CardTitle>
-        </CardHeader>
+      {/* A short summary of plain lines: flat on the panel (soft-surface §5b), no raised card. */}
+      <section aria-labelledby="record-summary-title" className="flex flex-col gap-4" data-testid="record-summary">
+        <h3 id="record-summary-title" className="text-title font-strong text-text">
+          {t('record.summaryTitle')}
+        </h3>
         <FactList
           layout="stack"
           size="body"
           facts={[
-            { label: t('record.date'), value: date, numeric: true },
+            { label: t('record.date'), value: <Figures text={date} /> },
             record.performedTime ? { label: t('record.time'), value: `${record.performedTime} ${formatZoneOffset(record.zoneOffsetMinutes)}`, numeric: true } : null,
             { label: t('record.by'), value: record.performedBy || t('record.noName') },
             { label: t('template.frequency'), value: tAll(`shipregister:checklists.frequency.${record.frequency}`) },
@@ -219,7 +216,7 @@ export function RecordDetail({ recordId, onDeleted, onChanged }: RecordDetailPro
             </Button>
           ) : null}
         </div>
-      </Card>
+      </section>
 
       {defects.length > 0 ? (
         <section aria-labelledby="record-defects-title" className="flex flex-col gap-2">

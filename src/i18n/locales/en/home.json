@@ -41,7 +41,6 @@
   },
   "overdue": {
     "title": "Overdue",
-    "placard": "Overdue",
     "emptyChip": "OK",
     "emptyBody": "Nothing has expired and nothing is overdue.",
     "noneBody": "Expired documents and overdue equipment show here once you add them.",
@@ -51,7 +50,6 @@
   },
   "expiring": {
     "title": "Expiring soon",
-    "placard": "Expiring soon",
     "emptyChip": "OK",
     "emptyBody": "No documents expire in the next {{months}} months, and nothing on board needs attention soon.",
     "noneBody": "Documents, equipment and checklists that need attention soon show here.",
@@ -98,9 +96,9 @@
     "emptyAction": "Add your ship",
     "dayOf": "Day <n>{{day}}</n> of <n>{{total}}</n> (sign-on day counted)",
     "beforeSignOn": "Contract starts on the sign-on date.",
-    "unitDays": "d",
-    "daysLeftLabel": "Left to planned sign-off",
-    "daysOverLabel": "Past planned sign-off"
+    "daysLeft": "d left",
+    "daysOver": "d past sign-off",
+    "countdown": "Countdown to planned sign-off"
   },
   "backup": {
     "title": "Backup",

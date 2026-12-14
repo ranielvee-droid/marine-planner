@@ -2,7 +2,9 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { Button, EmptyState, InlineNotice, PageContainer, Skeleton, StatusChip, Tag } from '@/design/components'
-import { CircleAlert, Package, RotateCcw, Ship as ShipIcon, type LucideIcon } from '@/design/icons'
+import { cn } from '@/design/cn'
+import { CircleAlert, ICON_STROKE, Info, Package, RotateCcw, Ship as ShipIcon, type LucideIcon } from '@/design/icons'
+import { CHECKLIST_VERIFY_NOTE_KEY } from '@/domain/checklistTemplates'
 import type { DueStatusWord } from '@/domain/shipDue'
 import { dueStatusKind } from '@/domain/shipDue'
 import type { LsaStatusOverride } from '@/domain/types'
@@ -25,13 +27,24 @@ export function FlagTag({ flag, size = 'sm' }: { flag: Exclude<LsaStatusOverride
   return <Tag icon={FLAG_ICONS[flag]} label={t(`shipregister:overrides.${flag}`)} size={size} data-testid="equipment-flag" />
 }
 
-/** "Verify against your ship's PMS, flag and manufacturer" next to default intervals (brief: binding). */
-export function VerifyNote({ className, testId = 'ship-verify-note' }: { className?: string; testId?: string }) {
-  const { t } = useTranslation('ship-equipment')
+const VERIFY_KEYS = {
+  equipment: 'ship-equipment:verify',
+  checklist: CHECKLIST_VERIFY_NOTE_KEY,
+  survey: 'shipregister:verifyNoteSurvey',
+} as const
+
+/**
+ * The verify note beside every default (brief: binding): "Default intervals are a starting point. Verify
+ * against your ship's PMS, flag and manufacturer." One wording family for equipment intervals, checklist
+ * items and worked-out survey windows. A flat info line, icon + text, left-aligned: never a framed pill.
+ */
+export function VerifyNote({ kind = 'equipment', className, testId = 'ship-verify-note' }: { kind?: keyof typeof VERIFY_KEYS; className?: string; testId?: string }) {
+  const { t } = useTranslation()
   return (
-    <InlineNotice kind="caution" compact className={className} data-testid={testId}>
-      {t('verify')}
-    </InlineNotice>
+    <p role="note" className={cn('flex items-start gap-2 text-left text-label text-text-muted', className)} data-testid={testId} data-verify-note={kind}>
+      <Info aria-hidden size={16} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0" />
+      <span className="min-w-0">{t(VERIFY_KEYS[kind])}</span>
+    </p>
   )
 }
 
@@ -47,7 +60,7 @@ export function NoCurrentShip({ testId }: { testId: string }) {
         title={t('noShip.title')}
         body={t('noShip.body')}
         action={
-          <Button variant="tonal" leadingIcon={ShipIcon} onClick={() => void navigate('/ship')}>
+          <Button variant="primary" size="lg" leadingIcon={ShipIcon} onClick={() => void navigate('/ship')}>
             {t('noShip.action')}
           </Button>
         }

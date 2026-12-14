@@ -8,12 +8,10 @@
     "nextWatch": "Susunod na watch"
   },
   "overdue": {
-    "title": "Lampas na",
-    "placard": "Lampas na"
+    "title": "Lampas na"
   },
   "expiring": {
-    "title": "Malapit nang mag-expire",
-    "placard": "Malapit nang mag-expire"
+    "title": "Malapit nang mag-expire"
   },
   "contract": {
     "title": "Kontrata",

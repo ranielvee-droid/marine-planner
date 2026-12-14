@@ -7,11 +7,12 @@ import { requestAlertsReschedule } from '@/data/platform/alertsRescheduler'
 import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
 import { createShipCertificate } from '@/data/repositories'
-import { Button, Card, DateField, InlineNotice, PageContainer, Segmented, SelectField, TextField, toast, type DateQuick } from '@/design/components'
+import { Button, Card, DateField, PageContainer, Segmented, SelectField, TextField, toast, type DateQuick } from '@/design/components'
 import { Plus } from '@/design/icons'
 import { getShipCertificatePreset, SHIP_CERTIFICATE_PRESETS } from '@/domain/shipPresets'
 import { SURVEY_MODES, type ShipCertificate, type SurveyMode, type Ymd } from '@/domain/types'
 import { ExpiryField, type ExpiryValue } from '@/features/certificates/fields'
+import { VerifyNote } from '../register/parts'
 
 const CUSTOM = '__custom'
 
@@ -160,9 +161,7 @@ export function CreateCert({ shipId, today, initialType, onCreated, onCancel }: 
               />
             </div>
           ) : null}
-          <InlineNotice kind="caution" compact>
-            {tAll('shipregister:verifyNoteSurvey')}
-          </InlineNotice>
+          <VerifyNote kind="survey" testId="survey-verify" />
         </Card>
 
         <div className="flex flex-col gap-3 medium:flex-row medium:items-center medium:justify-between">

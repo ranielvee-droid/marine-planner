@@ -16,6 +16,7 @@ import {
   CardTitle,
   DateField,
   Dialog,
+  Figures,
   InlineNotice,
   KeyValue,
   ListGroup,
@@ -291,12 +292,11 @@ export function CertificateDetail({ entry, scans, scansLayout, today, onSaved, o
       <PageContainer className="flex flex-col gap-4 medium:gap-5">
       {header}
 
-      <Card as="section" aria-labelledby="cert-status-title" className="flex flex-col gap-4" data-testid="cert-status-card">
-        <CardHeader>
-          <CardTitle id="cert-status-title" as="h3">
-            {t('detail.status')}
-          </CardTitle>
-        </CardHeader>
+      {/* The status is a placard and a sentence: it sits flat on the panel (soft-surface §5b), no raised card. */}
+      <section aria-labelledby="cert-status-title" className="flex flex-col gap-4" data-testid="cert-status-card">
+        <h3 id="cert-status-title" className="text-title font-strong text-text">
+          {t('detail.status')}
+        </h3>
         <div className="flex flex-col gap-2" data-testid="cert-status-block">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -326,7 +326,7 @@ export function CertificateDetail({ entry, scans, scansLayout, today, onSaved, o
           </InlineNotice>
         ) : null}
         <WorkflowPicker value={cert.workflow} certId={cert.id} onSaved={onSaved} />
-      </Card>
+      </section>
 
       {scansLayout !== 'panel' ? (
         <section aria-labelledby="cert-scans-title" className="flex flex-col gap-2">
@@ -553,10 +553,10 @@ export function CertificateDetail({ entry, scans, scansLayout, today, onSaved, o
   )
 }
 
-/** "02 Jan 2020 to 01 Jan 2030": only the dates in the numeral face. */
+/** "02 Jan 2020 to 01 Jan 2030": only the figures of the dates in the numeral face. */
 function HistoryRange({ from, to }: { from: string; to: string | null }) {
   const { t } = useTranslation('certificates')
-  const date = (text: string) => <span className="numerals whitespace-nowrap">{text || '–'}</span>
+  const date = (text: string) => (text ? <Figures text={text} className="whitespace-nowrap" /> : <span>–</span>)
   return to === null ? (
     <FigureLine i18nKey="detail.historyRowNoExpiry" figure={date(from)} />
   ) : (

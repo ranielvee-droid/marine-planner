@@ -5,13 +5,14 @@ import { useDb } from '@/app/providers'
 import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
 import { loadDefaultChecklistTemplates } from '@/data/repositories'
-import { Button, EmptyState, FactList, InlineNotice, ListGroup, ListItem, PageContainer, SectionHeader, StatusChip, Tag, toast } from '@/design/components'
+import { Button, EmptyState, FactList, ListGroup, ListItem, PageContainer, SectionHeader, StatusChip, Tag, toast } from '@/design/components'
 import { formatYmdDisplay } from '@/design/dates'
-import { CHECKLIST_VERIFY_NOTE_KEY, DEFAULT_CHECKLIST_KEYS } from '@/domain/checklistTemplates'
+import { DEFAULT_CHECKLIST_KEYS } from '@/domain/checklistTemplates'
 import { checklistProgress } from '@/domain/checklistRun'
 import { Check, ChevronRight, CircleDashed, ClipboardList, History, ICON_SIZES, ICON_STROKE, ListChecks } from '@/design/icons'
 import { cn } from '@/design/cn'
 
+import { VerifyNote } from '../register/parts'
 import { type ChecklistEntry, dueChip, runLabel } from './model'
 import { useShipClock } from './useShipContext'
 
@@ -63,14 +64,12 @@ export function ChecklistList({ shipId, entries, layout, selectedId, onOpen, onO
           title={t('list.emptyTitle')}
           body={t('list.emptyBody')}
           action={
-            <Button variant="tonal" leadingIcon={ListChecks} loading={loading} onClick={() => void loadDefaults()} data-testid="checklists-load-defaults">
+            <Button variant="primary" size="lg" leadingIcon={ListChecks} loading={loading} onClick={() => void loadDefaults()} data-testid="checklists-load-defaults">
               {t('list.loadDefaults')}
             </Button>
           }
         />
-        <InlineNotice kind="caution" compact className="mx-auto max-w-[44ch]">
-          {tAll(CHECKLIST_VERIFY_NOTE_KEY)}
-        </InlineNotice>
+        <VerifyNote kind="checklist" testId="checklists-verify" className="max-w-[60ch]" />
       </PageContainer>
     )
   }
@@ -106,9 +105,7 @@ export function ChecklistList({ shipId, entries, layout, selectedId, onOpen, onO
       <div className="flex flex-col items-start gap-2">
         {/* Beside a checklist (tablet) the detail carries the note; on its own the list does. */}
         {layout === 'phone' ? (
-          <InlineNotice kind="caution" compact data-testid="checklists-verify">
-            {tAll(CHECKLIST_VERIFY_NOTE_KEY)}
-          </InlineNotice>
+          <VerifyNote kind="checklist" testId="checklists-verify" />
         ) : null}
         {missingDefaults > 0 ? (
           <Button variant="ghost" leadingIcon={ListChecks} loading={loading} onClick={() => void loadDefaults()} className="-ml-3" data-testid="checklists-load-missing">

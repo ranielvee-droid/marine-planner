@@ -93,7 +93,7 @@ describe('equipment register model', () => {
     const fmt = (ymd: string): string => ymd
     expect(dueLine({ kind: 'service', customLabel: null }, { nextDue: '2027-01-02', daysLeft: 19, expires: false }, t, fmt)).toBe('Service due 2027-01-02')
     expect(dueLine({ kind: 'battery_expiry', customLabel: null }, { nextDue: '2027-03-01', daysLeft: 77, expires: true }, t, fmt)).toBe('Battery expires 2027-03-01')
-    expect(dueLine({ kind: 'expiry', customLabel: null }, { nextDue: '2026-12-01', daysLeft: -13, expires: true }, t, fmt)).toBe('Expired 2026-12-01')
+    expect(dueLine({ kind: 'expiry', customLabel: null }, { nextDue: '2026-12-01', daysLeft: -13, expires: true }, t, fmt)).toBe('Expiry date 2026-12-01')
     expect(dueLine({ kind: 'annual_test', customLabel: null }, { nextDue: null, daysLeft: null, expires: false }, t, fmt)).toBe('Annual test: no date entered')
     expect(dueLine({ kind: 'annual_test', customLabel: null }, { nextDue: '2027-03-14', daysLeft: 90, expires: false }, t, fmt, true)).toBe('Due 2027-03-14')
   })

@@ -30,7 +30,7 @@ function expirySubject(due: Pick<LsaDue, 'kind' | 'customLabel'>, t: Translate):
 
 /**
  * The data line of one tracked date: "Service due 02 Jan 2027", "Battery expires 01 Mar 2027",
- * "Expired 01 Dec 2026", "Annual test: no date entered". Dates are pre-formatted by `formatDate`.
+ * "Expiry date 01 Dec 2026" (the placard beside it says Expired), "Annual test: no date entered". Dates are pre-formatted by `formatDate`.
  */
 export function dueLine(
   due: Pick<LsaDue, 'kind' | 'customLabel'>,

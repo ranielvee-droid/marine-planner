@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { StatusChip, Tag, WORKFLOW_TAG_ICONS } from '@/design/components'
+import { Figures, StatusChip, Tag, WORKFLOW_TAG_ICONS } from '@/design/components'
 import { formatYmdDisplay } from '@/design/dates'
 import { toKitWorkflow } from '@/domain/expiry'
 import type { Certificate, CertificateWorkflow, Ymd } from '@/domain/types'
@@ -34,11 +34,11 @@ export function StatusExplain({ entry }: { entry: RegisterEntry }) {
   )
 }
 
-/** "12 Aug 2027" in the numeral face, or a word ("No expiry"). */
+/** "12 Aug 2027" with its figures in the numeral face, or a word ("No expiry"). */
 export function DateText({ ymd, empty }: { ymd: string | null; empty: string }) {
   const { i18n } = useTranslation()
   const shown = ymd ? formatYmdDisplay(ymd, i18n.language) : ''
-  return shown ? <span className="numerals whitespace-nowrap">{shown}</span> : <span>{empty}</span>
+  return shown ? <Figures text={shown} className="whitespace-nowrap" /> : <span>{empty}</span>
 }
 
 /** Placeholder the translated sentence carries where the figure goes; split out again below. */
@@ -63,12 +63,12 @@ export function FigureLine({ i18nKey, figure, values }: { i18nKey: string; figur
   )
 }
 
-/** "Expires 13 Aug 2027" / "Expired 01 Dec 2026" / "No expiry" / "No expiry date": the row's date line. */
+/** "Expires 13 Aug 2027" / "Expiry date 01 Dec 2026" (the placard says Expired) / "No expiry" / "No expiry date": the row's date line. */
 export function ExpiryLine({ cert, today }: { cert: Pick<Certificate, 'noExpiry' | 'expiryDate'>; today: Ymd }) {
   const { t, i18n } = useTranslation('certificates')
   if (cert.noExpiry) return <>{t('list.noExpiry')}</>
   if (!cert.expiryDate) return <>{t('list.noDate')}</>
-  const date = <span className="numerals whitespace-nowrap">{formatYmdDisplay(cert.expiryDate, i18n.language)}</span>
+  const date = <Figures text={formatYmdDisplay(cert.expiryDate, i18n.language)} className="whitespace-nowrap" />
   return <FigureLine i18nKey={cert.expiryDate < today ? 'list.expiredOn' : 'list.expiresOn'} figure={date} />
 }
 

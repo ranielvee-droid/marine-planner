@@ -1,7 +1,7 @@
 {
   "verifyNote": "Verify against your ship's PMS, flag and manufacturer",
-  "verifyNoteChecklist": "Verify against your ship's SMS and PMS",
-  "verifyNoteSurvey": "Survey windows are worked out from the expiry date. Verify against the certificate and your flag.",
+  "verifyNoteChecklist": "Default items are a starting point. Verify against your ship's PMS, flag and manufacturer.",
+  "verifyNoteSurvey": "Worked-out survey windows are a starting point. Verify against your ship's certificate and flag.",
   "categories": {
     "lsa": "Life-saving appliances",
     "ffa": "Fire-fighting appliances"

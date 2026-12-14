@@ -233,7 +233,15 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
     // A hub: full width, the sections as tiles from 840 dp; the forms keep their own width inside the grid.
     <PageContainer variant="dashboard" className="@container/page flex flex-col gap-6 medium:gap-8" data-testid="ship-detail">
       <header className="flex flex-col gap-2">
-        <DetailTitle>{ship.name}</DetailTitle>
+        {shipIdParam ? (
+          <DetailTitle>{ship.name}</DetailTitle>
+        ) : (
+          // The Ship tab root keeps the short bar title "Ship" (no Back, so the bar title shares its row with
+          // the theme control): the ship's name is the content's first heading, and a long name wraps here.
+          <h2 data-detail-heading="" className="text-headline font-strong text-balance text-text" data-testid="ship-name">
+            {ship.name}
+          </h2>
+        )}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {current ? <Tag icon={TAG_ICONS.current} size="md" data-testid="current-badge" label={t('list.current')} /> : null}
           <ShipFactsLine ship={ship} language={language} />

@@ -90,7 +90,7 @@ describe('ship certificate detail', () => {
     await show(`/ship/certificates/${cert.id}`)
     const open = (await screen.findAllByTestId('survey-window')).find((w) => w.getAttribute('data-status') === 'open') as HTMLElement
     expect(open.getAttribute('data-index')).toBe('1')
-    expect(screen.getByTestId('survey-verify').textContent).toContain('Verify against the certificate and your flag.')
+    expect(screen.getByTestId('survey-verify').textContent).toContain("Verify against your ship's certificate and flag.")
     fireEvent.click(within(open).getByTestId('survey-mark-done'))
     fireEvent.click(await screen.findByTestId('survey-mark-submit'))
     await waitFor(async () => expect((await getShipCertificate(db, cert.id))?.windowOverrides['1']?.doneDate).toBe(today))

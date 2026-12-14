@@ -5,13 +5,14 @@ import { useDb } from '@/app/providers'
 import { requestAlertsReschedule } from '@/data/platform/alertsRescheduler'
 import { haptics } from '@/data/platform/haptics'
 import { markSurveyWindowDone, setSurveyWindowOverride, updateShipCertificate } from '@/data/repositories'
-import { AutosaveIndicator, Button, Card, CardHeader, CardTitle, DateField, InlineNotice, Segmented, Sheet, StatusChip, toast } from '@/design/components'
+import { AutosaveIndicator, Button, Card, CardHeader, CardTitle, DateField, Figures, Segmented, Sheet, StatusChip, toast } from '@/design/components'
 import { formatYmdDisplay } from '@/design/dates'
 import { CalendarDays, ChevronDown, ChevronUp, CircleCheck, RotateCcw } from '@/design/icons'
 import type { SurveyWindow } from '@/domain/shipDue'
 import { SURVEY_MODES, type ShipCertificate, type SurveyMode, type SurveyWindowOverride, type Ymd } from '@/domain/types'
 import { useImmediateSave } from '@/features/certificates/fieldUtils'
 
+import { VerifyNote } from '../register/parts'
 import { windowChip } from './model'
 import { SavedDate } from './SavedDate'
 
@@ -74,9 +75,8 @@ export function SurveyWindows({ cert, windows, today, language, onSaved }: Surve
         </div>
       ) : null}
 
-      {cert.surveyMode === 'none' ? (
-        <p className="text-body text-text-muted">{t('certs.survey.none')}</p>
-      ) : windows.length === 0 ? (
+      {/* "No annual survey" (the arrangement line above) already says it: no second sentence. */}
+      {cert.surveyMode === 'none' ? null : windows.length === 0 ? (
         <p className="text-body text-text-muted" data-testid="survey-no-windows">
           {t('certs.survey.needDates')}
         </p>
@@ -91,11 +91,11 @@ export function SurveyWindows({ cert, windows, today, language, onSaved }: Surve
                   <div className="min-w-0">
                     <p className="text-body-lg font-strong text-text">{t('certs.survey.windowTitle', { index: w.index, kind })}</p>
                     <p className="text-body text-text">
-                      <span className="numerals whitespace-nowrap">{date(w.opens)}</span> {t('certs.survey.to')} <span className="numerals whitespace-nowrap">{date(w.closes)}</span>
+                      <Figures text={date(w.opens)} /> {t('certs.survey.to')} <Figures text={date(w.closes)} />
                     </p>
                     {w.status === 'done' && w.doneDate ? (
                       <p className="text-label text-text-muted">
-                        {t('certs.survey.doneOn')} <span className="numerals whitespace-nowrap">{date(w.doneDate)}</span>
+                        {t('certs.survey.doneOn')} <Figures text={date(w.doneDate)} />
                       </p>
                     ) : null}
                   </div>
@@ -184,9 +184,7 @@ export function SurveyWindows({ cert, windows, today, language, onSaved }: Surve
         </div>
       ) : null}
 
-      <InlineNotice kind="caution" compact data-testid="survey-verify">
-        {tAll('shipregister:verifyNoteSurvey')}
-      </InlineNotice>
+      <VerifyNote kind="survey" testId="survey-verify" />
 
       <MarkDoneSheet
         key={marking ? `mark-${marking.index}` : 'mark'}

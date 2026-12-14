@@ -86,12 +86,14 @@ export function CertDetail({ entry, today, language, onSaved, onDeleted, autosav
     <PageContainer className="flex flex-col gap-5" data-testid="ship-cert-detail" data-cert-id={cert.id}>
       <DetailTitle>{entry.label}</DetailTitle>
 
-      <Card as="section" aria-labelledby="ship-cert-status-title" className="flex flex-col gap-3">
-        <CardHeader trailing={<StatusChip kind={chip.kind} label={chip.label} data-testid="ship-cert-detail-status" />}>
-          <CardTitle id="ship-cert-status-title" as="h3">
+      {/* One placard and one sentence: flat on the panel (soft-surface §5b), never a raised card. */}
+      <section aria-labelledby="ship-cert-status-title" className="flex flex-col gap-3" data-testid="ship-cert-status">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <h3 id="ship-cert-status-title" className="text-title font-strong text-text">
             {t('certs.detail.status')}
-          </CardTitle>
-        </CardHeader>
+          </h3>
+          <StatusChip kind={chip.kind} label={chip.label} data-testid="ship-cert-detail-status" />
+        </div>
         <p className="text-body text-text" data-testid="ship-cert-explain">
           {explainStatus(entry.status, T, date)}
         </p>
@@ -100,8 +102,7 @@ export function CertDetail({ entry, today, language, onSaved, onDeleted, autosav
             <WindowText line={windowLine(entry.window)} language={language} />
           </p>
         ) : null}
-      </Card>
-
+      </section>
 
       <SurveyWindows cert={cert} windows={entry.windows} today={today} language={language} onSaved={onSaved} />
 

@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Button, Card, EmptyState, FactList, FilterChipGroup, FilterPill, Figures, ListGroup, PageContainer, PRESS_LIFT, SearchField, useToastStore } from '@/design/components'
+import { Button, Card, EmptyState, FactList, FilterChipGroup, FilterPill, Figures, ListGroup, PageContainer, SearchField } from '@/design/components'
 import { cn } from '@/design/cn'
 import { formatYmdDisplay } from '@/design/dates'
 import { Check, ICON_SIZES, ICON_STROKE, LifeBuoy, ListFilter, Plus, Search } from '@/design/icons'
 
-import { useHiddenOnScrollDown } from '@/features/certificates/layoutHooks'
 import { dueLine } from '../register/labels'
 import { DueStatusChip, FlagTag } from '../register/parts'
+import { FAB_CLEARANCE, RegisterFab } from '../register/RegisterFab'
 import { EquipmentFilterSheet } from './EquipmentFilterSheet'
 import { DEFAULT_FILTERS, type EquipmentEntry, type EquipmentFilters, type EquipmentSection, STATUS_FILTERS, type StatusFilter, applyFilters, listSections, sheetFilterCount, statusCounts } from './model'
 
@@ -35,8 +35,6 @@ export function EquipmentList({ entries, filters, onFiltersChange, selectedId, o
   const [sheetOpen, setSheetOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const phone = layout === 'phone'
-  const fabHidden = useHiddenOnScrollDown(rootRef, phone && entries.length > 0)
-  const toastShowing = useToastStore((s) => s.toasts.length > 0)
 
   useEffect(() => {
     if (!revealId) return
@@ -75,7 +73,7 @@ export function EquipmentList({ entries, filters, onFiltersChange, selectedId, o
 
   return (
     <div ref={rootRef} className="relative flex min-h-full flex-col" data-testid="equipment-list">
-      <PageContainer variant="dashboard" className={cn('flex flex-col gap-3', phone && 'pb-24')}>
+      <PageContainer variant="dashboard" className={cn('flex flex-col gap-3', phone && FAB_CLEARANCE)}>
         {phone ? null : (
           <div className="flex">
             <Button variant="primary" leadingIcon={Plus} onClick={onAdd} data-testid="equipment-add">
@@ -133,41 +131,20 @@ export function EquipmentList({ entries, filters, onFiltersChange, selectedId, o
         ) : (
           <div className="mt-1 flex flex-col gap-6" data-testid="equipment-groups">
             {sections.map((section) => (
-              <Section key={section.key} section={section} selectedId={selectedId} onSelect={onSelect} />
+              <Section key={section.key} section={section} selectedId={selectedId} onSelect={onSelect} chipInline={phone} />
             ))}
           </div>
         )}
       </PageContainer>
 
-      {phone ? (
-        <div
-          className={cn(
-            'fixed right-[calc(var(--spacing)*4+var(--safe-right))] bottom-[calc(var(--spacing)*20+var(--safe-bottom))] z-30 transition-[translate,opacity] duration-(--duration-2) ease-out motion-reduce:transition-none',
-            (fabHidden || toastShowing) && 'pointer-events-none translate-y-[calc(100%+var(--spacing)*24)] opacity-0',
-          )}
-          aria-hidden={fabHidden || toastShowing || undefined}
-        >
-          <Button
-            {...PRESS_LIFT}
-            variant="primary"
-            size="lg"
-            leadingIcon={Plus}
-            onClick={onAdd}
-            tabIndex={fabHidden || toastShowing ? -1 : undefined}
-            className="rounded-fab"
-            data-testid="equipment-add"
-          >
-            {t('list.add')}
-          </Button>
-        </div>
-      ) : null}
+      {phone ? <RegisterFab anchor={rootRef} enabled label={t('list.add')} onAdd={onAdd} testId="equipment-add" /> : null}
 
       <EquipmentFilterSheet open={sheetOpen} onClose={() => setSheetOpen(false)} entries={entries} filters={filters} onChange={onFiltersChange} />
     </div>
   )
 }
 
-function Section({ section, selectedId, onSelect }: { section: EquipmentSection; selectedId: string | null; onSelect: (id: string) => void }) {
+function Section({ section, selectedId, onSelect, chipInline }: { section: EquipmentSection; selectedId: string | null; onSelect: (id: string) => void; chipInline: boolean }) {
   const { t } = useTranslation('ship-equipment')
   const attention = section.key === 'attention'
   const title = attention ? t('list.attention') : t(`shipregister:categories.${section.key}`)
@@ -188,7 +165,7 @@ function Section({ section, selectedId, onSelect }: { section: EquipmentSection;
             )}
             <ListGroup variant="plain" inset={false} label={attention ? title : group.location || t('list.noLocation')}>
               {group.entries.map((entry) => (
-                <EquipmentRow key={entry.item.id} entry={entry} showLocation={attention} selected={entry.item.id === selectedId} onSelect={() => onSelect(entry.item.id)} />
+                <EquipmentRow key={entry.item.id} entry={entry} showLocation={attention} selected={entry.item.id === selectedId} onSelect={() => onSelect(entry.item.id)} chipInline={chipInline} />
               ))}
             </ListGroup>
           </div>
@@ -198,8 +175,12 @@ function Section({ section, selectedId, onSelect }: { section: EquipmentSection;
   )
 }
 
-/** One item: the type with its placard; the next due date; the location (in "Needs attention"), quantity and flag. */
-function EquipmentRow({ entry, showLocation, selected, onSelect }: { entry: EquipmentEntry; showLocation: boolean; selected: boolean; onSelect: () => void }) {
+/**
+ * One item: the type with its placard; the next due date; the location (in "Needs attention"), quantity and
+ * flag. Beside a detail panel the placard sits right of the title; on phone (`chipInline`) it leads the date
+ * line on the left, so the FAB in the bottom-right corner never covers a status (as in Documents).
+ */
+function EquipmentRow({ entry, showLocation, selected, onSelect, chipInline }: { entry: EquipmentEntry; showLocation: boolean; selected: boolean; onSelect: () => void; chipInline: boolean }) {
   const { t, i18n } = useTranslation('ship-equipment')
   const tAll = (key: string, options?: Record<string, unknown>): string => t(key, options ?? {})
   const { item, status } = entry
@@ -216,6 +197,21 @@ function EquipmentRow({ entry, showLocation, selected, onSelect }: { entry: Equi
       onSelect()
     }
   }
+  const title = <span className={cn('min-w-0 text-body-lg font-strong break-words', selected ? 'text-accent-text' : 'text-text')}>{entry.label}</span>
+  // Items that track no dates (counted lifejackets) carry no placard: the line says so.
+  const chip = entry.dues.length > 0 ? <DueStatusChip status={status.status} /> : null
+  const due = (
+    <span className="block text-body text-text" data-testid="equipment-row-due">
+      <Figures text={line} />
+    </span>
+  )
+  const meta =
+    showLocation || quantity || status.flag ? (
+      <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <FactList facts={[showLocation && item.location ? item.location : null, quantity ? <Figures key="q" text={quantity} /> : null]} />
+        <FlagTag flag={status.flag} />
+      </span>
+    ) : null
   return (
     <li className="list-none" data-testid="equipment-row" data-item-id={item.id} data-status={status.status}>
       <div
@@ -230,22 +226,23 @@ function EquipmentRow({ entry, showLocation, selected, onSelect }: { entry: Equi
         )}
       >
         <div className="@container/row min-w-0 flex-1">
-          <div className="grid grid-cols-1 gap-y-1 @min-[18rem]/row:grid-cols-[minmax(0,1fr)_auto] @min-[18rem]/row:gap-x-3">
-            <span className={cn('min-w-0 text-body-lg font-strong break-words', selected ? 'text-accent-text' : 'text-text')}>{entry.label}</span>
-            <span className="flex flex-wrap items-start gap-2 @min-[18rem]/row:justify-end @min-[18rem]/row:pt-0.5">
-              {/* Items that track no dates (counted lifejackets) carry no placard: the line says so. */}
-              {entry.dues.length > 0 ? <DueStatusChip status={status.status} /> : null}
-            </span>
-            <span className="block text-body text-text @min-[18rem]/row:col-span-2" data-testid="equipment-row-due">
-              <Figures text={line} />
-            </span>
-            {showLocation || quantity || status.flag ? (
-              <span className="flex flex-wrap items-center gap-x-4 gap-y-1 @min-[18rem]/row:col-span-2">
-                <FactList facts={[showLocation && item.location ? item.location : null, quantity ? <Figures key="q" text={quantity} /> : null]} />
-                <FlagTag flag={status.flag} />
+          {chipInline ? (
+            <div className="flex flex-col gap-y-1">
+              {title}
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                {chip}
+                {due}
               </span>
-            ) : null}
-          </div>
+              {meta}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-y-1 @min-[18rem]/row:grid-cols-[minmax(0,1fr)_auto] @min-[18rem]/row:gap-x-3">
+              {title}
+              <span className="flex flex-wrap items-start gap-2 @min-[18rem]/row:justify-end @min-[18rem]/row:pt-0.5">{chip}</span>
+              <span className="@min-[18rem]/row:col-span-2">{due}</span>
+              {meta ? <span className="@min-[18rem]/row:col-span-2">{meta}</span> : null}
+            </div>
+          )}
         </div>
         {selected ? <Check aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0 text-accent-text" /> : null}
       </div>

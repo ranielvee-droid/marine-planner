@@ -14,9 +14,9 @@
   "line": {
     "due": "{{label}} due {{date}}",
     "expires": "{{label}} expires {{date}}",
-    "expired": "{{label}} expired {{date}}",
+    "expired": "{{label}} expiry date {{date}}",
     "expiresPlain": "Expires {{date}}",
-    "expiredPlain": "Expired {{date}}",
+    "expiredPlain": "Expiry date {{date}}",
     "noDate": "{{label}}: no date entered",
     "nothingTracked": "No dates tracked",
     "duePlain": "Due {{date}}",
@@ -320,11 +320,11 @@
   "reports": {
     "title": "Ship reports",
     "expiringTitle_one": "Expiring in the next {{count}} day",
-    "expiringTitle_other": "Expiring in the next {{count}} days",
+    "expiringTitle_other": "Expiring in the next {{count, number}} days",
     "expiringTitleCustom": "Expiring soon",
     "daysLabel": "How far ahead",
     "daysChoice_one": "{{count}} day",
-    "daysChoice_other": "{{count}} days",
+    "daysChoice_other": "{{count, number}} days",
     "custom": "Other",
     "customDays": "Number of days",
     "customDaysHint": "Any whole number of days, up to 3650.",
@@ -336,9 +336,9 @@
     "expiringList": "Entries falling due",
     "today": "{{date}}, today",
     "inDays_one": "{{date}}, in {{count}} day",
-    "inDays_other": "{{date}}, in {{count}} days",
+    "inDays_other": "{{date}}, in {{count, number}} days",
     "daysAgo_one": "{{date}}, {{count}} day ago",
-    "daysAgo_other": "{{date}}, {{count}} days ago",
+    "daysAgo_other": "{{date}}, {{count, number}} days ago",
     "registerTitle": "LSA and FFA register",
     "registerBody_one": "The full register of {{count}} item, by category and location, with every tracked date and totals by type.",
     "registerBody_other": "The full register of {{count}} items, by category and location, with every tracked date and totals by type.",
@@ -356,7 +356,7 @@
     "registerEmpty": "The register is empty. Add equipment first, then export it for the next inspection.",
     "certificatesEmpty": "No ship certificates have been added yet. Add them first, then export the list.",
     "addEquipment": "Add equipment",
-    "addCertificates": "Add ship certificates"
+    "addCertificates": "Add certificate"
   },
   "settings": {
     "title": "Ship equipment and certificates",

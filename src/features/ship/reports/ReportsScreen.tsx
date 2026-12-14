@@ -284,7 +284,7 @@ function Reports({
             data.certificates.length === 0
               ? {
                   label: t("reports.addCertificates"),
-                  onClick: () => void navigate("/ship/certificates"),
+                  onClick: () => void navigate("/ship/certificates/new"),
                 }
               : null
           }

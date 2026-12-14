@@ -51,7 +51,7 @@ describe('checklists list', () => {
   it('a ship without checklists offers "Load the default checklists", with the verify note', async () => {
     await show('/ship/checklists')
     expect(await screen.findByTestId('checklists-empty')).toBeTruthy()
-    expect(screen.getByText("Verify against your ship's SMS and PMS")).toBeTruthy()
+    expect(screen.getByTestId('checklists-verify')).toHaveTextContent("Verify against your ship's PMS, flag and manufacturer.")
     fireEvent.click(screen.getByTestId('checklists-load-defaults'))
     await waitFor(() => expect(screen.getAllByTestId('checklist-row')).toHaveLength(4))
     expect((await listChecklistTemplates(db, ship.id)).map((t) => t.presetKey).sort()).toEqual(['ffa_monthly', 'ffa_weekly', 'lsa_monthly', 'lsa_weekly'])

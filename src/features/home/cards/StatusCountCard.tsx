@@ -77,9 +77,9 @@ function itemLabel(item: DashboardItem, t: TFunction<'home'>): string {
 }
 
 /**
- * One of the two status tiles. Above zero the count is the Readout's figure, its label under the
- * ledger, and the solid placard carries only the word ("Overdue", "Expiring soon"), so the number is
- * said once. Zero is one OK placard and a sentence; when nothing is tracked yet (no documents and no
+ * One of the two status tiles. Above zero the count is the Readout's figure with its label under the
+ * ledger; the tile title names the state and each row carries its own placard, so neither the number nor
+ * the word is said twice. Zero is one OK placard and a sentence; when nothing is tracked yet (no documents and no
  * ship records) the tile says so, never an OK it cannot vouch for, and offers what to add.
  */
 export const StatusCountCard = memo(function StatusCountCard({ variant, items, windowMonths, maxRows = 3, addLinks, className, style }: StatusCountCardProps) {
@@ -135,12 +135,8 @@ export const StatusCountCard = memo(function StatusCountCard({ variant, items, w
         </>
       ) : (
         <>
-          <Readout
-            data-testid={`home-${variant}-count`}
-            value={count}
-            label={t(`${ns}.countLabel`, { count })}
-            status={<StatusChip kind={variant === 'overdue' ? 'overdue' : 'due'} tone="solid" size="md" label={t(`${ns}.placard`)} />}
-          />
+          {/* The tile title already names the state; each row carries its own placard, so no tile-level one. */}
+          <Readout data-testid={`home-${variant}-count`} value={count} label={t(`${ns}.countLabel`, { count })} />
           <ul className="flex flex-col divide-y divide-divider">
             {list.slice(0, maxRows).map((item) => {
               const chip = <StatusChip size="sm" kind={variant === 'overdue' ? 'overdue' : 'due'} label={itemLabel(item, t)} />

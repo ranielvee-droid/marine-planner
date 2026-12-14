@@ -1,7 +1,7 @@
 import { memo, type CSSProperties } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
-import { Button, Card, CardHeader, CardTitle, Numeral, ProgressBar, Readout, StatusChip, Tag, TAG_ICONS } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, Figures, ProgressBar, Readout, StatusChip, Tag, TAG_ICONS } from '@/design/components'
 import { cn } from '@/design/cn'
 import { Plus } from '@/design/icons'
 import type { Ship, ShipAssignment, Ymd } from '@/domain/types'
@@ -93,8 +93,9 @@ export const ContractCard = memo(function ContractCard({ assignment, ship, today
         {days === null ? (
           <p className="text-body text-text-muted">{t('contract.noSignOff')}</p>
         ) : (
-          // The Readout: the days are the figure; what they count is named under the ledger, not above it.
-          <Readout data-testid="home-contract-days" value={Math.abs(days)} unit={t('contract.unitDays')} maxChars={4} label={days < 0 ? t('contract.daysOverLabel') : t('contract.daysLeftLabel')} />
+          // The Readout, as on Me: the days are the figure, "d left" a small qualifier on its baseline, and
+          // what they count is named under the ledger, not above it.
+          <Readout data-testid="home-contract-days" value={Math.abs(days)} qualifier={days < 0 ? t('contract.daysOver') : t('contract.daysLeft')} label={t('contract.countdown')} />
         )}
 
         {summary.totalDays !== null && summary.contractDay !== null ? (
@@ -128,7 +129,7 @@ export const ContractCard = memo(function ContractCard({ assignment, ship, today
             <dt className="text-label font-strong text-text-muted">{t('contract.signOn')}</dt>
             <dd className="mt-0.5">
               {assignment.signOnDate ? (
-                <Numeral value={formatYmd(assignment.signOnDate, language)} />
+                <Figures text={formatYmd(assignment.signOnDate, language)} className="text-body text-text" />
               ) : (
                 <span className="text-body text-text-muted">{notSet}</span>
               )}
@@ -138,7 +139,7 @@ export const ContractCard = memo(function ContractCard({ assignment, ship, today
             <dt className="text-label font-strong text-text-muted">{t('contract.plannedSignOff')}</dt>
             <dd className="mt-0.5">
               {assignment.plannedSignOffDate ? (
-                <Numeral value={formatYmd(assignment.plannedSignOffDate, language)} />
+                <Figures text={formatYmd(assignment.plannedSignOffDate, language)} className="text-body text-text" />
               ) : (
                 <span className="text-body text-text-muted">{notSet}</span>
               )}
