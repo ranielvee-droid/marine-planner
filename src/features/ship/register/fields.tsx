@@ -75,7 +75,7 @@ export function AutosaveNotes({ label, initial, save, source, delay, maxLength =
           }}
           aria-invalid={errorText ? true : undefined}
           aria-describedby={errorText ? `${id}-error` : hint ? `${id}-hint` : undefined}
-          className="min-h-24 w-full resize-y bg-transparent px-0 py-3 text-body text-text outline-none placeholder:text-text-muted"
+          className="min-h-24 w-full resize-y bg-transparent night:resize-none px-0 py-3 text-body text-text outline-none placeholder:text-text-muted"
         />
       </div>
     </FieldFrame>

@@ -83,9 +83,8 @@ function CertRow({ entry, selected, onSelect, today, language }: { entry: ShipCe
   const chip = statusChip(entry.status, T)
   const c = entry.cert
   const date = (ymd: string) => formatYmdDisplay(ymd, language)
-  const expiry = c.noExpiry ? (
-    t('certs.list.noExpiry')
-  ) : c.expiryDate ? (
+  // "No expiry" is already the placard's word: no second line repeating it.
+  const expiry = c.noExpiry ? null : c.expiryDate ? (
     <DateLine text={t(c.expiryDate < today ? 'certs.list.expired' : 'certs.list.expires', { date: SLOT })} date={date(c.expiryDate)} />
   ) : (
     t('certs.list.noDate')
@@ -115,9 +114,11 @@ function CertRow({ entry, selected, onSelect, today, language }: { entry: ShipCe
             <span className="flex items-start @min-[20rem]/row:justify-end @min-[20rem]/row:pt-0.5">
               <StatusChip kind={chip.kind} label={chip.label} size="sm" data-testid="ship-cert-status" />
             </span>
-            <span className="block text-body text-text @min-[20rem]/row:col-span-2" data-testid="ship-cert-row-expiry">
-              {expiry}
-            </span>
+            {expiry ? (
+              <span className="block text-body text-text @min-[20rem]/row:col-span-2" data-testid="ship-cert-row-expiry">
+                {expiry}
+              </span>
+            ) : null}
             {entry.window ? (
               <span className="flex items-start gap-1.5 text-label text-text-muted @min-[20rem]/row:col-span-2" data-testid="ship-cert-row-window" data-window={entry.window.status}>
                 <Calendar aria-hidden size={16} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0" />

@@ -8,6 +8,7 @@ import { useOverlayStore, useToastStore } from '@/design/components'
 import type { Ship } from '@/domain/types'
 import { makeTestDb, renderWithProviders, seedAssignment, seedPerson, seedShip } from '@/test/utils'
 
+import { ChecklistsSummary } from '..'
 import ChecklistsScreen from '../ChecklistsScreen'
 import EditTemplateScreen from '../EditTemplateScreen'
 import RunScreen from '../RunScreen'
@@ -123,5 +124,17 @@ describe('editing a checklist', () => {
     await waitFor(() => expect(screen.getAllByTestId('edit-section').map((s) => within(s).getAllByTestId('edit-line').length)).toEqual([sectionsBefore[0]! - 1, sectionsBefore[1]! + 1, ...sectionsBefore.slice(2)]))
     fireEvent.click(within(screen.getAllByTestId('edit-line')[0] as HTMLElement).getByTestId('edit-line-remove'))
     await waitFor(() => expect(screen.getAllByTestId('edit-line')).toHaveLength(9))
+  })
+})
+
+describe('hub summary', () => {
+  it('lists each checklist with its next due, the due one first, and opens the list', async () => {
+    await loadDefaultChecklistTemplates(db, ship.id)
+    const { router } = await renderWithProviders(<ChecklistsSummary />, { db, route: '/ship' })
+    const rows = await screen.findByTestId('checklists-summary-rows')
+    expect(within(rows).getAllByRole('listitem')).toHaveLength(4)
+    expect(rows.textContent).toContain('Not done yet')
+    fireEvent.click(screen.getByTestId('checklists-summary'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/ship/checklists'))
   })
 })

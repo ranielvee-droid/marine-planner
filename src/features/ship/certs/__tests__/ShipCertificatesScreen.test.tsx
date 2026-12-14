@@ -11,6 +11,7 @@ import { addMonthsYmd, addDaysYmd } from '@/domain/ymd'
 import { todayYmd } from '@/lib/dates'
 import { makeTestDb, renderWithProviders, seedAssignment, seedPerson, seedShip } from '@/test/utils'
 
+import { ShipCertificatesSummary } from '..'
 import ShipCertificatesScreen from '../ShipCertificatesScreen'
 
 let db: SqlJsDatabase
@@ -128,5 +129,18 @@ describe('adding a certificate', () => {
     const [saved] = await listShipCertificates(db, ship.id)
     expect(saved).toMatchObject({ typeKey: 'bwm', number: 'BWM-1', surveyMode: 'annual_intermediate', intermediateYear: 2, expiryDate: '2030-05-31' })
     expect(await screen.findByTestId('ship-cert-detail')).toBeTruthy()
+  })
+})
+
+describe('hub summary', () => {
+  it('shows expiring certificates as placards and names each open survey window', async () => {
+    const anniversary = addMonthsYmd(today, 1) as string
+    await createShipCertificate(db, { shipId: ship.id, typeKey: 'safety_equipment', number: 'SE-1', issueDate: addMonthsYmd(anniversary, -12) as string, expiryDate: addMonthsYmd(anniversary, 48) as string })
+    await createShipCertificate(db, { shipId: ship.id, typeKey: 'ism_smc', number: 'SMC-1', issueDate: '2022-01-01', expiryDate: addDaysYmd(today, 45) as string })
+    await renderWithProviders(<ShipCertificatesSummary />, { db, route: '/ship' })
+    const counts = await screen.findByTestId('ship-certs-summary-counts')
+    expect(counts.textContent).toContain('1 expiring soon')
+    expect(counts.textContent).toContain('1 valid')
+    expect(screen.getByTestId('ship-certs-summary-windows').textContent).toMatch(/^Safety Equipment: Annual survey window open until/)
   })
 })

@@ -342,7 +342,7 @@ function RunForm({ template, lines, draft, personName, onRestart }: RunFormProps
       ) : null}
 
       {/* The progress stays in view while the lines scroll under it. */}
-      <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-3 border-b border-divider bg-bg px-4 py-3 medium:-mx-6 medium:px-6">
+      <div className="sticky top-0 z-10 [@media(max-height:499px)]:static -mx-4 flex flex-col gap-3 border-b border-divider bg-bg px-4 py-3 medium:-mx-6 medium:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <ProgressBar
             className="min-w-56 flex-1"

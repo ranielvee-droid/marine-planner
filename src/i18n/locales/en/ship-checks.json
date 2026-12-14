@@ -236,7 +236,6 @@
       "all": "By expiry date",
       "expires": "Expires {{date}}",
       "expired": "Expired {{date}}",
-      "noExpiry": "No expiry",
       "noDate": "No expiry date entered",
       "allClear": "No certificate is expiring and no survey window is open.",
       "emptyTitle": "No ship certificates yet",
