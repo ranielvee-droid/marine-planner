@@ -259,19 +259,15 @@ export interface NotificationTap {
 }
 
 const CERTIFICATE_ID = /^[A-Za-z0-9_-]{1,64}$/
-/** Routes a ship alert may open (`extra.shipHref`, data contract phase 3 §7). */
-const SHIP_HREF = /^\/ship\/(equipment|certificates|checklists)\/[A-Za-z0-9_-]{1,64}$/
 
 /**
  * The route a tapped notification opens: an expiry alert (`extra.certificateId`, data contract §8)
- * opens `/me/certificates/<id>`; a ship alert (`extra.shipHref`) opens its `/ship/...` route;
- * anything else (the backup reminder) opens nothing.
+ * opens `/me/certificates/<id>`; anything else (the backup reminder, or a ship alert left from the
+ * removed Phase 3 features) opens nothing.
  */
 export function notificationTapPath(tap: NotificationTap): string | null {
   const extra = tap.notification?.extra
   if (!extra || typeof extra !== 'object') return null
-  const shipHref = (extra as Record<string, unknown>).shipHref
-  if (typeof shipHref === 'string') return SHIP_HREF.test(shipHref) ? shipHref : null
   const id = (extra as Record<string, unknown>).certificateId
   if (typeof id !== 'string' || !CERTIFICATE_ID.test(id)) return null
   return `/me/certificates/${encodeURIComponent(id)}`

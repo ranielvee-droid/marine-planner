@@ -179,6 +179,18 @@ describe('Alerts', () => {
     await waitFor(async () => expect((await getSetting(db, 'alerts')).onDay).toBe(false))
     expect(screen.getByText(/arrive in an app update/)).toBeInTheDocument()
   })
+
+  it('has no ship group: only personal document alerts are set here', async () => {
+    await open('/settings/alerts')
+    expect(screen.queryByTestId('settings-ship-alerts')).toBeNull()
+    expect(screen.queryByText(/equipment|survey window|ship certificate/i)).toBeNull()
+  })
+
+  it('links the ship profile row to the Ship tab', async () => {
+    const { router } = await open('/settings')
+    fireEvent.click(within(screen.getByTestId('settings-hub')).getByTestId('settings-row-ship'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/ship'))
+  })
 })
 
 describe('Error log', () => {

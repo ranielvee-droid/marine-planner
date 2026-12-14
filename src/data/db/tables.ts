@@ -19,16 +19,7 @@ export const TABLES = [
   'certificate',
   'sea_service_entry',
   'home_leave_plan',
-  // v3 (Phase 3, Ship)
-  'lsa_item',
-  'lsa_due',
-  'lsa_service_log',
-  'checklist_template',
-  'checklist_template_item',
-  'checklist_record',
-  'checklist_record_item',
-  'defect',
-  'ship_certificate',
+  // v3 (Phase 3, Ship) added nine ship-register tables; v4 dropped them (scope change, 14 Dec 2026).
 ] as const
 
 export type TableName = (typeof TABLES)[number]
@@ -48,15 +39,6 @@ export const BACKUP_TABLES: readonly TableName[] = [
   'certificate',
   'sea_service_entry',
   'home_leave_plan',
-  'lsa_item',
-  'lsa_due',
-  'lsa_service_log',
-  'checklist_template',
-  'checklist_template_item',
-  'checklist_record',
-  'checklist_record_item',
-  'defect',
-  'ship_certificate',
 ]
 
 export function isTableName(value: unknown): value is TableName {

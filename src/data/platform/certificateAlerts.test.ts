@@ -23,9 +23,12 @@ import { isNative } from './capacitor'
 import {
   CERT_ALERT_ID_MAX,
   CERT_ALERT_ID_MIN,
+  RETIRED_SHIP_ALERT_ID_MAX,
+  RETIRED_SHIP_ALERT_ID_MIN,
   cancelCertificateAlerts,
   certificateAlertId,
   isCertificateAlertId,
+  isRetiredShipAlertId,
   makeAlertText,
   planCertificateAlerts,
   type LocalNotificationsApi,
@@ -193,6 +196,19 @@ describe('rescheduleCertificateAlerts', () => {
     expect(await rescheduleCertificateAlerts(db, { now: () => NOW })).toMatchObject({ scheduled: 0, skipped: 'error' })
     vi.mocked(LocalNotifications.getPending).mockRejectedValue(new Error('plugin gone'))
     expect(await cancelCertificateAlerts()).toBe(0)
+  })
+
+  it('cancels ship alerts left by the Phase 3 build and never schedules new ones', async () => {
+    const personId = (await seedPerson(db)).id
+    await createCertificate(db, { personId, typeKey: 'passport', expiryDate: '2027-06-30' })
+    const leftover = RETIRED_SHIP_ALERT_ID_MIN + 42
+    vi.mocked(LocalNotifications.getPending).mockResolvedValue({ notifications: [{ id: leftover, title: '', body: '' }, { id: BACKUP_REMINDER_ID, title: '', body: '' }] })
+    expect(await rescheduleCertificateAlerts(db, { now: () => NOW })).toEqual({ scheduled: 4, cancelled: 1 })
+    expect(LocalNotifications.cancel).toHaveBeenCalledWith({ notifications: [{ id: leftover }] })
+    const scheduled = vi.mocked(LocalNotifications.schedule).mock.calls[0]?.[0].notifications ?? []
+    expect(scheduled.every((n) => isCertificateAlertId(n.id) && !isRetiredShipAlertId(n.id))).toBe(true)
+    expect(isRetiredShipAlertId(RETIRED_SHIP_ALERT_ID_MAX)).toBe(true)
+    expect(isRetiredShipAlertId(CERT_ALERT_ID_MAX)).toBe(false)
   })
 
   it('with nothing to schedule it only cancels (and never asks for permission)', async () => {

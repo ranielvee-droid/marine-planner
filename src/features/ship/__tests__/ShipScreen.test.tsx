@@ -89,34 +89,24 @@ describe('ShipScreen', () => {
   })
 })
 
-describe('Ship hub sections', () => {
-  it('lists the register sections of the current ship, what is due first and Reports last', async () => {
-    const { createLsaItem, createDefect } = await import('@/data/repositories')
-    const { todayYmd } = await import('@/lib/dates')
-    const { addMonthsYmd } = await import('@/domain/ymd')
-    const contract = await seedAssignment(db)
-    const today = todayYmd(0)
-    await createLsaItem(db, { shipId: contract.shipId, typeKey: 'liferaft', location: 'Boat deck' }, { dues: [{ kind: 'service', intervalMonths: 12, lastDoneDate: addMonthsYmd(today, -13) }] })
-    await createDefect(db, { shipId: contract.shipId, openedDate: today, description: 'Painter worn.' })
-    const { router } = await renderWithProviders(<ShipScreen autosaveDelay={0} />, { db, route: '/ship' })
-    const sections = await screen.findByTestId('ship-sections')
-    const keys = Array.from(sections.querySelectorAll('[data-testid^="ship-section-"]')).map((n) => n.getAttribute('data-testid'))
-    expect(keys[0]).toBe('ship-section-equipment')
-    expect(keys.at(-1)).toBe('ship-section-reports')
-    expect(new Set(keys)).toEqual(new Set(['ship-section-equipment', 'ship-section-checklists', 'ship-section-certificates', 'ship-section-defects', 'ship-section-reports']))
-    expect(screen.getByTestId('ship-section-equipment')).toHaveTextContent('1 expired or overdue')
-    expect(screen.getByTestId('ship-section-defects')).toHaveTextContent('1 open defect')
-    // The particulars and the contract stay on the hub.
+describe('Ship screen contents', () => {
+  it('shows the particulars, the contract and earlier contracts, and no ship register', async () => {
+    await seedAssignment(db)
+    await show()
     expect(screen.getByTestId('ship-particulars')).toBeInTheDocument()
     expect(screen.getByTestId('ship-assignment')).toBeInTheDocument()
-    fireEvent.click(screen.getByTestId('ship-section-defects').querySelector('[role="button"]') as HTMLElement)
-    await waitFor(() => expect(router.state.location.pathname).toBe('/ship/defects'))
+    expect(screen.getByRole('heading', { name: 'Earlier contracts on this ship' })).toBeInTheDocument()
+    expect(screen.queryByTestId('ship-sections')).toBeNull()
+    for (const link of document.querySelectorAll('a[href]')) {
+      expect(link.getAttribute('href')).not.toMatch(/^\/ship\/(equipment|checklists|certificates|defects|reports)/)
+    }
   })
 
-  it('shows no register sections for a ship without a current contract', async () => {
+  it('shows the particulars of a ship without a current contract', async () => {
     const contract = await seedAssignment(db, { isCurrent: false, signOffDate: '2026-11-01' })
     await renderWithProviders(<ShipScreen autosaveDelay={0} />, { db, route: `/ship/${contract.shipId}` })
     await screen.findByTestId('ship-particulars')
-    expect(screen.queryByTestId('ship-sections')).toBeNull()
+    expect(screen.queryByTestId('ship-assignment')).toBeNull()
+    expect(screen.getByTestId('ship-earlier')).toBeInTheDocument()
   })
 })

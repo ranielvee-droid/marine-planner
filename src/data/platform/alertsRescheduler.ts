@@ -3,7 +3,6 @@
  * `certificateAlerts.ts` so callers in the main bundle (the settings provider) do not pull in the
  * notifications plugin, the certificate repository and i18n text building up front.
  *
- * The same pass plans the ship alerts (Phase 3): call it after any ship record is saved too.
  * Serialisation and coalescing of the passes themselves live in `rescheduleCertificateAlerts`.
  */
 import type { Executor } from '@/data/repositories/_shared'
@@ -11,7 +10,7 @@ import type { SettingKey } from '@/domain/settings'
 import { reportWarning } from './errorReporting'
 
 /** Settings whose change re-plans the expiry notifications. */
-export const ALERT_SETTING_KEYS: readonly SettingKey[] = ['alerts', 'time', 'certificates', 'shipAlerts']
+export const ALERT_SETTING_KEYS: readonly SettingKey[] = ['alerts', 'time', 'certificates']
 
 export function isAlertSettingKey(key: string): boolean {
   return (ALERT_SETTING_KEYS as readonly string[]).includes(key)

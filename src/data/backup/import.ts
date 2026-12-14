@@ -7,7 +7,13 @@
  */
 import { strFromU8, unzipSync } from 'fflate'
 import type { Database, SqlParam, Transaction } from '@/data/db/Database'
-import { LATEST_SCHEMA_VERSION, migrate } from '@/data/db/migrations'
+import {
+  LATEST_SCHEMA_VERSION,
+  SETTING_KEYS_DROPPED_IN_V4,
+  SETTING_PREFIX_DROPPED_IN_V4,
+  TABLES_DROPPED_IN_V4,
+  migrate,
+} from '@/data/db/migrations'
 import type { TableName } from '@/data/db/tables'
 import { SAFE_ID_PATTERN } from '@/data/repositories/attachments'
 import { type Bytes, fromBase64 } from '@/data/platform/files'
@@ -182,6 +188,44 @@ async function openBackup(bytes: Uint8Array, password: string | undefined, crypt
   return { encrypted, manifest, tables, dataSchemaVersion, attachments, problems: [...problems], details }
 }
 
+// ---------------------------------------------------------------------------------------------
+// Retired data (backups made before schema v4)
+
+/** Tables that were dropped by a migration: a backup that still carries them is read without them. */
+export const RETIRED_TABLES: readonly string[] = TABLES_DROPPED_IN_V4
+
+/**
+ * True for a row of a current table that only removed features used: the attachment rows of a
+ * dropped table (photos and scans of the Phase 3 ship register) and its settings and drafts. A
+ * backup made by the Phase 3 build (schema v3) restores without them, as migration 4 would leave it.
+ */
+export function isRetiredRow(table: string, row: BackupRow): boolean {
+  if (table === 'attachment') return typeof row.owner_table === 'string' && RETIRED_TABLES.includes(row.owner_table)
+  if (table === 'app_setting') {
+    const key = row.key
+    return typeof key === 'string' && ((SETTING_KEYS_DROPPED_IN_V4 as readonly string[]).includes(key) || key.startsWith(SETTING_PREFIX_DROPPED_IN_V4))
+  }
+  return false
+}
+
+/** The backup's rows for `table` without retired rows (unknown and dropped tables are never read). */
+function liveRows(tables: Record<string, BackupRow[]>, table: TableName): BackupRow[] {
+  return (tables[table] ?? []).filter((row) => !isRetiredRow(table, row))
+}
+
+/**
+ * Row counts to show before a restore: the manifest's counts without the dropped tables, and with
+ * retired attachment and setting rows left out, so the preview lists what the restore will write.
+ */
+function previewCounts(manifest: Manifest, tables: Record<string, BackupRow[]> | null): Record<string, number> {
+  const counts: Record<string, number> = {}
+  for (const [table, count] of Object.entries(manifest.counts)) {
+    if (RETIRED_TABLES.includes(table)) continue
+    counts[table] = tables && (table === 'attachment' || table === 'app_setting') ? liveRows(tables, table).length : count
+  }
+  return counts
+}
+
 function textOf(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() !== '' ? value : undefined
 }
@@ -202,7 +246,7 @@ export async function inspectBackup(bytes: Uint8Array, password?: string, option
     ? {
         personName: textOf(tables?.person?.[0]?.full_name),
         ships: (tables?.ship ?? []).map((row) => textOf(row.name)).filter((name): name is string => name !== undefined),
-        counts: { ...manifest.counts },
+        counts: previewCounts(manifest, tables),
         createdAt: manifest.createdAt,
         appVersion: manifest.appVersion,
         schemaVersion: manifest.schemaVersion,
@@ -342,7 +386,8 @@ export async function restoreBackup(db: Database, bytes: Uint8Array, options: Re
       const inserts: PreparedInsert[] = []
       for (const table of BACKUP_TABLES) {
         const cols = columns.get(table) ?? []
-        ;(tables[table] ?? []).forEach((row, index) => inserts.push(prepareInsert(table, cols, row, index)))
+        // Tables this app no longer has (dropped by a migration) are not in BACKUP_TABLES and are never read.
+        liveRows(tables, table).forEach((row, index) => inserts.push(prepareInsert(table, cols, row, index)))
       }
       const kept: { key: string; value_json: string; updated_at: string }[] = []
       for (const key of preserve) {
@@ -370,7 +415,7 @@ export async function restoreBackup(db: Database, bytes: Uint8Array, options: Re
 
   if (options.writeAttachment) {
     // Only files that belong to a restored attachment row.
-    const ids = new Set((tables.attachment ?? []).map((row) => row.id).filter((id): id is string => typeof id === 'string'))
+    const ids = new Set(liveRows(tables, 'attachment').map((row) => row.id).filter((id): id is string => typeof id === 'string'))
     for (const [id, content] of opened.attachments) {
       if (!ids.has(id)) continue
       try {

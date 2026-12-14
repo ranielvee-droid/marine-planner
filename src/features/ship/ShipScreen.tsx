@@ -5,8 +5,6 @@ import { useNavigate, useParams } from 'react-router'
 import { useDb, useSettings } from '@/app/providers'
 import { DetailTitle } from '@/app/shell/pageTitle'
 import { PanelLayout } from '@/app/shell/PanelLayout'
-import { usePanelCapacity } from '@/app/shell/panels'
-import { requestAlertsReschedule } from '@/data/platform/alertsRescheduler'
 import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
 import {
@@ -34,9 +32,6 @@ import { assignmentSpan } from '@/features/me/seaService'
 
 import { AddShipSheet } from './AddShipSheet'
 import { AssignmentCard } from './AssignmentCard'
-import { ShipSections } from './hub/ShipSections'
-import { sectionSummaries } from './hub/summary'
-import { useShipClock, useShipRegister } from './register/useShipRegister'
 import { ShipParticularsCard } from './ShipParticularsCard'
 import { SignOffDialog } from './SignOffDialog'
 import { ShipFactsLine } from './ShipFactsLine'
@@ -49,15 +44,12 @@ export interface ShipScreenProps {
 }
 
 /**
- * The Ship hub: the current ship's register sections (equipment, checklists, certificates, defects,
- * reports) with what is due first, then its particulars and your contract. Phone: one column, the ships
- * list under it. Tablet: the ships list beside the ship, the sections as tiles in the page grid.
+ * The Ship tab: the ship's particulars, your contract on it and its earlier contracts. Phone: one
+ * column, the ships list under it. Tablet: the ships list beside the ship, the particulars and the
+ * contract side by side in the page grid.
  */
 export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
   const { t, i18n } = useTranslation('ship')
-  const capacity = usePanelCapacity()
-  const register = useShipRegister()
-  const clock = useShipClock()
   const db = useDb()
   const { settings } = useSettings()
   const navigate = useNavigate()
@@ -128,9 +120,6 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
       const updated = await signOffAssignment(db, current.id, date)
       onAssignmentSaved(updated)
       setSignOffOpen(false)
-      // The current ship changed (none now): its register leaves Home and the alerts.
-      requestAlertsReschedule(db)
-      register.reload()
       void haptics.success()
       toast({
         message: t('signOff.done', { ship: ship.name }),
@@ -160,11 +149,6 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
         kind: 'success',
       })
       reload()
-      if (input.startContract !== false) {
-        // A new current contract moves the register, Home and the alerts to this ship.
-        requestAlertsReschedule(db)
-        register.reload()
-      }
       void navigate(`/ship/${created.id}`)
     } catch (err) {
       reportError(err, { source: 'ship.add' })
@@ -225,12 +209,8 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
 
   const list = <ShipList data={data} selectedId={ship.id} onSelect={(id) => void navigate(`/ship/${id}`)} onAdd={openAdd} />
 
-  // The register sections belong to the current contract's ship (ship records follow the ship).
-  const registerData = register.load.state === 'ready' ? register.load.data : null
-  const sections = registerData && registerData.ship.id === ship.id ? sectionSummaries(registerData, clock.today, clock.rule, (k, o) => t(k, o ?? {})) : null
-
   const detail = (
-    // A hub: full width, the sections as tiles from 840 dp; the forms keep their own width inside the grid.
+    // Full width, the particulars and the contract side by side from 840 dp; the forms keep their own width.
     <PageContainer variant="dashboard" className="@container/page flex flex-col gap-6 medium:gap-8" data-testid="ship-detail">
       <header className="flex flex-col gap-2">
         {shipIdParam ? (
@@ -247,7 +227,6 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
           <ShipFactsLine ship={ship} language={language} />
         </div>
       </header>
-      {sections ? <ShipSections sections={sections} layout={capacity > 1 ? 'tiles' : 'rows'} /> : null}
       <PageGrid columns={2}>
         <ShipParticularsCard key={`p-${ship.id}`} ship={ship} onSaved={onShipSaved} delay={autosaveDelay} />
         {current ? (

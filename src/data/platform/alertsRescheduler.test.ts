@@ -14,9 +14,10 @@ afterEach(() => {
 
 describe('requestAlertsReschedule', () => {
   it('knows which settings drive the alerts', () => {
-    expect([...ALERT_SETTING_KEYS].sort()).toEqual(['alerts', 'certificates', 'shipAlerts', 'time'])
+    expect([...ALERT_SETTING_KEYS].sort()).toEqual(['alerts', 'certificates', 'time'])
     expect(isAlertSettingKey('time')).toBe(true)
     expect(isAlertSettingKey('theme')).toBe(false)
+    expect(isAlertSettingKey('shipAlerts')).toBe(false)
   })
 
   it('coalesces requests made in a row into one pass after the delay', async () => {

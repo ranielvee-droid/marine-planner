@@ -8,15 +8,23 @@ import { type Database, isValidUserVersion } from '../Database'
 import { initialMigration } from './001_initial'
 import { meRegisterMigration } from './002_me_register'
 import { shipRegisterMigration } from './003_ship_register'
+import { removeShipRegisterMigration } from './004_remove_ship_register'
 import type { Migration } from './Migration'
 
 export type { Migration } from './Migration'
 export { SCHEMA_V1_SQL, initialMigration } from './001_initial'
 export { SCHEMA_V2_SQL, meRegisterMigration } from './002_me_register'
 export { SCHEMA_V3_SQL, shipRegisterMigration } from './003_ship_register'
+export {
+  SCHEMA_V4_SQL,
+  SETTING_KEYS_DROPPED_IN_V4,
+  SETTING_PREFIX_DROPPED_IN_V4,
+  TABLES_DROPPED_IN_V4,
+  removeShipRegisterMigration,
+} from './004_remove_ship_register'
 
 /** Append-only registry. New phases add `00N_…` here. */
-export const MIGRATIONS: readonly Migration[] = [initialMigration, meRegisterMigration, shipRegisterMigration]
+export const MIGRATIONS: readonly Migration[] = [initialMigration, meRegisterMigration, shipRegisterMigration, removeShipRegisterMigration]
 
 export const LATEST_SCHEMA_VERSION: number = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 0
 

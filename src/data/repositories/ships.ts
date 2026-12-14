@@ -9,7 +9,6 @@ import {
   asTextOrNull,
   buildUpdate,
   deleteAttachmentsOfAssignments,
-  deleteAttachmentsOfShipRecords,
   validateWith,
   withTransaction,
 } from './_shared'
@@ -133,15 +132,12 @@ export async function updateShip(db: Executor, id: string, patch: ShipPatch): Pr
 }
 
 /**
- * Deletes the ship; its assignments, watch schedules and whole register (equipment, dues, service
- * log, checklists, records, defects, ship certificates) cascade (foreign keys on), with the
- * attachment metadata of all of them. Files stay until `cleanupOrphans`; `deleteShipAndFiles`
- * (`@/data/attachments`) removes them at once.
+ * Deletes the ship; its assignments and watch schedules cascade (foreign keys on), with the
+ * attachment metadata of all of them. Files stay until `cleanupOrphans` removes them.
  */
 export async function deleteShip(db: Executor, id: string): Promise<boolean> {
   return withTransaction(db, async (tx) => {
     await deleteAttachmentsOfAssignments(tx, 'ship_id', id)
-    await deleteAttachmentsOfShipRecords(tx, id)
     const result = await tx.run('DELETE FROM ship WHERE id = ?', [id])
     await tx.run('DELETE FROM attachment WHERE owner_table = ? AND owner_id = ?', ['ship', id])
     return result.changes > 0

@@ -137,24 +137,6 @@ export function oneOf<T extends string>(values: readonly T[], value: unknown, fa
   return (values as readonly unknown[]).includes(value) ? (value as T) : fallback
 }
 
-/** Owner tables of ship-record attachments (Phase 3); every one has a `ship_id` column. */
-export const SHIP_RECORD_OWNER_TABLES = ['lsa_item', 'checklist_record_item', 'defect', 'ship_certificate'] as const
-
-/**
- * Deletes the attachment metadata of a ship's register (equipment photos, checklist and defect
- * photos, certificate scans) and returns the removed ids so the caller can delete the files. Run
- * it before deleting the ship: the foreign keys cascade to those rows but not to `attachment`.
- */
-export async function deleteAttachmentsOfShipRecords(tx: Executor, shipId: string): Promise<string[]> {
-  const ids: string[] = []
-  for (const table of SHIP_RECORD_OWNER_TABLES) {
-    const where = `owner_table = '${table}' AND owner_id IN (SELECT id FROM ${table} WHERE ship_id = ?)`
-    ids.push(...(await tx.query<{ id: string }>(`SELECT id FROM attachment WHERE ${where}`, [shipId])).map((r) => r.id))
-    await tx.run(`DELETE FROM attachment WHERE ${where}`, [shipId])
-  }
-  return ids
-}
-
 /** Inserts a domain row object (snake_case keys from a `*ToRow` mapper). Column names come from code, never input. */
 export async function insertRow(tx: Executor, table: TableName, row: object): Promise<void> {
   if (!isTableName(table)) throw new RangeError(`Unknown table "${String(table)}"`)

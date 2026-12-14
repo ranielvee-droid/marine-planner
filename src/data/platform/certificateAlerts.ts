@@ -10,9 +10,11 @@
  * - The text names only the document type ("Passport expires in 3 months"): never a number,
  *   a title or a person's name.
  * - Web: a no-op.
- * - Phase 3: the same pass also plans the ship alerts (`./shipAlerts.ts`: equipment dues, ship
- *   certificates, survey-window openings for the current ship) in their own id range, so all expiry
- *   notifications share one serialised rescheduler. The total stays within `MAX_SCHEDULED_ALERTS`.
+ * - Passes are serialised (`rescheduleCertificateAlerts`): they never overlap, and requests made
+ *   during a pass share one follow-up pass. The total stays within `MAX_SCHEDULED_ALERTS`.
+ * - The Phase 3 build also scheduled ship alerts (equipment, ship certificates, survey windows) in
+ *   `RETIRED_SHIP_ALERT_ID_MIN`…`RETIRED_SHIP_ALERT_ID_MAX`. Those features were removed on 14 Dec 2026;
+ *   every pass still cancels any pending alert in that range, so none fires after the update.
  */
 import { LocalNotifications } from '@capacitor/local-notifications'
 import type { Executor } from '@/data/repositories/_shared'
@@ -22,8 +24,6 @@ import { getCertificatePreset } from '@/domain/certificatePresets'
 import { type AlertDate, alertDates } from '@/domain/expiry'
 import type { Certificate, Ymd } from '@/domain/types'
 import { fnv1a, shipTimeToInstant } from './alertTime'
-import { type PlannedShipAlert, type ShipAlertTextBuilder, isShipAlertId, makeShipAlertText, planShipAlerts } from './shipAlerts'
-import { loadCurrentShipRegister } from '@/data/ship/register'
 
 export { shipTimeToInstant } from './alertTime'
 import { isNative } from './capacitor'
@@ -34,6 +34,13 @@ export const CERT_ALERT_ID_MAX = 1_999_999_999
 /** Android keeps a few hundred alarms per app; the nearest ones are scheduled first. */
 export const MAX_SCHEDULED_ALERTS = 200
 
+/** Id range of the ship alerts the Phase 3 build scheduled (removed features; cancelled, never scheduled). */
+export const RETIRED_SHIP_ALERT_ID_MIN = 2_000_000_000
+export const RETIRED_SHIP_ALERT_ID_MAX = 2_147_483_647
+
+export function isRetiredShipAlertId(id: number): boolean {
+  return Number.isInteger(id) && id >= RETIRED_SHIP_ALERT_ID_MIN && id <= RETIRED_SHIP_ALERT_ID_MAX
+}
 
 /** Stable notification id for one alert of one certificate. */
 export function certificateAlertId(certificateId: string, date: Ymd): number {
@@ -115,8 +122,6 @@ export interface CertificateAlertDeps {
   text?: AlertTextBuilder
   /** Translated type label; default from the presets through i18next. */
   typeLabel?: (cert: Certificate) => string
-  /** Ship alert text (equipment, ship certificates, survey windows); default i18next `shipregister:notifications.*`. */
-  shipText?: ShipAlertTextBuilder
 }
 
 export interface RescheduleResult {
@@ -155,12 +160,12 @@ function defaultTypeLabel(t: (key: string) => string): (cert: Certificate) => st
 
 async function cancelPending(api: LocalNotificationsApi): Promise<number> {
   const pending = await api.getPending()
-  const ids = pending.notifications.map((n) => n.id).filter((id) => isCertificateAlertId(id) || isShipAlertId(id))
+  const ids = pending.notifications.map((n) => n.id).filter((id) => isCertificateAlertId(id) || isRetiredShipAlertId(id))
   if (ids.length > 0) await api.cancel({ notifications: ids.map((id) => ({ id })) })
   return ids.length
 }
 
-/** Cancels every pending certificate and ship alert. No-op on web. */
+/** Cancels every pending certificate alert (and any left from the removed ship alerts). No-op on web. */
 export async function cancelCertificateAlerts(deps: CertificateAlertDeps = {}): Promise<number> {
   if (!(deps.isNative ?? isNative)()) return 0
   try {
@@ -174,10 +179,9 @@ interface ReadPlanDeps {
   now: () => Date
   text?: AlertTextBuilder
   typeLabel?: (cert: Certificate) => string
-  shipText?: ShipAlertTextBuilder
 }
 
-/** One notification to schedule, from either planner. */
+/** One notification to schedule. */
 interface Scheduled {
   id: number
   at: Date
@@ -186,39 +190,25 @@ interface Scheduled {
   extra: Record<string, string>
 }
 
-/** Reads the active records, the current ship's register and the settings, and plans every alert (fresh each call). */
+/** Reads the active records and the settings, and plans every alert (fresh each call). */
 async function readPlan(db: Executor, deps: ReadPlanDeps): Promise<Scheduled[]> {
   const [certs, settings] = await Promise.all([listActiveCertificates(db), getAllSettings(db)])
-  const register = await loadCurrentShipRegister(db)
-  const hasShipRecords = register !== null && (register.items.length > 0 || register.certificates.length > 0)
-  const needT = !(deps.text && deps.typeLabel) || (hasShipRecords && !deps.shipText)
-  const t = needT ? await i18nT() : null
+  const t = deps.text && deps.typeLabel ? null : await i18nT()
   const now = deps.now()
-  const personal: Scheduled[] = planCertificateAlerts(
+  return planCertificateAlerts(
     certs,
     settings,
     now,
     deps.text ?? makeAlertText(t ?? ((key) => key)),
     deps.typeLabel ?? defaultTypeLabel(t ?? ((key) => key)),
   ).map((p) => ({ id: p.id, at: p.at, title: p.title, body: p.body, extra: { kind: 'certificate-alert', certificateId: p.certificateId } }))
-  const ship: Scheduled[] =
-    register && hasShipRecords
-      ? planShipAlerts(register, settings, now, deps.shipText ?? makeShipAlertText(t ?? ((key) => key)), t ?? ((key) => key)).map((p: PlannedShipAlert) => ({
-          id: p.id,
-          at: p.at,
-          title: p.title,
-          body: p.body,
-          extra: { kind: 'ship-alert', shipHref: p.href },
-        }))
-      : []
-  return [...personal, ...ship].sort((a, b) => a.at.getTime() - b.at.getTime() || a.id - b.id).slice(0, MAX_SCHEDULED_ALERTS)
 }
 
 /** One full pass: plan, ask for permission if needed, re-plan, cancel, schedule. Never throws. */
 async function reschedulePass(db: Executor, deps: CertificateAlertDeps): Promise<RescheduleResult> {
   if (!(deps.isNative ?? isNative)()) return { scheduled: 0, cancelled: 0, skipped: 'web' }
   const api = deps.notifications ?? LocalNotifications
-  const planDeps: ReadPlanDeps = { now: deps.now ?? (() => new Date()), text: deps.text, typeLabel: deps.typeLabel, shipText: deps.shipText }
+  const planDeps: ReadPlanDeps = { now: deps.now ?? (() => new Date()), text: deps.text, typeLabel: deps.typeLabel }
   let cancelled = 0
   try {
     const first = await readPlan(db, planDeps)
@@ -307,6 +297,3 @@ export function resetCertificateAlertsScheduler(): void {
   activePass = null
   queuedPass = null
 }
-
-/** Phase 3 name for the same pass: certificate and ship alerts are planned and scheduled together. */
-export const rescheduleAllAlerts = rescheduleCertificateAlerts

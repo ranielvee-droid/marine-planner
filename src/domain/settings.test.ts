@@ -5,7 +5,7 @@ import { SETTINGS, SETTING_KEYS, defaultSetting, isSettingKey, parseSetting, rep
 
 describe('settings defaults', () => {
   it('has a schema and a valid default for every §4.4 key', () => {
-    expect([...SETTING_KEYS].sort()).toEqual(['alerts', 'backup', 'certificates', 'checklists', 'device', 'haptics', 'language', 'onboarding', 'seaService', 'security', 'shipAlerts', 'theme', 'time', 'units'])
+    expect([...SETTING_KEYS].sort()).toEqual(['alerts', 'backup', 'certificates', 'device', 'haptics', 'language', 'onboarding', 'seaService', 'security', 'theme', 'time', 'units'])
     for (const key of SETTING_KEYS) {
       expect(settingSchemas[key].safeParse(SETTINGS[key]).success, key).toBe(true)
     }
@@ -108,21 +108,11 @@ describe('validateSetting / serializeSetting', () => {
   })
 })
 
-describe('shipAlerts.dueSoon (lead decision 9)', () => {
-  it('defaults to 1 month (intervals of 12 months or less) and 3 months (the rest)', () => {
-    expect(SETTINGS.shipAlerts.dueSoon).toEqual({ shortIntervalMonths: 1, longMonths: 3 })
-  })
-
-  it('reads a value stored before the rule existed (backups too) with the default rule', () => {
-    const old = JSON.stringify({ equipment: false, certificates: true, surveyWindows: true })
-    expect(parseSetting('shipAlerts', old)).toEqual({ equipment: false, certificates: true, surveyWindows: true, dueSoon: { shortIntervalMonths: 1, longMonths: 3 } })
-  })
-
-  it('keeps a valid choice and repairs a broken one', () => {
-    const chosen = { equipment: true, certificates: true, surveyWindows: false, dueSoon: { shortIntervalMonths: 2, longMonths: 6 } }
-    expect(parseSetting('shipAlerts', JSON.stringify(chosen))).toEqual(chosen)
-    const broken = parseSetting('shipAlerts', JSON.stringify({ ...chosen, dueSoon: { shortIntervalMonths: 0, longMonths: 'x' } }))
-    expect(broken).toEqual({ ...chosen, dueSoon: { shortIntervalMonths: 1, longMonths: 3 } })
-    expect(() => validateSetting('shipAlerts', { ...chosen, dueSoon: { shortIntervalMonths: 13, longMonths: 3 } })).toThrow()
+describe('settings removed with the Phase 3 ship features (schema v4)', () => {
+  it('no longer knows shipAlerts or checklists', () => {
+    expect(isSettingKey('shipAlerts')).toBe(false)
+    expect(isSettingKey('checklists')).toBe(false)
+    expect(SETTINGS).not.toHaveProperty('shipAlerts')
+    expect(SETTINGS).not.toHaveProperty('checklists')
   })
 })

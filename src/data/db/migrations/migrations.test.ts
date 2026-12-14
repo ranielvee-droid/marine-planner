@@ -2,7 +2,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { AppError, DatabaseError } from '@/domain/errors'
 import { type SqlJsDatabase, createSqlJsDatabase, loadNodeWasmBinary } from '../sqljs'
 import { TABLES } from '../tables'
-import { LATEST_SCHEMA_VERSION, MIGRATIONS, type Migration, migrate, validateMigrations } from './index'
+import { LATEST_SCHEMA_VERSION, MIGRATIONS, type Migration, TABLES_DROPPED_IN_V4, migrate, validateMigrations } from './index'
 
 let wasm: Uint8Array
 const open: SqlJsDatabase[] = []
@@ -28,26 +28,6 @@ const vNext: Migration = {
     await tx.exec('CREATE TABLE study_note (id TEXT PRIMARY KEY, person_id TEXT NOT NULL REFERENCES person(id) ON DELETE CASCADE, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)')
   },
 }
-const V3_INDEXES = [
-  'idx_checklist_record_item_record',
-  'idx_checklist_record_item_ship',
-  'idx_checklist_record_item_template_item',
-  'idx_checklist_record_ship',
-  'idx_checklist_record_template',
-  'idx_checklist_template_item_ship',
-  'idx_checklist_template_item_template',
-  'idx_checklist_template_ship',
-  'idx_defect_lsa_item',
-  'idx_defect_record_item',
-  'idx_defect_ship',
-  'idx_lsa_due_item',
-  'idx_lsa_due_ship',
-  'idx_lsa_item_ship',
-  'idx_lsa_log_due',
-  'idx_lsa_log_item',
-  'idx_lsa_log_ship',
-  'idx_ship_certificate_ship',
-]
 const V2_INDEXES = [
   'idx_bank_account_person',
   'idx_certificate_person',
@@ -70,20 +50,20 @@ describe('migrate', () => {
   it('brings a fresh database to the latest version with the §4.3 schema', async () => {
     const db = await freshDb()
     const result = await migrate(db)
-    expect(LATEST_SCHEMA_VERSION).toBe(3)
-    expect(result).toEqual({ from: 0, to: 3, applied: ['1_initial', '2_me_register', '3_ship_register'] })
+    expect(LATEST_SCHEMA_VERSION).toBe(4)
+    expect(result).toEqual({ from: 0, to: 4, applied: ['1_initial', '2_me_register', '3_ship_register', '4_remove_ship_register'] })
     expect(await db.getUserVersion()).toBe(LATEST_SCHEMA_VERSION)
     expect(await tableNames(db)).toEqual([...TABLES].sort())
     const indexes = await db.query<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_%' ORDER BY name")
-    expect(indexes.map((i) => i.name)).toEqual(['idx_assignment_current', 'idx_assignment_person', 'idx_attachment_owner', ...V2_INDEXES, ...V3_INDEXES].sort())
+    expect(indexes.map((i) => i.name)).toEqual(['idx_assignment_current', 'idx_assignment_person', 'idx_attachment_owner', ...V2_INDEXES].sort())
   })
 
   it('is a no-op when run again', async () => {
     const db = await freshDb()
     await migrate(db)
     const again = await migrate(db)
-    expect(again).toEqual({ from: 3, to: 3, applied: [] })
-    expect(await db.getUserVersion()).toBe(3)
+    expect(again).toEqual({ from: 4, to: 4, applied: [] })
+    expect(await db.getUserVersion()).toBe(4)
   })
 
   it('upgrades a v1 database with data to the latest without losing anything', async () => {
@@ -94,7 +74,7 @@ describe('migrate', () => {
     await db.run("INSERT INTO ship (id, name, created_at, updated_at) VALUES ('s1', 'MV Old', 't', 't')")
     await db.run("INSERT INTO ship_assignment (id, person_id, ship_id, rank, created_at, updated_at) VALUES ('a1', 'p1', 's1', 'Third Officer', 't', 't')")
     const result = await migrate(db)
-    expect(result).toEqual({ from: 1, to: 3, applied: ['2_me_register', '3_ship_register'] })
+    expect(result).toEqual({ from: 1, to: 4, applied: ['2_me_register', '3_ship_register', '4_remove_ship_register'] })
     expect(await db.query('SELECT full_name, rank FROM person')).toEqual([{ full_name: 'Keep Me', rank: 'Third Officer' }])
     // Ships gained GRT and kW (empty for existing rows).
     expect(await db.query('SELECT name, grt, kw FROM ship')).toEqual([{ name: 'MV Old', grt: null, kw: null }])
@@ -136,24 +116,62 @@ describe('migrate', () => {
     expect(await db.query("SELECT id FROM certificate WHERE id = 'x'")).toEqual([])
   })
 
-  it('upgrades a v2 database with data to v3; ship records cascade with their ship', async () => {
+  it('upgrades a v2 database with data through v3 to v4, keeping the ship and the person', async () => {
     const db = await freshDb()
     await migrate(db, MIGRATIONS.slice(0, 2))
     await db.run("INSERT INTO person (id, full_name, rank, created_at, updated_at) VALUES ('p1', 'Keep Me', '', 't', 't')")
-    await db.run("INSERT INTO ship (id, name, created_at, updated_at) VALUES ('s1', 'MV Old', 't', 't')")
+    await db.run("INSERT INTO ship (id, name, grt, kw, created_at, updated_at) VALUES ('s1', 'MV Old', 32000, 9800, 't', 't')")
     await db.run("INSERT INTO certificate (id, person_id, created_at, updated_at) VALUES ('c1', 'p1', 't', 't')")
-    expect(await migrate(db)).toEqual({ from: 2, to: 3, applied: ['3_ship_register'] })
+    expect(await migrate(db)).toEqual({ from: 2, to: 4, applied: ['3_ship_register', '4_remove_ship_register'] })
     expect(await db.query('SELECT id FROM certificate')).toEqual([{ id: 'c1' }])
+    expect(await db.query('SELECT name, grt, kw FROM ship')).toEqual([{ name: 'MV Old', grt: 32000, kw: 9800 }])
+  })
+
+  it('v4 drops the ship register with its photos, scans, settings and drafts, and keeps everything else', async () => {
+    const db = await freshDb()
+    await migrate(db, MIGRATIONS.slice(0, 3))
+    expect(await tableNames(db)).toEqual(expect.arrayContaining([...TABLES_DROPPED_IN_V4]))
+    await db.run("INSERT INTO person (id, full_name, rank, created_at, updated_at) VALUES ('p1', 'Keep Me', '', 't', 't')")
+    await db.run("INSERT INTO ship (id, name, grt, kw, created_at, updated_at) VALUES ('s1', 'MV Example', 32000, 9800, 't', 't')")
+    await db.run("INSERT INTO ship_assignment (id, person_id, ship_id, rank, is_current, created_at, updated_at) VALUES ('a1', 'p1', 's1', 'Third Officer', 1, 't', 't')")
+    await db.run("INSERT INTO certificate (id, person_id, created_at, updated_at) VALUES ('c1', 'p1', 't', 't')")
     await db.run("INSERT INTO lsa_item (id, ship_id, created_at, updated_at) VALUES ('i1', 's1', 't', 't')")
     await db.run("INSERT INTO lsa_due (id, ship_id, item_id, kind, created_at, updated_at) VALUES ('d1', 's1', 'i1', 'service', 't', 't')")
+    await db.run("INSERT INTO lsa_service_log (id, ship_id, item_id, due_id, kind, done_date, created_at) VALUES ('l1', 's1', 'i1', 'd1', 'service', '2026-12-01', 't')")
+    await db.run("INSERT INTO checklist_template (id, ship_id, created_at, updated_at) VALUES ('t1', 's1', 't', 't')")
+    await db.run("INSERT INTO checklist_template_item (id, ship_id, template_id, created_at, updated_at) VALUES ('ti1', 's1', 't1', 't', 't')")
+    await db.run("INSERT INTO checklist_record (id, ship_id, template_id, performed_date, created_at, updated_at) VALUES ('r1', 's1', 't1', '2026-12-01', 't', 't')")
+    await db.run("INSERT INTO checklist_record_item (id, ship_id, record_id, template_item_id, created_at, updated_at) VALUES ('ri1', 's1', 'r1', 'ti1', 't', 't')")
+    await db.run("INSERT INTO defect (id, ship_id, lsa_item_id, checklist_record_item_id, opened_date, created_at, updated_at) VALUES ('f1', 's1', 'i1', 'ri1', '2026-12-01', 't', 't')")
     await db.run("INSERT INTO ship_certificate (id, ship_id, created_at, updated_at) VALUES ('sc1', 's1', 't', 't')")
-    await db.run("INSERT INTO defect (id, ship_id, lsa_item_id, opened_date, created_at, updated_at) VALUES ('f1', 's1', 'i1', '2026-12-01', 't', 't')")
-    expect(await db.query("SELECT window_overrides_json, survey_mode, no_expiry FROM ship_certificate")).toEqual([{ window_overrides_json: '{}', survey_mode: 'none', no_expiry: 0 }])
-    await db.run("DELETE FROM lsa_item WHERE id = 'i1'")
-    expect(await db.query('SELECT lsa_item_id FROM defect')).toEqual([{ lsa_item_id: null }])
-    expect(await db.query('SELECT COUNT(*) AS n FROM lsa_due')).toEqual([{ n: 0 }])
-    await db.run("DELETE FROM ship WHERE id = 's1'")
-    for (const table of ['defect', 'ship_certificate', 'lsa_item']) expect(await db.query(`SELECT COUNT(*) AS n FROM ${table}`)).toEqual([{ n: 0 }])
+    const attachment = "INSERT INTO attachment (id, owner_table, owner_id, kind, file_name, mime, size_bytes, sha256, created_at) VALUES (?, ?, ?, 'photo', 'photo.jpg', 'image/jpeg', 1, 'x', 't')"
+    for (const [id, table, owner] of [
+      ['att-lsa', 'lsa_item', 'i1'],
+      ['att-line', 'checklist_record_item', 'ri1'],
+      ['att-defect', 'defect', 'f1'],
+      ['att-scan', 'ship_certificate', 'sc1'],
+      ['att-cert', 'certificate', 'c1'],
+      ['att-person', 'person', 'p1'],
+    ]) {
+      await db.run(attachment, [id, table, owner])
+    }
+    const setting = "INSERT INTO app_setting (key, value_json, updated_at) VALUES (?, ?, 't')"
+    for (const key of ['shipAlerts', 'checklists', 'draft.checklist.t1', 'draft.certificate', 'alerts']) await db.run(setting, [key, '{}'])
+
+    expect(await migrate(db)).toEqual({ from: 3, to: 4, applied: ['4_remove_ship_register'] })
+
+    const names = await tableNames(db)
+    for (const table of TABLES_DROPPED_IN_V4) expect(names).not.toContain(table)
+    expect(names).toEqual([...TABLES].sort())
+    expect(await db.query('SELECT id FROM attachment ORDER BY id')).toEqual([{ id: 'att-cert' }, { id: 'att-person' }])
+    expect(await db.query('SELECT key FROM app_setting ORDER BY key')).toEqual([{ key: 'alerts' }, { key: 'draft.certificate' }])
+    expect(await db.query('SELECT name, grt, kw FROM ship')).toEqual([{ name: 'MV Example', grt: 32000, kw: 9800 }])
+    expect(await db.query('SELECT id, is_current FROM ship_assignment')).toEqual([{ id: 'a1', is_current: 1 }])
+    expect(await db.query('SELECT id FROM certificate')).toEqual([{ id: 'c1' }])
+    const v3Indexes = await db.query("SELECT name FROM sqlite_master WHERE type = 'index' AND (name LIKE '%lsa%' OR name LIKE '%checklist%' OR name LIKE '%defect%' OR name LIKE '%ship_certificate%')")
+    expect(v3Indexes).toEqual([])
+    // The remaining foreign keys are intact.
+    expect(await db.query('PRAGMA foreign_key_check')).toEqual([])
   })
 
   it('applies a later migration on top of the latest database', async () => {

@@ -5,13 +5,13 @@ import type { SqlJsDatabase } from '@/data/db/sqljs'
 import { addAttachment } from '@/data/repositories/attachments'
 import { addBackupLog, listBackupLog } from '@/data/repositories/backupLog'
 import { addErrorLog, listErrorLog } from '@/data/repositories/errorLog'
-import { getSetting, setSetting } from '@/data/repositories/settings'
+import { getAllSettings, getSetting, setSetting } from '@/data/repositories/settings'
 import { upsertWatchSchedule } from '@/data/repositories/watchSchedules'
 import { makeTestDb, seedAssignment, seedPerson, seedShip } from '@/test/utils'
 import { sha256Hex } from './crypto'
 import { createBackup, dumpTables, encodeCell } from './export'
 import { BackupError, DATA_ENTRY, MANIFEST_ENTRY, type Manifest } from './format'
-import { decodeCell, inspectBackup, prepareInsert, restoreBackup } from './import'
+import { RETIRED_TABLES, decodeCell, inspectBackup, prepareInsert, restoreBackup } from './import'
 
 let db: SqlJsDatabase
 const NOW = new Date('2026-12-12T15:04:05.000Z')
@@ -83,23 +83,14 @@ describe('createBackup', () => {
       'attachment',
       'bank_account',
       'certificate',
-      'checklist_record',
-      'checklist_record_item',
-      'checklist_template',
-      'checklist_template_item',
-      'defect',
       'employer',
       'home_leave_plan',
-      'lsa_due',
-      'lsa_item',
-      'lsa_service_log',
       'next_of_kin',
       'person',
       'person_profile',
       'sea_service_entry',
       'ship',
       'ship_assignment',
-      'ship_certificate',
       'watch_schedule',
     ])
     expect(result.manifest).toMatchObject({
@@ -329,6 +320,107 @@ describe('restoreBackup', () => {
     })
     expect(written).toEqual([['att1', [9, 8, 7]]])
     expect(onWarning).toHaveBeenCalledOnce()
+  })
+})
+
+describe('restoring a backup made by the Phase 3 build (schema v3) into schema v4', () => {
+  const T = '2026-12-10T08:00:00.000Z'
+  const attachmentRow = (id: string, ownerTable: string, ownerId: string, kind = 'photo') => ({
+    id,
+    owner_table: ownerTable,
+    owner_id: ownerId,
+    kind,
+    file_name: 'photo.jpg',
+    mime: 'image/jpeg',
+    size_bytes: 3,
+    sha256: null,
+    created_at: T,
+  })
+
+  /** This database's backup, rewritten as the Phase 3 build wrote it: v3 tables, ship photos and ship settings. */
+  async function v3Backup(): Promise<Uint8Array> {
+    const { bytes } = await backup({ readAttachment: async () => new Uint8Array([1, 2, 3]) })
+    const edited = await rewrite(
+      bytes,
+      (d) => {
+        d.schemaVersion = 3
+        const shipId = String(d.tables.ship?.[0]?.id)
+        const base = { ship_id: shipId, created_at: T, updated_at: T }
+        d.tables.lsa_item = [{ id: 'lsa1', category: 'lsa', type_key: 'liferaft', custom_type: null, location: 'Boat deck', quantity: 1, serial_number: 'DEMO-1', make_model: null, manufacture_date: null, status_override: 'none', notes: null, ...base }]
+        d.tables.lsa_due = [{ id: 'due1', item_id: 'lsa1', kind: 'service', custom_label: null, mode: 'interval', interval_months: 12, last_done_date: '2025-11-01', expiry_date: null, override_next_due: null, position: 0, notes: null, ...base }]
+        d.tables.lsa_service_log = [{ id: 'log1', ship_id: shipId, item_id: 'lsa1', due_id: 'due1', kind: 'service', done_date: '2025-11-01', done_by: null, note: null, due_date_before: null, next_due_after: '2026-11-01', created_at: T }]
+        d.tables.checklist_template = [{ id: 'tpl1', kind: 'lsa', frequency: 'weekly', title: 'LSA weekly', preset_key: 'lsa_weekly', position: 0, ...base }]
+        d.tables.checklist_template_item = [{ id: 'tpli1', template_id: 'tpl1', position: 0, section: null, text: 'Liferafts secure.', linked_type_key: 'liferaft', ...base }]
+        d.tables.checklist_record = [{ id: 'rec1', template_id: 'tpl1', template_title: 'LSA weekly', kind: 'lsa', frequency: 'weekly', performed_date: '2026-12-07', performed_time: '09:00', zone_offset_minutes: 0, performed_by: 'Third Officer', notes: null, ...base }]
+        d.tables.checklist_record_item = [{ id: 'reci1', record_id: 'rec1', template_item_id: 'tpli1', position: 0, section: null, text: 'Liferafts secure.', result: 'defect', note: 'Painter worn.', ...base }]
+        d.tables.defect = [{ id: 'def1', lsa_item_id: 'lsa1', checklist_record_item_id: 'reci1', opened_date: '2026-12-07', description: 'Painter worn.', closed_date: null, closing_note: null, ...base }]
+        d.tables.ship_certificate = [{ id: 'sc1', type_key: 'safety_equipment', custom_name: null, number: 'DEMO-SE', issuing_authority: null, issue_date: '2024-03-01', expiry_date: '2029-03-01', no_expiry: 0, survey_mode: 'annual', intermediate_year: null, window_overrides_json: '{}', notes: null, ...base }]
+        d.tables.attachment = [
+          ...(d.tables.attachment ?? []),
+          attachmentRow('att-lsa', 'lsa_item', 'lsa1'),
+          attachmentRow('att-line', 'checklist_record_item', 'reci1'),
+          attachmentRow('att-defect', 'defect', 'def1'),
+          attachmentRow('att-scan', 'ship_certificate', 'sc1', 'front'),
+        ]
+        d.tables.app_setting = [
+          ...(d.tables.app_setting ?? []),
+          { key: 'shipAlerts', value_json: '{"equipment":true,"certificates":false,"surveyWindows":true}', updated_at: T },
+          { key: 'checklists', value_json: '{"showOnHome":false}', updated_at: T },
+          { key: 'draft.checklist.tpl1', value_json: '{"templateId":"tpl1","answers":[]}', updated_at: T },
+        ]
+      },
+      { manifest: (m) => (m.schemaVersion = 3) },
+    )
+    // The ship photos travel as files too.
+    const zip = unzipSync(edited)
+    for (const id of ['att-lsa', 'att-line', 'att-defect', 'att-scan']) zip[`attachments/${id}`] = new Uint8Array([4, 5, 6])
+    const manifest = JSON.parse(strFromU8(zip[MANIFEST_ENTRY] as Uint8Array)) as Manifest
+    manifest.attachments = Object.keys(zip).filter((name) => name.startsWith('attachments/')).length
+    return zipSync({ ...zip, [MANIFEST_ENTRY]: strToU8(JSON.stringify(manifest)) })
+  }
+
+  it('passes the integrity check and previews only what it will restore', async () => {
+    const bytes = await v3Backup()
+    const result = await inspectBackup(bytes)
+    expect(result.integrity).toEqual({ ok: true, problems: [], details: [] })
+    expect(result.preview?.schemaVersion).toBe(3)
+    const counts = result.preview?.counts ?? {}
+    for (const table of RETIRED_TABLES) expect(counts).not.toHaveProperty(table)
+    expect(counts).toMatchObject({ person: 1, ship: 2, attachment: 1 })
+  })
+
+  it('restores the person, ships and contracts, and leaves out the ship register, its files and its settings', async () => {
+    const bytes = await v3Backup()
+    const people = await db.query('SELECT * FROM person')
+    const ships = await db.query('SELECT * FROM ship ORDER BY name')
+    const contracts = await db.query('SELECT * FROM ship_assignment')
+    await db.run('DELETE FROM ship_assignment')
+    await db.run('DELETE FROM person')
+    const written: string[] = []
+    const manifest = await restoreBackup(db, bytes, { writeAttachment: async (id) => void written.push(id) })
+    expect(manifest.schemaVersion).toBe(3)
+    expect(await db.getUserVersion()).toBe(LATEST_SCHEMA_VERSION)
+    expect(await db.query('SELECT * FROM person')).toEqual(people)
+    expect(await db.query('SELECT * FROM ship ORDER BY name')).toEqual(ships)
+    expect(await db.query('SELECT * FROM ship_assignment')).toEqual(contracts)
+    // The dropped tables are not created again, and nothing points at them.
+    const tables = (await db.query<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table'")).map((r) => r.name)
+    for (const table of RETIRED_TABLES) expect(tables).not.toContain(table)
+    expect(await db.query('SELECT id, owner_table FROM attachment')).toEqual([{ id: 'att1', owner_table: 'person' }])
+    expect(written).toEqual(['att1'])
+    const keys = (await db.query<{ key: string }>('SELECT key FROM app_setting ORDER BY key')).map((r) => r.key)
+    expect(keys).not.toContain('shipAlerts')
+    expect(keys).not.toContain('checklists')
+    expect(keys.filter((k) => k.startsWith('draft.checklist.'))).toEqual([])
+    expect(await getSetting(db, 'theme')).toBe('night')
+  })
+
+  it('reads the old ship settings safely if they are still stored', async () => {
+    await db.run("INSERT INTO app_setting (key, value_json, updated_at) VALUES ('shipAlerts', '{\"equipment\":false}', ?)", [T])
+    const settings = await getAllSettings(db)
+    expect(settings).not.toHaveProperty('shipAlerts')
+    expect(settings).not.toHaveProperty('checklists')
+    expect(settings.theme).toBe('night')
   })
 })
 
