@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
-import { Card, CardHeader, CardTitle, FactList, Figures, ListGroup, ListItem, PageGrid, StatusChip } from '@/design/components'
+import type { KeyboardEvent } from 'react'
+
+import { Card, CardHeader, CardTitle, FactList, Figures, ListGroup, PageGrid, StatusChip } from '@/design/components'
 import { cn } from '@/design/cn'
-import { ClipboardList, FileSpreadsheet, FileText, LifeBuoy, ListChecks, type LucideIcon } from '@/design/icons'
+import { ChevronRight, ClipboardList, FileSpreadsheet, FileText, ICON_SIZES, ICON_STROKE, LifeBuoy, ListChecks, type LucideIcon } from '@/design/icons'
 
 import type { SectionKey, SectionSummary } from './summary'
 
@@ -40,17 +42,7 @@ export function ShipSections({ sections, layout }: ShipSectionsProps) {
         {heading}
         <ListGroup label={t('hub.title')}>
           {sections.map((s) => (
-            <ListItem
-              key={s.key}
-              data-testid={`ship-section-${s.key}`}
-              data-rank={s.rank}
-              leadingIcon={ICONS[s.key]}
-              title={s.title}
-              supporting={<FactList facts={s.facts.map((fact, i) => ({ id: String(i), value: <Figures text={fact} /> }))} />}
-              trailing={s.chip ? <StatusChip kind={s.chip.kind} label={s.chip.label} size="sm" /> : undefined}
-              chevron
-              onSelect={() => void navigate(s.href)}
-            />
+            <SectionRow key={s.key} section={s} onOpen={() => void navigate(s.href)} />
           ))}
         </ListGroup>
       </section>
@@ -83,5 +75,39 @@ export function ShipSections({ sections, layout }: ShipSectionsProps) {
         ))}
       </PageGrid>
     </section>
+  )
+}
+
+/** A section row on phone: the name with its placard on one line, the facts full width under it. */
+function SectionRow({ section: s, onOpen }: { section: SectionSummary; onOpen: () => void }) {
+  const Icon = ICONS[s.key]
+  const onKey = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      onOpen()
+    }
+  }
+  return (
+    <li className="list-none" data-testid={`ship-section-${s.key}`} data-rank={s.rank}>
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={onOpen}
+        onKeyDown={onKey}
+        className="group/row flex min-h-18 w-full cursor-pointer items-start gap-3 px-4 py-3 text-left transition-colors duration-(--duration-1) ease-out hover:bg-state-hover active:bg-state-pressed"
+      >
+        <span className="flex size-10 shrink-0 items-center justify-center text-text-muted">
+          <Icon aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} />
+        </span>
+        <span className="min-w-0 flex-1 py-1">
+          <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <span className="text-body-lg font-strong text-text">{s.title}</span>
+            {s.chip ? <StatusChip kind={s.chip.kind} label={s.chip.label} size="sm" /> : null}
+          </span>
+          <FactList className="mt-1" facts={s.facts.map((fact, i) => ({ id: String(i), value: <Figures text={fact} /> }))} />
+        </span>
+        <ChevronRight aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="mt-2 shrink-0 text-text-faint group-active/row:text-text-muted" />
+      </div>
+    </li>
   )
 }

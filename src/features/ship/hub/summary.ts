@@ -35,7 +35,6 @@ export function sectionSummaries(data: ShipRegisterData, today: Ymd, rule: ShipD
   const eqFacts: string[] = []
   if (eq.overdue > 0) eqFacts.push(t('ship-equipment:hub.equipmentOverdue', { count: eq.overdue }))
   if (eq.dueSoon > 0) eqFacts.push(t('ship-equipment:hub.equipmentDueSoon', { count: eq.dueSoon }))
-  if (eq.flagged > 0) eqFacts.push(t('ship-equipment:hub.equipmentFlagged', { count: eq.flagged }))
   eqFacts.push(eq.total > 0 ? t('ship-equipment:hub.equipmentTotal', { count: eq.total }) : t('ship-equipment:hub.equipmentNone'))
   // The placard: the worst past-due or due-soon word; otherwise OK while anything is dated, else No date.
   const attention = entries.filter((e) => needsAttention(e))
@@ -57,13 +56,12 @@ export function sectionSummaries(data: ShipRegisterData, today: Ymd, rule: ShipD
   const sorted = [...dues].sort((a, b) => order[a.due.status] - order[b.due.status] || a.due.daysLeft - b.due.daysLeft)
   const worstCheck = sorted[0] ?? null
   const overdueChecks = dues.filter((d) => d.due.status === 'overdue').length
-  const soonChecks = dues.filter((d) => d.due.status === 'due_soon' || d.due.status === 'never_done').length
   const checkFacts: string[] = []
   if (dues.length === 0) checkFacts.push(t('ship-equipment:hub.checklistsNone'))
   else {
-    if (overdueChecks > 0) checkFacts.push(t('ship-equipment:hub.checklistsOverdue', { count: overdueChecks }))
-    if (soonChecks > 0) checkFacts.push(t('ship-equipment:hub.checklistsDueSoon', { count: soonChecks }))
+    if (overdueChecks > 1) checkFacts.push(t('ship-equipment:hub.checklistsOverdue', { count: overdueChecks }))
     if (worstCheck) checkFacts.push(t('ship-equipment:hub.checklistsNext', { title: worstCheck.template.title }))
+    checkFacts.push(t('ship-equipment:hub.checklistsTotal', { count: dues.length }))
   }
   out.push({
     key: 'checklists',

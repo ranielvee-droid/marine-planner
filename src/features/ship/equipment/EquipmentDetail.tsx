@@ -277,7 +277,7 @@ export function EquipmentDetail({ entry, defects, person, today, photoLayout, ph
         <DetailTitle data-testid="equipment-detail-title">{entry.label}</DetailTitle>
         <FactList size="body" facts={[item.location || t('list.noLocation'), t(`shipregister:categories.${item.category}`)]} />
         <div className="flex flex-wrap items-center gap-2">
-          <DueStatusChip status={status.status} size="md" data-testid="equipment-detail-status" />
+          {dues.length > 0 ? <DueStatusChip status={status.status} size="md" data-testid="equipment-detail-status" /> : null}
           <FlagTag flag={status.flag} size="md" />
         </div>
       </header>
@@ -285,7 +285,7 @@ export function EquipmentDetail({ entry, defects, person, today, photoLayout, ph
       <Card as="section" aria-labelledby="equipment-dues-title" className="flex flex-col gap-3" data-testid="equipment-dues">
         <CardHeader
           trailing={
-            <Button variant="ghost" leadingIcon={Plus} onClick={() => setDueSheet({ due: null, key: Date.now() })} className="-mr-3" data-testid="due-add">
+            <Button variant="ghost" leadingIcon={Plus} onClick={() => setDueSheet({ due: null, key: Date.now() })} className="-mr-3 whitespace-nowrap" data-testid="due-add">
               {t('detail.addDate')}
             </Button>
           }
@@ -448,7 +448,7 @@ export function EquipmentDetail({ entry, defects, person, today, photoLayout, ph
       <Card as="section" aria-labelledby="equipment-defects-title" className="flex flex-col gap-3" data-testid="equipment-defects">
         <CardHeader
           trailing={
-            <Button variant="ghost" leadingIcon={Plus} onClick={onAddDefect} className="-mr-3" data-testid="equipment-add-defect">
+            <Button variant="ghost" leadingIcon={Plus} onClick={onAddDefect} className="-mr-3 whitespace-nowrap" data-testid="equipment-add-defect">
               {t('detail.addDefect')}
             </Button>
           }

@@ -233,7 +233,8 @@ function EquipmentRow({ entry, showLocation, selected, onSelect }: { entry: Equi
           <div className="grid grid-cols-1 gap-y-1 @min-[18rem]/row:grid-cols-[minmax(0,1fr)_auto] @min-[18rem]/row:gap-x-3">
             <span className={cn('min-w-0 text-body-lg font-strong break-words', selected ? 'text-accent-text' : 'text-text')}>{entry.label}</span>
             <span className="flex flex-wrap items-start gap-2 @min-[18rem]/row:justify-end @min-[18rem]/row:pt-0.5">
-              <DueStatusChip status={status.status} />
+              {/* Items that track no dates (counted lifejackets) carry no placard: the line says so. */}
+              {entry.dues.length > 0 ? <DueStatusChip status={status.status} /> : null}
             </span>
             <span className="block text-body text-text @min-[18rem]/row:col-span-2" data-testid="equipment-row-due">
               <Figures text={line} />

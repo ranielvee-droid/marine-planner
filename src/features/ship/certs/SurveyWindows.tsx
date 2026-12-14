@@ -54,18 +54,11 @@ export function SurveyWindows({ cert, windows, today, language, onSaved }: Surve
         </CardTitle>
       </CardHeader>
 
-      <div className="flex flex-col gap-1">
-        <div className="flex min-h-5 items-end justify-between gap-3">
-          <span className="text-label font-strong text-text-muted">{t('certs.survey.mode')}</span>
-          <AutosaveIndicator status={mode.status} onRetry={mode.retry} />
-        </div>
-        <Segmented<SurveyMode>
-          label={t('certs.survey.mode')}
-          options={SURVEY_MODES.map((m) => ({ value: m, label: tAll(`shipregister:surveyModes.${m}`) }))}
-          value={cert.surveyMode}
-          fullWidth
-          onChange={(surveyMode) => void mode.run(async () => saved(await updateShipCertificate(db, cert.id, { surveyMode, intermediateYear: surveyMode === 'annual_intermediate' ? (cert.intermediateYear ?? 2) : null })))}
-        />
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="text-body text-text" data-testid="survey-mode-text">
+          {tAll(`shipregister:surveyModes.${cert.surveyMode}`)}
+        </p>
+        <AutosaveIndicator status={mode.status} onRetry={mode.retry} />
       </div>
 
       {cert.surveyMode === 'annual_intermediate' ? (
@@ -108,15 +101,9 @@ export function SurveyWindows({ cert, windows, today, language, onSaved }: Surve
                   </div>
                   <StatusChip kind={chip.kind} label={chip.label} size="sm" data-testid="survey-window-status" />
                 </div>
-                {w.status !== 'done' ? (
+                {w.status === 'open' || w.status === 'missed' ? (
                   <div>
-                    <Button
-                      variant={w.status === 'open' || w.status === 'missed' ? 'tonal' : 'ghost'}
-                      leadingIcon={CircleCheck}
-                      onClick={() => setMarking(w)}
-                      className={w.status === 'open' || w.status === 'missed' ? undefined : '-ml-3'}
-                      data-testid="survey-mark-done"
-                    >
+                    <Button variant="tonal" leadingIcon={CircleCheck} onClick={() => setMarking(w)} data-testid="survey-mark-done">
                       {t('certs.survey.markDone')}
                     </Button>
                   </div>
@@ -178,13 +165,25 @@ export function SurveyWindows({ cert, windows, today, language, onSaved }: Surve
         </ul>
       )}
 
-      {cert.surveyMode !== 'none' && windows.length > 0 ? (
-        <div>
-          <Button variant="ghost" leadingIcon={more ? ChevronUp : ChevronDown} aria-expanded={more} onClick={() => setMore((v) => !v)} className="-ml-3" data-testid="survey-more">
-            {more ? t('certs.survey.lessDetails') : t('certs.survey.moreDetails')}
-          </Button>
+      <div>
+        <Button variant="ghost" leadingIcon={more ? ChevronUp : ChevronDown} aria-expanded={more} onClick={() => setMore((v) => !v)} className="-ml-3" data-testid="survey-more">
+          {more ? t('certs.survey.lessDetails') : t('certs.survey.moreDetails')}
+        </Button>
+      </div>
+
+      {more ? (
+        <div className="flex flex-col gap-1" data-testid="survey-mode">
+          <span className="text-label font-strong text-text-muted">{t('certs.survey.mode')}</span>
+          <Segmented<SurveyMode>
+            label={t('certs.survey.mode')}
+            options={SURVEY_MODES.map((m) => ({ value: m, label: tAll(`shipregister:surveyModes.${m}`) }))}
+            value={cert.surveyMode}
+            fullWidth
+            onChange={(surveyMode) => void mode.run(async () => saved(await updateShipCertificate(db, cert.id, { surveyMode, intermediateYear: surveyMode === 'annual_intermediate' ? (cert.intermediateYear ?? 2) : null })))}
+          />
         </div>
       ) : null}
+
 
       <InlineNotice kind="caution" compact data-testid="survey-verify">
         {tAll('shipregister:verifyNoteSurvey')}
