@@ -112,7 +112,7 @@ test('first run: onboarding, themes, PIN lock, backup download', async ({ page }
   await expect(html).toHaveAttribute('data-theme', start)
 
   // Ship tab shows what onboarding wrote.
-  await page.getByRole('link', { name: 'Ship' }).first().click()
+  await page.getByRole('link', { name: 'Ship', exact: true }).first().click()
   await expect(page.getByTestId('ship-assignment')).toBeVisible()
   await expect(page.getByRole('textbox', { name: /Ship name|Name/ }).first()).toHaveValue(SHIP)
 

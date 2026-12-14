@@ -87,7 +87,9 @@ test('filter, open the passport, set the workflow, renew it and read the history
   await expect(page.getByTestId('cert-groups').locator('section').first()).toHaveAttribute('data-testid', 'cert-group-attention')
 
   // At rest the phone FAB never covers a status placard in the first viewport (final review #6).
-  const fab = await page.locator('[data-fab] [data-testid="cert-add"]').boundingBox()
+  // Only the phone layout has the floating button; elsewhere Add sits in the list header.
+  const fabLocator = page.locator('[data-fab] [data-testid="cert-add"]')
+  const fab = (await fabLocator.count()) > 0 ? await fabLocator.boundingBox() : null
   const viewport = page.viewportSize()
   const overlaps: string[] = []
   if (fab && viewport) {
