@@ -583,3 +583,65 @@ export interface JobOrderRow {
   created_at: string
   updated_at: string
 }
+
+// ---------------------------------------------------------------------------
+// nav_log (schema v6): the navigation log
+// ---------------------------------------------------------------------------
+
+/** What a log entry holds: a sight (LOP), a fix, or a gyro error by Sun azimuth, amplitude or another body. */
+export const NAV_LOG_KINDS = ['sight', 'fix', 'sunAzimuth', 'amplitude', 'bodyAzimuth'] as const
+export type NavLogKind = (typeof NAV_LOG_KINDS)[number]
+
+/** One working step as the navigation core returns it (`src/lib/astro/steps.ts`). */
+export interface NavLogStep {
+  key: string
+  label: string
+  value: string
+  num?: number
+  unit?: string
+  /** The working section it belongs to ('corrections', 'almanac', ...), for display. */
+  group?: string
+}
+
+/** A key figure of a saved result: degrees, nautical miles, a name ("toward", "LOW"). */
+export type NavLogValue = number | string | boolean | null
+
+/**
+ * A saved navigation result. Angles are decimal degrees (north and east positive), distances nautical
+ * miles. `inputs` keeps what was entered so a saved sight can be reduced again in a fix.
+ */
+export interface NavLogEntry extends Timestamps {
+  id: string
+  personId: string | null
+  assignmentId: string | null
+  kind: NavLogKind
+  /** UTC instant of the observation (the fix time for a fix). */
+  observedAt: IsoDateTime
+  lat: number | null
+  lon: number | null
+  /** Body id of the navigation core ('sun', 'star:Sirius'); null for a fix. */
+  body: string | null
+  inputs: Record<string, unknown>
+  results: Record<string, NavLogValue>
+  steps: NavLogStep[]
+  warnings: string[]
+  notes: string | null
+}
+
+export interface NavLogRow {
+  id: string
+  person_id: string | null
+  assignment_id: string | null
+  kind: string
+  observed_at: string
+  lat: number | null
+  lon: number | null
+  body: string | null
+  inputs_json: string
+  results_json: string
+  steps_json: string
+  warnings_json: string
+  notes: string | null
+  created_at: string
+  updated_at: string
+}

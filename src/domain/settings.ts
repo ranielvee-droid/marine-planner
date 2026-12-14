@@ -88,6 +88,27 @@ export const plannerSettingSchema = z.object({
   showDone: z.boolean(),
 })
 
+/**
+ * Navigation tools (schema v6): the officer's defaults, remembered between uses.
+ * - `heightOfEyeM`: null until entered (no made-up default); index error in arc-minutes, + on the arc.
+ * - `dut1Seconds`: UT1 − UTC, a hidden setting (owner, 14 Dec 2026); 0 takes UT1 as UTC.
+ * - `amplitudeConvention`: how the last amplitude was observed (owner decision 1: chosen each time, the
+ *   visible-horizon practical method by default).
+ * - `temperatureC` / `pressureHPa`: for refraction (10 °C and 1010 hPa are the standard conditions).
+ * - `lastDr`: the last position entered (north and east positive), the default for the next tool.
+ * - `timeMode`: the time entry last used (UTC, zone time or LMT).
+ */
+export const navigationSettingSchema = z.object({
+  heightOfEyeM: z.number().min(0).max(100).nullable(),
+  indexErrorMin: z.number().min(-30).max(30),
+  dut1Seconds: z.number().min(-0.9).max(0.9),
+  amplitudeConvention: z.enum(['lowerLimbHalfDiameter', 'celestial']),
+  temperatureC: z.number().min(-60).max(60),
+  pressureHPa: z.number().min(800).max(1100),
+  lastDr: z.object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }).nullable(),
+  timeMode: z.enum(['utc', 'zone', 'lmt']),
+})
+
 export const settingSchemas = {
   theme: themeSchema,
   language: languageSchema,
@@ -103,6 +124,7 @@ export const settingSchemas = {
   seaService: seaServiceSettingSchema,
   certificates: certificatesSettingSchema,
   planner: plannerSettingSchema,
+  navigation: navigationSettingSchema,
 } as const
 
 export type SettingSchemas = typeof settingSchemas
@@ -131,6 +153,16 @@ export const SETTINGS: Readonly<Settings> = {
   seaService: { targetMonths: null, countingRanks: ['Third Officer', '3rd Officer', '3/O'] },
   certificates: { notifyHour: 9 },
   planner: { view: 'day', showDone: true },
+  navigation: {
+    heightOfEyeM: null,
+    indexErrorMin: 0,
+    dut1Seconds: 0,
+    amplitudeConvention: 'lowerLimbHalfDiameter',
+    temperatureC: 10,
+    pressureHPa: 1010,
+    lastDr: null,
+    timeMode: 'utc',
+  },
 }
 
 /** A fresh copy of the default value (safe to mutate). */

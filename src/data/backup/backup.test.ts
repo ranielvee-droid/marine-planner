@@ -86,6 +86,7 @@ describe('createBackup', () => {
       'employer',
       'home_leave_plan',
       'job_order',
+      'nav_log',
       'next_of_kin',
       'person',
       'person_profile',

@@ -1,34 +1,432 @@
 {
   "title": "Navigation",
-  "toolsHeading": "Tools",
-  "tools": {
-    "compassError": {
-      "title": "Compass error",
-      "supporting": "Gyro and magnetic error from an azimuth or amplitude"
+  "titles": {
+    "sight": "Sight reduction",
+    "fix": "Fix from sights",
+    "sunAzimuth": "Gyro error by Sun azimuth",
+    "amplitude": "Gyro error by amplitude",
+    "bodyAzimuth": "Gyro error by star or planet",
+    "almanac": "Almanac",
+    "log": "Navigation log",
+    "settings": "Navigation settings"
+  },
+  "hub": {
+    "recent": {
+      "title": "Recent results",
+      "all": "Open the log"
     },
-    "celestial": {
-      "title": "Celestial position lines",
-      "supporting": "Sight reduction and plotting of the line"
+    "groups": {
+      "lines": {
+        "title": "Position lines",
+        "description": "Reduce a sight to a line of position, then cross two or more lines for a fix."
+      },
+      "compass": {
+        "title": "Compass checks",
+        "description": "Check the gyro and the compass against a body's true bearing."
+      },
+      "reference": {
+        "title": "Almanac and log",
+        "description": "Look up the almanac, review saved results and set your defaults."
+      }
     },
-    "cpa": {
-      "title": "CPA and TCPA",
-      "supporting": "Closest approach from two bearings and ranges"
-    },
-    "ukc": {
-      "title": "Under-keel clearance",
-      "supporting": "Charted depth, tide, squat and draft"
-    },
-    "tides": {
-      "title": "Tides",
-      "supporting": "Height of tide at a time between two turns"
-    },
-    "passage": {
-      "title": "Passage figures",
-      "supporting": "Distance, speed, time and ETA"
+    "tools": {
+      "sight": {
+        "title": "Sight reduction (LOP)",
+        "description": "Intercept and position line from one sextant altitude of the Sun, Moon, a planet or a star."
+      },
+      "fix": {
+        "title": "Fix from sights",
+        "description": "A fix from two or more sights, with a running fix and its error ellipse."
+      },
+      "sunAzimuth": {
+        "title": "Gyro error: Sun azimuth",
+        "description": "Gyro error from the Sun's true bearing at the time of the bearing."
+      },
+      "amplitude": {
+        "title": "Gyro error: amplitude",
+        "description": "Gyro error from the Sun's bearing as it rises or sets."
+      },
+      "bodyAzimuth": {
+        "title": "Gyro error: star or planet",
+        "description": "Gyro error from the true bearing of a star or a planet."
+      },
+      "almanac": {
+        "title": "Almanac",
+        "description": "GHA, SHA and declination of every navigational body for any time."
+      },
+      "log": {
+        "title": "Log",
+        "description": "Every saved result with its working, ready to export as CSV or PDF."
+      },
+      "settings": {
+        "title": "Navigation settings",
+        "description": "Height of eye, index error and the other defaults the tools start from."
+      }
     }
   },
-  "notice": {
-    "title": "These tools arrive in app updates",
-    "body": "Each calculator will show every working step beside its result, so you can check it by hand."
+  "bodies": {
+    "sun": "Sun",
+    "moon": "Moon",
+    "venus": "Venus",
+    "mars": "Mars",
+    "jupiter": "Jupiter",
+    "saturn": "Saturn"
+  },
+  "bodyPicker": {
+    "title": "Choose a body",
+    "placeholder": "Choose a body",
+    "search": "Search bodies",
+    "searchPlaceholder": "Name or star number",
+    "none": "No body matches \"{{query}}\". Try a name or a star number from 1 to 57.",
+    "sunMoon": "Sun and Moon",
+    "planets": "Planets",
+    "stars": "Stars",
+    "caution": "Check against the Nautical Almanac.",
+    "cautionFull": "{{name}} is a close double star, so its computed position can drift over the years. Check against the Nautical Almanac.",
+    "magnitude": "Magnitude {{mag}}"
+  },
+  "fields": {
+    "body": "Body",
+    "limb": "Limb observed",
+    "lowerLimb": "Lower limb",
+    "upperLimb": "Upper limb",
+    "hs": "Sextant altitude Hs",
+    "hsPlaceholder": "e.g. 30 26.6",
+    "north": "N",
+    "south": "S",
+    "east": "E",
+    "west": "W",
+    "latHemisphere": "North or south",
+    "lonHemisphere": "East or west"
+  },
+  "time": {
+    "title": "Time",
+    "modeLabel": "Time entered as",
+    "modes": {
+      "utc": "UTC",
+      "zone": "Zone time",
+      "lmt": "LMT"
+    },
+    "date": "Date",
+    "clockUtc": "Time (UTC)",
+    "clockZone": "Zone time",
+    "clockLmt": "Local mean time",
+    "clockPlaceholder": "e.g. 08:30:15",
+    "useNow": "Use the time now",
+    "zd": "Zone description (ZD)",
+    "zdHint": "The hours added to zone time for UTC: +5 west of Greenwich, -8 east.",
+    "lmtHint": "LMT is turned into UTC with the longitude of the position below.",
+    "chrono": "Chronometer error (optional)",
+    "chronoHint": "Seconds fast (+) or slow (-). Leave it empty when the time is already UTC.",
+    "utcUsed": "UTC used:",
+    "utcPending": "Enter the date and time to see the UTC used."
+  },
+  "position": {
+    "title": "Position",
+    "drTitle": "DR position",
+    "lat": "Latitude",
+    "lon": "Longitude",
+    "latPlaceholder": "e.g. 35 12.4",
+    "lonPlaceholder": "e.g. 015 24.0"
+  },
+  "observation": {
+    "title": "Sextant",
+    "hoe": "Height of eye",
+    "ie": "Index error",
+    "ieHint": "On the arc is +, off the arc is -.",
+    "moreDetails": "Show more details",
+    "fewerDetails": "Hide more details",
+    "temp": "Air temperature",
+    "pressure": "Pressure"
+  },
+  "errors": {
+    "minutes": "Minutes must be less than 60. Check the minutes.",
+    "seconds": "Seconds must be less than 60. Check the seconds.",
+    "latFormat": "Enter the latitude in degrees and minutes, for example 35 12.4.",
+    "latRange": "Latitude can't be more than 90°. Check the degrees.",
+    "lonFormat": "Enter the longitude in degrees and minutes, for example 015 24.0.",
+    "lonRange": "Longitude can't be more than 180°. Check the degrees.",
+    "altFormat": "Enter the altitude in degrees and minutes, for example 30 26.6.",
+    "altRange": "The altitude must be between 0° and 90°.",
+    "clockFormat": "Enter the time as hours, minutes and seconds, for example 08:30:15.",
+    "clockRange": "Hours run from 00 to 23. Use the 24-hour clock.",
+    "zdFormat": "Enter the zone description with its sign, for example +5 or -8.",
+    "zdRange": "A zone description is at most 14 hours.",
+    "chronoFormat": "Enter the error in seconds, for example 3 fast or -2.",
+    "dut1Range": "Enter DUT1 in seconds, between -0.9 and +0.9.",
+    "hoeRange": "Height of eye must be between 0 and 100 metres.",
+    "numberFormat": "Enter a number, for example 15.5.",
+    "ieFormat": "Enter the index error in minutes, for example 1.2 on or 0.8 off.",
+    "ieRange": "An index error over 30′ is not plausible. Check the sextant.",
+    "tempRange": "Enter a temperature between -60 and 60 °C.",
+    "pressureRange": "Enter a pressure between 800 and 1100 hPa.",
+    "bearingFormat": "Enter the bearing in degrees, for example 080.6.",
+    "bearingRange": "A bearing runs from 000 to 360 degrees.",
+    "variationFormat": "Enter the variation with E or W, for example 4.5 W.",
+    "speedRange": "Enter a speed between 0 and 60 knots."
+  },
+  "missing": {
+    "body": "the body",
+    "date": "the date",
+    "clock": "the time",
+    "zd": "the zone description",
+    "chrono": "the chronometer error",
+    "lat": "the latitude",
+    "lon": "the longitude",
+    "hs": "the sextant altitude",
+    "hoe": "the height of eye",
+    "ie": "the index error",
+    "temp": "the temperature",
+    "pressure": "the pressure",
+    "gyro": "the gyro bearing",
+    "compass": "the compass bearing",
+    "variation": "the variation",
+    "sights": "at least two sights",
+    "course": "the course",
+    "speed": "the speed"
+  },
+  "result": {
+    "incomplete": "Enter {{fields}} to see the result.",
+    "loading": "Loading the almanac.",
+    "cannotTitle": "The calculation can't use these inputs"
+  },
+  "working": {
+    "show": "Show working",
+    "hide": "Hide working",
+    "step": "Step",
+    "value": "Value",
+    "groups": {
+      "time": "Time",
+      "corrections": "Altitude corrections",
+      "almanac": "Almanac",
+      "triangle": "Calculated altitude and azimuth",
+      "intercept": "Intercept and position line",
+      "azimuth": "Azimuth",
+      "amplitude": "Amplitude",
+      "gyro": "Gyro error",
+      "compass": "Compass error",
+      "run": "Lines run to the fix time",
+      "lines": "Sights",
+      "fix": "Fix",
+      "other": "Other steps"
+    }
+  },
+  "save": {
+    "action": "Save to log",
+    "busy": "Saving…",
+    "done": "Saved",
+    "saved": "Saved to the navigation log.",
+    "open": "Open log",
+    "failed": "The result could not be saved. Try again.",
+    "needsResult": "Complete the inputs first, then save the result."
+  },
+  "sight": {
+    "bodyTitle": "Body",
+    "timeTitle": "Time of the sight",
+    "sextantTitle": "Sextant",
+    "intercept": "Intercept",
+    "toward": "TOWARD",
+    "away": "AWAY",
+    "ho": "Observed altitude Ho",
+    "hc": "Calculated altitude Hc",
+    "zn": "True azimuth Zn",
+    "interceptPoint": "Intercept point",
+    "meta": "{{body}} at {{time}}"
+  },
+  "fix": {
+    "sightsTitle": "Sights",
+    "sightsDescription": "Add two or more sights: saved ones from the log, or new ones entered here.",
+    "emptyTitle": "No sights yet",
+    "emptyBody": "Add a sight, or take saved sights from the log, to work out a fix.",
+    "addSight": "Add a sight",
+    "addFromLog": "Add from the log",
+    "addSightTitle": "Add a sight",
+    "addSightConfirm": "Add sight",
+    "addSightNote": "The sight uses the DR position and the sextant details of this fix.",
+    "fromLogTitle": "Add saved sights",
+    "addChosen_one": "Add {{count}} sight",
+    "addChosen_other": "Add {{count}} sights",
+    "chooseOne": "Choose at least one saved sight to add.",
+    "noSaved": "No sights are saved yet. Save a sight from sight reduction first.",
+    "removeSight": "Remove the {{name}} sight",
+    "drDescription": "New sights are reduced from this position. The fix repeats the reductions from the fix itself.",
+    "sextantTitle": "Sextant for new sights",
+    "runTitle": "Running fix",
+    "running": "Run the lines to the last sight",
+    "runningHint": "Each earlier line is moved along the course at the speed made good.",
+    "course": "Course made good",
+    "speed": "Speed made good",
+    "position": "Fix",
+    "runningPosition": "Running fix",
+    "meta_one": "From {{count}} sight, at {{time}}",
+    "meta_other": "From {{count}} sights, at {{time}}",
+    "angleOfCut": "Angle of cut",
+    "anglesOfCut": "Angles of cut, smallest and largest",
+    "ellipse": "Error ellipse (1 sigma, from the residuals)",
+    "ellipseAssumed": "Error ellipse (1 sigma, 1 nm per line assumed)",
+    "ellipseAxis": "Major axis of the ellipse",
+    "rms": "RMS distance from the lines",
+    "residualsTitle": "Distance of the fix from each line",
+    "colLine": "Line",
+    "colZn": "Zn (°T)",
+    "colResidual": "Distance (nm)"
+  },
+  "gyro": {
+    "bodyTitle": "Star or planet",
+    "timeTitle": "Time of the bearing",
+    "bearingTitle": "Bearing",
+    "gyroBearing": "Gyro bearing",
+    "trueBearing": "True bearing",
+    "altitude": "Altitude of the body",
+    "error": "Gyro error",
+    "low": "LOW",
+    "high": "HIGH",
+    "nil": "NIL",
+    "meta": "{{body}} at {{time}}"
+  },
+  "amplitude": {
+    "observedTitle": "Observation",
+    "event": "Rising or setting",
+    "rising": "Rising",
+    "setting": "Setting",
+    "conventionLabel": "Bearing taken with",
+    "conventions": {
+      "lowerLimbHalfDiameter": "Lower limb half a diameter above the visible horizon",
+      "celestial": "Sun's centre on the celestial horizon"
+    },
+    "hoeHint": "Needed for the visible-horizon correction.",
+    "amplitude": "Amplitude",
+    "celestialBearing": "Bearing on the celestial horizon",
+    "correction": "Visible-horizon correction",
+    "timeAzimuth": "Time azimuth at this time"
+  },
+  "compass": {
+    "title": "Compass check (optional)",
+    "description": "Add the magnetic compass bearing and the variation to get the compass error and deviation.",
+    "bearing": "Compass bearing",
+    "variation": "Variation",
+    "variationHint": "From the chart, with E or W, for example 4.5 W.",
+    "magnetic": "Magnetic bearing",
+    "error": "Compass error",
+    "deviation": "Deviation"
+  },
+  "almanac": {
+    "timeTitle": "Time (UT)",
+    "date": "Date",
+    "ut": "Time (UT)",
+    "checkDates": "Check dates",
+    "pending": "Enter the date and time to see the almanac.",
+    "checkTitle": "Check against the printed Nautical Almanac",
+    "checkBody": "On board, open the Nautical Almanac at each of the five check dates and compare GHA and declination with this table. They must agree within 0.2′. The app's values are already rounded to 0.1′, so a 0.1′ difference can come from rounding alone.",
+    "checkDoc": "The comparison table, with empty columns for the printed values, is in this project file:",
+    "bodiesTitle": "Sun, Moon, planets and Aries",
+    "colBody": "Body",
+    "colGha": "GHA",
+    "colDec": "Dec",
+    "colSd": "SD (′)",
+    "colHp": "HP (′)",
+    "aries": "Aries",
+    "eot": "Equation of time (apparent − mean)",
+    "meridianPassage": "Sun's meridian passage at Greenwich (UT)",
+    "deltaT": "Delta T used (TT − UT1)",
+    "dut1": "DUT1 used",
+    "starsTitle": "Stars",
+    "starsDescription": "The 57 navigational stars by almanac number, and Polaris.",
+    "colNo": "No.",
+    "colStar": "Star",
+    "colSha": "SHA",
+    "colMag": "Mag.",
+    "cautionNote": "Sirius and Rigil Kentaurus are close double stars. Check against the Nautical Almanac."
+  },
+  "log": {
+    "listTitle": "Saved results",
+    "description": "Sights, fixes and gyro checks you saved, newest first.",
+    "filterLabel": "Show",
+    "filters": {
+      "all": "All",
+      "sight": "Sights",
+      "fix": "Fixes",
+      "sunAzimuth": "Sun azimuth",
+      "amplitude": "Amplitude",
+      "bodyAzimuth": "Star or planet"
+    },
+    "kinds": {
+      "sight": "Sight",
+      "fix": "Fix",
+      "sunAzimuth": "Gyro error by Sun azimuth",
+      "amplitude": "Gyro error by amplitude",
+      "bodyAzimuth": "Gyro error by star or planet"
+    },
+    "titles": {
+      "sight": "{{body}} sight",
+      "fix_one": "Fix from {{count}} sight",
+      "fix_other": "Fix from {{count}} sights",
+      "runningFix_one": "Running fix from {{count}} sight",
+      "runningFix_other": "Running fix from {{count}} sights",
+      "sunAzimuth": "Gyro error by Sun azimuth",
+      "amplitude": "Gyro error by amplitude",
+      "bodyAzimuth": "Gyro error by {{body}}"
+    },
+    "facts": {
+      "time": "Time (UTC)",
+      "dr": "DR position",
+      "fix": "Fix position",
+      "position": "Position",
+      "body": "Body"
+    },
+    "noneOfKind": "No saved results of this kind. Choose All to see everything.",
+    "emptyTitle": "No saved results yet",
+    "emptyBody": "Results you save from the tools appear here with their working.",
+    "emptyAction": "Reduce a sight",
+    "errorTitle": "The log could not be read",
+    "errorBody": "Something went wrong while reading the saved results. Try again.",
+    "retry": "Try again",
+    "chooseTitle": "Choose a result",
+    "chooseBody": "Choose a saved result to see its figures and its full working.",
+    "missingTitle": "This result is no longer in the log",
+    "missingBody": "It may have been deleted. Choose another saved result.",
+    "working": "Working",
+    "delete": "Delete entry",
+    "deleteTitle": "Delete this entry?",
+    "deleteBody": "This removes the saved result and its working from the log. It can't be undone.",
+    "keep": "Keep entry",
+    "deleteConfirm": "Delete entry",
+    "deleted": "Entry deleted.",
+    "deleteFailed": "The entry could not be deleted. Try again."
+  },
+  "export": {
+    "csv": "Export CSV",
+    "pdf": "Export PDF",
+    "busy": "Exporting…",
+    "nothing": "There is nothing to export in this view.",
+    "saved": "Saved {{name}} in Documents.",
+    "downloaded": "Downloaded {{name}}.",
+    "failed": "The export could not be made. Try again.",
+    "pdfTitle": "Navigation log",
+    "pdfCount_one": "{{count}} saved result, newest first.",
+    "pdfCount_other": "{{count}} saved results, newest first.",
+    "colType": "Type",
+    "colTime": "Time (UTC)",
+    "colLat": "Latitude",
+    "colLon": "Longitude",
+    "colBody": "Body",
+    "colResult": "Result",
+    "colDetails": "Details",
+    "colWarnings": "Warnings"
+  },
+  "settings": {
+    "sextantTitle": "Sextant defaults",
+    "sextantDescription": "Every tool starts from these values. Changing one in a tool also changes it here.",
+    "savedNote": "Each value is saved when you leave its field.",
+    "advancedTitle": "Advanced",
+    "showAdvanced": "Show advanced settings",
+    "hideAdvanced": "Hide advanced settings",
+    "dut1": "DUT1 (UT1 − UTC)",
+    "dut1Hint": "Leave it at 0 to take UT1 as UTC, the everyday convention. The time signals broadcast DUT1 within ±0.9 s."
+  },
+  "plot": {
+    "lopCaption": "Plot: the DR, the azimuth line {{zn}}, the intercept {{intercept}} and the position line at right angles to it.",
+    "fixCaption_one": "Plot: {{count}} position line, the fix with its 1-sigma error ellipse, and the DR.",
+    "fixCaption_other": "Plot: {{count}} position lines, the fix with its 1-sigma error ellipse, and the DR."
   }
 }

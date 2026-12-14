@@ -8,7 +8,8 @@
  * Phase 2 adds a profile, a next of kin, an agency and a principal, a bank account (fictional
  * number 000123456789), 15 certificate records (every category and status; see `DEMO_CERTIFICATES`),
  * two manual sea-service entries, a home-leave plan and code-drawn "SAMPLE" scans. The duty calendar
- * (schema v5) gets 8 job orders over this week and next (`demoJobOrders`).
+ * (schema v5) gets 8 job orders over this week and next (`demoJobOrders`); the navigation log (schema v6)
+ * gets 7 worked results (`demoNavLogEntries`).
  * Idempotent: does nothing when a person already exists.
  */
 import { type AttachmentFileStore, getDefaultAttachmentStore } from '@/data/attachments/store'
@@ -24,6 +25,7 @@ import {
   getFirstPerson,
   homeLeavePlansRepo,
   jobOrdersRepo,
+  navLogRepo,
   nextOfKinRepo,
   personProfilesRepo,
   personsRepo,
@@ -147,6 +149,16 @@ async function seedJobOrders(tx: Executor, personId: string, assignmentId: strin
   }
 }
 
+/**
+ * Seven fictional navigation log entries (schema v6): a Sun sight, two star sights, a four-star fix, and
+ * gyro errors by Sun azimuth, by amplitude and by Jupiter. They are the navigation core's own worked
+ * examples (`buildDemoLogEntries`), so their figures were checked against an independent ephemeris.
+ */
+async function demoNavLogEntries() {
+  const [astro, { buildDemoLogEntries }] = await Promise.all([import('@/lib/astro'), import('@/features/navigation/demoLog')])
+  return buildDemoLogEntries(astro)
+}
+
 async function writeScan(store: AttachmentFileStore | null, lines: readonly string[]): Promise<{ id: string; bytes: Uint8Array; sha256: string } | null> {
   return writeFileBytes(store, encodePlaceholderPng({ width: 640, height: 400, lines }))
 }
@@ -254,6 +266,8 @@ export async function seedDemo(db: Database, now: () => string = nowIso, deps: S
     const scan = await writeScan(store, lines)
     if (scan) scans.set(key, scan)
   }
+  // The navigation log's fictional entries are worked by the navigation core, loaded lazily like the tools do.
+  const navEntries = meData ? await demoNavLogEntries() : []
   await db.transaction(async (tx) => {
     const person = await personsRepo.create(tx, { ...DEMO_PERSON })
     const ship = await shipsRepo.create(tx, { ...DEMO_SHIP, grt: 32000, kw: 9000 })
@@ -270,6 +284,9 @@ export async function seedDemo(db: Database, now: () => string = nowIso, deps: S
     if (meData) {
       await seedMe(tx, person.id, assignment.id, today, scans)
       await seedJobOrders(tx, person.id, assignment.id, today, now())
+      for (const entry of navEntries) await navLogRepo.create(tx, { ...entry, personId: person.id, assignmentId: assignment.id }, now)
+      // Demo only: a bridge height of eye so the tools open ready to use.
+      await settingsRepo.patch(tx, 'navigation', { heightOfEyeM: 18 })
     }
     await settingsRepo.patch(tx, 'onboarding', { completedAt: now() })
     // Keep the theme the page was opened with (screenshot runs set the localStorage mirror).

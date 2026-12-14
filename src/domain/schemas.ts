@@ -17,6 +17,7 @@ import {
   JOB_ORDER_PRIORITIES,
   JOB_ORDER_REMINDERS,
   JOB_ORDER_STATUSES,
+  NAV_LOG_KINDS,
   ORIGINAL_LOCATIONS,
   WATCH_PATTERNS,
 } from './types'
@@ -442,6 +443,41 @@ export const jobOrderFormSchema = z.object({
 })
 
 // ---------------------------------------------------------------------------
+// nav_log (schema v6): the navigation log
+// ---------------------------------------------------------------------------
+
+export const navLogKindSchema = z.enum(NAV_LOG_KINDS)
+
+export const navLogStepSchema = z.object({
+  key: z.string().min(1).max(64),
+  label: z.string().max(400),
+  value: z.string().max(400),
+  num: z.number().finite().optional(),
+  unit: z.string().max(16).optional(),
+  /** The working section it belongs to ('corrections', 'almanac', ...), for display. */
+  group: z.string().max(32).optional(),
+})
+
+export const navLogValueSchema = z.union([z.number().finite(), z.string().max(400), z.boolean(), z.null()])
+
+/** A result to save: what the tool computed, with its working. */
+export const navLogInputSchema = z.object({
+  personId: idSchema.nullable().optional(),
+  assignmentId: idSchema.nullable().optional(),
+  kind: navLogKindSchema,
+  observedAt: isoDateTimeSchema,
+  lat: z.number().min(-90).max(90).nullable().optional(),
+  lon: z.number().min(-180).max(180).nullable().optional(),
+  body: z.string().trim().min(1).max(64).nullable().optional(),
+  inputs: z.record(z.string().max(64), z.unknown()).optional(),
+  results: z.record(z.string().max(64), navLogValueSchema).optional(),
+  steps: z.array(navLogStepSchema).max(500).optional(),
+  warnings: z.array(z.string().max(1000)).max(50).optional(),
+  notes: optionalText(4000),
+})
+export type NavLogInput = z.infer<typeof navLogInputSchema>
+
+// ---------------------------------------------------------------------------
 // rows as stored (backup data.json)
 // ---------------------------------------------------------------------------
 
@@ -637,6 +673,22 @@ export const jobOrderRowSchema = z.object({
   priority: z.string(),
   ...timestampsRow,
 })
+export const navLogRowSchema = z.object({
+  id: idSchema,
+  person_id: textOrNull,
+  assignment_id: textOrNull,
+  kind: z.string(),
+  observed_at: z.string(),
+  lat: numOrNull,
+  lon: numOrNull,
+  body: textOrNull,
+  inputs_json: z.string(),
+  results_json: z.string(),
+  steps_json: z.string(),
+  warnings_json: z.string(),
+  notes: textOrNull,
+  ...timestampsRow,
+})
 export const homeLeavePlanRowSchema = z.object({
   id: idSchema,
   person_id: idSchema,
@@ -665,6 +717,7 @@ export const rowSchemas = {
   sea_service_entry: seaServiceEntryRowSchema,
   home_leave_plan: homeLeavePlanRowSchema,
   job_order: jobOrderRowSchema,
+  nav_log: navLogRowSchema,
   error_log: errorLogRowSchema,
   backup_log: backupLogRowSchema,
 } as const

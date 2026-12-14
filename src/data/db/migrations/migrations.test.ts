@@ -29,6 +29,7 @@ const vNext: Migration = {
   },
 }
 const V5_INDEXES = ['idx_job_order_assignment', 'idx_job_order_due', 'idx_job_order_person']
+const V6_INDEXES = ['idx_nav_log_kind', 'idx_nav_log_observed', 'idx_nav_log_person']
 const V2_INDEXES = [
   'idx_bank_account_person',
   'idx_certificate_person',
@@ -51,20 +52,20 @@ describe('migrate', () => {
   it('brings a fresh database to the latest version with the §4.3 schema', async () => {
     const db = await freshDb()
     const result = await migrate(db)
-    expect(LATEST_SCHEMA_VERSION).toBe(5)
-    expect(result).toEqual({ from: 0, to: 5, applied: ['1_initial', '2_me_register', '3_ship_register', '4_remove_ship_register', '5_job_orders'] })
+    expect(LATEST_SCHEMA_VERSION).toBe(6)
+    expect(result).toEqual({ from: 0, to: 6, applied: ['1_initial', '2_me_register', '3_ship_register', '4_remove_ship_register', '5_job_orders', '6_nav_log'] })
     expect(await db.getUserVersion()).toBe(LATEST_SCHEMA_VERSION)
     expect(await tableNames(db)).toEqual([...TABLES].sort())
     const indexes = await db.query<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_%' ORDER BY name")
-    expect(indexes.map((i) => i.name)).toEqual(['idx_assignment_current', 'idx_assignment_person', 'idx_attachment_owner', ...V2_INDEXES, ...V5_INDEXES].sort())
+    expect(indexes.map((i) => i.name)).toEqual(['idx_assignment_current', 'idx_assignment_person', 'idx_attachment_owner', ...V2_INDEXES, ...V5_INDEXES, ...V6_INDEXES].sort())
   })
 
   it('is a no-op when run again', async () => {
     const db = await freshDb()
     await migrate(db)
     const again = await migrate(db)
-    expect(again).toEqual({ from: 5, to: 5, applied: [] })
-    expect(await db.getUserVersion()).toBe(5)
+    expect(again).toEqual({ from: 6, to: 6, applied: [] })
+    expect(await db.getUserVersion()).toBe(6)
   })
 
   it('upgrades a v1 database with data to the latest without losing anything', async () => {
@@ -75,7 +76,7 @@ describe('migrate', () => {
     await db.run("INSERT INTO ship (id, name, created_at, updated_at) VALUES ('s1', 'MV Old', 't', 't')")
     await db.run("INSERT INTO ship_assignment (id, person_id, ship_id, rank, created_at, updated_at) VALUES ('a1', 'p1', 's1', 'Third Officer', 't', 't')")
     const result = await migrate(db)
-    expect(result).toEqual({ from: 1, to: 5, applied: ['2_me_register', '3_ship_register', '4_remove_ship_register', '5_job_orders'] })
+    expect(result).toEqual({ from: 1, to: 6, applied: ['2_me_register', '3_ship_register', '4_remove_ship_register', '5_job_orders', '6_nav_log'] })
     expect(await db.query('SELECT full_name, rank FROM person')).toEqual([{ full_name: 'Keep Me', rank: 'Third Officer' }])
     // Ships gained GRT and kW (empty for existing rows).
     expect(await db.query('SELECT name, grt, kw FROM ship')).toEqual([{ name: 'MV Old', grt: null, kw: null }])
@@ -123,7 +124,7 @@ describe('migrate', () => {
     await db.run("INSERT INTO person (id, full_name, rank, created_at, updated_at) VALUES ('p1', 'Keep Me', '', 't', 't')")
     await db.run("INSERT INTO ship (id, name, grt, kw, created_at, updated_at) VALUES ('s1', 'MV Old', 32000, 9800, 't', 't')")
     await db.run("INSERT INTO certificate (id, person_id, created_at, updated_at) VALUES ('c1', 'p1', 't', 't')")
-    expect(await migrate(db)).toEqual({ from: 2, to: 5, applied: ['3_ship_register', '4_remove_ship_register', '5_job_orders'] })
+    expect(await migrate(db)).toEqual({ from: 2, to: 6, applied: ['3_ship_register', '4_remove_ship_register', '5_job_orders', '6_nav_log'] })
     expect(await db.query('SELECT id FROM certificate')).toEqual([{ id: 'c1' }])
     expect(await db.query('SELECT name, grt, kw FROM ship')).toEqual([{ name: 'MV Old', grt: 32000, kw: 9800 }])
   })
@@ -160,7 +161,7 @@ describe('migrate', () => {
     const setting = "INSERT INTO app_setting (key, value_json, updated_at) VALUES (?, ?, 't')"
     for (const key of ['shipAlerts', 'checklists', 'draft.checklist.t1', 'draft.certificate', 'alerts']) await db.run(setting, [key, '{}'])
 
-    expect(await migrate(db)).toEqual({ from: 3, to: 5, applied: ['4_remove_ship_register', '5_job_orders'] })
+    expect(await migrate(db)).toEqual({ from: 3, to: 6, applied: ['4_remove_ship_register', '5_job_orders', '6_nav_log'] })
 
     const names = await tableNames(db)
     for (const table of TABLES_DROPPED_IN_V4) expect(names).not.toContain(table)
@@ -183,7 +184,7 @@ describe('migrate', () => {
     await db.run("INSERT INTO person (id, full_name, rank, created_at, updated_at) VALUES ('p1', 'Keep Me', '', 't', 't')")
     await db.run("INSERT INTO ship (id, name, created_at, updated_at) VALUES ('s1', 'MV Example', 't', 't')")
     await db.run("INSERT INTO ship_assignment (id, person_id, ship_id, rank, is_current, created_at, updated_at) VALUES ('a1', 'p1', 's1', 'Third Officer', 1, 't', 't')")
-    expect(await migrate(db)).toEqual({ from: 4, to: 5, applied: ['5_job_orders'] })
+    expect(await migrate(db)).toEqual({ from: 4, to: 6, applied: ['5_job_orders', '6_nav_log'] })
     expect(await db.query('SELECT full_name FROM person')).toEqual([{ full_name: 'Keep Me' }])
     await db.run("INSERT INTO job_order (id, person_id, assignment_id, title, due_at, created_at, updated_at) VALUES ('j1', 'p1', 'a1', 'Check the pilot ladder', '2026-12-14T08:00:00.000Z', 't', 't')")
     // Defaults: whole-day due at offset 0, to do, no reminder, normal priority.
@@ -197,6 +198,28 @@ describe('migrate', () => {
     await expect(db.run("INSERT INTO job_order (id, person_id, title, created_at, updated_at) VALUES ('j3', 'p1', 'no due', 't', 't')")).rejects.toThrow()
     await db.run("DELETE FROM person WHERE id = 'p1'")
     expect(await db.query('SELECT COUNT(*) AS n FROM job_order')).toEqual([{ n: 0 }])
+    expect(await db.query('PRAGMA foreign_key_check')).toEqual([])
+  })
+
+  it('v6 adds the navigation log to a v5 database with data; entries follow the person and keep their result when the contract goes', async () => {
+    const db = await freshDb()
+    await migrate(db, MIGRATIONS.slice(0, 5))
+    expect(await tableNames(db)).not.toContain('nav_log')
+    await db.run("INSERT INTO person (id, full_name, rank, created_at, updated_at) VALUES ('p1', 'Keep Me', '', 't', 't')")
+    await db.run("INSERT INTO ship (id, name, created_at, updated_at) VALUES ('s1', 'MV Example', 't', 't')")
+    await db.run("INSERT INTO ship_assignment (id, person_id, ship_id, rank, is_current, created_at, updated_at) VALUES ('a1', 'p1', 's1', 'Third Officer', 1, 't', 't')")
+    expect(await migrate(db)).toEqual({ from: 5, to: 6, applied: ['6_nav_log'] })
+    await db.run("INSERT INTO nav_log (id, person_id, assignment_id, kind, observed_at, created_at, updated_at) VALUES ('n1', 'p1', 'a1', 'sight', '2026-06-21T08:30:00.000Z', 't', 't')")
+    // An entry saved before any person exists is allowed (the tools work before onboarding).
+    await db.run("INSERT INTO nav_log (id, kind, observed_at, created_at, updated_at) VALUES ('n2', 'fix', '2026-06-21T08:30:00.000Z', 't', 't')")
+    expect(await db.query("SELECT inputs_json, results_json, steps_json, warnings_json FROM nav_log WHERE id = 'n1'")).toEqual([
+      { inputs_json: '{}', results_json: '{}', steps_json: '[]', warnings_json: '[]' },
+    ])
+    await expect(db.run("INSERT INTO nav_log (id, person_id, kind, observed_at, created_at, updated_at) VALUES ('n3', 'nobody', 'sight', 'd', 't', 't')")).rejects.toThrow()
+    await db.run("DELETE FROM ship_assignment WHERE id = 'a1'")
+    expect(await db.query("SELECT assignment_id FROM nav_log WHERE id = 'n1'")).toEqual([{ assignment_id: null }])
+    await db.run("DELETE FROM person WHERE id = 'p1'")
+    expect(await db.query('SELECT id FROM nav_log')).toEqual([{ id: 'n2' }])
     expect(await db.query('PRAGMA foreign_key_check')).toEqual([])
   })
 

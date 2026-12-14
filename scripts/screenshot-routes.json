@@ -53,8 +53,58 @@
     {
       "path": "/navigation?seed=demo",
       "name": "navigation",
-      "waitFor": "[data-testid='nav-disclaimer']",
-      "seed": "demo"
+      "waitFor": "[data-testid='nav-group-reference']",
+      "seed": "demo",
+      "state": "Navigation hub: the fixed cross-check sentence, then the tools in three list containers (position lines, compass checks, almanac and log), each row opening its tool. Tablet: the three groups side by side."
+    },
+    {
+      "path": "/navigation/sight?seed=demo&demo=1",
+      "name": "navigation-sight",
+      "waitFor": "[data-testid='nav-sight-result'][data-state='ready']",
+      "seed": "demo",
+      "state": "Sight reduction with ?demo=1: the core's worked example 1 (Sun lower limb, 21 Jun 2026 08:30:00 UTC, DR 36° 20.0′ N 015° 30.0′ W, Hs 30° 26.6′ simulated from a known position). Intercept 4.1 nm TOWARD as the Readout, Ho, Hc, Zn and the intercept point, Save to log, and the LOP plot beside the result on tablet landscape."
+    },
+    {
+      "path": "/navigation/fix?seed=demo&demo=1",
+      "name": "navigation-fix",
+      "waitFor": "[data-testid='nav-fix-result'][data-state='ready']",
+      "seed": "demo",
+      "state": "Fix from four star sights (?demo=1, 15 Jan 2026 20:20 UTC): the fix 25° 00.0′ N 030° 00.0′ W, angles of cut, the 1-sigma ellipse, the distance of the fix from each line, and the plot of the four lines."
+    },
+    {
+      "path": "/navigation/sun-azimuth?seed=demo&demo=1",
+      "name": "navigation-sun-azimuth",
+      "waitFor": "[data-testid='nav-sun-azimuth-result'][data-state='ready']",
+      "seed": "demo",
+      "state": "Gyro error by Sun azimuth (?demo=1): 1.4° LOW as the Readout, with the compass check (compass error 2.0° W, deviation 2.5° E)."
+    },
+    {
+      "path": "/navigation/amplitude?seed=demo&demo=1",
+      "name": "navigation-amplitude",
+      "waitFor": "[data-testid='nav-amplitude-result'][data-state='ready']",
+      "seed": "demo",
+      "state": "Gyro error by amplitude (?demo=1, setting Sun, 10 Aug 2026, 20° N 060° W): the convention choice (lower limb half a diameter above the visible horizon by default), 0.8° HIGH, and the visible-horizon correction as a figure."
+    },
+    {
+      "path": "/navigation/body-azimuth?seed=demo&demo=1",
+      "name": "navigation-body-azimuth",
+      "waitFor": "[data-testid='nav-body-azimuth-result'][data-state='ready']",
+      "seed": "demo",
+      "state": "Gyro error by a star or planet (?demo=1): Jupiter, 15 Jan 2026 20:20 UTC, 25° N 030° W, 0.9° LOW."
+    },
+    {
+      "path": "/navigation/almanac?seed=demo&demo=1",
+      "name": "navigation-almanac",
+      "waitFor": "[data-testid='nav-almanac-stars']",
+      "seed": "demo",
+      "state": "Almanac at the check date 21 Jun 2026 12:00 UT (?demo=1): GHA and Dec of the Sun, Moon, planets and Aries with SD and HP, the equation of time, the 57 stars and Polaris, the five check dates and the note on the 0.2′ check against the Nautical Almanac."
+    },
+    {
+      "path": "/navigation/log?seed=demo",
+      "name": "navigation-log",
+      "waitFor": "[data-testid='nav-log-list']",
+      "seed": "demo",
+      "state": "Navigation log with the demo's seven worked results (filters by kind, CSV and PDF export). Tablet: the newest entry opens beside the list with its full working."
     },
     {
       "path": "/ship?seed=demo",

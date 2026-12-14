@@ -1,0 +1,66 @@
+{
+  "title": "Nabigasyon",
+  "titles": {
+    "almanac": "Almanac",
+    "log": "Log ng nabigasyon",
+    "settings": "Settings ng nabigasyon"
+  },
+  "hub": {
+    "groups": {
+      "lines": {
+        "title": "Mga linya ng posisyon"
+      },
+      "reference": {
+        "title": "Almanac at log"
+      }
+    },
+    "tools": {
+      "almanac": {
+        "title": "Almanac"
+      },
+      "log": {
+        "title": "Log"
+      },
+      "settings": {
+        "title": "Settings ng nabigasyon"
+      }
+    }
+  },
+  "bodies": {
+    "sun": "Araw",
+    "moon": "Buwan"
+  },
+  "time": {
+    "title": "Oras",
+    "date": "Petsa",
+    "useNow": "Gamitin ang oras ngayon"
+  },
+  "position": {
+    "title": "Posisyon"
+  },
+  "working": {
+    "show": "Ipakita ang working",
+    "hide": "Itago ang working"
+  },
+  "save": {
+    "action": "I-save sa log",
+    "busy": "Sine-save…",
+    "done": "Na-save",
+    "open": "Buksan ang log"
+  },
+  "amplitude": {
+    "rising": "Pagsikat",
+    "setting": "Paglubog"
+  },
+  "log": {
+    "delete": "Burahin ang entry",
+    "deleteTitle": "Burahin ang entry na ito?",
+    "keep": "Panatilihin ang entry",
+    "deleteConfirm": "Burahin ang entry",
+    "retry": "Subukan muli"
+  },
+  "export": {
+    "csv": "I-export ang CSV",
+    "pdf": "I-export ang PDF"
+  }
+}

@@ -23,3 +23,5 @@ export * from './seaServiceEntries'
 export * from './homeLeavePlans'
 // Schema v5: the duty calendar
 export * from './jobOrders'
+// Schema v6: the navigation log
+export * from './navLog'
