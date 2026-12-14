@@ -13,7 +13,10 @@ export interface InlineNoticeProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   kind?: NoticeKind
   title?: ReactNode
   children?: ReactNode
-  /** An action (ghost Button) placed after the text. */
+  /**
+   * Actions (ghost Buttons) placed after the text, left-aligned on the text's start line. A long label
+   * wraps left-aligned inside its button, never onto centred lines (polish review #5).
+   */
   action?: ReactNode
   /** Compact: 20 icon, label-size text, tighter padding (the cross-check disclaimer, side notes). */
   compact?: boolean
@@ -33,7 +36,10 @@ const KIND: Record<NoticeKind, { glyph: LucideIcon; frame: string; icon: string 
   error: { glyph: TriangleAlert, frame: 'bg-status-overdue-bg border-status-overdue-border', icon: 'text-status-overdue-fg' },
 }
 
-/** Inline message with icon + text and a full 1 dp frame (never a one-sided bar). Errors are role=alert. */
+/**
+ * Inline message with icon + text and a full 1 dp frame (never a one-sided bar). Errors are role=alert.
+ * Flat (soft-surface.md §5b): a note sits on the panel, never raised, never a card.
+ */
 export function InlineNotice({ kind = 'info', title, children, action, compact = false, className, ...rest }: InlineNoticeProps) {
   const { glyph: Icon, frame, icon } = KIND[kind]
   return (
@@ -47,7 +53,11 @@ export function InlineNotice({ kind = 'info', title, children, action, compact =
       <div className="min-w-0 flex-1">
         {title ? <p className={cn('font-strong text-text', compact ? 'text-label' : 'text-body')}>{title}</p> : null}
         {children ? <div className={cn('text-text', compact ? 'text-label' : 'text-body')}>{children}</div> : null}
-        {action ? <div className="mt-2 -ml-3">{action}</div> : null}
+        {action ? (
+          <div data-notice-actions="" className="mt-2 -ml-3 flex flex-wrap items-center justify-start gap-x-2 gap-y-1 [&_button]:justify-start [&_button]:text-left">
+            {action}
+          </div>
+        ) : null}
       </div>
     </div>
   )

@@ -18,11 +18,14 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   pressed?: boolean
 }
 
+// standard is flat (a text-like action). tonal, filled and outlined are keys, raised like Button's tonal,
+// primary and secondary (soft-surface.md §6); Night keeps its frames and fills.
+const KEY_RAISED = 'shadow-(--shadow-soft-raised-1) hover:shadow-(--shadow-soft-raised-2)'
 const VARIANTS: Record<IconButtonVariant, string> = {
-  standard: 'bg-transparent text-text border-transparent hover:bg-state-hover active:bg-state-pressed',
-  tonal: 'bg-accent-muted text-accent-text border-transparent active:bg-accent-muted-pressed',
-  filled: 'bg-action-bg text-action-fg border-action-border active:bg-action-pressed',
-  outlined: 'bg-transparent text-text border-border-strong hover:bg-state-hover active:bg-state-pressed',
+  standard: 'border-2 border-transparent bg-transparent text-text hover:bg-state-hover active:bg-state-pressed',
+  tonal: `border border-edge bg-accent-muted text-accent-text ${KEY_RAISED} active:bg-accent-muted-pressed active:shadow-(--shadow-soft-pressed) night:border-2 night:border-transparent`,
+  filled: `border border-action-border bg-action-bg text-action-fg ${KEY_RAISED} active:bg-action-pressed active:shadow-(--shadow-soft-pressed-solid) night:border-2`,
+  outlined: `border border-edge bg-surface-raised text-text ${KEY_RAISED} active:bg-surface-inset active:shadow-(--shadow-soft-pressed) night:border-2 night:border-border-strong night:bg-transparent night:hover:bg-state-hover night:active:bg-state-pressed`,
 }
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
@@ -42,10 +45,14 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       aria-pressed={pressed}
       disabled={disabled}
       className={cn(
-        'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-button border-2',
+        'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-button',
         transition,
         size === 'lg' ? 'size-14' : 'size-12',
-        disabled ? disabledLook : pressed ? 'border-accent bg-accent-muted text-accent-text active:bg-accent-muted-pressed' : VARIANTS[variant],
+        disabled
+          ? cn(disabledLook, 'border-2')
+          : pressed
+            ? 'border-2 border-accent bg-accent-muted text-accent-text active:bg-accent-muted-pressed'
+            : VARIANTS[variant],
         className,
       )}
       {...rest}

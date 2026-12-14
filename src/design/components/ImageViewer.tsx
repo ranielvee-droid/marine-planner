@@ -307,14 +307,10 @@ function ViewerBody({ onClose, title, pages, initialIndex = 0, onIndexChange, ac
             {title}
           </h2>
           {page ? (
-            <p className="m-0 text-label text-text-muted" aria-live="polite">
-              {page.label}
-              {total > 1 ? (
-                <>
-                  {' · '}
-                  <span className="numerals">{t('viewer.position', { index: index + 1, total })}</span>
-                </>
-              ) : null}
+            // Two facts, laid out apart (craft rule D2: no " · " joiners): the page name, then its position.
+            <p className="m-0 flex flex-wrap gap-x-3 text-label text-text-muted" aria-live="polite">
+              <span>{page.label}</span>
+              {total > 1 ? <span className="numerals">{t('viewer.position', { index: index + 1, total })}</span> : null}
             </p>
           ) : null}
         </div>

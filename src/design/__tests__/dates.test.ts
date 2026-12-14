@@ -44,9 +44,12 @@ describe('kit dates: Ymd', () => {
     expect(toYmd(2027, 6, 3)).toBe('2027-06-03')
   })
 
-  it('formats as DD Mon YYYY with a zero-padded day', () => {
-    expect(formatYmdDisplay('2027-06-13')).toBe('13 Jun 2027')
-    expect(formatYmdDisplay('2027-06-03')).toBe('03 Jun 2027')
+  it('formats as DD Mon YYYY with a zero-padded day, held together by no-break spaces', () => {
+    expect(formatYmdDisplay('2027-06-13')).toBe('13\u00A0Jun\u00A02027')
+    expect(formatYmdDisplay('2027-06-03')).toBe('03\u00A0Jun\u00A02027')
+    // A date never breaks inside (polish review #5); typed entry still reads it back.
+    expect(formatYmdDisplay('2027-06-13')).not.toMatch(/ /)
+    expect(parseLenientDate(formatYmdDisplay('2027-06-13'))).toBe('2027-06-13')
     expect(formatYmdDisplay('2027-02-30')).toBe('')
     expect(formatYmdDisplay(null)).toBe('')
     expect(shortMonthNames('en')).toHaveLength(12)

@@ -39,8 +39,9 @@ export function KeyValue({ rows, emptyText, layout = 'auto', width = 'cap', clas
               'flex min-h-12 gap-x-4 gap-y-0.5 border-divider py-2',
               index > 0 && 'border-t',
               layout === 'stacked' && 'flex-col justify-center',
-              layout === 'inline' && 'items-center justify-between',
-              layout === 'auto' && 'flex-col justify-center medium:flex-row medium:items-center medium:justify-between',
+              // Side by side, label and value share one text baseline (craft rule C10).
+              layout === 'inline' && 'items-baseline justify-between',
+              layout === 'auto' && 'flex-col justify-center medium:flex-row medium:items-baseline medium:justify-between',
             )}
           >
             <dt className="text-label font-strong text-text-muted">{row.label}</dt>

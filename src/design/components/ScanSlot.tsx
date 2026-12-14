@@ -74,7 +74,11 @@ export function ScanSlot({ slot, state, label, thumbnailSrc, thumbnailAlt, fileN
         data-state="empty"
         className={cn(
           '@container/slot flex min-h-56 w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed p-3 text-center transition-colors duration-(--duration-1) ease-out',
-          disabled ? 'cursor-not-allowed border-border bg-disabled-bg text-disabled-fg' : 'border-border-strong bg-surface text-text hover:bg-state-hover active:bg-state-pressed',
+          // An empty slot is an inset well you drop a scan into: surface-inset + inset shadow + the 2 dp dashed
+          // border-strong (the only dashed thing in the app). Flat when disabled.
+          disabled
+            ? 'cursor-not-allowed border-border bg-disabled-bg text-disabled-fg'
+            : 'border-border-strong bg-surface-inset text-text shadow-(--shadow-soft-inset) hover:bg-state-hover active:bg-state-pressed',
           className,
         )}
       >
@@ -137,7 +141,7 @@ export function ScanSlot({ slot, state, label, thumbnailSrc, thumbnailAlt, fileN
       <SlotHeader title={title}>
         {hasMenu ? <IconButton icon={EllipsisVertical} label={t('scan.more', { slot: noun })} onClick={() => setMenuOpen(true)} disabled={disabled} className="-mr-2" /> : null}
       </SlotHeader>
-      <div className="flex min-h-32 flex-1 items-center justify-center bg-bg-sunken">
+      <div className="flex min-h-32 flex-1 items-center justify-center bg-surface-inset">
         {preview && nightGate ? (
           <button
             type="button"
@@ -151,8 +155,9 @@ export function ScanSlot({ slot, state, label, thumbnailSrc, thumbnailAlt, fileN
             <span className="text-label text-text-muted">{t('scan.nightHidden')}</span>
           </button>
         ) : preview ? (
-          <span className={cn('block', night && 'night-media isolate')} data-filtered={night}>
-            <img src={thumbnailSrc} alt={thumbnailAlt ?? title} draggable={false} onError={() => setThumbBroken(true)} className={cn('block max-h-40 w-auto object-contain', night && 'bg-bg')} />
+          // A reserved 4:3 box (craft rule B4): the slot never changes height while the thumbnail loads.
+          <span className={cn('block aspect-[4/3] h-40 max-w-full', night && 'night-media isolate')} data-filtered={night}>
+            <img src={thumbnailSrc} alt={thumbnailAlt ?? title} draggable={false} onError={() => setThumbBroken(true)} className={cn('block size-full object-contain', night && 'bg-bg')} />
           </span>
         ) : (
           <span className="flex flex-col items-center gap-1 p-4 text-center">

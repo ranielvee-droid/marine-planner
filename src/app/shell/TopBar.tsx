@@ -13,7 +13,7 @@ export interface TopBarProps {
   titleRef?: Ref<HTMLHeadingElement>
   /** Trailing actions (theme switcher, settings). */
   trailing?: ReactNode
-  /** Content scrolls under the bar: surface + hairline (+ Day shadow). */
+  /** Content scrolls under the bar: a 1 dp divider appears (the bar stays flat on `bg`, no shadow). */
   scrolled?: boolean
   /** Phone title (title 21) vs tablet title (headline 24). */
   size?: 'compact' | 'regular'
@@ -30,8 +30,8 @@ export interface TopBarProps {
 const TITLE_WRAP = 'text-balance [overflow-wrap:normal] hyphens-none'
 
 /**
- * App bar: 64 dp + top inset (two-row: 64 + 48). `bg` at scroll top; `surface` + 1 dp border once
- * content scrolls under it. Edges: the compact control row is inset 4 so the 56 dp icon buttons put
+ * App bar: 64 dp + top inset (two-row: 64 + 48). Flat on `bg`; a 1 dp `divider` once content scrolls
+ * under it. Edges: the compact control row is inset 4 so the 56 dp icon buttons put
  * their glyphs on the 16 dp content gutter; a one-row title starts on that gutter (16 compact, 24
  * from medium), matching PageContainer.
  */
@@ -89,7 +89,8 @@ export function TopBar({ title, titleRef, onBack, trailing, scrolled = false, si
       data-rows={stacked ? 2 : 1}
       className={cn(
         'z-30 shrink-0 border-b pt-safe px-safe transition-colors duration-(--duration-1) ease-out',
-        scrolled ? 'border-border bg-surface shadow-(--shadow-1)' : 'border-transparent bg-bg',
+        // Flat on the panel (soft-surface.md §5b): once content scrolls under it, a 1 dp divider, no shadow.
+        scrolled ? 'border-divider bg-bg' : 'border-transparent bg-bg',
       )}
     >
       {stacked ? (

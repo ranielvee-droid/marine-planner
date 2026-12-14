@@ -24,6 +24,7 @@ export function QuickAddButton({ placement, onClick, className }: QuickAddButton
   return (
     <button
       type="button"
+      data-press="lift"
       aria-label={label}
       title={label}
       onClick={() => {
@@ -32,7 +33,9 @@ export function QuickAddButton({ placement, onClick, className }: QuickAddButton
         else window.dispatchEvent(new CustomEvent(QUICK_ADD_EVENT))
       }}
       className={cn(
-        'inline-flex size-14 cursor-pointer items-center justify-center rounded-fab border-2 border-action-border bg-action-bg text-action-fg shadow-(--shadow-2)',
+        // The register's primary: a solid key at raised-2. Pressed, it lifts (craft rule A18: 1.02 on tablets,
+        // motion.css data-press="lift") rather than sinking; phones get the fill change. Night: a 2 dp frame.
+        'inline-flex size-14 cursor-pointer items-center justify-center rounded-fab border border-action-border bg-action-bg text-action-fg shadow-(--shadow-soft-raised-2) night:border-2',
         'transition-colors duration-(--duration-1) ease-out active:bg-action-pressed',
         // 16 above the phone bottom bar (64 content + the inset): DESIGN.md §8 "FAB 56, set 16 above the bar".
         placement === 'fab' && 'fixed right-[calc(var(--spacing)*4+var(--safe-right))] bottom-[calc(var(--spacing)*20+var(--safe-bottom))] z-40',

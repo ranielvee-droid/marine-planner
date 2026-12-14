@@ -22,8 +22,8 @@
     },
     "chosen": "Chosen date",
     "typeLabel": "Or type a date",
-    "typeHint": "Day first: 13/06/2027, 13 Jun 2027 or 2027-06-13.",
-    "typeError": "Can't read that date. Type day, month and year, for example 13 Jun 2027.",
+    "typeHint": "Day first: 13/06/2027, 13\u00a0Jun\u00a02027 or 2027-06-13.",
+    "typeError": "Can't read that date. Type day, month and year, for example 13\u00a0Jun\u00a02027.",
     "tooEarly": "Choose {{min}} or later.",
     "tooLate": "Choose {{max}} or earlier.",
     "noDate": "No date chosen"
@@ -44,14 +44,14 @@
     "copied": "{{label}} copied",
     "copyFailed": "Couldn't copy. Show the value and select it instead.",
     "notSet": "Not set",
-    "autoHide": "Hides again after 30 s"
+    "autoHide": "Hides again after 30\u00a0s"
   },
   "viewer": {
     "close": "Close viewer",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "fit": "Fit to screen",
-    "zoomLevel": "{{percent}} %",
+    "zoomLevel": "{{percent}}\u00a0%",
     "previous": "Previous page",
     "next": "Next page",
     "position": "{{index}} of {{total}}",
@@ -93,6 +93,6 @@
     "failed": "Couldn't add the scan.",
     "showImage": "Show image",
     "nightHidden": "Hidden in Night theme",
-    "percent": "{{percent}} %"
+    "percent": "{{percent}}\u00a0%"
   }
 }

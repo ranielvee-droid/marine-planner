@@ -19,7 +19,11 @@ export interface ListItemProps extends Omit<HTMLAttributes<HTMLLIElement>, 'titl
   disabled?: boolean
 }
 
-/** List row: min 64 (72 with supporting text); the full row is the target when `onSelect` is set. */
+/**
+ * List row: min 64 (72 with supporting text); the full row is the target when `onSelect` is set. Rows sit
+ * inside one `ListGroup` (one raised container, hairline dividers), never one card per row. A row is never
+ * raised itself: it takes the `state-pressed` fill on press, with no shadow and no scale.
+ */
 export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(function ListItem(
   { leadingIcon: Leading, leading, title, supporting, trailing, chevron = false, onSelect, selected = false, disabled = false, className, ...rest },
   ref,
@@ -38,7 +42,8 @@ export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(function ListIt
       </span>
       {trailing ? <span className="flex shrink-0 items-center gap-2">{trailing}</span> : null}
       {selected ? <Check aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0 text-accent-text" /> : null}
-      {chevron ? <ChevronRight aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-faint" /> : null}
+      {/* On the pressed fill the chevron takes text-muted: text-faint misses 4.5:1 there (soft-surface.md §3a). */}
+      {chevron ? <ChevronRight aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-faint group-active/row:text-text-muted" /> : null}
     </>
   )
   const rowClass = cn(
@@ -61,7 +66,7 @@ export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(function ListIt
           aria-current={selected ? 'true' : undefined}
           onClick={onSelect}
           onKeyDown={onKey}
-          className={cn(rowClass, 'cursor-pointer transition-colors duration-(--duration-1) ease-out', !selected && 'hover:bg-state-hover active:bg-state-pressed')}
+          className={cn(rowClass, 'group/row cursor-pointer transition-colors duration-(--duration-1) ease-out', !selected && 'hover:bg-state-hover active:bg-state-pressed')}
         >
           {content}
         </div>
@@ -75,7 +80,11 @@ export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(function ListIt
 })
 
 export interface ListGroupProps extends HTMLAttributes<HTMLUListElement> {
-  /** surface: its own rounded container (do not put it inside a Card); plain: on the page background. */
+  /**
+   * surface: the one raised container for a list of records or a settings block (lit face + raised-1 + a
+   * 1 dp hairline; do not put it inside a Card). plain: flat rows on the page background (a short list of
+   * plain lines, or rows that already sit inside a Card).
+   */
   variant?: 'surface' | 'plain'
   /** Divider inset: 56 when rows have a leading icon (default), 0 otherwise. */
   inset?: boolean
@@ -83,7 +92,7 @@ export interface ListGroupProps extends HTMLAttributes<HTMLUListElement> {
   label?: string
 }
 
-/** A list of ListItems with 1 dp dividers between rows. */
+/** A list of ListItems with 1 dp dividers between rows: one shadow for the whole list, never one per row. */
 export function ListGroup({ variant = 'surface', inset = true, label, className, children, ...rest }: ListGroupProps) {
   const items = Children.toArray(children).filter(isValidElement)
   return (
@@ -91,7 +100,7 @@ export function ListGroup({ variant = 'surface', inset = true, label, className,
       aria-label={label}
       className={cn(
         'm-0 flex list-none flex-col p-0',
-        variant === 'surface' && 'overflow-hidden rounded-card border border-border bg-surface shadow-(--shadow-1)',
+        variant === 'surface' && 'overflow-hidden rounded-card border border-border bg-surface shadow-(--shadow-soft-raised-1)',
         className,
       )}
       {...rest}

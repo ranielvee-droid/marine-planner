@@ -132,11 +132,18 @@ export function longMonthNames(locale = 'en'): string[] {
   return Array.from({ length: 12 }, (_, index) => format.format(new Date(Date.UTC(2001, index, 1))))
 }
 
-/** `13 Jun 2027` (DD Mon YYYY, day zero-padded). Empty string for an invalid value. */
+/** The no-break space (U+00A0) that holds a date or a number and its unit on one line. */
+export const NBSP = '\u00A0'
+
+/**
+ * `13 Jun 2027` (DD Mon YYYY, day zero-padded). Empty string for an invalid value. The parts are joined
+ * with no-break spaces, so a date never breaks inside (polish review #5); screen readers and text
+ * matching treat U+00A0 as a space.
+ */
 export function formatYmdDisplay(value: Ymd | null | undefined, locale = 'en'): string {
   const parts = parseYmdParts(value)
   if (!parts) return ''
-  return `${pad(parts.day)} ${shortMonthNames(locale)[parts.month - 1]} ${parts.year}`
+  return `${pad(parts.day)}${NBSP}${shortMonthNames(locale)[parts.month - 1]}${NBSP}${parts.year}`
 }
 
 const ENGLISH_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']

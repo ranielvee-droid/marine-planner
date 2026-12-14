@@ -7,8 +7,18 @@ import { transition } from './styles'
 
 export type CardElevation = 0 | 1 | 2
 
+export type CardVariant = 'raised' | 'flat'
+
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  /** 0 flat (hairline), 1 resting card (Day shadow-1), 2 raised (surface-raised, Day shadow-2). Dark/Night are tonal + hairline. */
+  /**
+   * Soft surface (docs/design/soft-surface.md §5): `raised` (default) is the lit face + raised-1 shadow + a 1 dp
+   * hairline, for content that earns a surface: a group of related, actionable things (a settings block, a
+   * Readout with its working, a dashboard tile that opens something). `flat` is content on the panel: no
+   * fill, no shadow, a hairline frame at most (a page intro, a short summary, a single note). When unsure,
+   * use `flat` or no Card at all. A list of records is one `ListGroup`, never a card per row.
+   */
+  variant?: CardVariant
+  /** Legacy depth: 0 = `flat`, 1 = raised-1 (default), 2 = raised-2 (a lifted item). Prefer `variant`. */
   elevation?: CardElevation
   /**
    * The whole card is one target (the open grammar: no footer link repeating the title): role=button,
@@ -25,18 +35,30 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   as?: 'div' | 'section' | 'article' | 'li'
 }
 
+// The hairline stays on raised cards too: it keeps the card visible when glare washes the shadow out.
 const ELEVATION: Record<CardElevation, string> = {
   0: 'border border-border',
-  1: 'border border-border shadow-(--shadow-1)',
-  2: 'border border-border shadow-(--shadow-2)',
+  1: 'border border-border shadow-(--shadow-soft-raised-1)',
+  2: 'border border-border shadow-(--shadow-soft-raised-2)',
 }
 
-const FILL: Record<CardElevation, string> = { 0: 'bg-surface', 1: 'bg-surface', 2: 'bg-surface-raised' }
+// Flat content sits on the panel (no lit face); Night keeps its surface step.
+const FILL: Record<CardElevation, string> = { 0: 'bg-transparent night:bg-surface', 1: 'bg-surface', 2: 'bg-surface-raised' }
+
+/**
+ * Interactive card (the open grammar): DeX hover deepens the shadow (raised-2) and nudges the chevron
+ * (motion.css); press cuts raised -> inset (`surface-inset` + pressed shadow, no transition on the shadow)
+ * and scales to 0.97 on tablets; the chevron takes `text-muted` on the pressed fill (`text-faint` misses
+ * 4.5:1 there). Night: the `state-pressed` fill and a `border-strong` hover edge, no shadow.
+ */
+const INTERACTIVE =
+  'hover:shadow-(--shadow-soft-raised-2) active:bg-surface-inset active:shadow-(--shadow-soft-pressed) night:hover:border-border-strong night:hover:bg-state-hover night:active:bg-state-pressed'
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
-  { elevation = 1, interactive = false, selected = false, padding = 'default', as = 'div', className, children, onClick, onKeyDown, ...rest },
+  { variant, elevation: elevationProp, interactive = false, selected = false, padding = 'default', as = 'div', className, children, onClick, onKeyDown, ...rest },
   ref,
 ) {
+  const elevation: CardElevation = variant === 'flat' ? 0 : variant === 'raised' ? (elevationProp && elevationProp > 0 ? elevationProp : 1) : (elevationProp ?? 1)
   // Rendered as the chosen element; typed as div for the handler signatures.
   const Tag = as as 'div'
   const nested = useContext(CardContext)
@@ -63,12 +85,13 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
           onKeyDown={handleKey}
           data-selected={selected || undefined}
           data-interactive={interactive || undefined}
+          data-surface={elevation === 0 ? 'flat' : 'raised'}
           className={cn(
             'relative rounded-card text-text',
             ELEVATION[elevation],
             padding === 'default' && 'p-4 medium:p-5',
             selected ? 'bg-selection night:ring-2 night:ring-inset night:ring-selection-edge' : FILL[elevation],
-            interactive && cn('group/card flex cursor-pointer items-start gap-3 text-left', transition, !selected && 'hover:bg-state-hover active:bg-state-pressed'),
+            interactive && cn('group/card flex cursor-pointer items-start gap-3 text-left', transition, !selected && INTERACTIVE),
             className,
           )}
           {...rest}
@@ -82,7 +105,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
                 data-card-chevron="fallback"
                 size={ICON_SIZES.md}
                 strokeWidth={ICON_STROKE}
-                className="mt-0.5 shrink-0 text-text-faint group-has-[[data-card-chevron=header]]/card:hidden"
+                className="mt-0.5 shrink-0 text-text-faint group-active/card:text-text-muted group-has-[[data-card-chevron=header]]/card:hidden"
               />
             </>
           ) : (
@@ -108,7 +131,7 @@ export function CardHeader({ trailing, className, children, ...rest }: CardHeade
       {trailing || interactive ? (
         <div className="flex shrink-0 items-center gap-2">
           {trailing}
-          {interactive ? <ChevronRight aria-hidden data-card-chevron="header" size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-faint" /> : null}
+          {interactive ? <ChevronRight aria-hidden data-card-chevron="header" size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="shrink-0 text-text-faint group-active/card:text-text-muted" /> : null}
         </div>
       ) : null}
     </div>
@@ -131,6 +154,7 @@ export function CardBody({ className, ...rest }: HTMLAttributes<HTMLDivElement>)
   return <div className={cn('mt-3 text-body text-text', className)} {...rest} />
 }
 
+/** Actions at the foot of a card: the primary goes last (right); a delete never sits beside it (C5). */
 export function CardFooter({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn('mt-4 flex flex-wrap items-center justify-end gap-2', className)} {...rest} />
 }

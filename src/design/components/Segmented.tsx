@@ -29,10 +29,10 @@ export interface SegmentedProps<V extends string = string> {
   disabled?: boolean
   className?: string
   /**
-   * `default`: 2 dp `border-strong` control frame on `surface`; selected = accent-muted fill + accent edge.
-   * `track`: the lighter shell look (app bar, rail): a 1 dp `border` track on `bg-sunken`; the selected
-   * segment is a raised thumb (Day `surface` + shadow-1, Dark `surface-raised`, Night `surface-raised` +
-   * 2 dp `selection-edge`) with an `accent-text` glyph and label. Segments keep their own icon.
+   * Both are an inset track (`surface-inset` + inset shadow) with the selected segment as a raised key
+   * (`surface-raised` + 1 dp `edge` + raised-1, `accent-text`). `default` (a choice in a form): the track has
+   * the 1 dp control `edge` and the selected text segment leads with a Check. `track` (the theme control in
+   * the app bar and rail): a hairline track; segments keep their own glyph. Night keeps its flat look.
    */
   appearance?: 'default' | 'track'
   /**
@@ -44,10 +44,10 @@ export interface SegmentedProps<V extends string = string> {
 
 /**
  * Radio-group semantics: one tab stop (roving tabindex on the checked segment); arrow keys move and
- * select, Home/End jump. Selected = accent-muted fill + accent-text + strong weight + a leading Check +
- * 2 dp inner accent edge in every theme (Night rule 7: selection is never a fill alone). Icon-only
- * segments keep their glyph; the edge and fill carry the state there. The `track` appearance and the
- * list fallback are described on their props.
+ * select, Home/End jump. Selected = a raised key in the inset track + accent-text + strong weight + a
+ * leading Check on text segments (Night rule 7: selection is never a fill alone; Night adds a 2 dp inner
+ * edge). Icon-only segments keep their glyph; the raised key carries the state there. The `track`
+ * appearance and the list fallback are described on their props.
  */
 export function Segmented<V extends string>({
   options,
@@ -148,10 +148,16 @@ export function Segmented<V extends string>({
           ? // Radio list: no control frame, so it sits in a Card like any list.
             'flex w-full flex-col'
           : cn(
-              'rounded-segmented',
+              // An inset track (soft-surface.md §6): the selected segment is the one raised key in it.
+              'gap-0.5 rounded-segmented border p-0.5',
               fullWidth ? 'flex w-full' : 'inline-flex w-fit max-w-full',
-              track ? 'gap-0.5 border p-0.5' : 'border-2',
-              disabled ? 'border-border bg-disabled-bg' : track ? 'border-border bg-bg-sunken' : 'border-border-strong bg-surface',
+              disabled
+                ? 'border-border bg-disabled-bg'
+                : cn(
+                    'bg-surface-inset shadow-(--shadow-soft-inset)',
+                    // Shell track (app bar, rail): a hairline; a choice control: the 1 dp control edge.
+                    track ? 'border-border night:bg-bg-sunken' : 'border-edge night:border-2 night:border-border-strong night:bg-surface',
+                  ),
             ),
         className,
       )}
@@ -209,24 +215,23 @@ export function Segmented<V extends string>({
             disabled={disabled}
             onClick={() => select(option.value)}
             className={cn(
-              'inline-flex min-h-12 cursor-pointer items-center gap-2 font-strong transition-colors duration-(--duration-1) ease-out',
-              track ? 'rounded-[calc(var(--radius-segmented)-3px)]' : 'rounded-[calc(var(--radius-segmented)-2px)]',
+              'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-segmented)-3px)] border font-strong transition-colors duration-(--duration-1) ease-out',
               segmentText,
               iconOnly ? 'min-w-12 justify-center' : 'px-3',
               !iconOnly && !fullWidth && 'min-w-22 justify-center',
               // Equal shares that may shrink below the content (the measurer decides when to reflow).
               fullWidth && 'min-w-0 flex-1 basis-0 justify-center text-center',
               disabled
-                ? 'cursor-not-allowed text-disabled-fg'
+                ? 'cursor-not-allowed border-transparent text-disabled-fg'
                 : checked
-                  ? track
-                    ? 'bg-surface text-accent-text shadow-(--shadow-1) dark:bg-surface-raised dark:ring-1 dark:ring-border dark:ring-inset night:bg-surface-raised night:ring-2 night:ring-selection-edge night:ring-inset'
-                    : 'bg-accent-muted text-accent-text ring-2 ring-accent ring-inset'
-                  : cn(
-                      'text-text-muted hover:bg-state-hover active:bg-state-pressed',
-                      // Day track: words on bg-sunken take `text` (13.6:1); text-muted there is 6.58, under Day's 7:1.
-                      track && !iconOnly && 'day:text-text',
-                    ),
+                  ? // The selected segment: a raised key in the inset track (lit face + 1 dp edge + raised-1),
+                    // accent-text glyph and label. Night keeps its look: the default control an accent-muted
+                    // fill with a 2 dp accent edge, the shell track a 2 dp selection-edge.
+                    cn(
+                      'border-edge bg-surface-raised text-accent-text shadow-(--shadow-soft-raised-1) night:border-transparent night:ring-2 night:ring-inset',
+                      track ? 'night:ring-selection-edge' : 'night:bg-accent-muted night:ring-accent',
+                    )
+                  : 'border-transparent text-text-muted hover:bg-state-hover active:bg-state-pressed',
             )}
           >
             {/* Rich tier: the Check draws when a text segment is chosen (not on the theme control). */}

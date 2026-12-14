@@ -56,13 +56,14 @@ async function openPicker(name: RegExp | string = /Expiry date/): Promise<HTMLEl
 }
 
 function preview(dialog: HTMLElement): string {
-  return within(dialog).getByTestId('date-preview').textContent ?? ''
+  // Dates are set with no-break spaces (they never break inside); compare with plain spaces.
+  return (within(dialog).getByTestId('date-preview').textContent ?? '').replace(/\u00A0/g, ' ')
 }
 
 describe('DateField', () => {
   it('is a read-only field: the value shows as DD Mon YYYY in the numeral face, and it opens a dialog', () => {
     renderDate()
-    const field = screen.getByRole('button', { name: 'Expiry date 13 Jun 2027' })
+    const field = screen.getByRole('button', { name: 'Expiry date 13\u00A0Jun\u00A02027' })
     expect(field).toHaveAttribute('aria-haspopup', 'dialog')
     expect(field).toHaveAttribute('aria-expanded', 'false')
     expect(screen.getByText('13 Jun 2027')).toHaveClass('numerals')
@@ -718,8 +719,10 @@ describe('Tag and certificate status', () => {
     )
     const tag = screen.getByText('Submitted to agency').parentElement as HTMLElement
     expect(tag).not.toHaveAttribute('data-status')
-    // Tag spec: 1 dp hairline (never dashed), sunken fill (Night: none), muted word, 16 px icon.
-    expect(tag).toHaveClass('border', 'border-border', 'bg-bg-sunken', 'night:bg-transparent', 'text-text-muted')
+    // Tag spec (soft surface): flat, a 1 dp border-strong hairline (never dashed, Night: border), no fill,
+    // no shadow, muted word, 16 px icon.
+    expect(tag).toHaveClass('border', 'border-border-strong', 'bg-transparent', 'night:border-border', 'text-text-muted')
+    expect(tag.className).not.toMatch(/shadow/)
     expect(tag).not.toHaveClass('border-dashed')
     expect(tag.querySelector('svg')).toHaveAttribute('width', '16')
     expect(tag.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')

@@ -4,7 +4,7 @@ import { NavLink, useLocation } from 'react-router'
 
 import { haptics } from '@/data/platform/haptics'
 import { cn } from '@/design/cn'
-import { ThemeSwitcher } from '@/design/components'
+import { ThemeControl } from '@/design/components'
 import { ICON_SIZES, ICON_STROKE, Settings, type LucideIcon } from '@/design/icons'
 
 import { NAV_ITEMS, isNavItemActive } from './navItems'
@@ -22,15 +22,16 @@ function RailLink({ to, icon: Icon, label, active, end }: { to: string; icon: Lu
       <span
         className={cn(
           'flex h-8 w-14 items-center justify-center rounded-pill transition-colors duration-(--duration-2) ease-out',
-          active ? 'bg-accent-muted night:ring-2 night:ring-inset night:ring-selection-edge' : 'group-hover:bg-state-hover group-active:bg-state-pressed',
+          active
+            ? 'bg-accent-muted shadow-(--shadow-soft-pressed) night:ring-2 night:ring-inset night:ring-selection-edge'
+            : 'group-hover:bg-state-hover group-active:bg-state-pressed',
         )}
       >
         <Icon aria-hidden size={ICON_SIZES.lg} strokeWidth={ICON_STROKE} />
       </span>
-      {/* Day: the rail column is bg-sunken, where text-muted (6.58:1) and accent-text (6.28:1) miss
-          Day's 7:1 floor for essential text under glare; the label takes text (13.6:1). Selection
-          stays visible through the accent-muted pill, the accent icon and aria-current. */}
-      <span className="max-w-full text-center text-caption font-strong day:text-text">{label}</span>
+      {/* The rail is the flat panel (`bg`): text-muted 7.87 and accent-text 7.51 clear Day's 7:1 there.
+          Selection is also carried by the pressed-in well, the accent icon and aria-current. */}
+      <span className="max-w-full text-center text-caption font-strong">{label}</span>
     </NavLink>
   )
 }
@@ -52,7 +53,8 @@ export interface NavRailProps {
 }
 
 /**
- * Navigation rail for medium and wider windows: 80 dp, `bg-sunken`, hairline on the content edge.
+ * Navigation rail for medium and wider windows: 80 dp, flat on the panel (`bg`), a 1 dp `divider` on
+ * the content edge; the selected item is a pressed-in well.
  * Items 72 tall (icon 28 + caption). Footer: the labelled vertical theme switcher (Day / Dark /
  * Night, one tap each) and Settings. On short
  * windows (phone landscape, < 600 tall) the footer would fall off screen, so the app bar carries
@@ -66,7 +68,7 @@ export function NavRail({ top }: NavRailProps) {
     <aside
       data-testid="nav-rail"
       onKeyDown={onRailKeyDown}
-      className="flex h-full w-20 shrink-0 flex-col items-stretch border-r border-border bg-bg-sunken pt-safe pb-safe pl-safe"
+      className="flex h-full w-20 shrink-0 flex-col items-stretch border-r border-divider bg-bg pt-safe pb-safe pl-safe night:bg-bg-sunken"
     >
       {top ? <div className="flex justify-center pt-3">{top}</div> : null}
       <nav aria-label={t('shell:nav.label')} className="mt-3 min-h-0 flex-1 overflow-y-auto">
@@ -79,7 +81,7 @@ export function NavRail({ top }: NavRailProps) {
         </ul>
       </nav>
       <div data-testid="rail-footer" className="flex flex-col items-center gap-2 pb-3 [@media(max-height:599px)]:hidden">
-        <ThemeSwitcher orientation="vertical" />
+        <ThemeControl placement="rail" />
         <RailLink to="/settings" icon={Settings} label={t('shell:nav.settings')} active={settingsActive} />
       </div>
     </aside>

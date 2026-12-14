@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom/vitest'
+import * as jestDomMatchers from '@testing-library/jest-dom/matchers'
+import { expect } from 'vitest'
 import 'fake-indexeddb/auto'
 import { webcrypto } from 'node:crypto'
 
@@ -24,4 +26,19 @@ if (typeof window !== 'undefined' && !window.matchMedia) {
       removeEventListener: () => {},
       dispatchEvent: () => false,
     }) as MediaQueryList
+}
+
+// Dates and number-unit pairs are set with no-break spaces (U+00A0) so they never break across lines
+// (src/design/dates.ts formatYmdDisplay, Figures). jest-dom's toHaveTextContent collapses the element's
+// whitespace, U+00A0 included, but not the expected string: normalise a string expectation the same way,
+// so `toHaveTextContent(\`Expires ${formatYmdDisplay(ymd)}\`)` matches the rendered text.
+{
+  const NBSP = /\u00A0/g
+  type TextMatcher = (this: unknown, element: unknown, expected?: unknown, options?: unknown) => { pass: boolean; message: () => string }
+  const original = (jestDomMatchers as unknown as { toHaveTextContent: TextMatcher }).toHaveTextContent
+  expect.extend({
+    toHaveTextContent(this: unknown, element: unknown, expected?: unknown, options?: unknown) {
+      return original.call(this, element, typeof expected === 'string' ? expected.replace(NBSP, ' ') : expected, options)
+    },
+  })
 }

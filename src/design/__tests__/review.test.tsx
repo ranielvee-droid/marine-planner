@@ -38,7 +38,11 @@ describe('Button (review)', () => {
   it('a destructive button is not a large bright slab in Night (Night rule 7): it renders as the action frame', () => {
     render(<Button variant="danger">Delete ship</Button>)
     const button = screen.getByRole('button', { name: 'Delete ship' })
-    expect(button).toHaveClass('night:bg-action-bg', 'night:text-action-fg', 'night:border-action-border', 'night:ring-0')
+    expect(button).toHaveClass('night:bg-action-bg', 'night:text-action-fg', 'night:border-action-border', 'night:border-2')
+    // Day and Dark: a solid red key with its bezel drawn as a border, never a ring (a ring is a third
+    // shadow layer on a soft element: soft-surface.md §4a).
+    expect(button).toHaveClass('bg-status-overdue-solid', 'border', 'border-status-overdue-border', 'shadow-(--shadow-soft-raised-1)', 'active:shadow-(--shadow-soft-pressed-solid)')
+    expect(button.className).not.toMatch(/(^| )ring-/)
   })
 
   it('loading with a leading icon swaps the icon for the spinner and keeps padding and label', () => {

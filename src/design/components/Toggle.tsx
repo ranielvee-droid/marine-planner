@@ -67,29 +67,38 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle({ 
 })
 
 /**
- * The switch track and thumb (shared by Toggle and SettingRow). Track 52 x 32, 2 dp frame; the 20 dp
- * thumb moves by translate (compositor-only), and On is told by position AND a Check glyph, never by
- * brightness alone (Night has only one hue).
+ * The switch track and thumb (shared by Toggle and SettingRow). Track 52 x 32: an inset well (`surface-inset`
+ * + inset shadow + 1 dp `edge`); the 20 dp knob is a raised key (`surface-raised` + 1 dp edge + raised-1).
+ * Checked: a pale teal track (`accent-muted`, 1 dp `accent` edge) with a solid `accent` knob carrying a
+ * tinted `on-accent` Check, so the primary button stays the only large solid teal fill (E3). The knob moves by
+ * translate (compositor-only), and On is told by position AND the Check glyph, never by brightness alone
+ * (Night has only one hue). Night keeps its 2 dp frame, the `border-strong` knob and the red checked knob.
  */
 export function SwitchTrack({ checked, disabled = false }: { checked: boolean; disabled?: boolean }) {
   return (
     <span
       aria-hidden
+      data-checked={checked || undefined}
       className={cn(
-        'relative inline-flex h-8 w-13 shrink-0 items-center rounded-pill border-2 transition-colors duration-(--duration-1)',
+        'relative inline-flex h-8 w-13 shrink-0 items-center rounded-pill border transition-colors duration-(--duration-1) night:border-2',
         disabled
           ? 'border-border bg-disabled-bg'
           : checked
-            ? 'border-accent bg-accent night:bg-accent-muted'
-            : 'border-border-strong bg-bg-sunken',
+            ? 'border-accent bg-accent-muted shadow-(--shadow-soft-inset)'
+            : 'border-edge bg-surface-inset shadow-(--shadow-soft-inset) night:border-border-strong night:bg-bg-sunken',
       )}
     >
       <span
         className={cn(
-          // Track inner width 48 (52 - 2 x 2 border): the 20 dp thumb sits 4 in, so on = 20 dp further right.
-          'absolute top-1/2 left-1 inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-pill transition-[translate,background-color] duration-(--duration-1) ease-out',
+          // Day/Dark: inner width 50 (52 - 2 x 1): the 20 dp knob sits 5 in, on = 20 dp further right, 5 from the
+          // far edge. Night: inner 48 (2 dp frame), 4 in.
+          'absolute top-1/2 left-[5px] inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-pill transition-[translate,background-color] duration-(--duration-1) ease-out night:left-1',
           checked ? 'translate-x-5' : 'translate-x-0',
-          disabled ? 'bg-disabled-fg text-disabled-bg' : checked ? 'bg-on-accent text-accent night:bg-accent night:text-on-accent' : 'bg-border-strong',
+          disabled
+            ? 'bg-disabled-fg text-disabled-bg'
+            : checked
+              ? 'bg-accent text-on-accent shadow-(--shadow-soft-raised-1)'
+              : 'border border-edge bg-surface-raised shadow-(--shadow-soft-raised-1) night:border-0 night:bg-border-strong',
         )}
       >
         {checked ? <Check data-testid="toggle-on-glyph" size={14} strokeWidth={3} /> : null}

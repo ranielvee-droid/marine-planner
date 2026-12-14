@@ -116,7 +116,9 @@ export function Modal({
             animate="animate"
             exit="exit"
             className={cn(
-              'relative flex max-h-[90dvh] w-full flex-col bg-surface-overlay text-text shadow-(--shadow-3) outline-none night:border night:border-border-strong',
+              // Overlays float above the panel: surface-overlay + the overlay shadow (its key falls straight
+              // down). Night: no shadow, a 1 dp border-strong edge.
+              'relative flex max-h-[90dvh] w-full flex-col bg-surface-overlay text-text shadow-(--shadow-soft-overlay) outline-none night:border night:border-border-strong',
               layout === 'bottom'
                 ? 'rounded-t-sheet border-t border-border pb-safe'
                 : 'max-w-140 rounded-sheet border border-border',

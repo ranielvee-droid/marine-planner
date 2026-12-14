@@ -280,8 +280,10 @@ describe('shell text contrast (tokens.css)', () => {
   const PAIRS: Array<[string, string, string]> = [
     ['text', 'bg', 'app bar title'],
     ['text-muted', 'bg', 'offline badge, empty-state body'],
-    ['text-muted', 'surface', 'bottom-nav labels'],
-    ['accent-text', 'surface', 'selected bottom-nav label'],
+    ['text-muted', 'bg', 'bottom-nav and rail labels (flat bars on the panel)'],
+    ['accent-text', 'bg', 'selected bottom-nav and rail label'],
+    ['text-muted', 'surface-inset', 'unselected theme-control word in its inset track'],
+    ['accent-text', 'surface-raised', 'selected theme-control word on its raised key'],
     ['accent-text', 'accent-muted', 'selected nav icon in its pill'],
     ['text', 'surface', 'list rows'],
     ['text-muted', 'surface', 'list supporting text'],
@@ -296,11 +298,11 @@ describe('shell text contrast (tokens.css)', () => {
     }
   })
 
-  it('Day rail labels sit on bg-sunken, where only `text` reaches 7:1 (NavRail uses day:text-text)', () => {
+  it('the soft panel lets Day rail labels use text-muted: the rail is flat on bg, no longer bg-sunken', () => {
     const day = themeTokens('day')
-    expect(contrast(day['text-muted'] ?? '', day['bg-sunken'] ?? '')).toBeLessThan(7)
-    expect(contrast(day.text ?? '', day['bg-sunken'] ?? '')).toBeGreaterThanOrEqual(7)
-    expect(read('src/app/shell/NavRail.tsx')).toContain('day:text-text')
+    expect(contrast(day['text-muted'] ?? '', day.bg ?? '')).toBeGreaterThanOrEqual(7)
+    expect(read('src/app/shell/NavRail.tsx')).toMatch(/border-divider bg-bg /)
+    expect(read('src/app/shell/NavRail.tsx')).not.toContain('day:text-text')
   })
 
   it('night tokens used by the shell are red-only', () => {

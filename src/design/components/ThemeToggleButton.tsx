@@ -10,8 +10,10 @@ export type ThemeToggleButtonProps = Omit<IconButtonProps, 'icon' | 'label' | 'o
 
 /**
  * Single-button theme step day -> dark -> night -> dark (Night never steps to Day, DESIGN.md Night
- * rule 10). The icon and the label both name the target theme. The shell does not use it: the app
- * bar, the rail and onboarding carry the three-way ThemeSwitcher. Kept for the kit gallery.
+ * rule 10). The icon and the label both name the target theme.
+ *
+ * @deprecated One theme control everywhere (polish review #3): use `ThemeControl`. Kept only so old
+ * imports compile; nothing in the app renders it.
  */
 export function ThemeToggleButton(props: ThemeToggleButtonProps) {
   const { t } = useTranslation('common')

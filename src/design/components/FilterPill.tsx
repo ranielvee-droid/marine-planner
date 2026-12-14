@@ -21,8 +21,9 @@ export interface FilterPillProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 
 /**
  * One filter pill (DESIGN.md §7 "Tab / pill filters"): a 40 dp pill inside a 48 dp target, radius 9999,
- * label strong, 2 dp border-strong frame. Selected: accent-muted fill, accent-text, a leading Check and a
- * 2 dp accent frame, so the state is never colour alone. The caller sets the role / aria state.
+ * label strong. At rest a raised key (lit face, 1 dp `edge`, raised-1); selected it stays pressed in: an
+ * inset well with a 1 dp `accent` edge, `accent-text` and a leading Check, so the state is never colour
+ * alone. Night keeps its 2 dp frames and the accent-muted fill. The caller sets the role / aria state.
  */
 export const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(function FilterPill(
   { label, selected, numeric = false, icon, count, type = 'button', className, ...rest },
@@ -35,13 +36,15 @@ export const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(functio
   const toggled = useChangedSinceMount(selected)
   const glyphMotion = rich && toggled ? (selected ? 'motion-check-draw' : 'motion-swap') : null
   return (
-    <button ref={ref} type={type} className={cn('group/pill flex min-h-12 cursor-pointer items-center', className)} {...rest}>
+    <button ref={ref} type={type} data-press="sink" className={cn('group/pill flex min-h-12 cursor-pointer items-center', className)} {...rest}>
       <span
         className={cn(
-          'inline-flex min-h-10 items-center gap-1.5 rounded-pill border-2 px-4 text-label font-strong transition-colors duration-(--duration-1) ease-out',
+          'inline-flex min-h-10 items-center gap-1.5 rounded-pill border px-4 text-label font-strong transition-colors duration-(--duration-1) ease-out night:border-2',
           selected
-            ? 'border-accent bg-accent-muted text-accent-text group-active/pill:bg-accent-muted-pressed'
-            : 'border-border-strong bg-surface text-text group-hover/pill:bg-state-hover group-active/pill:bg-state-pressed',
+            ? // Chosen = pressed in and held there: an inset well with a 1 dp accent edge, accent-text and a Check.
+              'border-accent bg-surface-inset text-accent-text shadow-(--shadow-soft-pressed) night:bg-accent-muted group-active/pill:bg-state-pressed'
+            : // At rest a raised key; press cuts it to the inset well.
+              'border-edge bg-surface-raised text-text shadow-(--shadow-soft-raised-1) group-hover/pill:bg-state-hover group-active/pill:bg-surface-inset group-active/pill:shadow-(--shadow-soft-pressed) night:border-border-strong night:bg-surface night:group-active/pill:bg-state-pressed',
         )}
       >
         {Glyph ? <Glyph aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className={glyphMotion ? cn('shrink-0', glyphMotion) : 'shrink-0'} /> : null}
@@ -166,7 +169,7 @@ export function PillGroup<V extends string>(props: PillGroupProps<V>) {
       onKeyDown={onKeyDown}
       onScroll={scroll ? measure : undefined}
       data-layout={scroll ? 'scroll' : 'wrap'}
-      className={cn('flex gap-2', scroll ? '-m-1 flex-nowrap overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none]' : 'flex-wrap', className)}
+      className={cn('flex gap-2', scroll ? '-mx-1 -my-2 flex-nowrap overflow-x-auto overscroll-x-contain px-1 py-2 [scrollbar-width:none]' : 'flex-wrap', className)}
       style={scroll ? fadeMask(edges.start, edges.end) : undefined}
       data-testid={testId}
     >

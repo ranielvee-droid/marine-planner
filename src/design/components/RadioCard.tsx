@@ -14,8 +14,9 @@ export interface RadioCardProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
 
 /**
  * A choice drawn as a card row (>= 64 dp): title body-lg, one muted line, trailing Check 20 when chosen.
- * Selected = the row grammar (DESIGN.md §7): `selection` fill, `accent` 1 dp frame, accent-text title at
- * strong weight, Check; in Night also the 2 dp inset `selection-edge`. Use inside RadioCardGroup.
+ * At rest a raised key; selected it stays pressed in (an inset well, `accent` 1 dp edge), accent-text title
+ * at strong weight, Check; in Night the `selection` fill and the 2 dp inset `selection-edge`. Use inside
+ * RadioCardGroup.
  */
 export const RadioCard = forwardRef<HTMLButtonElement, RadioCardProps>(function RadioCard({ title, description, checked, type = 'button', className, ...rest }, ref) {
   return (
@@ -24,13 +25,14 @@ export const RadioCard = forwardRef<HTMLButtonElement, RadioCardProps>(function 
       type={type}
       role="radio"
       aria-checked={checked}
+      data-press="sink"
       className={cn(
-        // A control outline (DESIGN.md 6c): 2 dp border-strong like the pills (Day 5.51, Dark 6.10, Night 3.20
-        // on surface), never the decorative 1 dp hairline; selected swaps it for 2 dp accent, same width.
-        'flex min-h-16 cursor-pointer items-center gap-3 rounded-card border-2 px-4 py-2 text-left transition-colors duration-(--duration-1) ease-out',
+        // A raised key with a 1 dp control `edge` (soft-surface.md §6); chosen, it stays pressed in: an inset
+        // well with a 1 dp `accent` edge. Night keeps its 2 dp frames and the selection fill + edge.
+        'flex min-h-16 cursor-pointer items-center gap-3 rounded-card border px-4 py-2 text-left transition-colors duration-(--duration-1) ease-out night:border-2',
         checked
-          ? 'border-accent bg-selection night:ring-2 night:ring-selection-edge night:ring-inset'
-          : 'border-border-strong bg-surface hover:bg-state-hover active:bg-state-pressed',
+          ? 'border-accent bg-surface-inset shadow-(--shadow-soft-pressed) night:bg-selection night:ring-2 night:ring-selection-edge night:ring-inset'
+          : 'border-edge bg-surface-raised shadow-(--shadow-soft-raised-1) hover:shadow-(--shadow-soft-raised-2) active:bg-surface-inset active:shadow-(--shadow-soft-pressed) night:border-border-strong night:bg-surface night:hover:bg-state-hover night:active:bg-state-pressed',
         className,
       )}
       {...rest}

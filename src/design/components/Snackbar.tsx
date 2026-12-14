@@ -27,7 +27,7 @@ export function Snackbar({ kind = 'info', message, action, onDismiss, dismissLab
     <div
       role={kind === 'error' ? 'alert' : undefined}
       className={cn(
-        'flex min-h-12 w-full items-center gap-3 rounded-snackbar bg-surface-inverse py-1 pr-1 pl-4 text-body text-text-inverse shadow-(--shadow-2) night:border night:border-border-strong',
+        'flex min-h-12 w-full items-center gap-3 rounded-snackbar bg-surface-inverse py-1 pr-1 pl-4 text-body text-text-inverse shadow-(--shadow-soft-overlay) night:border night:border-border-strong',
         className,
       )}
       {...rest}

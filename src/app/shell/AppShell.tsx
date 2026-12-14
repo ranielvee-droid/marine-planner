@@ -4,7 +4,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router'
 
 import { haptics } from '@/data/platform/haptics'
 import { cn } from '@/design/cn'
-import { IconButton, ThemeSwitcher } from '@/design/components'
+import { IconButton, ThemeControl } from '@/design/components'
 import { Settings } from '@/design/icons'
 import { useWindowClass } from '@/lib/layout'
 
@@ -13,6 +13,7 @@ import { NavRail } from './NavRail'
 import { QuickAddButton } from './QuickAddButton'
 import { RouteFallback } from './RouteFallback'
 import { TopBar } from './TopBar'
+import { PageTitleProvider } from './pageTitle'
 import { usePanelCapacity } from './panels'
 import { resolveShowBack, useRouteHandle } from './routeHandle'
 import { useSoftKeyboardOpen } from './useSoftKeyboardOpen'
@@ -77,12 +78,12 @@ export function AppShell() {
     else void navigate('/', { replace: true })
   }, [navigate])
 
-  const title = handle.titleKey ? t(handle.titleKey) : t('app.name')
+  const routeTitle = handle.titleKey ? t(handle.titleKey) : t('app.name')
   // On a Settings route the app bar leaves the gear out: the screen is already there (and on phone
   // Back is present). "Current" is marked only by the rail, which keeps aria-current.
   const barControls = (
     <>
-      <ThemeSwitcher iconOnly={compact} appearance="track" />
+      <ThemeControl />
       {settingsActive ? null : (
         <IconButton
           icon={Settings}
@@ -100,45 +101,51 @@ export function AppShell() {
   // on short windows (< 600 tall) where the footer is hidden and the app bar takes them back.
   const trailing = compact ? barControls : <div className="hidden items-center gap-2 [@media(max-height:599px)]:flex">{barControls}</div>
 
-  return (
-    <div data-testid="app-shell" data-window-class={windowClass} className="relative flex h-dvh max-h-full w-full overflow-clip bg-bg">
-      <a
-        href="#main"
-        onClick={(event) => {
-          // Hash routing (file: origins) would read #main as a route: move focus by hand.
-          event.preventDefault()
-          mainRef.current?.focus()
-        }}
-        className="fixed top-[calc(env(safe-area-inset-top)+8px)] left-[calc(env(safe-area-inset-left)+8px)] z-50 inline-flex min-h-12 items-center rounded-button border-2 border-border-strong bg-surface-overlay px-4 text-label font-strong text-text shadow-(--shadow-2) not-focus:sr-only"
-      >
-        {t('shell:skipToContent')}
-      </a>
-      {compact ? null : <NavRail top={handle.fab ? <QuickAddButton placement="rail" /> : null} />}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {handle.hideTopBar ? null : (
-          <TopBar
-            title={title}
-            titleRef={titleRef}
-            onBack={resolveShowBack(handle.showBack, { compact, singlePanel }) ? onBack : undefined}
-            trailing={trailing}
-            scrolled={scrolled}
-            size={compact ? 'compact' : 'regular'}
-          />
-        )}
-        <main
-          ref={mainRef}
-          id="main"
-          tabIndex={-1}
-          onScroll={onScroll}
-          className={cn('min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain scroll-pb-24 outline-none', compact ? 'px-safe' : 'pr-safe')}
+  // A single-pane detail screen may own the large title (usePageTitle): its record name replaces the
+  // section name in the app bar, so the bar and the content never stack two large titles.
+  return <PageTitleProvider>{(pageTitle) => renderShell(pageTitle ?? routeTitle)}</PageTitleProvider>
+
+  function renderShell(title: string) {
+    return (
+      <div data-testid="app-shell" data-window-class={windowClass} className="relative flex h-dvh max-h-full w-full overflow-clip bg-bg">
+        <a
+          href="#main"
+          onClick={(event) => {
+            // Hash routing (file: origins) would read #main as a route: move focus by hand.
+            event.preventDefault()
+            mainRef.current?.focus()
+          }}
+          className="fixed top-[calc(env(safe-area-inset-top)+8px)] left-[calc(env(safe-area-inset-left)+8px)] z-50 inline-flex min-h-12 items-center rounded-button border-2 border-border-strong bg-surface-overlay px-4 text-label font-strong text-text shadow-(--shadow-soft-overlay) not-focus:sr-only"
         >
-          <Suspense fallback={<RouteFallback />}>
-            <Outlet />
-          </Suspense>
-        </main>
-        {compact && !keyboardOpen ? <BottomNav /> : null}
+          {t('shell:skipToContent')}
+        </a>
+        {compact ? null : <NavRail top={handle.fab ? <QuickAddButton placement="rail" /> : null} />}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {handle.hideTopBar ? null : (
+            <TopBar
+              title={title}
+              titleRef={titleRef}
+              onBack={resolveShowBack(handle.showBack, { compact, singlePanel }) ? onBack : undefined}
+              trailing={trailing}
+              scrolled={scrolled}
+              size={compact ? 'compact' : 'regular'}
+            />
+          )}
+          <main
+            ref={mainRef}
+            id="main"
+            tabIndex={-1}
+            onScroll={onScroll}
+            className={cn('min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain scroll-pb-24 outline-none', compact ? 'px-safe' : 'pr-safe')}
+          >
+            <Suspense fallback={<RouteFallback />}>
+              <Outlet />
+            </Suspense>
+          </main>
+          {compact && !keyboardOpen ? <BottomNav /> : null}
+        </div>
+        {compact && handle.fab && !keyboardOpen ? <QuickAddButton placement="fab" /> : null}
       </div>
-      {compact && handle.fab && !keyboardOpen ? <QuickAddButton placement="fab" /> : null}
-    </div>
-  )
+    )
+  }
 }

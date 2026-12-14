@@ -143,7 +143,7 @@
   --breakpoint-wide: 75rem;       /* 1200 = 80 + 360 + 360 + 400, three panels fit */
 }
 
-/* Shadows are theme-dependent, so they live outside @theme: use shadow-(--shadow-1) or box-shadow: var(--shadow-1). */
+/* Shadows are theme-dependent, so they live outside @theme: use shadow-(--shadow-soft-raised-1) or box-shadow: var(--shadow-soft-raised-1). */
 
 /* No data-theme yet (first paint before main.tsx runs): the Dark identity, matching @theme static. */
 :root {

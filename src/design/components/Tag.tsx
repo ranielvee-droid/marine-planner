@@ -36,9 +36,9 @@ export const TAG_ICONS = {
 /**
  * Neutral tag: a fact about a record ("Current", "Next", "Coming", "In renewal", "Submitted to agency"),
  * not its health, so it must never read as a status placard. One of the three chip shapes (StatusChip
- * for status, Tag for facts, FilterPill for filters). Spec: 1 dp `border` frame (never dashed), `bg-sunken`
- * fill, `text-muted` word at strong weight, 16 px icon. Night: hairline only, no fill (a lit block would
- * read as the Info placard).
+ * for status, Tag for facts, FilterPill for filters). Spec: flat, a 1 dp `border-strong` frame (never dashed),
+ * no fill, `text-muted` word at strong weight, 16 px icon. Night: a `border` hairline, no fill (a lit block
+ * would read as the Info placard).
  */
 export const Tag = forwardRef<HTMLSpanElement, TagProps>(function Tag({ label, icon: Icon, size = 'md', className, ...rest }, ref) {
   return (
@@ -46,9 +46,10 @@ export const Tag = forwardRef<HTMLSpanElement, TagProps>(function Tag({ label, i
       ref={ref}
       data-tag=""
       className={cn(
-        // Day: the sunken step under a white card is `bg` (text-muted 8.16:1 there; on `bg-sunken` it would
-        // miss Day's 7:1 floor at 6.58). Dark: `bg-sunken`. Night: hairline, no fill.
-        'inline-flex shrink-0 items-center rounded-chip border border-border bg-bg-sunken font-strong text-text-muted day:bg-bg night:bg-transparent',
+        // Flat (soft-surface.md §6): no fill, no shadow, a 1 dp `border-strong` hairline so the tag holds its
+        // shape on every surface; the word reads on whatever it sits on (text-muted >= 7.87 Day, 9.10 Dark).
+        // Night: the quieter `border` hairline (a lit frame would compete with the status placards).
+        'inline-flex shrink-0 items-center rounded-chip border border-border-strong bg-transparent font-strong text-text-muted night:border-border',
         SIZE[size],
         className,
       )}

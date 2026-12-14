@@ -3,110 +3,114 @@ name: Seafarer Assistant
 description: "Offline assistant for a ship's Third Officer: a modern bridge instrument in Day, Dark and Night-red themes."
 # Colours are prefixed by theme. dark-* is the default identity; the [data-theme] blocks in "CSS implementation" are the runtime source.
 colors:
-  dark-bg: "#07192F"
-  dark-bg-sunken: "#010F24"
-  dark-surface: "#0F2138"
-  dark-surface-raised: "#182B42"
-  dark-surface-overlay: "#22354D"
+  dark-bg: "#12263D"
+  dark-bg-sunken: "#0E2137"
+  dark-surface: "#162B44"
+  dark-surface-raised: "#162B44"
+  dark-surface-overlay: "#1B314B"
+  dark-surface-inset: "#0E2137"
   dark-surface-inverse: "#EAF1F8"
   dark-border: "#2D415A"
   dark-border-strong: "#95A0AB"
+  dark-edge: "#7A8AA3"
   dark-divider: "#2D415A"
   dark-text: "#F7FAFE"
   dark-text-muted: "#C6CFD8"
   dark-text-faint: "#95A0AB"
   dark-text-inverse: "#010F24"
   dark-numeral-fg: "#FFFFFF"
-  dark-accent: "#56D3D7"
-  dark-accent-pressed: "#46C6CA"
-  dark-on-accent: "#010F24"
-  dark-accent-muted: "#023537"
-  dark-accent-muted-pressed: "#043D40"
-  dark-accent-text: "#5ED8DC"
-  dark-action-bg: "#56D3D7"
-  dark-action-fg: "#010F24"
-  dark-action-border: "#56D3D7"
-  dark-action-pressed: "#46C6CA"
+  dark-accent: "#73CFD2"
+  dark-accent-pressed: "#66C2C5"
+  dark-on-accent: "#00191B"
+  dark-accent-muted: "#113435"
+  dark-accent-muted-pressed: "#153C3E"
+  dark-accent-text: "#7FD9DC"
+  dark-action-bg: "#73CFD2"
+  dark-action-fg: "#00191B"
+  dark-action-border: "#73CFD2"
+  dark-action-pressed: "#66C2C5"
   dark-inverse-action: "#005355"
-  dark-focus-ring: "#56D3D7"
-  dark-selection: "#023537"
+  dark-focus-ring: "#73CFD2"
+  dark-selection: "#113435"
   dark-selection-edge: "transparent"
-  dark-state-hover: "#223248"
-  dark-state-pressed: "#2B3B50"
+  dark-state-hover: "#1F344C"
+  dark-state-pressed: "#283C53"
   dark-scrim: "rgb(2 8 20 / 0.64)"
-  dark-status-ok-fg: "#75D78D"
-  dark-status-ok-bg: "#0C2E16"
-  dark-status-ok-border: "#75D78D"
-  dark-status-ok-solid: "#09672E"
-  dark-status-ok-on-solid: "#FFFFFF"
-  dark-status-due-fg: "#FCB442"
-  dark-status-due-bg: "#352206"
-  dark-status-due-border: "#FCB442"
-  dark-status-due-solid: "#EBA002"
-  dark-status-due-on-solid: "#030F1D"
-  dark-status-overdue-fg: "#FF8A82"
-  dark-status-overdue-bg: "#3D110F"
-  dark-status-overdue-border: "#FF8A82"
-  dark-status-overdue-solid: "#A50C1C"
-  dark-status-overdue-on-solid: "#FFFFFF"
-  dark-status-info-fg: "#D9E3F4"
-  dark-status-info-bg: "#324A72"
-  dark-status-info-border: "#D9E3F4"
-  dark-status-info-solid: "#3E4C61"
-  dark-status-info-on-solid: "#FFFFFF"
+  dark-status-ok-fg: "#83D495"
+  dark-status-ok-bg: "#122D19"
+  dark-status-ok-border: "#83D495"
+  dark-status-ok-solid: "#1B6533"
+  dark-status-ok-on-solid: "#EDFBEF"
+  dark-status-due-fg: "#F4B75E"
+  dark-status-due-bg: "#33230D"
+  dark-status-due-border: "#F4B75E"
+  dark-status-due-solid: "#E6A232"
+  dark-status-due-on-solid: "#1F1000"
+  dark-status-overdue-fg: "#F59189"
+  dark-status-overdue-bg: "#391512"
+  dark-status-overdue-border: "#F59189"
+  dark-status-overdue-solid: "#9F2024"
+  dark-status-overdue-on-solid: "#FFF2EF"
+  dark-status-info-fg: "#DAE3F1"
+  dark-status-info-bg: "#364A6C"
+  dark-status-info-border: "#DAE3F1"
+  dark-status-info-solid: "#3F4C5F"
+  dark-status-info-on-solid: "#EEF8FF"
   dark-disabled-fg: "#77818C"
   dark-disabled-bg: "#182B42"
-  day-bg: "#EAF1F8"
-  day-bg-sunken: "#D1DAE5"
-  day-surface: "#FFFFFF"
-  day-surface-raised: "#FFFFFF"
-  day-surface-overlay: "#FFFFFF"
+  day-bg: "#E6EDF4"
+  day-bg-sunken: "#E6EDF4"
+  day-surface: "#F1F5F9"
+  day-surface-raised: "#F1F5F9"
+  day-surface-overlay: "#F4F7FA"
+  day-surface-inset: "#E6EDF4"
   day-surface-inverse: "#07192F"
-  day-border: "#D1DAE5"
+  day-border: "#CDD6E1"
   day-border-strong: "#606A74"
+  day-edge: "#606A74"
   day-divider: "#D1DAE5"
   day-text: "#030F1D"
   day-text-muted: "#3F4852"
   day-text-faint: "#606A74"
-  day-text-inverse: "#FFFFFF"
+  day-text-inverse: "#EDF8FF"
   day-numeral-fg: "#030F1D"
   day-accent: "#0C6164"
   day-accent-pressed: "#005355"
-  day-on-accent: "#FFFFFF"
+  day-on-accent: "#E7FCFC"
   day-accent-muted: "#D5FCFD"
   day-accent-muted-pressed: "#B0F7F9"
   day-accent-text: "#005355"
-  day-action-bg: "#0C6164"
-  day-action-fg: "#FFFFFF"
-  day-action-border: "#0C6164"
+  day-action-bg: "#035C5F"
+  day-action-fg: "#E7FCFC"
+  day-action-border: "#035C5F"
   day-action-pressed: "#005355"
   day-inverse-action: "#56D3D7"
   day-focus-ring: "#0C6164"
   day-selection: "#B0F7F9"
   day-selection-edge: "transparent"
-  day-state-hover: "#EBECED"
-  day-state-pressed: "#E1E2E4"
+  day-state-hover: "#E4E9EE"
+  day-state-pressed: "#DCE2E8"
   day-scrim: "rgb(10 19 36 / 0.48)"
   day-status-ok-fg: "#035A27"
   day-status-ok-bg: "#DBFCE0"
   day-status-ok-border: "#035A27"
-  day-status-ok-solid: "#09672E"
-  day-status-ok-on-solid: "#FFFFFF"
+  day-status-ok-solid: "#006128"
+  day-status-ok-on-solid: "#EDFBEF"
   day-status-due-fg: "#614006"
   day-status-due-bg: "#FEEDD7"
   day-status-due-border: "#614006"
   day-status-due-solid: "#EBA002"
-  day-status-due-on-solid: "#030F1D"
+  day-status-due-on-solid: "#1F1000"
   day-status-overdue-fg: "#8E0816"
   day-status-overdue-bg: "#FFEBE9"
   day-status-overdue-border: "#8E0816"
   day-status-overdue-solid: "#A50C1C"
-  day-status-overdue-on-solid: "#FFFFFF"
+  day-status-overdue-on-solid: "#FFF2EF"
   day-status-info-fg: "#3E4C61"
   day-status-info-bg: "#E7ECF4"
   day-status-info-border: "#3E4C61"
   day-status-info-solid: "#3E4C61"
-  day-status-info-on-solid: "#FFFFFF"
+  day-status-info-on-solid: "#EEF8FF"
   day-disabled-fg: "#606A74"
   day-disabled-bg: "#D1DAE5"
   night-bg: "#000000"
@@ -114,9 +118,11 @@ colors:
   night-surface: "#0A0000"
   night-surface-raised: "#120000"
   night-surface-overlay: "#120000"
+  night-surface-inset: "#0A0000"
   night-surface-inverse: "#1A0000"
   night-border: "#5C0000"
   night-border-strong: "#C00000"
+  night-edge: "#C00000"
   night-divider: "#5C0000"
   night-text: "#F40000"
   night-text-muted: "#F00000"
@@ -167,19 +173,19 @@ typography:
     fontFamily: "Atkinson Hyperlegible Next Variable, system-ui, sans-serif"
     fontSize: "1.75rem"
     fontWeight: 700
-    lineHeight: "2.25rem"
+    lineHeight: "2rem"
     letterSpacing: "-0.01em"
   headline:
     fontFamily: "Atkinson Hyperlegible Next Variable, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 600
-    lineHeight: "2rem"
+    lineHeight: "1.75rem"
     letterSpacing: "-0.01em"
   title:
     fontFamily: "Atkinson Hyperlegible Next Variable, system-ui, sans-serif"
     fontSize: "1.3125rem"
     fontWeight: 600
-    lineHeight: "1.75rem"
+    lineHeight: "1.5625rem"
     letterSpacing: "-0.005em"
   body-lg:
     fontFamily: "Atkinson Hyperlegible Next Variable, system-ui, sans-serif"
@@ -223,7 +229,7 @@ typography:
     fontFamily: "Atkinson Hyperlegible Mono Variable, ui-monospace, monospace"
     fontSize: "3.5rem"
     fontWeight: 700
-    lineHeight: "3.75rem"
+    lineHeight: "3.875rem"
     letterSpacing: "0em"
     fontFeature: "\"tnum\", \"zero\", \"lnum\""
 rounded:
@@ -290,14 +296,14 @@ components:
     padding: "0 10px"
     height: "32px"
   text-field:
-    backgroundColor: "{colors.dark-surface}"
+    backgroundColor: "{colors.dark-surface-inset}"
     textColor: "{colors.dark-text}"
     typography: "{typography.body}"
     rounded: "{rounded.field}"
     padding: "0 16px"
     height: "56px"
   nav-bar:
-    backgroundColor: "{colors.dark-surface}"
+    backgroundColor: "{colors.dark-bg}"
     textColor: "{colors.dark-text-muted}"
     typography: "{typography.caption}"
     height: "80px"
@@ -338,7 +344,7 @@ The app should read like a good bridge instrument. One figure is set large on a 
 
 ### 1. Scene and strategy
 
-- **Day.** The bridge wing at noon in the tropics. The screen is at full brightness, and sunlight reflected off the glass adds a veiling luminance to every pixel, which pushes every contrast ratio toward 1:1. The theme answers with white cards, near-black text, heavier strokes (body weight 500), 2 dp control outlines and no mid-grey on anything essential.
+- **Day.** The bridge wing at noon in the tropics. The screen is at full brightness, and sunlight reflected off the glass adds a veiling luminance to every pixel, which pushes every contrast ratio toward 1:1. The theme answers with a matte slate panel (`bg` #E6EDF4) with lit, lighter raised surfaces (#F1F5F9), near-black text, a 1 dp `edge` (≥ 4.5:1) on every control, and no mid-grey on anything essential. 2 dp is kept for focus, error, focused fields and every Night frame. Body text is regular weight 400 (craft rule C3); titles, labels and figures carry the heavier strokes.
 - **Dark.** The cabin or chart table, under normal light, for long sessions. This is the default identity: deep navy surfaces with near-white text at AAA, so an hour of certificate entry or sight reduction does not tire the eyes.
 - **Night.** The darkened bridge on watch. The officer's rods must stay dark-adapted, so the display emits only its red primary on true black. Every Night colour token is `#RR0000` or black, and the lit area on screen is kept as small as possible.
 - **One wet or gloved hand, the other on a rail** (all themes). Targets are at least 48 dp with 8 dp gaps, the primary action is 56 dp and sits in thumb reach, and no action depends on hover, a gesture alone, or fine pointing.
@@ -350,7 +356,7 @@ The app should read like a good bridge instrument. One figure is set large on a 
 - Figures are set in a mono face with slashed zeros, sized by visual angle at arm's length.
 - Day is AAA for every text pair because glare compresses contrast; Night is red-only light.
 - The theme switch is a permanent three-segment control in the app bar: one tap, instant, no crossfade.
-- Flat and tonal: soft shadows only in Day; hairlines in Dark and Night; no glow anywhere.
+- Soft instrument panel in Day and Dark: a matte navy-tinted panel lit from the top-left, raised keys and inset wells, each control with a crisp edge; content flat on the panel. Night stays flat (red on black, hairlines). No glow anywhere.
 
 ## Colors
 
@@ -378,83 +384,88 @@ Each token is the CSS custom property `--color-<token>` and the Tailwind colour 
 
 | Token (`--color-…`) | Day | Dark | Night |
 |---|---|---|---|
-| `bg` | #EAF1F8 (slate-100) | #07192F (navy-900) | #000000 (black) |
-| `bg-sunken` | #D1DAE5 (slate-200) | #010F24 (navy-950) | #000000 (black) |
-| `surface` | #FFFFFF (white) | #0F2138 (navy-850) | #0A0000 (night-900) |
-| `surface-raised` | #FFFFFF (white) | #182B42 (navy-800) | #120000 (night-850) |
-| `surface-overlay` | #FFFFFF (white) | #22354D (navy-750) | #120000 (night-850) |
+| `bg` | #E6EDF4 (soft panel) | #12263D (soft panel) | #000000 (black) |
+| `bg-sunken` | #E6EDF4 (soft panel) | #0E2137 (soft panel) | #000000 (black) |
+| `surface` | #F1F5F9 (soft panel) | #162B44 (soft panel) | #0A0000 (night-900) |
+| `surface-raised` | #F1F5F9 (soft panel) | #162B44 (soft panel) | #120000 (night-850) |
+| `surface-inset` | #E6EDF4 (= `bg`: the panel shows through the cut) | #0E2137 (soft panel) | #0A0000 (night-900, today's field fill) |
+| `surface-overlay` | #F4F7FA (soft panel) | #1B314B (soft panel) | #120000 (night-850) |
 | `surface-inverse` | #07192F (navy-900) | #EAF1F8 (slate-100) | #1A0000 (night-800) |
-| `border` | #D1DAE5 (slate-200) | #2D415A (navy-700) | #5C0000 (night-600) |
+| `border` | #CDD6E1 (soft panel) | #2D415A (navy-700) | #5C0000 (night-600) |
 | `border-strong` | #606A74 (slate-600) | #95A0AB (slate-400) | #C00000 (night-400) |
+| `edge` | #606A74 (slate-600, = `border-strong`) | #7A8AA3 (soft control edge) | #C00000 (night-400, = `border-strong`) |
 | `divider` | #D1DAE5 (slate-200) | #2D415A (navy-700) | #5C0000 (night-600) |
 | `text` | #030F1D (slate-950) | #F7FAFE (slate-50) | #F40000 (night-150) |
 | `text-muted` | #3F4852 (slate-700) | #C6CFD8 (slate-300) | #F00000 (night-200) |
 | `text-faint` | #606A74 (slate-600) | #95A0AB (slate-400) | #D00000 (night-300) |
-| `text-inverse` | #FFFFFF (white) | #010F24 (navy-950) | #FF0000 (night-100) |
+| `text-inverse` | #EDF8FF (C9 tinted) | #010F24 (navy-950) | #FF0000 (night-100) |
 | `numeral-fg` | #030F1D (slate-950) | #FFFFFF (white) | #FF0000 (night-100) |
-| `accent` | #0C6164 (teal-700) | #56D3D7 (teal-300) | #FF0000 (night-100) |
-| `accent-pressed` | #005355 (teal-800) | #46C6CA (teal-400) | #F00000 (night-200) |
-| `on-accent` | #FFFFFF (white) | #010F24 (navy-950) | #000000 (black) |
-| `accent-muted` | #D5FCFD (teal-50) | #023537 (teal-900) | #1A0000 (night-800) |
-| `accent-muted-pressed` | #B0F7F9 (teal-100) | #043D40 (teal-850) | #330000 (night-700) |
-| `accent-text` | #005355 (teal-800) | #5ED8DC (teal-200) | #FF0000 (night-100) |
-| `action-bg` | #0C6164 (teal-700) | #56D3D7 (teal-300) | #1A0000 (night-800) |
-| `action-fg` | #FFFFFF (white) | #010F24 (navy-950) | #FF0000 (night-100) |
-| `action-border` | #0C6164 (teal-700) | #56D3D7 (teal-300) | #FF0000 (night-100) |
-| `action-pressed` | #005355 (teal-800) | #46C6CA (teal-400) | #330000 (night-700) |
+| `accent` | #0C6164 (teal-700) | #73CFD2 (C16 muted) | #FF0000 (night-100) |
+| `accent-pressed` | #005355 (teal-800) | #66C2C5 (C16 muted) | #F00000 (night-200) |
+| `on-accent` | #E7FCFC (C9 tinted) | #00191B (C9 tinted) | #000000 (black) |
+| `accent-muted` | #D5FCFD (teal-50) | #113435 (C16 muted) | #1A0000 (night-800) |
+| `accent-muted-pressed` | #B0F7F9 (teal-100) | #153C3E (C16 muted) | #330000 (night-700) |
+| `accent-text` | #005355 (teal-800) | #7FD9DC (C16 muted) | #FF0000 (night-100) |
+| `action-bg` | #035C5F (C9 tinted) | #73CFD2 (C16 muted) | #1A0000 (night-800) |
+| `action-fg` | #E7FCFC (C9 tinted) | #00191B (C9 tinted) | #FF0000 (night-100) |
+| `action-border` | #035C5F (C9 tinted) | #73CFD2 (C16 muted) | #FF0000 (night-100) |
+| `action-pressed` | #005355 (teal-800) | #66C2C5 (C16 muted) | #330000 (night-700) |
 | `inverse-action` | #56D3D7 (teal-300) | #005355 (teal-800) | #FF0000 (night-100) |
-| `focus-ring` | #0C6164 (teal-700) | #56D3D7 (teal-300) | #FF0000 (night-100) |
-| `selection` | #B0F7F9 (teal-100) | #023537 (teal-900) | #1A0000 (night-800) |
+| `focus-ring` | #0C6164 (teal-700) | #73CFD2 (C16 muted) | #FF0000 (night-100) |
+| `selection` | #B0F7F9 (teal-100) | #113435 (C16 muted) | #1A0000 (night-800) |
 | `selection-edge` | `transparent` | `transparent` | #FF0000 (night-100) |
-| `state-hover` | #EBECED (derived: text 8 % on surface) | #223248 (derived: text 8 % on surface) | #120000 (night-850) |
-| `state-pressed` | #E1E2E4 (derived: text 12 % on surface) | #2B3B50 (derived: text 12 % on surface) | #1A0000 (night-800) |
+| `state-hover` | #E4E9EE (soft composite) | #1F344C (soft composite) | #120000 (night-850) |
+| `state-pressed` | #DCE2E8 (soft composite) | #283C53 (soft composite) | #1A0000 (night-800) |
 | `scrim` | `rgb(10 19 36 / 0.48)` | `rgb(2 8 20 / 0.64)` | `rgb(0 0 0 / 0.72)` |
-| `status-ok-fg` | #035A27 (green-800) | #75D78D (green-300) | #F00000 (night-200) |
-| `status-ok-bg` | #DBFCE0 (green-50) | #0C2E16 (green-900) | #0A0000 (night-900) |
-| `status-ok-border` | #035A27 (green-800) | #75D78D (green-300) | #C00000 (night-400) |
-| `status-ok-solid` | #09672E (green-700) | #09672E (green-700) | #1A0000 (night-800) |
-| `status-ok-on-solid` | #FFFFFF (white) | #FFFFFF (white) | #FF0000 (night-100) |
-| `status-due-fg` | #614006 (amber-800) | #FCB442 (amber-300) | #FF0000 (night-100) |
-| `status-due-bg` | #FEEDD7 (amber-50) | #352206 (amber-900) | #1A0000 (night-800) |
-| `status-due-border` | #614006 (amber-800) | #FCB442 (amber-300) | #F00000 (night-200) |
-| `status-due-solid` | #EBA002 (amber-400) | #EBA002 (amber-400) | #330000 (night-700) |
-| `status-due-on-solid` | #030F1D (slate-950) | #030F1D (slate-950) | #FF0000 (night-100) |
-| `status-overdue-fg` | #8E0816 (red-800) | #FF8A82 (red-300) | #FF0000 (night-100) |
-| `status-overdue-bg` | #FFEBE9 (red-50) | #3D110F (red-900) | #1A0000 (night-800) |
-| `status-overdue-border` | #8E0816 (red-800) | #FF8A82 (red-300) | #FF0000 (night-100) |
-| `status-overdue-solid` | #A50C1C (red-700) | #A50C1C (red-700) | #FF0000 (night-100) |
-| `status-overdue-on-solid` | #FFFFFF (white) | #FFFFFF (white) | #000000 (black) |
-| `status-info-fg` | #3E4C61 (steel-700) | #D9E3F4 (steel-100) | #FF0000 (night-100) |
-| `status-info-bg` | #E7ECF4 (steel-50) | #324A72 (steel-800) | #330000 (night-700) |
-| `status-info-border` | #3E4C61 (steel-700) | #D9E3F4 (steel-100) | #330000 (night-700) |
-| `status-info-solid` | #3E4C61 (steel-700) | #3E4C61 (steel-700) | #330000 (night-700) |
-| `status-info-on-solid` | #FFFFFF (white) | #FFFFFF (white) | #FF0000 (night-100) |
+| `status-ok-fg` | #035A27 (green-800) | #83D495 (C16 muted) | #F00000 (night-200) |
+| `status-ok-bg` | #DBFCE0 (green-50) | #122D19 (C16 muted) | #0A0000 (night-900) |
+| `status-ok-border` | #035A27 (green-800) | #83D495 (C16 muted) | #C00000 (night-400) |
+| `status-ok-solid` | #006128 (darkened for C9) | #1B6533 (C16 muted) | #1A0000 (night-800) |
+| `status-ok-on-solid` | #EDFBEF (C9 tinted) | #EDFBEF (C9 tinted) | #FF0000 (night-100) |
+| `status-due-fg` | #614006 (amber-800) | #F4B75E (C16 muted) | #FF0000 (night-100) |
+| `status-due-bg` | #FEEDD7 (amber-50) | #33230D (C16 muted) | #1A0000 (night-800) |
+| `status-due-border` | #614006 (amber-800) | #F4B75E (C16 muted) | #F00000 (night-200) |
+| `status-due-solid` | #EBA002 (amber-400) | #E6A232 (C16 muted) | #330000 (night-700) |
+| `status-due-on-solid` | #1F1000 (C9 tinted) | #1F1000 (C9 tinted) | #FF0000 (night-100) |
+| `status-overdue-fg` | #8E0816 (red-800) | #F59189 (C16 muted) | #FF0000 (night-100) |
+| `status-overdue-bg` | #FFEBE9 (red-50) | #391512 (C16 muted) | #1A0000 (night-800) |
+| `status-overdue-border` | #8E0816 (red-800) | #F59189 (C16 muted) | #FF0000 (night-100) |
+| `status-overdue-solid` | #A50C1C (red-700) | #9F2024 (C16 muted) | #FF0000 (night-100) |
+| `status-overdue-on-solid` | #FFF2EF (C9 tinted) | #FFF2EF (C9 tinted) | #000000 (black) |
+| `status-info-fg` | #3E4C61 (steel-700) | #DAE3F1 (C16 muted) | #FF0000 (night-100) |
+| `status-info-bg` | #E7ECF4 (steel-50) | #364A6C (C16 muted) | #330000 (night-700) |
+| `status-info-border` | #3E4C61 (steel-700) | #DAE3F1 (C16 muted) | #330000 (night-700) |
+| `status-info-solid` | #3E4C61 (steel-700) | #3F4C5F (C16 muted) | #330000 (night-700) |
+| `status-info-on-solid` | #EEF8FF (C9 tinted) | #EEF8FF (C9 tinted) | #FF0000 (night-100) |
 | `disabled-fg` | #606A74 (slate-600) | #77818C (slate-500) | #8E0000 (night-500) |
 | `disabled-bg` | #D1DAE5 (slate-200) | #182B42 (navy-800) | #0A0000 (night-900) |
 
 Token groups and how to use them:
 
-- **Surfaces.** `bg` is the window, and `bg-sunken` is the rail column and progress tracks. `surface` is cards and lists, `surface-raised` is pad keys and nested controls, and `surface-overlay` is sheets, menus and dialogs. `surface-inverse` is the snackbar.
+- **Surfaces (soft panel, see Elevation & Depth).** `bg` is the matte panel (the window, the app bar, the bottom bar and the rail). `surface` is the lit face of raised containers (cards, list containers, settings blocks) and `surface-raised` the lit face of keys, knobs and the selected segment; in Day and Dark both are a lighter step of the panel, which carries the highlight. `surface-inset` is a recessed well: fields, search, toggle and segmented tracks, the theme track, the Readout well, the empty scan slot. `surface-overlay` is sheets, menus and dialogs. `surface-inverse` is the snackbar. `bg-sunken` is legacy (Day and Dark: the inset value). `edge` is the 1 dp boundary of every raised key and inset control in Day and Dark (Day 4.67 to 5.12, Dark 3.43 to 4.64 on the surfaces it touches); Night keeps `border-strong` frames.
 - **Action** (`action-*`) is what filled buttons and the FAB use. In Day and Dark it equals the accent. In Night it is a 2 dp `#FF0000` frame on `#1A0000`, so the primary action keeps its shape and position without becoming a large bright slab. Components never switch on the theme: they always use `action-*`.
 - **Accent** (`accent`, `on-accent`) is for small solid marks: checked boxes, radio dots, switch thumbs, the progress fill and the selected-nav indicator glyph. `accent-muted` is for tonal buttons, the nav pill and selected segments and pills. `accent-text` is teal text and icons.
 - **Selection.** `selection` is the fill of a selected row. `selection-edge` is a 2 dp inset frame drawn only in Night, where the selected fill (`#1A0000`) cannot carry the state alone.
 - **State composites.** `state-hover` and `state-pressed` are opaque, pre-computed pressed and hover fills (section 3a). Never alpha-blend at runtime.
 - **Status.** Each of ok, due, overdue and info has five tokens: `fg` for text and icon, `bg` for the tint fill, `border` for the chip frame and bezel, `solid` for the emphasis fill and `on-solid` for text on that fill.
-- **Status solids are lamp colours.** `status-*-solid` is identical in Day and Dark (green `#09672E`, amber `#EBA002`, red `#A50C1C`, steel `#3E4C61`), because a lamp does not change colour with the room. What adapts is the 1 dp `status-*-border` bezel drawn around every solid: dark in Day, light in Dark. Emphasis is carried first by **fill tier** (solid > tint > plain), then by icon, then by word, and only fourth by hue, so the same grammar works unchanged in Night.
+- **Status solids are lamp colours, dimmed in Dark** (craft rule C16): a bridge panel's lamps go to a lower, less saturated setting in a dark room. Day #006128 / #EBA002 / #A50C1C / #3E4C61; Dark #1B6533 / #E6A232 / #9F2024 / #3F4C5F. The 1 dp `status-*-border` bezel around every solid adapts: dark in Day, light in Dark. Text on a solid is a tint of its hue, never pure white or black (C9). Emphasis is carried first by **fill tier** (solid > tint > plain), then by icon, then by word, and only fourth by hue, so the same grammar works unchanged in Night.
+- **Muted Dark accent and status** (C16): in Dark the accent family is OKLCH chroma × 0.80, status text, borders and tints × 0.85, status solids × 0.90 (lightness held), each re-proven against its floor. Night is governed by its own law and is not muted.
 
 #### 3a. Derived composites (pressed, hover, scrim)
 
-These are pre-computed so nobody blends alpha at build time or runtime. Pressed and hover are `text` at 12 % and 8 % over `surface`. In Night they are fixed red-only steps, chosen so `text-muted` still clears 4.5:1 on them.
+These are pre-computed so nobody blends alpha at build time or runtime. On the soft panel "text 12 % over surface" failed `text-muted` (Day 6.54, Dark 6.33), so pressed was set to the nearest values that keep `text-muted` at 7:1 (Day 7.12, Dark 7.15), and hover so a `text-faint` chevron keeps 4.5:1. **On a pressed fill, chevrons switch to `text-muted`.** In Night they are fixed red-only steps, chosen so `text-muted` still clears 4.5:1 on them.
 
 | Composite | Day | Dark | Night |
 |---|---|---|---|
-| `state-hover` (DeX pointer, 8 %) | #EBECED | #223248 | #120000 |
-| `state-pressed` (12 %, rows, cards, icon buttons, keys) | #E1E2E4 | #2B3B50 | #1A0000 |
-| `action-pressed` (filled button, FAB) | #005355 | #46C6CA | #330000 |
-| `accent-muted-pressed` (tonal button, pills) | #B0F7F9 | #043D40 | #330000 |
-| `scrim` over `bg` (for screenshots and checks only) | #7E8692 | #040E1E | #000000 |
+| `state-hover` (DeX pointer) | #E4E9EE | #1F344C | #120000 |
+| `state-pressed` (rows, icon buttons; Night keys and cards) | #DCE2E8 | #283C53 | #1A0000 |
+| `action-pressed` (filled button, FAB) | #005355 | #66C2C5 | #330000 |
+| `accent-muted-pressed` (tonal button) | #B0F7F9 | #153C3E | #330000 |
+| `scrim` over `bg` (for screenshots and checks only) | computed per screenshot | computed per screenshot | #000000 |
 
 ### 4. Contrast proofs
+
+> **Soft-surface proof (Dec 2026).** The Day and Dark panel, surface, inset, edge, composite, muted-accent, muted-status and tinted on-colour values in section 3 come from `docs/design/soft-surface.md`, whose §8 proves them: **81 pairs × 3 themes = 243 cells, 233 pass, 0 fail, 10 not applicable** (`edge` and the info bezel in Night, which use `border-strong` and a frameless block). Where a ratio in the tables below names an old Day or Dark value (white cards, #07192F, the unmuted accent), §8 of that file supersedes it. Lowest margins, re-run `docs/design/soft-preview/proof.mjs` before touching these: Day `text-faint` and `edge` on `bg` / `surface-inset` 4.67, `text-faint` on `state-hover` 4.51, `edge` on `accent-muted-pressed` 4.60, `text-muted` on `state-pressed` 7.12, `status-ok-on-solid` 7.17, `status-overdue-on-solid` 7.19, `action-fg` on `action-bg` 7.31; Dark `text-muted` on `state-pressed` 7.15, `edge` on `accent-muted-pressed` 3.43. Measured in the built app (Dec 2026): Day field, pill, segmented and theme-key edges 4.67 on the panel and the well, the switch edge 5.03 on a card; Dark edges 4.37 on the panel, 4.64 in a well, 4.10 on a card; nav labels Day 7.87 / 7.51 (selected), Dark 9.72 / 9.39.
 
 **Method.** WCAG 2.x relative luminance: sRGB is linearised, then L = 0.2126 R + 0.7152 G + 0.0722 B, and the ratio is (L1 + 0.05) / (L2 + 0.05). A node script computed every pair below straight from the token list, and the table is its output at 2 decimals. The pairs cover the brief's required set plus every pair the components produce: muted text in sheets and selected rows, outlines on overlays, pressed fills and snackbar actions.
 
@@ -588,12 +599,12 @@ Static per-weight packages (`@fontsource/atkinson-hyperlegible-next`, `@fontsour
 
 | Token | Day | Dark | Night | Used for |
 |---|---|---|---|---|
-| `--font-weight-body` | 500 | 400 | 400 | running text, supporting lines, field values |
+| `--font-weight-body` | 400 | 400 | 400 | running text, supporting lines, field values (craft rule C3: body is regular weight) |
 | `--font-weight-strong` | 700 | 600 | 700 | titles, labels, chip words, selected items |
 | `--font-weight-figure` | 600 | 500 | 600 | figures in rows, tables, pad keys |
 | `--font-weight-figure-display` | 700 | 700 | 700 | Readout values |
 
-Heavier strokes survive a contrast veil and the lower acuity of cone-only red vision. Dark uses the lighter cut for comfort over long sessions. **Night hierarchy is weight** (polish, Phase 2): `text` #F40000 and `text-muted` #F00000 are nearly the same light, so body and supporting text drop to 400 while titles, labels and chip words stay 700. The contrast proofs (section 4) are colour ratios and are unchanged; every Night text pair still clears its 4.5 floor.
+Heavier strokes survive a contrast veil and the lower acuity of cone-only red vision, so Day keeps them where they carry meaning: titles, labels, chip words and figures. Body text is 400 in every theme (craft rule C3, Dec 2026; it was 500 in Day). **Night hierarchy is weight** (polish, Phase 2): `text` #F40000 and `text-muted` #F00000 are nearly the same light, so body and supporting text drop to 400 while titles, labels and chip words stay 700. The contrast proofs (section 4) are colour ratios and are unchanged; every Night text pair still clears its 4.5 floor.
 
 ### Hierarchy
 
@@ -605,19 +616,19 @@ The scale is fixed rem on a 16 px base, with adjacent steps at a ratio of 1.125 
 | `label` | 14 / 20 px (0.875 rem) | strong | +0.01em | chips, pills, field labels, helper and error text, table heads |
 | `body` | 16 / 24 px (1 rem) | body | 0 | running text; buttons at strong |
 | `body-lg` | 18 / 26 px (1.125 rem) | body (row titles strong) | 0 | list-row titles, checklist labels, Readout qualifiers |
-| `title` | 21 / 28 px (1.3125 rem) | strong | −0.005em | card and sheet titles; app-bar title on phone |
-| `headline` | 24 / 32 px (1.5 rem) | strong | −0.01em | app-bar title on tablet; screen titles |
-| `display` | 28 / 36 px (1.75 rem) | strong (700) | −0.01em | dashboard greeting and tablet section heads |
+| `title` | 21 / 25 px (1.3125 rem) | strong | −0.005em | card and sheet titles; app-bar title on phone |
+| `headline` | 24 / 28 px (1.5 rem) | strong | −0.01em | app-bar title on tablet; screen titles |
+| `display` | 28 / 32 px (1.75 rem) | strong (700) | −0.01em | dashboard greeting and tablet section heads |
 | `numeral-m` | 24 / 28 px mono | figure | 0 | figures in rows, tables, working steps, pad keys |
 | `numeral-l` | 36 / 40 px mono | figure-display | 0 | secondary results, the watch clock, countdowns |
-| `numeral-xl` | 56 / 60 px mono | figure-display | 0 | the primary result ("1.2° HIGH") |
+| `numeral-xl` | 56 / 62 px mono | figure-display | 0 | the primary result ("1.2° HIGH") |
 
-Sizes are set by visual angle at 160 dp per inch. Body x-height subtends 10.8′ at 40 cm (chart table). Numeral-xl digits subtend 31′ at 65 cm (arm's length on the wing; 30′ or more is the glance target under glare), and numeral-m digits subtend 22′ at 40 cm. Caption is only 8′, which is why it is reserved for captions and always strong.
+Headlines, titles and Readouts sit at a line height of 1.1 to 1.2 and body at 1.5 (craft rule C6). Sizes are set by visual angle at 160 dp per inch. Body x-height subtends 10.8′ at 40 cm (chart table). Numeral-xl digits subtend 31′ at 65 cm (arm's length on the wing; 30′ or more is the glance target under glare), and numeral-m digits subtend 22′ at 40 cm. Caption is only 8′, which is why it is reserved for captions and always strong.
 
 Rules:
 - `font-variant-numeric: tabular-nums slashed-zero lining-nums` is set on `html`.
 - **Mono rule.** Mono (`font-numeral`, the `numerals` utility) is for Readouts, clocks, IDs and document numbers, and the figures in data cells, table columns and list-row data lines. Prose sentences and chip words stay in the UI face: Atkinson Hyperlegible Next already has tabular, slashed-zero figures. In a mixed string only the figures are mono: `ProgressBar` does this for a string `valueText`, and `<Figures text="17 of 25" />` (or `splitFigures`) does it anywhere else.
-- **One human date format:** `02 Jan 2027` (day zero-padded, short month, four-digit year), from one formatter (`formatYmdDisplay` in `src/design/dates.ts`). In data cells and list-row data lines it is mono; in a sentence ("Expired 12 days ago, on 01 Dec 2026") it is in the UI face. ISO `2026-12-12` is for files and storage only.
+- **One human date format:** `02 Jan 2027` (day zero-padded, short month, four-digit year), from one formatter (`formatYmdDisplay` in `src/design/dates.ts`). Its parts are joined with no-break spaces (U+00A0), so a date never breaks inside; `Figures` and `keepTogether()` hold a number and its unit together the same way ("12 d", "30 s", "68 %"). In data cells and list-row data lines it is mono; in a sentence ("Expired 12 days ago, on 01 Dec 2026") it is in the UI face. ISO `2026-12-12` is for files and storage only.
 - Numerals are never italic.
 - Titles use `text-wrap: balance`, and there is no hyphenation.
 - Body text is at least 16 px everywhere.
@@ -644,7 +655,8 @@ The base unit is 4 dp. Tailwind's `--spacing` is 4px, so `p-4` is 16 px, and `--
 - **Heights.** The app bar is 64 + top inset (two-row variant 112, see Components). The bottom bar is 80 including the bottom inset (64 content). The FAB is 56, set 16 above the bar. Sheets are at most 90 % of the viewport.
 - **Safe areas.** Use `viewport-fit=cover` and Capacitor edge-to-edge. Every fixed bar pads with `env(safe-area-inset-*)`. Lists add `scroll-padding-bottom: 96px` so the last row clears the bar. Display cutouts in landscape are respected through the side insets.
 - **Prose measure.** Reader, help and COLREG rule text use `max-width: 68ch`. Registers and tables run full width with sticky heads.
-- **Width rule (`PageContainer`).** Every screen and panel body sits in `PageContainer` (`@/design/components`), which puts content on the app-bar title gutter (16 compact, 24 from medium; `px-4 medium:px-6`, plus `py-4 medium:py-6` unless `padY={false}`). Three variants, all **left-aligned, never centred with `mx-auto`**, so title, content and panel edge share one left line: `form` (default) `max-w-4xl` for forms, settings frames and detail screens; `reading` `max-w-[68ch]` for prose; `dashboard` full width for card grids and registers. On tablets cards size to their content (`align-items: start`, `grid-auto-rows: min-content`): a shorter page beats empty card interiors.
+- **Width rule (`PageContainer`).** Every screen and panel body sits in `PageContainer` (`@/design/components`), which puts content on the app-bar title gutter (16 compact, 24 from medium; `px-4 medium:px-6`, plus `py-4 medium:py-6` unless `padY={false}`). Four variants, all **left-aligned, never centred with `mx-auto`**, so title, content and panel edge share one left line: `form` (default) `max-w-4xl` for actual forms and the detail of one record; `reading` `max-w-[68ch]` for prose; `dashboard` full width for card grids and registers; `wide` full width **and** the page grid (one column on phones, two from 840 dp, three from 1200 dp with `columns={3}`; children are grid items, `col-span-full` spans a row). `PageGrid` (and `pageGridClass(columns)`) is the same grid on its own, inside a `dashboard` container or a panel. On tablets cards size to their content (`align-items: start`, `grid-auto-rows: min-content`): a shorter page beats empty card interiors.
+- **Tab roots and hubs are never `form`** (polish review #1). A 1973 dp tablet must not show a hub in under half its width. Tab roots and hubs (Home, Planner, Navigation, Ship, Me, Exports, the Me lists) use `dashboard` or `wide` with multi-column grids from 840 dp: Navigation and Planner a three-column tool grid (plain items or rows, never icon cards, D14), Exports a card grid, the Me lists (bank, next of kin, employers) two columns at expanded width, onboarding the form beside its "Your answers so far" panel. `form` is for actual forms only.
 - **Document scroll.** `html` and `body` never scroll (`overflow: hidden`). Inside the shell the content `<main>` and the PanelLayout panels are the scroll containers; the shell root is positioned with `overflow: clip`, so a stray absolutely positioned child cannot scroll the page away. Full-page flows outside the shell (onboarding, the dev kit) scroll inside `#root`.
 - **Focus in list–detail.** `PanelLayout detailKey={id} focusDetailOnChange` moves focus to the detail heading (`[data-detail-heading]`, else the first h1–h3) and scrolls the detail to its top when the selection changes with two or more panels on screen, so a DeX keyboard user lands in the record; the shell then leaves focus there instead of on the app-bar title.
 - **IME.** Use `interactive-widget=resizes-content`. The focused field scrolls into view with a 16 dp margin. On phone the bottom bar hides while the keyboard is open. Figure fields use the in-app pad.
@@ -653,22 +665,53 @@ The base unit is 4 dp. Tailwind's `--spacing` is 4px, so `p-4` is 16 px, and `--
 
 ## Elevation & Depth
 
-### 6b. Elevation
+### 6b. Elevation: the soft instrument panel
 
-Depth is tonal first. Shadows exist only in Day, where white cards sit on `bg` #EAF1F8 under glare.
+Day and Dark are one matte, navy-tinted panel lit from the top-left (`docs/design/soft-surface.md` is the full spec, with its proof and previews). Pressable things are raised keys with a crisp 1 dp edge, inputs and tracks are inset wells, and content sits flat on the panel. Depth exists only because it tells you what you can press. Night has no light model: hairlines only.
 
-**Shadow vocabulary** (`--shadow-N`, a transparent `0 0 #0000` in Dark and Night (corrected from `none` during the UI-kit build: a bare `none` inside a composed box-shadow list voids the whole declaration, which removed Tailwind focus and selection rings on shadowed elements); use `shadow-(--shadow-1)`):
+**The affordance grammar (binding in Day and Dark): raised = pressable, inset = input, flat = content.**
 
-| Token | Day value | Use |
+| Shape | Means | Gets |
 |---|---|---|
-| `--shadow-1` | `0 1px 2px rgb(3 15 29 / 0.08), 0 2px 8px rgb(3 15 29 / 0.08)` | cards, the app bar once content scrolls under it |
-| `--shadow-2` | `0 4px 16px rgb(3 15 29 / 0.14)` | FAB, menus |
-| `--shadow-3` | `0 12px 32px rgb(3 15 29 / 0.22)` | sheets, dialogs |
+| **Raised** | Pressable, or a group you act on | `--shadow-soft-raised-1`, a 1 dp `edge` (or a solid fill at the non-text floor), a lit `surface` / `surface-raised` face |
+| **Inset** | Enter a value; a track or well something sits in | `surface-inset` fill, `--shadow-soft-inset`, a 1 dp `edge` when it is a control |
+| **Flat** | Content: text, page intros, notes, placards, tags, ghost actions, bars | No shadow. A hairline at most |
+| **Pressed** | A raised key while held | Raised → inset instantly (`--shadow-soft-pressed`, `--shadow-soft-pressed-solid` on filled keys), plus scale 0.97 on tablets |
 
-- **Dark** is tonal only: `bg` → `surface` → `surface-raised` → `surface-overlay` (#07192F → #0F2138 → #182B42 → #22354D), and each level adds a 1 dp `border` hairline.
-- **Night** uses hairlines only. The tonal steps (#000 → #0A0000 → #120000) are nearly invisible, so cards keep a 1 dp `border` (#5C0000), and sheets, menus and the snackbar take a 1 dp `border-strong` (#C00000) edge.
+A soft shadow **never** defines a control on its own: every interactive boundary keeps an edge or a fill at the non-text floor (Day 4.5, Dark 3.0, Night 3.0), so when glare washes the shadow out the control is still findable.
 
-**The No-Glow Rule.** No zero-offset halos, no coloured shadows and no blur in any theme. A bright edge at night is light pollution, not elevation.
+**Light model.** One light, top-left, for the whole app, in every component (craft rule F11). Each shadow has two layers, never more (C7): a **key** cast down and to the right, and an **ambient** contact shadow straight beneath. There is no light layer: the highlight is the lit face (Day #F1F5F9 on #E6EDF4; Dark #162B44 on #12263D), so nothing emits light. Insets follow the same light (their inner shadow falls on the top-left inner wall). Overlays sit above the panel on the scrim; their key falls straight down.
+
+**Shadow tokens** (`--shadow-soft-*`, used as `shadow-(--shadow-soft-raised-1)`; every one is the transparent `0 0 #0000` in Night, which still composes with Tailwind rings where a bare `none` would void the list):
+
+| Token | Day (key, ambient) | Dark (key, ambient) | Use |
+|---|---|---|---|
+| `--shadow-soft-raised-1` | `3px 4px 10px rgb(48 68 100 / 0.16), 0 1px 2px rgb(48 68 100 / 0.20)` | `3px 4px 10px rgb(2 9 20 / 0.45), 0 1px 2px rgb(2 9 20 / 0.55)` | cards, list containers, keys at rest, knobs, the selected segment |
+| `--shadow-soft-raised-2` | `5px 8px 20px rgb(48 68 100 / 0.20), 0 2px 4px rgb(48 68 100 / 0.16)` | `5px 8px 20px rgb(2 9 20 / 0.55), 0 2px 4px rgb(2 9 20 / 0.45)` | the FAB; lifted items; DeX hover of keys and interactive cards |
+| `--shadow-soft-inset` | `inset 2px 3px 5px rgb(48 68 100 / 0.20), inset 0 1px 1px rgb(48 68 100 / 0.12)` | `inset 2px 3px 5px rgb(2 9 20 / 0.55), inset 0 1px 1px rgb(2 9 20 / 0.40)` | fields, search, toggle and segmented tracks, the theme track, the Readout well, the empty scan slot |
+| `--shadow-soft-pressed` | `inset 3px 4px 7px rgb(48 68 100 / 0.26), inset 0 1px 2px rgb(48 68 100 / 0.18)` | `inset 3px 4px 7px rgb(2 9 20 / 0.65), inset 0 1px 2px rgb(2 9 20 / 0.45)` | neutral and tonal keys while held; the selected FilterPill and RadioCard; the selected nav well |
+| `--shadow-soft-pressed-solid` | `inset 2px 3px 5px rgb(3 15 29 / 0.32), inset 0 1px 1px rgb(3 15 29 / 0.30)` | `inset 2px 3px 5px rgb(2 9 20 / 0.45), inset 0 1px 1px rgb(2 9 20 / 0.40)` | filled keys while held (primary, danger) |
+| `--shadow-soft-overlay` | `0 16px 36px rgb(3 15 29 / 0.22), 0 2px 6px rgb(3 15 29 / 0.12)` | `0 16px 36px rgb(2 9 20 / 0.60), 0 2px 6px rgb(2 9 20 / 0.40)` | sheets, dialogs, menus, the snackbar, the skip link |
+
+`--shadow-1/2/3` are retired and alias `raised-1`, `raised-2` and `overlay` for one release; delete them when `grep -rn "shadow-(--shadow-[123])" src` is empty. Draw edges on soft elements with `border`, never `ring`, in Day and Dark: a ring is itself a shadow layer, and ring + key + ambient is three. Night rings (`selection-edge`) are fine. Shared fragments live in `src/design/components/styles.ts` (`softRaised`, `softHover`, `softInset`, `softPressed`, `softPressedSolid`, `softOverlay`, `PRESS_SINK`, `PRESS_LIFT`, `fieldBoxClass`).
+
+**What is raised and what sits flat.** The panel is the default; a raised surface must earn its place by grouping related, actionable content or by being a control. When unsure, keep it flat.
+
+| Raised (one `raised-1` container) | Flat on the panel (no surface, no shadow) |
+|---|---|
+| A list of records: **one** `ListGroup`, rows divided by 1 dp hairlines, never a card per row | Page title, intro, section headings and descriptions (more space above a heading than below; no eyebrow, no pill above it) |
+| A settings block (one group of SettingRows) | A single note or advice (InlineNotice, DisclaimerBanner): a full 1 dp frame, never raised, never a left stripe |
+| A dashboard tile that opens something (interactive card with chevron) | A short list of plain lines (KeyValue particulars, a 3-line summary) |
+| A Readout with its working | Status placards, Tags, count badges |
+| A form section with several related fields (only when a screen has two or more groups) | Empty states (icon, title, one sentence, one CTA) |
+| Controls: buttons (except ghost), FilterPills, keys, the toggle knob, the selected segment, RadioCards | App bar, bottom nav, rail (flat on `bg` with a 1 dp `divider`); ghost and danger-ghost actions; IconButtons; skeletons; charts and scans |
+| Overlays: sheets, dialogs, menus, the snackbar (`overlay`) | |
+
+Nesting and density: one raised level per region (a raised container holds flat content and, at most, raised keys and inset fields; never raised inside raised, cards are never nested). A register of 200 rows costs one shadow. No grid of identical icon cards (D14). On a phone, at most two raised containers side by side.
+
+**Night** uses hairlines only. The tonal steps (#000 → #0A0000 → #120000) are nearly invisible, so cards keep a 1 dp `border` (#5C0000), and sheets, menus and the snackbar take a 1 dp `border-strong` (#C00000) edge. Every soft token is transparent; components keep their `night:` frames.
+
+**The No-Glow Rule.** No layer of any shadow is lighter than the surface it falls on: nothing emits light. No accent- or status-coloured shadows. No `filter: blur()` (except the owner-sanctioned 2 px icon-swap glyph blur), no `backdrop-filter`, no noise or dither texture, in any theme. Shadows are navy-tinted, two layers (key + ambient), blur ≤ 20 px, all cast from one top-left light. Night has no shadows at all. A bright edge at night is light pollution, not elevation.
 
 ## Shapes
 
@@ -678,9 +721,10 @@ Depth is tonal first. Shadows exist only in Day, where white cards sit on `bg` #
 
 **Borders:**
 - 1 dp `border` for dividers and card edges. These are decorative and never the only boundary of a control.
-- 2 dp `border-strong` for control outlines: fields, outlined buttons, checkboxes, the segmented-control container, pills (Day 5.51, Dark 6.10, Night 3.20 on `surface`).
+- Day and Dark: **1 dp `edge`** for raised keys, inset fields, pills, toggles, segmented tracks and RadioCards (Day 4.60 to 5.12, Dark 3.43 to 4.64). Focus and error draw a second 1 dp line inside it (an inset line that replaces the well shadow), so the frame reads 2 dp without the content moving. Checkboxes and radio rings keep 2 dp `border-strong`, because they are too small to carry shape. **Night: 2 dp `border-strong` everywhere it was**, unchanged.
 - 1 dp `status-*-border` around every status chip and solid.
 - 2 dp for the Night due frame and the Night `selection-edge`.
+- **Only the empty scan slot is dashed** (2 dp `border-strong`, in an inset well).
 
 **The Full-Frame Rule.** Status is shown by a full border, a fill or a leading icon, never by a one-sided bar on a row or card.
 
@@ -714,43 +758,54 @@ Each component is defined once, with token names only. The state grammar applies
 | State | Rendering |
 |---|---|
 | default | as in the component table |
-| pressed | Feedback within 80 ms. The container takes the opaque `state-pressed` fill; filled buttons and the FAB take `action-pressed`; tonal buttons and pills take `accent-muted-pressed`. No scale transform, no layout change, bounds never move. Haptics: `impactLight` on filled and destructive buttons and the FAB; `selectionChanged` on segments, pad keys, checkboxes and pills |
+| pressed | Feedback within one frame. Raised keys go raised → inset instantly (`--shadow-soft-pressed`, `-pressed-solid` on filled keys; `box-shadow` never transitions) and take their pressed fill (`surface-inset`, `action-pressed`, `accent-muted-pressed`); on tablets (`data-motion="rich"`) they also scale to 0.97 over `--duration-1` (A1). The FAB lifts instead (1.02, A18). The layout box never moves; the transform does not reflow. Pad and PIN keys never scale (A6). Rows inside a container use the `state-pressed` fill only. Night: the fill step only. Haptics: `impactLight` on filled and destructive buttons and the FAB; `selectionChanged` on segments, pad keys, checkboxes and pills |
 | hover (only under `@media (hover: hover) and (pointer: fine)`, i.e. DeX) | `state-hover` fill and `cursor: pointer`. Never the only affordance |
 | focus-visible | 2 dp `focus-ring` outline, `outline-offset: 2px`, radius follows the control. Never removed, never replaced by colour alone (Day 6.34, Dark 9.83, Night 5.25 on `bg`) |
-| disabled | `disabled-fg` on `disabled-bg` with a 1 dp `border` outline so bounds stay visible, plus `aria-disabled`, no ripple and no haptic. **Never implemented with `opacity`** (opacity breaks the proven ratios and dims borders unpredictably). Ratios: Day 3.90, Dark 3.62, Night 2.12, all exempt as inactive. **Submit buttons are never pre-disabled**: they disable only while a request is in flight, and validation speaks through the error state |
+| disabled | `disabled-fg` on `disabled-bg` with a 1 dp `border` outline so bounds stay visible, plus `aria-disabled`, no ripple and no haptic. Disabled controls are **flat**: no soft shadow, because a flat control is not pressable. **Never implemented with `opacity`** (opacity breaks the proven ratios and dims borders unpredictably). Ratios: Day 3.90, Dark 3.62, Night 2.12, all exempt as inactive. **Submit buttons are never pre-disabled**: they disable only while a request is in flight, and validation speaks through the error state |
 | selected | Rows: `selection` fill + `accent-text` title at strong weight + trailing `Check` 20; in Night also a 2 dp inset `selection-edge`. Nav, segments and pills: `accent-muted` fill + `accent-text` icon and label. Selection is never colour alone |
 | loading | Skeleton blocks in `divider` at the exact size of the final content, radius 4, opacity pulse 1 → 0.6 over 1.2 s (static under reduced motion), shown only if data is not ready within 150 ms. Buttons keep their width and label and swap the leading icon for `LoaderCircle` 20 with `aria-busy`. Never a centred spinner in content |
-| error | 2 dp `status-overdue-border` on the control, with `TriangleAlert` 20 and a message in `status-overdue-fg` beneath it. Uses `role="alert"`, `aria-invalid` and `aria-describedby`. The message names the problem and the fix, and clears the moment the value is valid. Never border-only |
+| error | 2 dp `status-overdue-border` on the control (on soft fields: the 1 dp edge plus a 1 dp inset line), with `TriangleAlert` 20 and a message in `status-overdue-fg` beneath it. Uses `role="alert"`, `aria-invalid` and `aria-describedby`. The message names the problem and the fix, and clears the moment the value is valid. Never border-only |
 
 | Component | Anatomy and measures | Default tokens | Specifics and theme notes |
 |---|---|---|---|
-| Top app bar | 64 dp + `env(safe-area-inset-top)`. Leading 56 dp icon button (`ArrowLeft`), then the title, then the trailing slot. **The trailing slot always holds the theme control**, then Settings (`Settings` gear, 56 dp). **Compact screens with Back use the two-row bar**: row 1 (64) Back · spacer · theme control · Settings; row 2 (48) the title alone in `headline`, `px-4 pt-2 pb-2`. Root tabs keep one row (title `title` 21), and drop to two rows by themselves if a title word cannot fit beside the controls (font scale 1.3, a long translation). Compact control row inset 4 (`px-1`) so the 28 glyphs sit on the 16 dp gutter; a one-row title starts on the gutter (16 compact, 24 from medium) | `bg`, no border at scroll top. Once content scrolls under it: `surface` + 1 dp `border` (Day adds `--shadow-1`) | Titles never split mid-word: `text-balance [overflow-wrap:normal] hyphens-none`, never `break-words`, never truncated. Title `headline` 24 at medium and up (one row). The Settings gear has no selected look; on Settings routes the app bar leaves it out (you are there; Back is present on phone). "Current" is marked only by the rail's `aria-current`. No offline pill in the bar ("Works offline" lives in Settings › About). No transparency, no blur |
-| Theme segmented control | Three segments in order Day · Dark · Night, `Sun` / `Moon` / `MoonStar`, each a one-tap 48 dp target. Phone: icon-only 48 × 48 segments with `aria-label` ("Day theme"…). Medium and up: icon 20 + `label` text, min 88 wide. `role="radiogroup"`, each segment `role="radio"` + `aria-checked` | **Shell look (`appearance="track"`: app bar and rail)**: a lighter track, 1 dp `border` on `bg-sunken`, 2 dp inset, unselected glyphs `text-muted` (Day words `text`). **Settings / onboarding / lock (`default`)**: 2 dp `border-strong` frame on `surface` | Track selected: a raised thumb, Day `surface` + `--shadow-1`, Dark `surface-raised` + 1 dp `border` hairline (the Dark elevation step), Night `surface-raised` + 2 dp `selection-edge`, with an `accent-text` glyph and label (Day 8.87, Dark 8.43, Night 5.12). Default selected: `accent-muted` fill + `accent-text` + 2 dp inner `accent` edge + leading `Check`. The rail stacks the three (56 dp each) with the **short label "Night"** under the glyph so nothing wraps; the accessible name stays "Night red" (it starts with the visible word). One tap applies `data-theme` instantly (no transition) with a `selectionChanged` haptic. A three-way choice, not a cycle (Night rule 10) |
-| Bottom navigation (phone) | 80 dp including the bottom inset (64 content). Five destinations, each ≥ 64 dp wide: Home `House`, Planner `CalendarDays`, Navigation `Compass`, Ship `Ship`, Me `UserRound`. Icon 28 + `caption` strong label, 4 dp apart | `surface` + top `border`; unselected `text-muted` | Selected: 56 × 32 `accent-muted` pill behind the icon, `accent-text` icon and label. Badge: ≥ 20 dp `status-overdue-solid` with its bezel, count in mono 12 / 700 `status-overdue-on-solid`, `aria-label` "3 overdue". Hides while the IME is open. Labels never shrink below 12 px; at font scale ≥ 1.3, unselected labels may hide |
-| Navigation rail / drawer (≥ 600) | Rail 80 wide, items 72 tall (icon 28 + caption), quick-add FAB docked at the top. Drawer 256 wide with 56 dp rows (label 16 strong), shown only when the drawer fit rule in Layout holds; a 48 dp toggle switches rail ↔ drawer | `bg-sunken` column with a 1 dp `border` on the content edge | Selected: rail = 56 × 32 `accent-muted` pill; drawer = full-row `selection` + `accent-text` (+ `selection-edge` in Night). Arrow keys move, Enter activates |
-| Card | `surface`, radius 12, padding 16 / 20, title `title` strong, optional trailing status chip (md 32), body 16. Day `--shadow-1`; Dark and Night a 1 dp `border` | Never nested. A card with no title and no action is a list row instead | **Open grammar (`interactive`)**: the whole card is one target (`role="button"`, Enter / Space), with a trailing `ChevronRight` 24 `text-faint` at the end of the CardHeader row (top-right when there is no header); no footer link that repeats the title, no other buttons inside. Visible focus ring, pressed `state-pressed`. Selected (tablet list–detail): `selection` + title `accent-text` |
+| Top app bar | 64 dp + `env(safe-area-inset-top)`. Leading 56 dp icon button (`ArrowLeft`), then the title, then the trailing slot. **The trailing slot always holds the theme control** (`ThemeControl`), then Settings (`Settings` gear, 56 dp). **Compact screens with Back use the two-row bar**: row 1 (64) Back · spacer · theme control · Settings; row 2 (48) the title alone in `headline`, `px-4 pt-2 pb-2`. Root tabs keep one row (title `title` 21), and drop to two rows by themselves if a title word cannot fit beside the controls (font scale 1.3, a long translation). Compact control row inset 4 (`px-1`) so the 28 glyphs sit on the 16 dp gutter; a one-row title starts on the gutter (16 compact, 24 from medium) | Flat on `bg`, no border at scroll top. Once content scrolls under it: a 1 dp `divider`, no shadow | Titles never split mid-word: `text-balance [overflow-wrap:normal] hyphens-none`, never `break-words`, never truncated. **One large title per screen** (polish review #2): a single-pane detail screen hands its record name to the bar with `usePageTitle(name)` (or renders `DetailTitle`), so the bar shows "Passport", not "Documents" above a second "Passport"; beside its list (two panels) the bar keeps the section name and the detail keeps its own `data-detail-heading`. Title `headline` 24 at medium and up (one row). The Settings gear has no selected look; on Settings routes the app bar leaves it out (you are there; Back is present on phone). "Current" is marked only by the rail's `aria-current`. No offline pill in the bar ("Works offline" lives in Settings › About). No transparency, no blur |
+| Theme segmented control | Three segments in order Day · Dark · Night, `Sun` / `Moon` / `MoonStar`, each a one-tap 48 dp target. Phone: icon-only 48 × 48 segments with `aria-label` ("Day theme"…). Medium and up: icon 20 + `label` text, min 88 wide. `role="radiogroup"`, each segment `role="radio"` + `aria-checked` | **One component everywhere** (polish review #3): `ThemeControl` (`@/design/components`) in the app bar, the rail (`placement="rail"`), the onboarding and lock headers and the kit. An inset track (`surface-inset` + `--shadow-soft-inset` + 1 dp `border`, 2 dp inner padding), unselected glyphs and words `text-muted` (Day 7.87 in the well) | Selected: a raised key (`surface-raised` + 1 dp `edge` + `--shadow-soft-raised-1`) with an `accent-text` glyph and label; Night `surface-raised` + 2 dp `selection-edge`. `ThemeSwitcher` keeps an `appearance="default"` choice look (1 dp edge track, Check on the chosen word) for forms. Default selected: `accent-muted` fill + `accent-text` + 2 dp inner `accent` edge + leading `Check`. The rail stacks the three (56 dp each) with the **short label "Night"** under the glyph so nothing wraps; the accessible name stays "Night red" (it starts with the visible word). One tap applies `data-theme` instantly (no transition) with a `selectionChanged` haptic. A three-way choice, not a cycle (Night rule 10) |
+| Bottom navigation (phone) | 80 dp including the bottom inset (64 content). Five destinations, each ≥ 64 dp wide: Home `House`, Planner `CalendarDays`, Navigation `Compass`, Ship `Ship`, Me `UserRound`. Icon 28 + `caption` strong label, 4 dp apart | Flat on `bg` + top 1 dp `divider`; unselected `text-muted` | Selected: the 56 × 32 well behind the icon is pressed in (`accent-muted` + `--shadow-soft-pressed`), `accent-text` icon and label; Night adds the 2 dp `selection-edge`. Badge: ≥ 20 dp `status-overdue-solid` with its bezel, count in mono 12 / 700 `status-overdue-on-solid`, `aria-label` "3 overdue". Hides while the IME is open. Labels never shrink below 12 px; at font scale ≥ 1.3, unselected labels may hide |
+| Navigation rail / drawer (≥ 600) | Rail 80 wide, items 72 tall (icon 28 + caption), quick-add FAB docked at the top. Drawer 256 wide with 56 dp rows (label 16 strong), shown only when the drawer fit rule in Layout holds; a 48 dp toggle switches rail ↔ drawer | Flat on `bg` with a 1 dp `divider` on the content edge (Night `bg-sunken`) | Selected: rail = the 56 × 32 inset well (`accent-muted` + `--shadow-soft-pressed`); drawer = full-row `selection` + `accent-text` (+ `selection-edge` in Night). Arrow keys move, Enter activates |
+| Card | `variant="raised"` (default): `surface` + `--shadow-soft-raised-1` + 1 dp `border` hairline (it keeps the card visible when glare removes the shadow), radius 12, padding 16 / 20, title `title` strong, optional trailing status chip (md 32), body 16. `variant="flat"` (= `elevation={0}`): content on the panel, no fill, no shadow, a hairline frame; Night `surface` + `border` either way | Raised only per Elevation (a group you act on). Never nested. A card with no title and no action is a list row instead | **Open grammar (`interactive`)**: the whole card is one target (`role="button"`, Enter / Space), with a trailing `ChevronRight` 24 `text-faint` at the end of the CardHeader row (top-right when there is no header); no footer link that repeats the title, no other buttons inside. DeX hover: `raised-2`, the chevron nudges 2 px. Pressed: `surface-inset` + `--shadow-soft-pressed` (+ 0.97 on tablets), chevron `text-muted`. Night: `state-pressed`. Selected (tablet list–detail): `selection` + title `accent-text` |
 | Status chip / badge | Icon + `label` strong word (never under 14 px), radius 8, 1 dp `status-*-border`. Words: "OK", "Due in 12 d", "Overdue 3 d", "Info"; documents "Expired" / "Expiring soon" / "Valid" / "No expiry". Sizes by place: **`sm` 24 in list rows** (icon 16, `label` 14 / 20), **`md` 32 in card headers** (icon 20), **`lg` 48 on dashboard tiles** (icon 24, `body`). Count badge ≥ 20 dp, mono 12 / 700 | **Tint** (default): `status-*-fg` on `status-*-bg`. **Solid** (emphasis slot: dashboard counts, the first overdue row): `status-*-on-solid` on `status-*-solid`, bezel `status-*-border` | Night tiers are patterns (Night rule 6). Chips are not tappable (filters are pills); inside a row they inherit the row's target. Never wraps. **Three chip shapes only**: StatusChip for status, Tag for neutral facts, FilterPill for filters |
-| Buttons | Height 48 (56 for the screen's primary action at the bottom on phone), min width 88, padding 0 20, radius 12, `body` label at strong, leading icon 24, 8 gap. Icon button 48 × 48 with a 24 icon (56 with a 28 icon in the app bar) and an `aria-label` | **Filled** (`primary`): `action-bg` fill, 2 dp `action-border`, `action-fg` label (Night renders as a red frame on #1A0000 automatically). **Tonal**: `accent-muted` + `accent-text`. **Outlined** (`secondary`): 2 dp `border-strong` + `text`. **Text** (`ghost`): `accent-text`, 48 dp target even when it looks smaller. **Destructive** (`danger`, the confirm step): filled `status-overdue-solid` + `status-overdue-on-solid` with its bezel. **`danger-ghost`** (the delete entry point): transparent, `status-overdue-fg` label + `Trash2` (default leading icon), Night `action-fg` | One primary per view. Add: a tonal "Add …" in the SectionHeader action slot (the register uses an extended FAB on phone, a filled button in the list header on tablet). Delete: `danger-ghost` with its verb ("Delete record") opens a confirm whose `danger` button commits. Pressed per grammar. Loading swaps the icon for `LoaderCircle`, and the label stays. In Night red carries no meaning, so a destructive button is identified by `Trash2` and its verb |
-| Text field / select / date field | `label` strong above (`text-muted`, `text` on focus), 4 gap. Field 56 tall, radius 8, 2 dp `border-strong`, `surface`, padding 0 16. Value 16 (numeral font, `inputmode="decimal"`, for figures). Helper 14 `text-muted` below. Select adds `ChevronDown` 24; date adds `Calendar` 24 | Focus: border becomes 2 dp `accent` plus the focus ring. The placeholder is `text-muted` (never `text-faint`, which fails 4.5:1 in Night) and never replaces the label. A 48 dp `X` clear button appears when there is a value | **Select** opens a bottom sheet (phone) or menu (tablet); **date** opens a date sheet or popover, and typing a date is always allowed. Dates print as `02 Jan 2027` (Typography, one human date format). **Native `<select>`, `<input type="date">` and `<progress>` are never used in any theme**: their popups are white and ignore tokens. Paste is always allowed. Autosave on every change |
-| List row | Min 64 (72 with supporting text). Leading icon 24 in a 40 slot. Title `body-lg` `text`. Supporting 14 `text-muted`. Trailing: status chip, or `numeral-m` figure, or `ChevronRight` 24 `text-faint`. Divider 1 dp `divider` inset 56 | `surface` (in cards) or `bg` (plain lists); the full row is the target | Pressed and selected per grammar. Any swipe action has a visible button twin |
+| Buttons | Height 48 (56 for the screen's primary action at the bottom on phone), min width 88, padding 0 20, radius 12, `body` label at strong, leading icon 24, 8 gap. Icon button 48 × 48 with a 24 icon (56 with a 28 icon in the app bar) and an `aria-label` | **Primary**: the solid teal key, the only large solid teal fill on a view (one per view, E3): `action-bg` + 1 dp `action-border` + `raised-1`, tinted `action-fg` label; pressed `action-pressed` + `pressed-solid` (Night: a 2 dp red frame on #1A0000). **Secondary**: a raised soft key, `surface-raised` + 1 dp `edge` + `raised-1`, `text` label (Night: a 1 dp `border-strong` hairline, no fill). **Tonal** ("Add …"): `accent-muted` + 1 dp `edge` + `raised-1`, `accent-text`. **Ghost**: flat, `accent-text`, 48 dp target even when it looks smaller. **Danger** (the confirm step, that dialog's one primary): solid `status-overdue-solid` + 1 dp `status-overdue-border` bezel (a border, never a ring) + `raised-1`, tinted on-solid label. **`danger-ghost`** (the delete entry point): flat, `status-overdue-fg` label + `Trash2`, Night `action-fg`. Horizontal padding ≥ 20 (`px-5`), wider than top and bottom (C2, C13). Disabled is flat | One primary per view. Add: a tonal "Add …" in the SectionHeader action slot (the register uses an extended FAB on phone, a filled button in the list header on tablet). Delete: `danger-ghost` with its verb ("Delete record") opens a confirm whose `danger` button commits. Pressed per grammar. Loading swaps the icon for `LoaderCircle`, and the label stays. In Night red carries no meaning, so a destructive button is identified by `Trash2` and its verb |
+| Text field / select / date field | `label` strong above (`text-muted`, `text` on focus), 4 gap: the label is always visible (C11). Field 56 tall, radius 8, an inset well: `surface-inset` + `--shadow-soft-inset` + 1 dp `edge` (Night 2 dp `border-strong`), padding 0 16. Value 16 (numeral font, `inputmode="decimal"`, for figures). Helper 14 `text-muted` below. Select adds `ChevronDown` 24; date adds `Calendar` 24 | Focus: the frame becomes 2 dp `accent` (the edge plus an inset line) plus the focus ring. The placeholder is `text-muted` (never `text-faint`, which fails 4.5:1 in Night), only a format example ("e.g. 13 Jun 2027") or absent, and never replaces the label. Validation speaks on blur, not while typing; once shown it re-checks on every change and clears as soon as the value is fixed (B7: `TextField validate`, `useFieldValidation`). A 48 dp `X` clear button appears when there is a value | **Select** opens a bottom sheet (phone) or menu (tablet); **date** opens a date sheet or popover, and typing a date is always allowed. Dates print as `02 Jan 2027` (Typography, one human date format). **Native `<select>`, `<input type="date">` and `<progress>` are never used in any theme**: their popups are white and ignore tokens. Paste is always allowed. Autosave on every change |
+| List row | Min 64 (72 with supporting text). Leading icon 24 in a 40 slot. Title `body-lg` `text`. Supporting 14 `text-muted`. Trailing: status chip, or `numeral-m` figure, or `ChevronRight` 24 `text-faint`. Divider 1 dp `divider` inset 56 | Rows sit inside **one** raised `ListGroup` (or inside a Card), never one card per row; plain lists on `bg`. The full row is the target; a row never carries a shadow or a scale | Pressed and selected per grammar. Any swipe action has a visible button twin |
 | Register / data table | Head row 48 when sortable, otherwise 40. Body rows 40 (48 when tappable). Cell padding 8 × 12 | Heads are `label` `text-muted` **with units in the column head** ("Bearing (°T)", "Expires (UTC)"), Admiralty style, never in cells. Numbers in mono at figure weight, **right-aligned**; text left-aligned. 1 dp `divider` between rows; totals row at strong weight | **No zebra striping.** Sort state: `ArrowUp` / `ArrowDown` 20 in the head plus `aria-sort`. Horizontal scroll is contained in the table (`overflow-x: auto; overscroll-behavior-x: contain`), never the page, with a sticky first column and sticky head. Status cells use the chip |
-| Sheet | Phone: bottom sheet on `surface-overlay`, top radius 20, drag handle 32 × 4 `border-strong`, padding 24, `title` strong, ≤ 90 % height, over `scrim`. Medium and up: side sheet 400 or centred dialog ≤ 560, radius 20 | Day `--shadow-3`; Dark top `border`; Night 1 dp `border-strong` edge | Enters `--duration-3`, exits `--duration-exit-3`. The X close is a plain 48 dp icon button. Focus moves in to the title (an alertdialog: to its first action, Cancel), so no field pops the keyboard and the X never opens inside a focus ring; Tab is trapped, Esc and system Back close it and return focus. Primary action 56 at the bottom. Dialogs only for decisions that must interrupt: delete, discard, lock |
+| Sheet | Phone: bottom sheet on `surface-overlay`, top radius 20, drag handle 32 × 4 `border-strong`, padding 24, `title` strong, ≤ 90 % height, over `scrim`. Medium and up: side sheet 400 or centred dialog ≤ 560, radius 20 | `--shadow-soft-overlay` over the `scrim` (Day and Dark); Night 1 dp `border-strong` edge | Enters `--duration-3`, exits `--duration-exit-3`. The X close is a plain 48 dp icon button. Focus moves in to the title (an alertdialog: to its first action, Cancel), so no field pops the keyboard and the X never opens inside a focus ring; Tab is trapped, Esc and system Back close it and return focus. Primary action 56 at the bottom. Dialogs only for decisions that must interrupt: delete, discard, lock |
 | Snackbar | `surface-inverse` + `text-inverse` 16, radius 8, min 48, placed 16 above the bottom bar or FAB. Action label 16 strong in `inverse-action` (Day 9.83, Dark 7.78, Night 5.03) | Night adds a 1 dp `border-strong` edge and underlines the action, because colour cannot separate it from the message | Confirmations ("Saved", "Backup written") auto-dismiss after 5 s, with Undo (`Undo2`) where reversible. Errors never auto-dismiss: `TriangleAlert` + "Retry". `role="status"` or `role="alert"`. Max two lines; one at a time |
 | Empty state | Icon 32 `text-faint`, `title` strong, one sentence 16 `text-muted` naming what will appear and why, one tonal button, centred in its panel. No illustration | Example: "No certificates yet. Add your COC and the app will track its expiry." | Night: icon `text-faint` (≥ 24 px, so it is allowed) |
 | Skeleton | Per the loading state: blocks at the exact height of the final rows (64 / 72), text lines 16 tall with 8 gaps | `divider` blocks | Never a centred spinner |
-| Number pad keys (phone) | 4-column grid, keys 64 × 56 (≥ 48), gap 8, radius 12. `numeral-m` at figure weight. `.` `°` `'` and `N S E W` keys are tonal; `Delete` icon key; `Check` key filled 56 | `surface-raised` + `text`, 1 dp `border-strong` edge in Day (glare) and Night | Pressed + `selectionChanged`. The field uses `inputmode="none"`, because the pad replaces the IME. Impossible keys (a second decimal point) are disabled. The pad never covers the Readout |
-| Tab / pill filters | Row of 40 dp-high pills (48 dp target through padding), radius 9999, `label` strong + optional icon 20, 2 dp `border-strong`, gap 8, edge padding 16, `overscroll-behavior: contain`. `aria-pressed`, or `role="tablist"` | Unselected `text` on `surface` | Selected: `accent-muted` + `accent-text` + `Check` 16, frame becomes 2 dp `accent`. Counts in mono ("Overdue 3") |
-| Tag (neutral fact) | Icon 16 + `label` strong word, radius 8, padding as the status chip; `sm` 24 (rows), `md` 32 (card headers) | 1 dp `border`, `bg-sunken` fill (Day `bg`, so the word clears 7:1 at 8.16), `text-muted` word; Night a hairline with no fill | For facts, never health: Current (`Anchor`), Next (`ArrowRight`), Coming (`CircleDashed`), In renewal (`RotateCw`), Submitted to agency (`Send`), "No PIN set". `TAG_ICONS` and `WORKFLOW_TAG_ICONS` hold the vocabulary. **Never dashed**: dashes belong to empty scan slots only. Sits beside the placard, never instead of it |
-| Section header | `title` strong heading (h2/h3), optional one-line description in `text-muted`; 24 above, 8 below | No kicker or eyebrow label | **`action` slot, top-right**: a tonal "Add …" Button, a ghost Button or an IconButton, centred on the title line (it borrows the space above, never the 8 below) |
-| Notice (`InlineNotice`) | Icon 24 + optional title (`body` strong) + body 16, full 1 dp frame, radius 12, padding 12 × 16; `compact`: icon 20, `label` text, 8 × 12 | **Titles and body are `text`** in every kind; only the glyph takes a hue. `info`: hairline `border-strong`, transparent, `Info` in `status-info-fg`. **`caution`** (undated advice): the same neutral frame, `CircleAlert` in `text`, never amber. `warning`: amber tint, for time-based "due" only. `success`, `error` (`role="alert"`) | Never a one-sided bar. **DisclaimerBanner** is a compact `info` notice with `role="note"` carrying the fixed cross-check sentence, word for word |
+| Number pad keys (phone) | 4-column grid, keys 64 × 56 (≥ 48), gap 8, radius 12. `numeral-m` at figure weight. `.` `°` `'` and `N S E W` keys are tonal; `Delete` icon key; `Check` key filled 56 | Raised keys: `surface-raised` + 1 dp `edge` + `raised-1`; pressed is the inset well instantly, no transition and no scale (A6). Night: `border-strong` edge, `state-pressed` | Pressed + `selectionChanged`. The field uses `inputmode="none"`, because the pad replaces the IME. Impossible keys (a second decimal point) are disabled. The pad never covers the Readout |
+| Tab / pill filters | Row of 40 dp-high pills (48 dp target through padding), radius 9999, `label` strong + optional icon 20, 2 dp `border-strong`, gap 8, edge padding 16, `overscroll-behavior: contain`. `aria-pressed`, or `role="tablist"` | Unselected: a raised key, `surface-raised` + 1 dp `edge` + `raised-1`, `text` | Selected: pressed in and held there, `surface-inset` + 1 dp `accent` edge + `--shadow-soft-pressed` + `accent-text` + `Check` 16 (Night: 2 dp `accent` frame on `accent-muted`). Counts in mono ("Overdue 3") |
+| Tag (neutral fact) | Icon 16 + `label` strong word, radius 8, padding as the status chip; `sm` 24 (rows), `md` 32 (card headers) | Flat: a 1 dp `border-strong` hairline, no fill, no shadow, `text-muted` word (Day ≥ 7.87, Dark ≥ 9.10); Night a `border` hairline | For facts, never health: Current (`Anchor`), Next (`ArrowRight`), Coming (`CircleDashed`), In renewal (`RotateCw`), Submitted to agency (`Send`), "No PIN set". `TAG_ICONS` and `WORKFLOW_TAG_ICONS` hold the vocabulary. **Never dashed**: dashes belong to empty scan slots only. Sits beside the placard, never instead of it |
+| Section header | `title` strong heading (h2/h3), optional description in `text-muted`; 24 above, 8 below; flat on the panel | No kicker or eyebrow label | **`action` slot, top-right**: a tonal "Add …" Button, a ghost Button or an IconButton, centred on the title line (it borrows the space above, never the 8 below). On phones the description runs **full width under** the title-and-action row, never squeezed beside the action (polish review #4); from medium up it sits under the title while the action keeps its column |
+| Notice (`InlineNotice`) | Icon 24 + optional title (`body` strong) + body 16, full 1 dp frame, radius 12, padding 12 × 16; `compact`: icon 20, `label` text, 8 × 12 | **Titles and body are `text`** in every kind; only the glyph takes a hue. `info`: hairline `border-strong`, transparent, `Info` in `status-info-fg`. **`caution`** (undated advice): the same neutral frame, `CircleAlert` in `text`, never amber. `warning`: amber tint, for time-based "due" only. `success`, `error` (`role="alert"`) | Flat, never raised. Never a one-sided bar. Actions (ghost Buttons) start on the text line, left-aligned; a long label wraps left-aligned, never onto centred lines (polish review #5). **DisclaimerBanner** is a compact `info` notice with `role="note"` carrying the fixed cross-check sentence, word for word |
 | Segmented (choices) | One row of equal segments (`fullWidth`) while every label fits its share | as the theme control's default look | When labels do not fit one row (any count; measured in px, so font scale and translations count), it becomes a **radio list**: 56 dp rows, optional leading icon 24, `body-lg` label, trailing `Check` 20 when selected, 1 dp dividers, no outer frame. Never a lopsided 2 × 2 grid. Same props |
-| Setting row (`SettingRow`) | ListItem anatomy, min 72: optional leading icon 24 `text-muted` (bare, never a tinted disc), `body-lg` title, `label` supporting line, one trailing thing: a switch, a value in `text-muted` (+ `ChevronRight` when it opens something), or a control such as a Tag | Rows go in `<Card padding="none">`, pad 16 / 20 like the card, divide themselves with a 1 dp `divider` and round their pressed fill to the card corners | Switch row: the whole row is `role="switch"`. Value row with `onSelect`: `role="button"`. Static rows carry no role |
-| Key–value (particulars) | `label` strong `text-muted` label, value 16 (`numeric`: mono `numeral-fg`), 1 dp dividers, rows ≥ 48 | Phone stacked; from medium label left, value right | Side-by-side rows are capped at `max-w-md` (28 rem) so a label and its value never sit a tablet width apart; `width="full"` opts out |
+| Setting row (`SettingRow`) | ListItem anatomy, min 72: optional leading icon 24 `text-muted` (bare, never a tinted disc), `body-lg` title, `label` supporting line, one trailing thing: a switch, a value in `text-muted` (+ `ChevronRight` when it opens something), or a control such as a Tag | Rows go in one raised `<Card padding="none">` (a settings block), pad 16 / 20 like the card, divide themselves with a 1 dp `divider` and round their pressed fill to the card corners | Switch row: the whole row is `role="switch"`. Value row with `onSelect`: `role="button"`. Static rows carry no role |
+| Key–value (particulars) | `label` strong `text-muted` label, value 16 (`numeric`: mono `numeral-fg`), 1 dp dividers, rows ≥ 48 | Phone stacked; from medium label left, value right, on one text baseline (C10) | Side-by-side rows are capped at `max-w-md` (28 rem) so a label and its value never sit a tablet width apart; `width="full"` opts out |
 | Autosave indicator | `label` strong words + 20 icon in a polite live region: Saving… / Saved / Not saved + Retry | `text-muted` words; `CircleCheck` in `status-ok-fg` | `showOnlyAfterChange`: stays empty until it has seen a save start, so a form that just opened never claims "Saved" |
 | Checklist row | Min 56. Checkbox 24 box, radius 4, 2 dp `border-strong`, 48 target. Label `body-lg`. Supporting 14 `text-muted` (location, last done). Trailing timestamp mono 14 | Checked: `accent` fill + `on-accent` `Check` 20 (Night: #FF0000 box, black check). The label stays `text` (no strikethrough) and gains a "Done 14:05" caption | Indeterminate uses `Minus`. A skipped required item shows the error state. The whole row toggles |
 | Progress bar | Track 8 tall, radius 9999, `progress-track`. Fill `accent` (Night `progress-fill`), or `status-*-solid` for status meters in Day and Dark. A label always sits beside it ("68 %", "17 of 25"); **only its figures are mono** (a string `valueText` is split automatically; a node is rendered as given, with `ariaValueText`). Custom element with `role="progressbar"` and `aria-valuenow` | Determinate fill scales on X over `--duration-3` | Indeterminate: a 1.2 s sliding segment. Reduced motion: no slide, text "Working…". Never a ring |
-| FAB / Quick add | 56, radius 16, `action-bg` + 2 dp `action-border` + `action-fg` `Plus` 28, `aria-label` "Quick add". Phone: bottom-right, 16 above the nav bar. Medium and up: extended 56 "Quick add", docked at the rail top. Opens a sheet: Task · Note · Log entry · Expiry item | Day `--shadow-2`; Dark tonal; Night a frame | One FAB per screen, never for a secondary task |
-| Big numeric readout | See section 11 | | |
+| FAB / Quick add | 56, radius 16, `action-bg` + 1 dp `action-border` (Night 2 dp) + `action-fg` `Plus` 28, `aria-label` "Quick add". Phone: bottom-right, 16 above the nav bar. Medium and up: extended 56 "Quick add", docked at the rail top. Opens a sheet: Task · Note · Log entry · Expiry item | `--shadow-soft-raised-2`; pressed it **lifts** (1.02 on tablets, A18) rather than sinking; Night a frame | One FAB per screen, never for a secondary task |
+| Big numeric readout | See section 11; `Readout` (`@/design/components`) | | |
+| Fact list (`FactList`) | Separate facts in a `ul` (16 apart, wrapping between facts, never inside one), optional `label` in `text-muted` strong before each value, numerals for figures | `text-muted` 14 (`size="label"`) or 16 | Replaces " · " joiners (D2): "Bulk carrier · 32,000 GRT" becomes two facts. `layout="stack"` puts one per line |
+
+**Kit APIs for screens (soft surface and the finish review, Dec 2026).** All from `@/design/components` unless noted; existing props are unchanged.
+- `Card` `variant?: 'raised' | 'flat'` (default raised; `elevation={0}` is flat). `ListGroup` is the one raised container for a list.
+- `PageContainer` `variant="wide"` + `columns?: 2 | 3`; `PageGrid` (`columns`, `as`); `pageGridClass(columns)`.
+- `ThemeControl` (`placement?: 'bar' | 'rail'`, `label`, `onChange`): the one theme control. `ThemeSwitcher` now defaults to `appearance="track"`; `ThemeToggleButton` is deprecated.
+- `Readout` (see section 11), `FactList` (`facts`, `layout: 'wrap' | 'stack'`, `size: 'label' | 'body'`), `keepTogether(text)`.
+- `TextField` `validate?: (value) => message | null` and `validateOn?: 'blur' | 'change'` (default `blur`); `useFieldValidation(value, validate, { validateOn })` → `{ error, onBlur, reveal, reset }` for any field.
+- `formatYmdDisplay` returns no-break spaces; `NBSP` from `@/design/dates`.
+- `PRESS_SINK` / `PRESS_LIFT` (spread on a custom pressable: 0.97 / 1.02 on tablets) and the soft class fragments in `components/styles.ts`.
+- `usePageTitle(title, { when?: 'single-panel' | 'always' }): boolean` and `DetailTitle` from `@/app/shell/pageTitle` (hook in `@/app/shell/pageTitleContext`): a detail screen's record name becomes the app-bar title while one panel fits; when it returns `true`, render no second large title.
 
 ### 11. Signature: the Readout and its status placard
 
@@ -758,8 +813,10 @@ Each component is defined once, with token names only. The state grammar applies
 
 1. **Value line.** The value is `numeral-xl` (56 / 700, `numeral-fg`) with its unit inside the mono string. The qualifier (`HIGH`, `LOW`, `E`, `W`, `d`) is set in `body-lg` strong `text-muted` on the same baseline. **The value box width is fixed to the longest value it can show**: `width: <maxChars>ch` in the numeral face, where `maxChars` comes from the value's format (gyro error `−12.3°` = 6). A changing result never shifts the layout.
 2. **Ledger line.** A 1 dp `divider` the full width of the Readout, with 8 dp above and below.
-3. **Status line.** The status placard (chip or solid, by the tier grammar) plus a `caption` meta ("from 3 sights · 14:05 UTC").
+3. **Status line.** The status placard (chip or solid, by the tier grammar) plus a `caption` meta ("From 3 sights", "At 14:05 UTC": separate facts, no " · ").
 4. **Working.** A text button with `ListChecks` that discloses the arithmetic as a mono register table, with the fixed note "Cross-check only. Doesn't replace official methods, publications or ECDIS."
+
+**In the kit:** `Readout` (`value`, `unit`, `qualifier`, `size` xl | l, `maxChars`, `label`, `status`, `meta`, `instrumentWell`, `children` for the working). The label names the figure under the ledger line, like an instrument's legend, never as an eyebrow above the value (D3). **Instrument well** (`instrumentWell`): value, ledger and status line sit in one recessed panel (`surface-inset`, radius 10, padding 12 × 16, `--shadow-soft-inset`, 1 dp `border`); one well per Readout; Night: no well. Value and unit align on the baseline (C10). The meta line uses separate facts, never " · ".
 
 The Readout is at least 96 dp tall. The **number tick** (the old value counts to the new one over `--duration-3` in tabular figures) is its only motion; the sign and the qualifier swap instantly. Invalid input shows "—" and an inline error under the field, never a red figure. On tablets the Readout sits left and the working steps right. In Night the value is #FF0000, the brightest text on the panel.
 
@@ -774,6 +831,10 @@ The Readout is at least 96 dp tall. The **number tick** (the old value counts to
 - **Do** use `action-*` for filled buttons and the FAB, so Night gets its frame without theme checks in components.
 - **Do** keep primary actions 56 dp at the bottom in thumb reach on phone, with every target ≥ 48 dp and 8 dp apart.
 - **Do** use the opaque composites (`state-pressed`, `action-pressed`, `accent-muted-pressed`) for pressed states.
+- **Do** default to flat. Raise only what Elevation lists: controls, one container per list or settings block, tiles that open something, the Readout.
+- **Do** give every pressable thing a raised shape **and** an edge or solid fill at the non-text floor; light everything from the top-left with key + ambient shadows and let the lit face carry the highlight.
+- **Do** press in: raised → inset instantly, 0.97 on tablets; lift only the FAB and dragged items (1.02). Keep one primary per view as the only solid teal fill.
+- **Do** keep status as the flat solid or tinted placard with its bezel, icon and word, and keep Night flat.
 
 ### Don't:
 - **Don't** nest cards, draw one-sided border bars, use gradient text, glow or zero-offset halos, kicker or eyebrow labels, or emoji or Unicode glyphs as icons.
@@ -782,6 +843,21 @@ The Readout is at least 96 dp tall. The **number tick** (the old value counts to
 - **Don't** use native `<select>`, `<input type="date">` or `<progress>` in any theme.
 - **Don't** use monospace as costume (mono is only for figures), a hero-metric template on the dashboard, progress rings, decorative sparklines, or a modal where a sheet or inline edit works.
 - **Don't** pick light or dark by category: each theme is chosen by its physical scene.
+- **Don't** wrap page intros, section descriptions, single notes or short lists in cards, or put a card per list row.
+- **Don't** let a shadow be the only boundary of a control, add any shadow layer lighter than its surface, stack raised on raised, use more than two shadow layers, or put a Tailwind `ring` on a soft element in Day or Dark.
+- **Don't** animate `box-shadow`, use `filter: blur()`, `backdrop-filter`, noise or dither, or put a shadow on each list row.
+- **Don't** emboss status, Tags or notices; don't use gradients for convexity, pastel tints, a second accent, or pure grey or cream neutrals.
+- **Don't** apply soft shadows in Night, to disabled controls or to skeletons.
+- **Don't** join facts with " · " (use `FactList`, separate lines or label and value pairs), put eyebrows or pills above titles, or let a date or a number and its unit break across lines.
+
+### Craft rules (summary; the owner's lists, binding)
+
+`docs/design/craft-rules.md` turns the owner's five lists (13 Dec 2026) into rules for this app. In short:
+- **Animation (A, F; rich motion on tablets only):** press 0.97, lift 1.02, never from scale 0, 120 / 180 / 240 ms only, no animation on key presses, frequent UI or scroll, hover only on a fine pointer, transform and opacity only.
+- **Hacks (B):** disable on submit, 48 dp targets, no theme flash, `aspect-ratio` boxes for images, Enter submits single-field sheets, `scroll-margin` on focusables, validate on blur, every async view has loading, empty, error and success.
+- **Design tips (C):** left-align long text, buttons `px-5` minimum, body 400, navy-tinted greys, Delete far from Save, headlines 1.1 to 1.2 line height, two-layer shadows, sentence case, tinted text on colour, baseline alignment, labels not placeholders, one hue per role, more padding at the sides, verb + object button labels, more space above headings, muted Dark colours, right-aligned numbers, icon gaps the x-height, a CTA in every empty state.
+- **Slop (D, banned):** arrows on action buttons, " · " joiners, eyebrows, cream, italic emphasis, sparkles, everything in a card, the words "quiet" and "real", numbered sections, pulsing dots, glows, Instrument Serif, coloured left borders, three icon cards in a row, pills above titles, made-up stats, two-word sentences, scroll fade-ins, dither.
+- **Laws (E):** proximity, Von Restorff (one primary, overdue brightest), common region (one container per group), Occam (no repeated titles), and the rest as written there.
 
 ### 12. Pre-flight checks (run before a screen is marked done)
 
@@ -797,6 +873,8 @@ The Readout is at least 96 dp tall. The **number tick** (the old value counts to
 10. System Back closes sheets and menus first, never traps, and leaves the app from a root tab. Nothing listens on the edge-swipe zones.
 11. Checked at 360, 800 and 1280 dp, portrait and landscape, font scale 1.0 and 1.3, in all three themes (Night last).
 12. Motion only on state, feedback, panels and result ticks, at 120 / 180 / 240 ms with `--ease-out`. Reduced motion collapses to a 120 ms crossfade or a cut, and theme changes are instant.
+13. Soft surface (Day and Dark): every raised thing is pressable or a real group; content, notes, placards and bars are flat; every control keeps its 1 dp edge or fill; one primary is the only solid teal fill; a glare screenshot (20 % veil) still finds every control; Night shows no shadow and passes the G = B = 0 scan.
+14. Slop check (craft rules D): no " · " joiners, eyebrows, arrows on action buttons, cards per row or nested cards; one large title per screen; dates and number–unit pairs never break.
 
 ## Motion
 
@@ -824,7 +902,7 @@ What the rich tier adds (all automatic once a screen uses the kit):
 
 | # | Micro-interaction | Where | Spec |
 |---|---|---|---|
-| 1 | Press | `Button` (`data-variant`), interactive `Card` | scale 0.97, `--duration-1`, `--ease-out`. Not the PIN keys or any key. (Overrides the state grammar's "no scale" on tablets only.) |
+| 1 | Press | `Button` (`data-variant`), interactive `Card`, `FilterPill`, `RadioCard` (`data-press="sink"`); the FAB lifts (`data-press="lift"`, 1.02) | scale 0.97, `--duration-1`, `--ease-out`, while the soft shadow cuts raised → inset (`box-shadow` never transitions). Not the PIN keys or any key. |
 | 2 | Number roll | `Numeral`, `Badge`, `FilterPill` count (`RollingFigures`) | Only the changed digits roll, up when the value grows and down when it falls, `--duration-3`, in a clipped slot. Signs, units and qualifiers swap in place |
 | 3 | Text state swap | `Button` `busyLabel` / `successLabel` + `success`, `AutosaveIndicator`, `ProgressBar` step labels, `TextSwap` | New words rise 4 px over `--duration-2`; the slot reserves the widest label, so the button never changes width. Backup: "Back up now" / "Backing up…" / "Backed up"; export: "Create PDF" / "Creating…" / "Done" |
 | 6 | Icon swap | `IconButton`, `SwapIcon` (Eye ↔ EyeOff, Copy → Check) | Crossfade from a 2 px blur, `--duration-1` (Night: opacity only). A swap to `Check` draws instead |
@@ -836,7 +914,7 @@ What the rich tier adds (all automatic once a screen uses the kit):
 | 16 | Sheet / dialog / select morph | `Modal` (centred `Sheet`, `Dialog`, `SelectField`, `DateField`) | From scale 0.96 + opacity, `transform-origin` at the opener's centre, `--duration-3`; exits back to it at 160 ms. The phone bottom sheet is unchanged |
 | 17 | Toasts | `ToastViewport` | Rise in from y 16 and scale 0.98; the outgoing toast recedes up and behind (popped out of the layout); a queued toast shows as an `aria-hidden` edge peeking 6 px above |
 | 20 | Check draw | `Checkbox`, `FilterPill`, `Segmented` (`CheckMark`) | The `Check` draws from its short stroke, `--duration-2`, only when ticked after the screen opened. The theme control passes `animate={false}` |
-| 9/19 | DeX hover | interactive `Card`, any chevron / "Open …" arrow | Only under `(hover: hover) and (pointer: fine)`: hover the parent, move the child. The card changes only its shadow (Day `shadow-1` → `shadow-2`) or border (Dark, Night `border-strong`); `ChevronRight` and link `ArrowRight` nudge 2 px |
+| 9/19 | DeX hover | interactive `Card`, any chevron / "Open …" arrow | Only under `(hover: hover) and (pointer: fine)`: hover the parent, move the child. The card changes only its shadow (Day and Dark `raised-1` → `raised-2`, set by `Card` itself) or, in Night, its border (`border-strong`); `ChevronRight` and link `ArrowRight` nudge 2 px |
 
 **API** (Phase 3 screens get the above from the kit; these are for new cases):
 
@@ -883,24 +961,29 @@ Toasts (craft rules B9, every tier): the timer pauses on hover and focus; a toas
 
 ## CSS implementation
 
-Paste this into `src/design/tokens.css`. Then `src/index.css` is `@import "tailwindcss";` followed by `@import "./design/tokens.css";`, and `src/main.tsx` imports the two font packages. The file was compiled with the project's Tailwind 4.3.5 to check it: utilities such as `bg-surface`, `text-text-muted`, `font-strong`, `text-numeral-xl`, `rounded-card`, `shadow-(--shadow-1)`, `duration-(--duration-1)`, `expanded:grid` and `night:bg-action-bg` all resolve to the variables below.
+Paste this into `src/design/tokens.css`. Then `src/index.css` is `@import "tailwindcss";` followed by `@import "./design/tokens.css";`, and `src/main.tsx` imports the two font packages. The file was compiled with the project's Tailwind 4.3.5 to check it: utilities such as `bg-surface`, `text-text-muted`, `font-strong`, `text-numeral-xl`, `rounded-card`, `shadow-(--shadow-soft-raised-1)`, `duration-(--duration-1)`, `expanded:grid` and `night:bg-action-bg` all resolve to the variables below.
 
 Naming scheme:
 - `--color-<token>` for every semantic colour in section 3; status colours are `--color-status-<ok|due|overdue|info>-<fg|bg|border|solid|on-solid>`.
 - `--font-ui` / `--font-numeral` for families, and `--font-weight-<body|strong|figure|figure-display>` for weights.
 - `--text-<role>` for type sizes.
-- `--space-N` (equal to Tailwind step N), `--radius-<part>`, `--shadow-1..3`, `--duration-<1|2|3|exit-N|fade>` and `--ease-<out|in>`.
+- `--space-N` (equal to Tailwind step N), `--radius-<part>`, `--shadow-soft-<raised-1|raised-2|inset|pressed|pressed-solid|overlay>` (with `--shadow-1..3` aliased for one release), `--duration-<1|2|3|exit-N|fade>` and `--ease-<out|in|in-out>`.
+- `--scroll-clear-top` / `--scroll-clear-bottom` for the focus scroll margin (craft rule B6).
 - `--breakpoint-<medium|expanded|wide>` for window sizes.
 
-`@theme static` holds the Dark defaults and the non-colour scales. The three `[data-theme]` blocks redefine every semantic colour, the weights and the shadows. Tailwind's default palettes are removed (`--color-*: initial`), so a utility like `bg-blue-500` does not exist.
+`@theme static` holds the Dark defaults and the non-colour scales; `:root` holds the first-paint (Dark) soft shadows. The three `[data-theme]` blocks redefine every semantic colour, the weights and the soft shadows (all transparent in Night). Tailwind's default palettes are removed (`--color-*: initial`), so a utility like `bg-blue-500` does not exist.
 
 ```css
-/* src/design/tokens.css: Seafarer Assistant design tokens (generated from DESIGN.md; edit both together).
-   Import order in src/index.css:  @import "tailwindcss";  @import "./design/tokens.css";
-   Fonts are imported once in src/main.tsx:
-     import "@fontsource-variable/atkinson-hyperlegible-next";
-     import "@fontsource-variable/atkinson-hyperlegible-mono";
-   This is the ONLY file allowed to contain literal colours (hex, rgb, oklch). */
+/* src/design/tokens.css: Seafarer Assistant design tokens.
+   Transcribed from DESIGN.md "CSS implementation" (edit both together). This is the ONLY file in
+   src/ allowed to contain literal colours (hex, rgb, oklch).
+
+   Load order (main.tsx):  import '@/design/fonts.css'; import '@/design/tokens.css'; import '@/app/app.css'
+   This file brings Tailwind in, so other stylesheets must NOT `@import "tailwindcss"` again; a
+   stylesheet that needs the tokens for @apply uses `@reference "../design/tokens.css";`. */
+
+@import "tailwindcss";
+
 
 @custom-variant day (&:where([data-theme="day"], [data-theme="day"] *));
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -917,59 +1000,65 @@ Naming scheme:
   --breakpoint-*: initial;
 
   /* Semantic colours. Defaults = Dark (the default identity); every theme block below redefines all of them. */
-  --color-bg: #07192F; /* navy-900 */
-  --color-bg-sunken: #010F24; /* navy-950 */
-  --color-surface: #0F2138; /* navy-850 */
-  --color-surface-raised: #182B42; /* navy-800 */
-  --color-surface-overlay: #22354D; /* navy-750 */
+  --color-bg: #12263D; /* soft panel (was navy-900) */
+  --color-bg-sunken: #0E2137; /* = surface-inset */
+  --color-surface: #162B44; /* lit raised face */
+  --color-surface-raised: #162B44; /* lit raised face */
+  --color-surface-inset: #0E2137; /* inset well */
+  --color-surface-overlay: #1B314B; /* overlay face */
   --color-surface-inverse: #EAF1F8; /* slate-100 */
   --color-border: #2D415A; /* navy-700 */
   --color-border-strong: #95A0AB; /* slate-400 */
+  --color-edge: #7A8AA3; /* 1 dp control edge */
   --color-divider: #2D415A; /* navy-700 */
   --color-text: #F7FAFE; /* slate-50 */
   --color-text-muted: #C6CFD8; /* slate-300 */
   --color-text-faint: #95A0AB; /* slate-400 */
   --color-text-inverse: #010F24; /* navy-950 */
   --color-numeral-fg: #FFFFFF; /* white */
-  --color-accent: #56D3D7; /* teal-300 */
-  --color-accent-pressed: #46C6CA; /* teal-400 */
-  --color-on-accent: #010F24; /* navy-950 */
-  --color-accent-muted: #023537; /* teal-900 */
-  --color-accent-muted-pressed: #043D40; /* teal-850 */
-  --color-accent-text: #5ED8DC; /* teal-200 */
-  --color-action-bg: #56D3D7; /* teal-300 */
-  --color-action-fg: #010F24; /* navy-950 */
-  --color-action-border: #56D3D7; /* teal-300 */
-  --color-action-pressed: #46C6CA; /* teal-400 */
+  --color-accent: #73CFD2; /* C16 muted */
+  --color-accent-pressed: #66C2C5; /* C16 muted */
+  --color-on-accent: #00191B; /* C9 tinted */
+  --color-accent-muted: #113435; /* C16 muted */
+  --color-accent-muted-pressed: #153C3E; /* C16 muted */
+  --color-accent-text: #7FD9DC; /* C16 muted */
+  --color-action-bg: #73CFD2; /* C16 muted */
+  --color-action-fg: #00191B; /* C9 tinted */
+  --color-action-border: #73CFD2; /* C16 muted */
+  --color-action-pressed: #66C2C5; /* C16 muted */
   --color-inverse-action: #005355; /* teal-800 */
-  --color-focus-ring: #56D3D7; /* teal-300 */
-  --color-selection: #023537; /* teal-900 */
+  --color-focus-ring: #73CFD2; /* C16 muted */
+  --color-selection: #113435; /* C16 muted */
   --color-selection-edge: transparent;
-  --color-state-hover: #223248; /* derived: text 8 % on surface */
-  --color-state-pressed: #2B3B50; /* derived: text 12 % on surface */
+  --color-state-hover: #1F344C; /* soft composite */
+  --color-state-pressed: #283C53; /* soft composite (text-muted 7.15) */
   --color-scrim: rgb(2 8 20 / 0.64);
-  --color-status-ok-fg: #75D78D; /* green-300 */
-  --color-status-ok-bg: #0C2E16; /* green-900 */
-  --color-status-ok-border: #75D78D; /* green-300 */
-  --color-status-ok-solid: #09672E; /* green-700 */
-  --color-status-ok-on-solid: #FFFFFF; /* white */
-  --color-status-due-fg: #FCB442; /* amber-300 */
-  --color-status-due-bg: #352206; /* amber-900 */
-  --color-status-due-border: #FCB442; /* amber-300 */
-  --color-status-due-solid: #EBA002; /* amber-400 */
-  --color-status-due-on-solid: #030F1D; /* slate-950 */
-  --color-status-overdue-fg: #FF8A82; /* red-300 */
-  --color-status-overdue-bg: #3D110F; /* red-900 */
-  --color-status-overdue-border: #FF8A82; /* red-300 */
-  --color-status-overdue-solid: #A50C1C; /* red-700 */
-  --color-status-overdue-on-solid: #FFFFFF; /* white */
-  --color-status-info-fg: #D9E3F4; /* steel-100 */
-  --color-status-info-bg: #324A72; /* steel-800 */
-  --color-status-info-border: #D9E3F4; /* steel-100 */
-  --color-status-info-solid: #3E4C61; /* steel-700 */
-  --color-status-info-on-solid: #FFFFFF; /* white */
+  --color-status-ok-fg: #83D495; /* C16 muted */
+  --color-status-ok-bg: #122D19; /* C16 muted */
+  --color-status-ok-border: #83D495; /* C16 muted */
+  --color-status-ok-solid: #1B6533; /* C16 muted */
+  --color-status-ok-on-solid: #EDFBEF; /* C9 tinted */
+  --color-status-due-fg: #F4B75E; /* C16 muted */
+  --color-status-due-bg: #33230D; /* C16 muted */
+  --color-status-due-border: #F4B75E; /* C16 muted */
+  --color-status-due-solid: #E6A232; /* C16 muted */
+  --color-status-due-on-solid: #1F1000; /* C9 tinted */
+  --color-status-overdue-fg: #F59189; /* C16 muted */
+  --color-status-overdue-bg: #391512; /* C16 muted */
+  --color-status-overdue-border: #F59189; /* C16 muted */
+  --color-status-overdue-solid: #9F2024; /* C16 muted */
+  --color-status-overdue-on-solid: #FFF2EF; /* C9 tinted */
+  --color-status-info-fg: #DAE3F1; /* C16 muted */
+  --color-status-info-bg: #364A6C; /* C16 muted */
+  --color-status-info-border: #DAE3F1; /* C16 muted */
+  --color-status-info-solid: #3F4C5F; /* C16 muted */
+  --color-status-info-on-solid: #EEF8FF; /* C9 tinted */
   --color-disabled-fg: #77818C; /* slate-500 */
   --color-disabled-bg: #182B42; /* navy-800 */
+  /* Kit additions (not yet in DESIGN.md's table): meter track and fill. Night dims the fill to night-400 so a
+     progress bar never outshines the overdue placard (Night rule 5); 3.10:1 against its #1A0000 track. */
+  --color-progress-track: #2D415A; /* navy-700 */
+  --color-progress-fill: #73CFD2; /* C16 muted */
 
   /* Type */
   --font-ui: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
@@ -986,12 +1075,12 @@ Naming scheme:
   --text-label: 0.875rem;      --text-label--line-height: 1.25rem;     --text-label--letter-spacing: 0.01em;
   --text-body: 1rem;           --text-body--line-height: 1.5rem;
   --text-body-lg: 1.125rem;    --text-body-lg--line-height: 1.625rem;
-  --text-title: 1.3125rem;     --text-title--line-height: 1.75rem;     --text-title--letter-spacing: -0.005em;
-  --text-headline: 1.5rem;     --text-headline--line-height: 2rem;     --text-headline--letter-spacing: -0.01em;
-  --text-display: 1.75rem;     --text-display--line-height: 2.25rem;   --text-display--letter-spacing: -0.01em;
+  --text-title: 1.3125rem;     --text-title--line-height: 1.5625rem;     --text-title--letter-spacing: -0.005em;
+  --text-headline: 1.5rem;     --text-headline--line-height: 1.75rem;     --text-headline--letter-spacing: -0.01em;
+  --text-display: 1.75rem;     --text-display--line-height: 2rem;   --text-display--letter-spacing: -0.01em;
   --text-numeral-m: 1.5rem;    --text-numeral-m--line-height: 1.75rem;
   --text-numeral-l: 2.25rem;   --text-numeral-l--line-height: 2.5rem;
-  --text-numeral-xl: 3.5rem;   --text-numeral-xl--line-height: 3.75rem;
+  --text-numeral-xl: 3.5rem;   --text-numeral-xl--line-height: 3.875rem;
 
   /* Space: 4 dp base. p-4 = 16px; --space-N always equals Tailwind step N. */
   --spacing: 4px;
@@ -1030,134 +1119,173 @@ Naming scheme:
   --breakpoint-wide: 75rem;       /* 1200 = 80 + 360 + 360 + 400, three panels fit */
 }
 
-/* Shadows are theme-dependent, so they live outside @theme: use shadow-(--shadow-1) or box-shadow: var(--shadow-1). */
+/* Shadows are theme-dependent, so they live outside @theme: use shadow-(--shadow-soft-raised-1) or box-shadow: var(--shadow-soft-raised-1). */
+
+/* No data-theme yet (first paint before main.tsx runs): the Dark identity, matching @theme static. */
+:root {
+  color-scheme: dark;
+  --scroll-clear-top: 80px;    /* sticky header 64 + 16 (craft rule B6) */
+  --scroll-clear-bottom: 96px; /* sticky footer / FAB 56 + 16 + 24 */
+  --shadow-soft-raised-1: 3px 4px 10px rgb(2 9 20 / 0.45), 0 1px 2px rgb(2 9 20 / 0.55);
+  --shadow-soft-raised-2: 5px 8px 20px rgb(2 9 20 / 0.55), 0 2px 4px rgb(2 9 20 / 0.45);
+  --shadow-soft-inset: inset 2px 3px 5px rgb(2 9 20 / 0.55), inset 0 1px 1px rgb(2 9 20 / 0.40);
+  --shadow-soft-pressed: inset 3px 4px 7px rgb(2 9 20 / 0.65), inset 0 1px 2px rgb(2 9 20 / 0.45);
+  --shadow-soft-pressed-solid: inset 2px 3px 5px rgb(2 9 20 / 0.45), inset 0 1px 1px rgb(2 9 20 / 0.40);
+  --shadow-soft-overlay: 0 16px 36px rgb(2 9 20 / 0.60), 0 2px 6px rgb(2 9 20 / 0.40);
+  /* Retired names, aliased for one release (soft-surface.md §4a); delete when unused. */
+  --shadow-1: var(--shadow-soft-raised-1);
+  --shadow-2: var(--shadow-soft-raised-2);
+  --shadow-3: var(--shadow-soft-overlay);
+}
 
 [data-theme="day"] {
   color-scheme: light;
-  --color-bg: #EAF1F8; /* slate-100 */
-  --color-bg-sunken: #D1DAE5; /* slate-200 */
-  --color-surface: #FFFFFF; /* white */
-  --color-surface-raised: #FFFFFF; /* white */
-  --color-surface-overlay: #FFFFFF; /* white */
+  --color-bg: #E6EDF4; /* soft panel (was slate-100) */
+  --color-bg-sunken: #E6EDF4; /* = bg (inset shows the panel) */
+  --color-surface: #F1F5F9; /* lit raised face */
+  --color-surface-raised: #F1F5F9; /* lit raised face */
+  --color-surface-inset: #E6EDF4; /* inset well = bg: the panel shows through the cut */
+  --color-surface-overlay: #F4F7FA; /* overlay face */
   --color-surface-inverse: #07192F; /* navy-900 */
-  --color-border: #D1DAE5; /* slate-200 */
+  --color-border: #CDD6E1; /* hairline */
   --color-border-strong: #606A74; /* slate-600 */
+  --color-edge: #606A74; /* 1 dp control edge (4.67 on bg, 5.03 on surface) */
   --color-divider: #D1DAE5; /* slate-200 */
   --color-text: #030F1D; /* slate-950 */
   --color-text-muted: #3F4852; /* slate-700 */
   --color-text-faint: #606A74; /* slate-600 */
-  --color-text-inverse: #FFFFFF; /* white */
+  --color-text-inverse: #EDF8FF; /* C9 tinted */
   --color-numeral-fg: #030F1D; /* slate-950 */
   --color-accent: #0C6164; /* teal-700 */
   --color-accent-pressed: #005355; /* teal-800 */
-  --color-on-accent: #FFFFFF; /* white */
+  --color-on-accent: #E7FCFC; /* C9 tinted */
   --color-accent-muted: #D5FCFD; /* teal-50 */
   --color-accent-muted-pressed: #B0F7F9; /* teal-100 */
   --color-accent-text: #005355; /* teal-800 */
-  --color-action-bg: #0C6164; /* teal-700 */
-  --color-action-fg: #FFFFFF; /* white */
-  --color-action-border: #0C6164; /* teal-700 */
+  --color-action-bg: #035C5F; /* darkened so the tinted label clears 7:1 */
+  --color-action-fg: #E7FCFC; /* C9 tinted (7.31) */
+  --color-action-border: #035C5F; /* = action-bg */
   --color-action-pressed: #005355; /* teal-800 */
   --color-inverse-action: #56D3D7; /* teal-300 */
   --color-focus-ring: #0C6164; /* teal-700 */
   --color-selection: #B0F7F9; /* teal-100 */
   --color-selection-edge: transparent;
-  --color-state-hover: #EBECED; /* derived: text 8 % on surface */
-  --color-state-pressed: #E1E2E4; /* derived: text 12 % on surface */
+  --color-state-hover: #E4E9EE; /* soft composite */
+  --color-state-pressed: #DCE2E8; /* soft composite (text-muted 7.12) */
   --color-scrim: rgb(10 19 36 / 0.48);
   --color-status-ok-fg: #035A27; /* green-800 */
   --color-status-ok-bg: #DBFCE0; /* green-50 */
   --color-status-ok-border: #035A27; /* green-800 */
-  --color-status-ok-solid: #09672E; /* green-700 */
-  --color-status-ok-on-solid: #FFFFFF; /* white */
+  --color-status-ok-solid: #006128; /* darkened for the tinted word (7.17) */
+  --color-status-ok-on-solid: #EDFBEF; /* C9 tinted */
   --color-status-due-fg: #614006; /* amber-800 */
   --color-status-due-bg: #FEEDD7; /* amber-50 */
   --color-status-due-border: #614006; /* amber-800 */
   --color-status-due-solid: #EBA002; /* amber-400 */
-  --color-status-due-on-solid: #030F1D; /* slate-950 */
+  --color-status-due-on-solid: #1F1000; /* C9 tinted */
   --color-status-overdue-fg: #8E0816; /* red-800 */
   --color-status-overdue-bg: #FFEBE9; /* red-50 */
   --color-status-overdue-border: #8E0816; /* red-800 */
   --color-status-overdue-solid: #A50C1C; /* red-700 */
-  --color-status-overdue-on-solid: #FFFFFF; /* white */
+  --color-status-overdue-on-solid: #FFF2EF; /* C9 tinted */
   --color-status-info-fg: #3E4C61; /* steel-700 */
   --color-status-info-bg: #E7ECF4; /* steel-50 */
   --color-status-info-border: #3E4C61; /* steel-700 */
   --color-status-info-solid: #3E4C61; /* steel-700 */
-  --color-status-info-on-solid: #FFFFFF; /* white */
+  --color-status-info-on-solid: #EEF8FF; /* C9 tinted */
   --color-disabled-fg: #606A74; /* slate-600 */
   --color-disabled-bg: #D1DAE5; /* slate-200 */
-  --font-weight-body: 500;
+  --color-progress-track: #D1DAE5; /* slate-200 */
+  --color-progress-fill: #0C6164; /* teal-700 */
+  --font-weight-body: 400; /* craft rule C3: body text is regular weight */
   --font-weight-strong: 700;
   --font-weight-figure: 600;
   --font-weight-figure-display: 700;
-  --shadow-1: 0 1px 2px rgb(3 15 29 / 0.08), 0 2px 8px rgb(3 15 29 / 0.08);
-  --shadow-2: 0 4px 16px rgb(3 15 29 / 0.14);
-  --shadow-3: 0 12px 32px rgb(3 15 29 / 0.22);
+  --shadow-soft-raised-1: 3px 4px 10px rgb(48 68 100 / 0.16), 0 1px 2px rgb(48 68 100 / 0.20);
+  --shadow-soft-raised-2: 5px 8px 20px rgb(48 68 100 / 0.20), 0 2px 4px rgb(48 68 100 / 0.16);
+  --shadow-soft-inset: inset 2px 3px 5px rgb(48 68 100 / 0.20), inset 0 1px 1px rgb(48 68 100 / 0.12);
+  --shadow-soft-pressed: inset 3px 4px 7px rgb(48 68 100 / 0.26), inset 0 1px 2px rgb(48 68 100 / 0.18);
+  --shadow-soft-pressed-solid: inset 2px 3px 5px rgb(3 15 29 / 0.32), inset 0 1px 1px rgb(3 15 29 / 0.30);
+  --shadow-soft-overlay: 0 16px 36px rgb(3 15 29 / 0.22), 0 2px 6px rgb(3 15 29 / 0.12);
+  /* Retired names, aliased for one release (soft-surface.md §4a); delete when unused. */
+  --shadow-1: var(--shadow-soft-raised-1);
+  --shadow-2: var(--shadow-soft-raised-2);
+  --shadow-3: var(--shadow-soft-overlay);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #07192F; /* navy-900 */
-  --color-bg-sunken: #010F24; /* navy-950 */
-  --color-surface: #0F2138; /* navy-850 */
-  --color-surface-raised: #182B42; /* navy-800 */
-  --color-surface-overlay: #22354D; /* navy-750 */
+  --color-bg: #12263D; /* soft panel (was navy-900) */
+  --color-bg-sunken: #0E2137; /* = surface-inset */
+  --color-surface: #162B44; /* lit raised face */
+  --color-surface-raised: #162B44; /* lit raised face */
+  --color-surface-inset: #0E2137; /* inset well */
+  --color-surface-overlay: #1B314B; /* overlay face */
   --color-surface-inverse: #EAF1F8; /* slate-100 */
   --color-border: #2D415A; /* navy-700 */
   --color-border-strong: #95A0AB; /* slate-400 */
+  --color-edge: #7A8AA3; /* 1 dp control edge (3.43 to 4.64) */
   --color-divider: #2D415A; /* navy-700 */
   --color-text: #F7FAFE; /* slate-50 */
   --color-text-muted: #C6CFD8; /* slate-300 */
   --color-text-faint: #95A0AB; /* slate-400 */
   --color-text-inverse: #010F24; /* navy-950 */
   --color-numeral-fg: #FFFFFF; /* white */
-  --color-accent: #56D3D7; /* teal-300 */
-  --color-accent-pressed: #46C6CA; /* teal-400 */
-  --color-on-accent: #010F24; /* navy-950 */
-  --color-accent-muted: #023537; /* teal-900 */
-  --color-accent-muted-pressed: #043D40; /* teal-850 */
-  --color-accent-text: #5ED8DC; /* teal-200 */
-  --color-action-bg: #56D3D7; /* teal-300 */
-  --color-action-fg: #010F24; /* navy-950 */
-  --color-action-border: #56D3D7; /* teal-300 */
-  --color-action-pressed: #46C6CA; /* teal-400 */
+  --color-accent: #73CFD2; /* C16 muted */
+  --color-accent-pressed: #66C2C5; /* C16 muted */
+  --color-on-accent: #00191B; /* C9 tinted */
+  --color-accent-muted: #113435; /* C16 muted */
+  --color-accent-muted-pressed: #153C3E; /* C16 muted */
+  --color-accent-text: #7FD9DC; /* C16 muted */
+  --color-action-bg: #73CFD2; /* C16 muted */
+  --color-action-fg: #00191B; /* C9 tinted */
+  --color-action-border: #73CFD2; /* C16 muted */
+  --color-action-pressed: #66C2C5; /* C16 muted */
   --color-inverse-action: #005355; /* teal-800 */
-  --color-focus-ring: #56D3D7; /* teal-300 */
-  --color-selection: #023537; /* teal-900 */
+  --color-focus-ring: #73CFD2; /* C16 muted */
+  --color-selection: #113435; /* C16 muted */
   --color-selection-edge: transparent;
-  --color-state-hover: #223248; /* derived: text 8 % on surface */
-  --color-state-pressed: #2B3B50; /* derived: text 12 % on surface */
+  --color-state-hover: #1F344C; /* soft composite */
+  --color-state-pressed: #283C53; /* soft composite (text-muted 7.15) */
   --color-scrim: rgb(2 8 20 / 0.64);
-  --color-status-ok-fg: #75D78D; /* green-300 */
-  --color-status-ok-bg: #0C2E16; /* green-900 */
-  --color-status-ok-border: #75D78D; /* green-300 */
-  --color-status-ok-solid: #09672E; /* green-700 */
-  --color-status-ok-on-solid: #FFFFFF; /* white */
-  --color-status-due-fg: #FCB442; /* amber-300 */
-  --color-status-due-bg: #352206; /* amber-900 */
-  --color-status-due-border: #FCB442; /* amber-300 */
-  --color-status-due-solid: #EBA002; /* amber-400 */
-  --color-status-due-on-solid: #030F1D; /* slate-950 */
-  --color-status-overdue-fg: #FF8A82; /* red-300 */
-  --color-status-overdue-bg: #3D110F; /* red-900 */
-  --color-status-overdue-border: #FF8A82; /* red-300 */
-  --color-status-overdue-solid: #A50C1C; /* red-700 */
-  --color-status-overdue-on-solid: #FFFFFF; /* white */
-  --color-status-info-fg: #D9E3F4; /* steel-100 */
-  --color-status-info-bg: #324A72; /* steel-800 */
-  --color-status-info-border: #D9E3F4; /* steel-100 */
-  --color-status-info-solid: #3E4C61; /* steel-700 */
-  --color-status-info-on-solid: #FFFFFF; /* white */
+  --color-status-ok-fg: #83D495; /* C16 muted */
+  --color-status-ok-bg: #122D19; /* C16 muted */
+  --color-status-ok-border: #83D495; /* C16 muted */
+  --color-status-ok-solid: #1B6533; /* C16 muted */
+  --color-status-ok-on-solid: #EDFBEF; /* C9 tinted */
+  --color-status-due-fg: #F4B75E; /* C16 muted */
+  --color-status-due-bg: #33230D; /* C16 muted */
+  --color-status-due-border: #F4B75E; /* C16 muted */
+  --color-status-due-solid: #E6A232; /* C16 muted */
+  --color-status-due-on-solid: #1F1000; /* C9 tinted */
+  --color-status-overdue-fg: #F59189; /* C16 muted */
+  --color-status-overdue-bg: #391512; /* C16 muted */
+  --color-status-overdue-border: #F59189; /* C16 muted */
+  --color-status-overdue-solid: #9F2024; /* C16 muted */
+  --color-status-overdue-on-solid: #FFF2EF; /* C9 tinted */
+  --color-status-info-fg: #DAE3F1; /* C16 muted */
+  --color-status-info-bg: #364A6C; /* C16 muted */
+  --color-status-info-border: #DAE3F1; /* C16 muted */
+  --color-status-info-solid: #3F4C5F; /* C16 muted */
+  --color-status-info-on-solid: #EEF8FF; /* C9 tinted */
   --color-disabled-fg: #77818C; /* slate-500 */
   --color-disabled-bg: #182B42; /* navy-800 */
+  --color-progress-track: #2D415A; /* navy-700 */
+  --color-progress-fill: #73CFD2; /* C16 muted */
   --font-weight-body: 400;
   --font-weight-strong: 600;
   --font-weight-figure: 500;
   --font-weight-figure-display: 700;
-  --shadow-1: 0 0 #0000; /* "no shadow" that still composes with Tailwind rings (a bare `none` voids the whole box-shadow list) */
-  --shadow-2: 0 0 #0000;
-  --shadow-3: 0 0 #0000;
+  --shadow-soft-raised-1: 3px 4px 10px rgb(2 9 20 / 0.45), 0 1px 2px rgb(2 9 20 / 0.55);
+  --shadow-soft-raised-2: 5px 8px 20px rgb(2 9 20 / 0.55), 0 2px 4px rgb(2 9 20 / 0.45);
+  --shadow-soft-inset: inset 2px 3px 5px rgb(2 9 20 / 0.55), inset 0 1px 1px rgb(2 9 20 / 0.40);
+  --shadow-soft-pressed: inset 3px 4px 7px rgb(2 9 20 / 0.65), inset 0 1px 2px rgb(2 9 20 / 0.45);
+  --shadow-soft-pressed-solid: inset 2px 3px 5px rgb(2 9 20 / 0.45), inset 0 1px 1px rgb(2 9 20 / 0.40);
+  --shadow-soft-overlay: 0 16px 36px rgb(2 9 20 / 0.60), 0 2px 6px rgb(2 9 20 / 0.40);
+  /* Retired names, aliased for one release (soft-surface.md §4a); delete when unused. */
+  --shadow-1: var(--shadow-soft-raised-1);
+  --shadow-2: var(--shadow-soft-raised-2);
+  --shadow-3: var(--shadow-soft-overlay);
 }
 
 [data-theme="night"] {
@@ -1166,10 +1294,12 @@ Naming scheme:
   --color-bg-sunken: #000000; /* black */
   --color-surface: #0A0000; /* night-900 */
   --color-surface-raised: #120000; /* night-850 */
+  --color-surface-inset: #0A0000; /* night-900 = surface: today's field fill */
   --color-surface-overlay: #120000; /* night-850 */
   --color-surface-inverse: #1A0000; /* night-800 */
   --color-border: #5C0000; /* night-600 */
   --color-border-strong: #C00000; /* night-400 */
+  --color-edge: #C00000; /* night-400 = border-strong: Night controls keep their 2 dp frames */
   --color-divider: #5C0000; /* night-600 */
   --color-text: #F40000; /* night-150 */
   --color-text-muted: #F00000; /* night-200 */
@@ -1215,13 +1345,26 @@ Naming scheme:
   --color-status-info-on-solid: #FF0000; /* night-100 */
   --color-disabled-fg: #8E0000; /* night-500 */
   --color-disabled-bg: #0A0000; /* night-900 */
-  --font-weight-body: 400; /* Night hierarchy is weight: body 400, titles 700 */
+  --color-progress-track: #1A0000; /* night-800 */
+  --color-progress-fill: #C00000; /* night-400 */
+  /* Night hierarchy comes from weight: the red text band is only 4.5 to 5.25:1, so body and supporting
+     text drop to 400 while titles, labels and chip words stay 700 (DESIGN.md Typography, weight per theme). */
+  --font-weight-body: 400;
   --font-weight-strong: 700;
   --font-weight-figure: 600;
   --font-weight-figure-display: 700;
-  --shadow-1: 0 0 #0000; /* "no shadow" that still composes with Tailwind rings (a bare `none` voids the whole box-shadow list) */
-  --shadow-2: 0 0 #0000;
-  --shadow-3: 0 0 #0000;
+  /* Night has no light model: every soft shadow is the transparent "no shadow" that still composes with
+     Tailwind rings (a bare `none` voids the whole box-shadow list). */
+  --shadow-soft-raised-1: 0 0 #0000;
+  --shadow-soft-raised-2: 0 0 #0000;
+  --shadow-soft-inset: 0 0 #0000;
+  --shadow-soft-pressed: 0 0 #0000;
+  --shadow-soft-pressed-solid: 0 0 #0000;
+  --shadow-soft-overlay: 0 0 #0000;
+  /* Retired names, aliased for one release (soft-surface.md §4a); delete when unused. */
+  --shadow-1: var(--shadow-soft-raised-1);
+  --shadow-2: var(--shadow-soft-raised-2);
+  --shadow-3: var(--shadow-soft-overlay);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1245,7 +1388,19 @@ Naming scheme:
   }
   ::selection { background-color: var(--color-selection); color: var(--color-text); }
   :focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+  /* Scroll containers (the main column, tablet panels) fill their slot edge to edge, so an outside ring
+     would be clipped by the parent: draw it inside, offset by minus the ring width. */
+  main:focus-visible,
+  [data-panel]:focus-visible { outline-offset: -2px; }
   .numeral { font-family: var(--font-numeral); font-weight: var(--font-weight-figure); font-style: normal; }
+  /* Craft rule B6: a focused control or an anchor target is never hidden. Focus scrolling keeps it clear of
+     a sticky header (64 dp bar + 16) above and of a sticky footer, the FAB or the keyboard edge below
+     (the viewport already shrinks for the IME: interactive-widget=resizes-content). */
+  :where(input, textarea, select, button, a[href], summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]),
+  :target {
+    scroll-margin-top: var(--scroll-clear-top);
+    scroll-margin-bottom: var(--scroll-clear-bottom);
+  }
 }
 ```
 
@@ -1267,6 +1422,8 @@ Token names come from the brief; the behaviour they inherit comes from M3, so fu
 | `text-faint` | outline used as text (placeholders, timestamps) | `status-*-solid` / `-on-solid` | (custom) color / on-color, like error / on-error |
 | `numeral-fg` | on-surface, highest emphasis | `status-*-bg` / `-fg` | (custom) color-container / on-color-container |
 | `disabled-fg` / `disabled-bg` | on-surface 38 % / 12 %, pre-composited as opaque tokens | `status-overdue-*` | error family |
+
+Soft-surface additions: `surface-inset` maps to surface-container-low (Day) / surface-container-lowest (Dark), the well a text field or track sits in; `edge` maps to outline (the control boundary).
 
 ## Appendix B: Decisions
 
@@ -1307,6 +1464,13 @@ The base is the winning candidate, "Legibility first": scene-driven tokens, the 
 - Status words changed from uppercase with tracking to sentence case at strong weight. The judge found the uppercase too loud for a Restrained system.
 - Night selection, which is now dim, gained `selection-edge` so it does not rely on a fill alone.
 - The frontmatter and section names follow the DESIGN.md format, and the CSS was compiled with the project's Tailwind to check it.
+
+**Soft surface and craft rules (Dec 2026, `docs/design/soft-surface.md`, `docs/design/craft-rules.md`):**
+- The owner asked for "neomorphism or soft surface UI". Classic neumorphism fails sunlight legibility (pastel palettes, shadow-only boundaries, a white highlight that glows), so the direction follows UUPM's "Soft UI Evolution": one matte navy-tinted panel lit from the top-left, raised keys and inset wells, each control with a crisp 1 dp `edge` at the non-text floor, content flat. Night is unchanged.
+- Day `bg` #E6EDF4 is the binding constraint (`text-faint` 4.67, `accent-text` 7.51, `edge` 4.67); Day inset = `bg`; Dark `bg` lifted to #12263D so a key shadow reads. Dark accent and status muted in OKLCH (C16); text on colour tinted (C9), with the Day primary fill darkened to #035C5F and the Day OK solid to #006128 to keep 7:1.
+- Two-layer shadows (key + ambient), no light layer (C7, D11); edges drawn with `border`, never `ring`; `box-shadow` never transitions; `--shadow-1/2/3` aliased for one release.
+- Body weight 400 in every theme (C3); headline, title, display and numeral-xl line heights 1.1 to 1.2 (C6).
+- Finish review fixes in the kit and shell: `PageContainer wide` + grid guidance (#1), `usePageTitle` (#2), `ThemeControl` (#3), the SectionHeader layout (#4), left-aligned notice actions and unbreakable dates (#5).
 
 **Professional-look polish (Phase 2, batch A, from `docs/phase-2/polish-plan.md`):**
 - App bar: compact screens with Back use the two-row bar (controls, then the `headline` title alone); titles break between words only; the bar drops to two rows by itself when a word cannot fit; the Settings gear lost its selected box and leaves the bar on Settings routes; the offline pill left the tablet bar (About carries it).

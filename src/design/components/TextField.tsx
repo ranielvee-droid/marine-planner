@@ -1,15 +1,28 @@
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react'
+import { forwardRef, useId, useState, type ChangeEvent, type FocusEvent, type InputHTMLAttributes, type ReactNode } from 'react'
 
 import { cn } from '../cn'
 import { ICON_SIZES, ICON_STROKE, X } from '../icons'
 import { FieldFrame } from './Field'
 import { fieldBoxClass } from './styles'
+import { useFieldValidation, type ValidateOn } from './validation'
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'prefix'> {
+  /**
+   * The visible label above the box (craft rule C11): always present. `placeholder` is only a format
+   * example ("e.g. 13 Jun 2027") or absent; it never stands in for the label.
+   */
   label: ReactNode
   hint?: ReactNode
-  /** Names the problem and the fix. Sets aria-invalid and role=alert. */
+  /** Names the problem and the fix. Sets aria-invalid and role=alert. Wins over `validate`. */
   error?: ReactNode
+  /**
+   * The field's own check: returns the message (problem and fix) or nothing when valid. Shown per
+   * `validateOn`: by default after the user leaves the field (craft rule B7), then re-checked on each
+   * change so it clears as soon as the value is fixed. For a form-level check use `useFieldValidation`.
+   */
+  validate?: (value: string) => ReactNode | null | undefined | false
+  /** `blur` (default): validate when the user leaves the field, not while typing. `change`: on every change. */
+  validateOn?: ValidateOn
   /** Inside the box, before the value (icon or short text such as "IMO"). */
   prefix?: ReactNode
   /** Inside the box, after the value (unit such as "kn"). */
@@ -25,9 +38,36 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
 }
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { label, hint, error, prefix, suffix, autosave, onClear, clearLabel, numeric = false, id, required, disabled, className, containerClassName, value, ...rest },
+  {
+    label,
+    hint,
+    error: errorProp,
+    validate,
+    validateOn,
+    prefix,
+    suffix,
+    autosave,
+    onClear,
+    clearLabel,
+    numeric = false,
+    id,
+    required,
+    disabled,
+    className,
+    containerClassName,
+    value,
+    defaultValue,
+    onChange,
+    onBlur,
+    ...rest
+  },
   ref,
 ) {
+  // The current text, controlled or not, for the field's own `validate`.
+  const [draft, setDraft] = useState(() => (defaultValue === undefined || defaultValue === null ? '' : String(defaultValue)))
+  const current = value === undefined || value === null ? draft : String(value)
+  const validation = useFieldValidation(current, validate, { validateOn })
+  const error = errorProp ?? validation.error
   const autoId = useId()
   const inputId = id ?? `tf-${autoId}`
   const hintId = `${inputId}-hint`
@@ -52,6 +92,15 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
           ref={ref}
           id={inputId}
           value={value}
+          defaultValue={defaultValue}
+          onChange={(event: ChangeEvent<HTMLInputElement>) => {
+            if (value === undefined) setDraft(event.target.value)
+            onChange?.(event)
+          }}
+          onBlur={(event: FocusEvent<HTMLInputElement>) => {
+            validation.onBlur()
+            onBlur?.(event)
+          }}
           required={required}
           disabled={disabled}
           aria-invalid={error ? true : undefined}

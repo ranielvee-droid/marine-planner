@@ -115,7 +115,9 @@ describe('Card interactive', () => {
     expect(card.querySelector('[data-card-chevron="header"]')).not.toBeNull()
     // The card-level fallback is hidden by CSS when the header carries the chevron.
     expect(card.querySelector('[data-card-chevron="fallback"]')?.getAttribute('class')).toMatch(/group-has-\[\[data-card-chevron=header\]\]\/card:hidden/)
-    expect(card).toHaveClass('active:bg-state-pressed')
+    // Soft surface: press cuts raised -> inset (no shadow transition); Night keeps the state-pressed fill.
+    expect(card).toHaveClass('shadow-(--shadow-soft-raised-1)', 'active:bg-surface-inset', 'active:shadow-(--shadow-soft-pressed)', 'night:active:bg-state-pressed')
+    expect(card.querySelector('[data-card-chevron="header"]')?.getAttribute('class')).toMatch(/group-active\/card:text-text-muted/)
     fireEvent.keyDown(card, { key: 'Enter' })
     expect(onClick).toHaveBeenCalledTimes(1)
   })
@@ -190,20 +192,23 @@ describe('Segmented radio-list fallback', () => {
     render(<ThemeSwitcher appearance="track" />)
     const group = screen.getByRole('radiogroup', { name: 'Theme' })
     expect(group).toHaveAttribute('data-appearance', 'track')
-    expect(group).toHaveClass('border', 'bg-bg-sunken')
+    // An inset track; the chosen theme is the one raised key in it (Night: the selection edge).
+    expect(group).toHaveClass('border', 'border-border', 'bg-surface-inset', 'shadow-(--shadow-soft-inset)', 'night:bg-bg-sunken')
     const checked = within(group).getByRole('radio', { checked: true })
-    expect(checked).toHaveClass('bg-surface', 'text-accent-text', 'night:ring-selection-edge')
+    expect(checked).toHaveClass('bg-surface-raised', 'border-edge', 'shadow-(--shadow-soft-raised-1)', 'text-accent-text', 'night:ring-selection-edge')
+    expect(checked.className).not.toMatch(/(^| )ring-/)
     expect(checked.querySelector('svg')?.getAttribute('class')).toMatch(/lucide-moon/)
   })
 
-  it('default appearance is unchanged (2 dp frame, accent-muted selection)', () => {
+  it('default appearance: an inset track with a 1 dp edge; the selected segment is a raised key (Night: the accent frame)', () => {
     const options = [
       { value: 'a', label: 'A' },
       { value: 'b', label: 'B' },
     ]
     render(<Segmented options={options} value="a" onChange={() => undefined} label="Pick" />)
-    expect(screen.getByRole('radiogroup')).toHaveClass('border-2')
-    expect(screen.getByRole('radio', { name: 'A' })).toHaveClass('bg-accent-muted')
+    expect(screen.getByRole('radiogroup')).toHaveClass('border', 'border-edge', 'bg-surface-inset', 'shadow-(--shadow-soft-inset)', 'night:border-2')
+    expect(screen.getByRole('radio', { name: 'A' })).toHaveClass('bg-surface-raised', 'shadow-(--shadow-soft-raised-1)', 'night:bg-accent-muted', 'night:ring-accent')
+    expect(screen.getByRole('radio', { name: 'B' }).className).not.toMatch(/shadow/)
   })
 })
 
