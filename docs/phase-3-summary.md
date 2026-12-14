@@ -1,3 +1,5 @@
+> **Phase 3 was redone after the scope change.** See `docs/phase-3-calendar-navigation-summary.md`.
+
 > **Removed on 14 Dec 2026 by owner decision.** The ship features described here (LSA/FFA register,
 > checklists, defects, ship certificates, ship reports and their alerts) were removed; see
 > `docs/scope-change-2026-12-14.md`. The soft-surface UI and the other changes of this round stay. Kept
