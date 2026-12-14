@@ -24,63 +24,65 @@
   --breakpoint-*: initial;
 
   /* Semantic colours. Defaults = Dark (the default identity); every theme block below redefines all of them. */
-  --color-bg: #07192F; /* navy-900 */
-  --color-bg-sunken: #010F24; /* navy-950 */
-  --color-surface: #0F2138; /* navy-850 */
-  --color-surface-raised: #182B42; /* navy-800 */
-  --color-surface-overlay: #22354D; /* navy-750 */
+  --color-bg: #12263D; /* soft panel (was navy-900) */
+  --color-bg-sunken: #0E2137; /* = surface-inset */
+  --color-surface: #162B44; /* lit raised face */
+  --color-surface-raised: #162B44; /* lit raised face */
+  --color-surface-inset: #0E2137; /* inset well */
+  --color-surface-overlay: #1B314B; /* overlay face */
   --color-surface-inverse: #EAF1F8; /* slate-100 */
   --color-border: #2D415A; /* navy-700 */
   --color-border-strong: #95A0AB; /* slate-400 */
+  --color-edge: #7A8AA3; /* 1 dp control edge */
   --color-divider: #2D415A; /* navy-700 */
   --color-text: #F7FAFE; /* slate-50 */
   --color-text-muted: #C6CFD8; /* slate-300 */
   --color-text-faint: #95A0AB; /* slate-400 */
   --color-text-inverse: #010F24; /* navy-950 */
   --color-numeral-fg: #FFFFFF; /* white */
-  --color-accent: #56D3D7; /* teal-300 */
-  --color-accent-pressed: #46C6CA; /* teal-400 */
-  --color-on-accent: #010F24; /* navy-950 */
-  --color-accent-muted: #023537; /* teal-900 */
-  --color-accent-muted-pressed: #043D40; /* teal-850 */
-  --color-accent-text: #5ED8DC; /* teal-200 */
-  --color-action-bg: #56D3D7; /* teal-300 */
-  --color-action-fg: #010F24; /* navy-950 */
-  --color-action-border: #56D3D7; /* teal-300 */
-  --color-action-pressed: #46C6CA; /* teal-400 */
+  --color-accent: #73CFD2; /* C16 muted */
+  --color-accent-pressed: #66C2C5; /* C16 muted */
+  --color-on-accent: #00191B; /* C9 tinted */
+  --color-accent-muted: #113435; /* C16 muted */
+  --color-accent-muted-pressed: #153C3E; /* C16 muted */
+  --color-accent-text: #7FD9DC; /* C16 muted */
+  --color-action-bg: #73CFD2; /* C16 muted */
+  --color-action-fg: #00191B; /* C9 tinted */
+  --color-action-border: #73CFD2; /* C16 muted */
+  --color-action-pressed: #66C2C5; /* C16 muted */
   --color-inverse-action: #005355; /* teal-800 */
-  --color-focus-ring: #56D3D7; /* teal-300 */
-  --color-selection: #023537; /* teal-900 */
+  --color-focus-ring: #73CFD2; /* C16 muted */
+  --color-selection: #113435; /* C16 muted */
   --color-selection-edge: transparent;
-  --color-state-hover: #223248; /* derived: text 8 % on surface */
-  --color-state-pressed: #2B3B50; /* derived: text 12 % on surface */
+  --color-state-hover: #1F344C; /* soft composite */
+  --color-state-pressed: #283C53; /* soft composite (text-muted 7.15) */
   --color-scrim: rgb(2 8 20 / 0.64);
-  --color-status-ok-fg: #75D78D; /* green-300 */
-  --color-status-ok-bg: #0C2E16; /* green-900 */
-  --color-status-ok-border: #75D78D; /* green-300 */
-  --color-status-ok-solid: #09672E; /* green-700 */
-  --color-status-ok-on-solid: #FFFFFF; /* white */
-  --color-status-due-fg: #FCB442; /* amber-300 */
-  --color-status-due-bg: #352206; /* amber-900 */
-  --color-status-due-border: #FCB442; /* amber-300 */
-  --color-status-due-solid: #EBA002; /* amber-400 */
-  --color-status-due-on-solid: #030F1D; /* slate-950 */
-  --color-status-overdue-fg: #FF8A82; /* red-300 */
-  --color-status-overdue-bg: #3D110F; /* red-900 */
-  --color-status-overdue-border: #FF8A82; /* red-300 */
-  --color-status-overdue-solid: #A50C1C; /* red-700 */
-  --color-status-overdue-on-solid: #FFFFFF; /* white */
-  --color-status-info-fg: #D9E3F4; /* steel-100 */
-  --color-status-info-bg: #324A72; /* steel-800 */
-  --color-status-info-border: #D9E3F4; /* steel-100 */
-  --color-status-info-solid: #3E4C61; /* steel-700 */
-  --color-status-info-on-solid: #FFFFFF; /* white */
+  --color-status-ok-fg: #83D495; /* C16 muted */
+  --color-status-ok-bg: #122D19; /* C16 muted */
+  --color-status-ok-border: #83D495; /* C16 muted */
+  --color-status-ok-solid: #1B6533; /* C16 muted */
+  --color-status-ok-on-solid: #EDFBEF; /* C9 tinted */
+  --color-status-due-fg: #F4B75E; /* C16 muted */
+  --color-status-due-bg: #33230D; /* C16 muted */
+  --color-status-due-border: #F4B75E; /* C16 muted */
+  --color-status-due-solid: #E6A232; /* C16 muted */
+  --color-status-due-on-solid: #1F1000; /* C9 tinted */
+  --color-status-overdue-fg: #F59189; /* C16 muted */
+  --color-status-overdue-bg: #391512; /* C16 muted */
+  --color-status-overdue-border: #F59189; /* C16 muted */
+  --color-status-overdue-solid: #9F2024; /* C16 muted */
+  --color-status-overdue-on-solid: #FFF2EF; /* C9 tinted */
+  --color-status-info-fg: #DAE3F1; /* C16 muted */
+  --color-status-info-bg: #364A6C; /* C16 muted */
+  --color-status-info-border: #DAE3F1; /* C16 muted */
+  --color-status-info-solid: #3F4C5F; /* C16 muted */
+  --color-status-info-on-solid: #EEF8FF; /* C9 tinted */
   --color-disabled-fg: #77818C; /* slate-500 */
   --color-disabled-bg: #182B42; /* navy-800 */
   /* Kit additions (not yet in DESIGN.md's table): meter track and fill. Night dims the fill to night-400 so a
      progress bar never outshines the overdue placard (Night rule 5); 3.10:1 against its #1A0000 track. */
   --color-progress-track: #2D415A; /* navy-700 */
-  --color-progress-fill: #56D3D7; /* teal-300 */
+  --color-progress-fill: #73CFD2; /* C16 muted */
 
   /* Type */
   --font-ui: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
@@ -97,12 +99,12 @@
   --text-label: 0.875rem;      --text-label--line-height: 1.25rem;     --text-label--letter-spacing: 0.01em;
   --text-body: 1rem;           --text-body--line-height: 1.5rem;
   --text-body-lg: 1.125rem;    --text-body-lg--line-height: 1.625rem;
-  --text-title: 1.3125rem;     --text-title--line-height: 1.75rem;     --text-title--letter-spacing: -0.005em;
-  --text-headline: 1.5rem;     --text-headline--line-height: 2rem;     --text-headline--letter-spacing: -0.01em;
-  --text-display: 1.75rem;     --text-display--line-height: 2.25rem;   --text-display--letter-spacing: -0.01em;
+  --text-title: 1.3125rem;     --text-title--line-height: 1.5625rem;     --text-title--letter-spacing: -0.005em;
+  --text-headline: 1.5rem;     --text-headline--line-height: 1.75rem;     --text-headline--letter-spacing: -0.01em;
+  --text-display: 1.75rem;     --text-display--line-height: 2rem;   --text-display--letter-spacing: -0.01em;
   --text-numeral-m: 1.5rem;    --text-numeral-m--line-height: 1.75rem;
   --text-numeral-l: 2.25rem;   --text-numeral-l--line-height: 2.5rem;
-  --text-numeral-xl: 3.5rem;   --text-numeral-xl--line-height: 3.75rem;
+  --text-numeral-xl: 3.5rem;   --text-numeral-xl--line-height: 3.875rem;
 
   /* Space: 4 dp base. p-4 = 16px; --space-N always equals Tailwind step N. */
   --spacing: 4px;
@@ -146,141 +148,168 @@
 /* No data-theme yet (first paint before main.tsx runs): the Dark identity, matching @theme static. */
 :root {
   color-scheme: dark;
-  --shadow-1: 0 0 #0000; /* "no shadow" that still composes with Tailwind rings (a bare `none` voids the whole box-shadow list) */
-  --shadow-2: 0 0 #0000;
-  --shadow-3: 0 0 #0000;
+  --scroll-clear-top: 80px;    /* sticky header 64 + 16 (craft rule B6) */
+  --scroll-clear-bottom: 96px; /* sticky footer / FAB 56 + 16 + 24 */
+  --shadow-soft-raised-1: 3px 4px 10px rgb(2 9 20 / 0.45), 0 1px 2px rgb(2 9 20 / 0.55);
+  --shadow-soft-raised-2: 5px 8px 20px rgb(2 9 20 / 0.55), 0 2px 4px rgb(2 9 20 / 0.45);
+  --shadow-soft-inset: inset 2px 3px 5px rgb(2 9 20 / 0.55), inset 0 1px 1px rgb(2 9 20 / 0.40);
+  --shadow-soft-pressed: inset 3px 4px 7px rgb(2 9 20 / 0.65), inset 0 1px 2px rgb(2 9 20 / 0.45);
+  --shadow-soft-pressed-solid: inset 2px 3px 5px rgb(2 9 20 / 0.45), inset 0 1px 1px rgb(2 9 20 / 0.40);
+  --shadow-soft-overlay: 0 16px 36px rgb(2 9 20 / 0.60), 0 2px 6px rgb(2 9 20 / 0.40);
+  /* Retired names, aliased for one release (soft-surface.md §4a); delete when unused. */
+  --shadow-1: var(--shadow-soft-raised-1);
+  --shadow-2: var(--shadow-soft-raised-2);
+  --shadow-3: var(--shadow-soft-overlay);
 }
 
 [data-theme="day"] {
   color-scheme: light;
-  --color-bg: #EAF1F8; /* slate-100 */
-  --color-bg-sunken: #D1DAE5; /* slate-200 */
-  --color-surface: #FFFFFF; /* white */
-  --color-surface-raised: #FFFFFF; /* white */
-  --color-surface-overlay: #FFFFFF; /* white */
+  --color-bg: #E6EDF4; /* soft panel (was slate-100) */
+  --color-bg-sunken: #E6EDF4; /* = bg (inset shows the panel) */
+  --color-surface: #F1F5F9; /* lit raised face */
+  --color-surface-raised: #F1F5F9; /* lit raised face */
+  --color-surface-inset: #E6EDF4; /* inset well = bg: the panel shows through the cut */
+  --color-surface-overlay: #F4F7FA; /* overlay face */
   --color-surface-inverse: #07192F; /* navy-900 */
-  --color-border: #D1DAE5; /* slate-200 */
+  --color-border: #CDD6E1; /* hairline */
   --color-border-strong: #606A74; /* slate-600 */
+  --color-edge: #606A74; /* 1 dp control edge (4.67 on bg, 5.03 on surface) */
   --color-divider: #D1DAE5; /* slate-200 */
   --color-text: #030F1D; /* slate-950 */
   --color-text-muted: #3F4852; /* slate-700 */
   --color-text-faint: #606A74; /* slate-600 */
-  --color-text-inverse: #FFFFFF; /* white */
+  --color-text-inverse: #EDF8FF; /* C9 tinted */
   --color-numeral-fg: #030F1D; /* slate-950 */
   --color-accent: #0C6164; /* teal-700 */
   --color-accent-pressed: #005355; /* teal-800 */
-  --color-on-accent: #FFFFFF; /* white */
+  --color-on-accent: #E7FCFC; /* C9 tinted */
   --color-accent-muted: #D5FCFD; /* teal-50 */
   --color-accent-muted-pressed: #B0F7F9; /* teal-100 */
   --color-accent-text: #005355; /* teal-800 */
-  --color-action-bg: #0C6164; /* teal-700 */
-  --color-action-fg: #FFFFFF; /* white */
-  --color-action-border: #0C6164; /* teal-700 */
+  --color-action-bg: #035C5F; /* darkened so the tinted label clears 7:1 */
+  --color-action-fg: #E7FCFC; /* C9 tinted (7.31) */
+  --color-action-border: #035C5F; /* = action-bg */
   --color-action-pressed: #005355; /* teal-800 */
   --color-inverse-action: #56D3D7; /* teal-300 */
   --color-focus-ring: #0C6164; /* teal-700 */
   --color-selection: #B0F7F9; /* teal-100 */
   --color-selection-edge: transparent;
-  --color-state-hover: #EBECED; /* derived: text 8 % on surface */
-  --color-state-pressed: #E1E2E4; /* derived: text 12 % on surface */
+  --color-state-hover: #E4E9EE; /* soft composite */
+  --color-state-pressed: #DCE2E8; /* soft composite (text-muted 7.12) */
   --color-scrim: rgb(10 19 36 / 0.48);
   --color-status-ok-fg: #035A27; /* green-800 */
   --color-status-ok-bg: #DBFCE0; /* green-50 */
   --color-status-ok-border: #035A27; /* green-800 */
-  --color-status-ok-solid: #09672E; /* green-700 */
-  --color-status-ok-on-solid: #FFFFFF; /* white */
+  --color-status-ok-solid: #006128; /* darkened for the tinted word (7.17) */
+  --color-status-ok-on-solid: #EDFBEF; /* C9 tinted */
   --color-status-due-fg: #614006; /* amber-800 */
   --color-status-due-bg: #FEEDD7; /* amber-50 */
   --color-status-due-border: #614006; /* amber-800 */
   --color-status-due-solid: #EBA002; /* amber-400 */
-  --color-status-due-on-solid: #030F1D; /* slate-950 */
+  --color-status-due-on-solid: #1F1000; /* C9 tinted */
   --color-status-overdue-fg: #8E0816; /* red-800 */
   --color-status-overdue-bg: #FFEBE9; /* red-50 */
   --color-status-overdue-border: #8E0816; /* red-800 */
   --color-status-overdue-solid: #A50C1C; /* red-700 */
-  --color-status-overdue-on-solid: #FFFFFF; /* white */
+  --color-status-overdue-on-solid: #FFF2EF; /* C9 tinted */
   --color-status-info-fg: #3E4C61; /* steel-700 */
   --color-status-info-bg: #E7ECF4; /* steel-50 */
   --color-status-info-border: #3E4C61; /* steel-700 */
   --color-status-info-solid: #3E4C61; /* steel-700 */
-  --color-status-info-on-solid: #FFFFFF; /* white */
+  --color-status-info-on-solid: #EEF8FF; /* C9 tinted */
   --color-disabled-fg: #606A74; /* slate-600 */
   --color-disabled-bg: #D1DAE5; /* slate-200 */
   --color-progress-track: #D1DAE5; /* slate-200 */
   --color-progress-fill: #0C6164; /* teal-700 */
-  --font-weight-body: 500;
+  --font-weight-body: 400; /* craft rule C3: body text is regular weight */
   --font-weight-strong: 700;
   --font-weight-figure: 600;
   --font-weight-figure-display: 700;
-  --shadow-1: 0 1px 2px rgb(3 15 29 / 0.08), 0 2px 8px rgb(3 15 29 / 0.08);
-  --shadow-2: 0 4px 16px rgb(3 15 29 / 0.14);
-  --shadow-3: 0 12px 32px rgb(3 15 29 / 0.22);
+  --shadow-soft-raised-1: 3px 4px 10px rgb(48 68 100 / 0.16), 0 1px 2px rgb(48 68 100 / 0.20);
+  --shadow-soft-raised-2: 5px 8px 20px rgb(48 68 100 / 0.20), 0 2px 4px rgb(48 68 100 / 0.16);
+  --shadow-soft-inset: inset 2px 3px 5px rgb(48 68 100 / 0.20), inset 0 1px 1px rgb(48 68 100 / 0.12);
+  --shadow-soft-pressed: inset 3px 4px 7px rgb(48 68 100 / 0.26), inset 0 1px 2px rgb(48 68 100 / 0.18);
+  --shadow-soft-pressed-solid: inset 2px 3px 5px rgb(3 15 29 / 0.32), inset 0 1px 1px rgb(3 15 29 / 0.30);
+  --shadow-soft-overlay: 0 16px 36px rgb(3 15 29 / 0.22), 0 2px 6px rgb(3 15 29 / 0.12);
+  /* Retired names, aliased for one release (soft-surface.md §4a); delete when unused. */
+  --shadow-1: var(--shadow-soft-raised-1);
+  --shadow-2: var(--shadow-soft-raised-2);
+  --shadow-3: var(--shadow-soft-overlay);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #07192F; /* navy-900 */
-  --color-bg-sunken: #010F24; /* navy-950 */
-  --color-surface: #0F2138; /* navy-850 */
-  --color-surface-raised: #182B42; /* navy-800 */
-  --color-surface-overlay: #22354D; /* navy-750 */
+  --color-bg: #12263D; /* soft panel (was navy-900) */
+  --color-bg-sunken: #0E2137; /* = surface-inset */
+  --color-surface: #162B44; /* lit raised face */
+  --color-surface-raised: #162B44; /* lit raised face */
+  --color-surface-inset: #0E2137; /* inset well */
+  --color-surface-overlay: #1B314B; /* overlay face */
   --color-surface-inverse: #EAF1F8; /* slate-100 */
   --color-border: #2D415A; /* navy-700 */
   --color-border-strong: #95A0AB; /* slate-400 */
+  --color-edge: #7A8AA3; /* 1 dp control edge (3.43 to 4.64) */
   --color-divider: #2D415A; /* navy-700 */
   --color-text: #F7FAFE; /* slate-50 */
   --color-text-muted: #C6CFD8; /* slate-300 */
   --color-text-faint: #95A0AB; /* slate-400 */
   --color-text-inverse: #010F24; /* navy-950 */
   --color-numeral-fg: #FFFFFF; /* white */
-  --color-accent: #56D3D7; /* teal-300 */
-  --color-accent-pressed: #46C6CA; /* teal-400 */
-  --color-on-accent: #010F24; /* navy-950 */
-  --color-accent-muted: #023537; /* teal-900 */
-  --color-accent-muted-pressed: #043D40; /* teal-850 */
-  --color-accent-text: #5ED8DC; /* teal-200 */
-  --color-action-bg: #56D3D7; /* teal-300 */
-  --color-action-fg: #010F24; /* navy-950 */
-  --color-action-border: #56D3D7; /* teal-300 */
-  --color-action-pressed: #46C6CA; /* teal-400 */
+  --color-accent: #73CFD2; /* C16 muted */
+  --color-accent-pressed: #66C2C5; /* C16 muted */
+  --color-on-accent: #00191B; /* C9 tinted */
+  --color-accent-muted: #113435; /* C16 muted */
+  --color-accent-muted-pressed: #153C3E; /* C16 muted */
+  --color-accent-text: #7FD9DC; /* C16 muted */
+  --color-action-bg: #73CFD2; /* C16 muted */
+  --color-action-fg: #00191B; /* C9 tinted */
+  --color-action-border: #73CFD2; /* C16 muted */
+  --color-action-pressed: #66C2C5; /* C16 muted */
   --color-inverse-action: #005355; /* teal-800 */
-  --color-focus-ring: #56D3D7; /* teal-300 */
-  --color-selection: #023537; /* teal-900 */
+  --color-focus-ring: #73CFD2; /* C16 muted */
+  --color-selection: #113435; /* C16 muted */
   --color-selection-edge: transparent;
-  --color-state-hover: #223248; /* derived: text 8 % on surface */
-  --color-state-pressed: #2B3B50; /* derived: text 12 % on surface */
+  --color-state-hover: #1F344C; /* soft composite */
+  --color-state-pressed: #283C53; /* soft composite (text-muted 7.15) */
   --color-scrim: rgb(2 8 20 / 0.64);
-  --color-status-ok-fg: #75D78D; /* green-300 */
-  --color-status-ok-bg: #0C2E16; /* green-900 */
-  --color-status-ok-border: #75D78D; /* green-300 */
-  --color-status-ok-solid: #09672E; /* green-700 */
-  --color-status-ok-on-solid: #FFFFFF; /* white */
-  --color-status-due-fg: #FCB442; /* amber-300 */
-  --color-status-due-bg: #352206; /* amber-900 */
-  --color-status-due-border: #FCB442; /* amber-300 */
-  --color-status-due-solid: #EBA002; /* amber-400 */
-  --color-status-due-on-solid: #030F1D; /* slate-950 */
-  --color-status-overdue-fg: #FF8A82; /* red-300 */
-  --color-status-overdue-bg: #3D110F; /* red-900 */
-  --color-status-overdue-border: #FF8A82; /* red-300 */
-  --color-status-overdue-solid: #A50C1C; /* red-700 */
-  --color-status-overdue-on-solid: #FFFFFF; /* white */
-  --color-status-info-fg: #D9E3F4; /* steel-100 */
-  --color-status-info-bg: #324A72; /* steel-800 */
-  --color-status-info-border: #D9E3F4; /* steel-100 */
-  --color-status-info-solid: #3E4C61; /* steel-700 */
-  --color-status-info-on-solid: #FFFFFF; /* white */
+  --color-status-ok-fg: #83D495; /* C16 muted */
+  --color-status-ok-bg: #122D19; /* C16 muted */
+  --color-status-ok-border: #83D495; /* C16 muted */
+  --color-status-ok-solid: #1B6533; /* C16 muted */
+  --color-status-ok-on-solid: #EDFBEF; /* C9 tinted */
+  --color-status-due-fg: #F4B75E; /* C16 muted */
+  --color-status-due-bg: #33230D; /* C16 muted */
+  --color-status-due-border: #F4B75E; /* C16 muted */
+  --color-status-due-solid: #E6A232; /* C16 muted */
+  --color-status-due-on-solid: #1F1000; /* C9 tinted */
+  --color-status-overdue-fg: #F59189; /* C16 muted */
+  --color-status-overdue-bg: #391512; /* C16 muted */
+  --color-status-overdue-border: #F59189; /* C16 muted */
+  --color-status-overdue-solid: #9F2024; /* C16 muted */
+  --color-status-overdue-on-solid: #FFF2EF; /* C9 tinted */
+  --color-status-info-fg: #DAE3F1; /* C16 muted */
+  --color-status-info-bg: #364A6C; /* C16 muted */
+  --color-status-info-border: #DAE3F1; /* C16 muted */
+  --color-status-info-solid: #3F4C5F; /* C16 muted */
+  --color-status-info-on-solid: #EEF8FF; /* C9 tinted */
   --color-disabled-fg: #77818C; /* slate-500 */
   --color-disabled-bg: #182B42; /* navy-800 */
   --color-progress-track: #2D415A; /* navy-700 */
-  --color-progress-fill: #56D3D7; /* teal-300 */
+  --color-progress-fill: #73CFD2; /* C16 muted */
   --font-weight-body: 400;
   --font-weight-strong: 600;
   --font-weight-figure: 500;
   --font-weight-figure-display: 700;
-  --shadow-1: 0 0 #0000; /* "no shadow" that still composes with Tailwind rings (a bare `none` voids the whole box-shadow list) */
-  --shadow-2: 0 0 #0000;
-  --shadow-3: 0 0 #0000;
+  --shadow-soft-raised-1: 3px 4px 10px rgb(2 9 20 / 0.45), 0 1px 2px rgb(2 9 20 / 0.55);
+  --shadow-soft-raised-2: 5px 8px 20px rgb(2 9 20 / 0.55), 0 2px 4px rgb(2 9 20 / 0.45);
+  --shadow-soft-inset: inset 2px 3px 5px rgb(2 9 20 / 0.55), inset 0 1px 1px rgb(2 9 20 / 0.40);
+  --shadow-soft-pressed: inset 3px 4px 7px rgb(2 9 20 / 0.65), inset 0 1px 2px rgb(2 9 20 / 0.45);
+  --shadow-soft-pressed-solid: inset 2px 3px 5px rgb(2 9 20 / 0.45), inset 0 1px 1px rgb(2 9 20 / 0.40);
+  --shadow-soft-overlay: 0 16px 36px rgb(2 9 20 / 0.60), 0 2px 6px rgb(2 9 20 / 0.40);
+  /* Retired names, aliased for one release (soft-surface.md §4a); delete when unused. */
+  --shadow-1: var(--shadow-soft-raised-1);
+  --shadow-2: var(--shadow-soft-raised-2);
+  --shadow-3: var(--shadow-soft-overlay);
 }
 
 [data-theme="night"] {
@@ -289,10 +318,12 @@
   --color-bg-sunken: #000000; /* black */
   --color-surface: #0A0000; /* night-900 */
   --color-surface-raised: #120000; /* night-850 */
+  --color-surface-inset: #0A0000; /* night-900 = surface: today's field fill */
   --color-surface-overlay: #120000; /* night-850 */
   --color-surface-inverse: #1A0000; /* night-800 */
   --color-border: #5C0000; /* night-600 */
   --color-border-strong: #C00000; /* night-400 */
+  --color-edge: #C00000; /* night-400 = border-strong: Night controls keep their 2 dp frames */
   --color-divider: #5C0000; /* night-600 */
   --color-text: #F40000; /* night-150 */
   --color-text-muted: #F00000; /* night-200 */
@@ -346,9 +377,18 @@
   --font-weight-strong: 700;
   --font-weight-figure: 600;
   --font-weight-figure-display: 700;
-  --shadow-1: 0 0 #0000; /* "no shadow" that still composes with Tailwind rings (a bare `none` voids the whole box-shadow list) */
-  --shadow-2: 0 0 #0000;
-  --shadow-3: 0 0 #0000;
+  /* Night has no light model: every soft shadow is the transparent "no shadow" that still composes with
+     Tailwind rings (a bare `none` voids the whole box-shadow list). */
+  --shadow-soft-raised-1: 0 0 #0000;
+  --shadow-soft-raised-2: 0 0 #0000;
+  --shadow-soft-inset: 0 0 #0000;
+  --shadow-soft-pressed: 0 0 #0000;
+  --shadow-soft-pressed-solid: 0 0 #0000;
+  --shadow-soft-overlay: 0 0 #0000;
+  /* Retired names, aliased for one release (soft-surface.md §4a); delete when unused. */
+  --shadow-1: var(--shadow-soft-raised-1);
+  --shadow-2: var(--shadow-soft-raised-2);
+  --shadow-3: var(--shadow-soft-overlay);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -377,6 +417,14 @@
   main:focus-visible,
   [data-panel]:focus-visible { outline-offset: -2px; }
   .numeral { font-family: var(--font-numeral); font-weight: var(--font-weight-figure); font-style: normal; }
+  /* Craft rule B6: a focused control or an anchor target is never hidden. Focus scrolling keeps it clear of
+     a sticky header (64 dp bar + 16) above and of a sticky footer, the FAB or the keyboard edge below
+     (the viewport already shrinks for the IME: interactive-widget=resizes-content). */
+  :where(input, textarea, select, button, a[href], summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]),
+  :target {
+    scroll-margin-top: var(--scroll-clear-top);
+    scroll-margin-bottom: var(--scroll-clear-bottom);
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------

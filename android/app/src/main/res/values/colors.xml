@@ -10,8 +10,8 @@
     <!-- tokens.css: color-bg (Night), night-500, color-bg (Dark), color-accent (Dark). -->
     <color name="launch_black">#000000</color>
     <color name="launch_mark">#8E0000</color>
-    <color name="token_dark_bg">#07192F</color>
-    <color name="token_dark_accent">#56D3D7</color>
+    <color name="token_dark_bg">#12263D</color>
+    <color name="token_dark_accent">#73CFD2</color>
 
     <color name="window_background">@color/launch_black</color>
     <color name="splash_background">@color/launch_black</color>

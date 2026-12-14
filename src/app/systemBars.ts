@@ -39,7 +39,7 @@ interface NavigationBarColorPlugin {
 const NavigationBarColor = registerPlugin<NavigationBarColorPlugin>('NavigationBarColor')
 
 /** Same values as tokens.css `--color-bg`; used only if the custom property cannot be read. */
-const BG_FALLBACK: Record<Theme, string> = { day: '#EAF1F8', dark: '#07192F', night: '#000000' }
+const BG_FALLBACK: Record<Theme, string> = { day: '#E6EDF4', dark: '#12263D', night: '#000000' }
 
 /** The painted theme's `--color-bg` as #RRGGBB (the token is opaque hex in every theme). */
 export function navigationBarColorFor(theme: Theme, root: Element | null = typeof document === 'undefined' ? null : document.documentElement): string {

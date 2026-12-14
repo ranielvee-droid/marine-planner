@@ -70,3 +70,21 @@ reports and exports." The owner's sections 6.2 and 6.3 follow word for word. Pha
    - Full register export: PDF (A4 landscape) and CSV.
    - Checklist records export as PDF, one record per page, with defects.
 8. **Tablet-only rich motion** (owner, 13 Dec 2026): micro-interactions run only on devices whose shorter screen side is ≥ 600 dp. Phones keep the current quiet motion. See `docs/phase-3/motion.md`.
+
+## Lead decisions after the data foundation (13–14 Dec 2026)
+
+9. **Equipment "due soon" window.** The personal-document windows of 6, 3 and 1 months would make a 12-month service read "Due soon" for half the year. Ship equipment and ship certificates get their own rule instead:
+   - Services with an interval of 12 months or less: "Due soon" from 1 month before.
+   - Longer intervals, and fixed expiry dates (pyrotechnics, batteries, HRUs, certificates): from 3 months before, which leaves time to order or arrange a survey.
+   - Notifications go out at those dates and on the day.
+   - The user can edit the rule in Settings › Alerts, under "Ship equipment and certificates".
+   - Implemented in the Phase 3 UI batch (src/domain/shipDue.ts and settings).
+10. **Accepted as proposed by the data agent:**
+   - The intermediate survey defaults to the 2nd annual window; the user can change it.
+   - A missing issue date assumes 5-year validity.
+   - SMC, ISSC and MLC have no automatic windows.
+   - The HRU is set at 24 months from fitting.
+   - Checklists are "due soon" 1 day before (weekly) and 3 days before (monthly).
+   - Survey windows show on Home from 30 days before they open.
+   - Out-of-service and landed items are left off Home and raise no alerts, but stay in the reports.
+   - Ship report masking is off by default, because serials are not personal.
