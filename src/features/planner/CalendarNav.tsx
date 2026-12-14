@@ -2,7 +2,7 @@ import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { haptics } from '@/data/platform/haptics'
-import { Button, Figures, IconButton } from '@/design/components'
+import { Button, IconButton, keepTogether } from '@/design/components'
 import { cn } from '@/design/cn'
 import { longMonthNames, shortMonthNames } from '@/design/dates'
 import { CalendarDays, ChevronLeft, ChevronRight, TriangleAlert } from '@/design/icons'
@@ -104,7 +104,8 @@ export function CalendarNav({ shape, view, selected, today, marks, onSelect, onP
     <section aria-label={t('calendar.label')} data-testid="planner-calendar" data-shape={shape} className={cn('flex flex-col gap-2', className)}>
       <div className="flex min-h-12 flex-wrap items-center gap-x-1 gap-y-0">
         <h2 className="min-w-36 flex-1 text-body-lg font-strong text-text" data-testid="planner-calendar-title">
-          <Figures text={title} className="whitespace-nowrap" />
+          {/* A title, not a data line: the UI face throughout (its figures are tabular), never mono digits beside a sans month. */}
+          <span className="whitespace-nowrap">{keepTogether(title)}</span>
         </h2>
         <div className="ml-auto flex items-center gap-1">
           {showToday ? (

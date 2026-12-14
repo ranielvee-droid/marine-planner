@@ -13,6 +13,7 @@ import { useBodyName } from '../bodies'
 import { AngleField } from '../components/fields'
 import { FormGroup, ObservationFields, PositionFields, TimeFields } from '../components/inputs'
 import { LopPlot } from '../components/plots'
+import { FigureIn } from '../components/figures'
 import { ResultPanel } from '../components/result'
 import { type ResultState } from '../working'
 import { ToolLayout, ToolSkeleton } from '../components/ToolLayout'
@@ -103,7 +104,7 @@ export function SightTool({ astro }: { astro: Astro }) {
           qualifier={direction}
           label={t('sight.intercept')}
           maxChars={5}
-          meta={r ? t('sight.meta', { body: bodyName(r.body), time: astro.formatUtc(r.utc) }) : undefined}
+          meta={r ? <FigureIn text={t('sight.meta', { body: bodyName(r.body), time: astro.formatUtc(r.utc) })} figure={astro.formatUtc(r.utc)} /> : undefined}
           facts={
             r
               ? [
@@ -136,7 +137,7 @@ export function SightTool({ astro }: { astro: Astro }) {
       }
       aside={
         r ? (
-          <LopPlot zn={r.zn} interceptNm={r.interceptNm} znText={`Zn ${astro.formatBearing(r.zn)}`} interceptText={`${Math.abs(r.interceptNm).toFixed(1)} nm ${direction}`} />
+          <LopPlot zn={r.zn} interceptNm={r.interceptNm} znFigure={astro.formatBearing(r.zn)} interceptFigure={`${Math.abs(r.interceptNm).toFixed(1)} nm`} direction={direction} />
         ) : null
       }
     />

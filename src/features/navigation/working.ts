@@ -15,6 +15,29 @@ export interface DisplayStep {
   group?: string
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const
+/** "2026-06-21 08:30:00": how results saved before the display format stored their times. */
+const ISO_DATE_TIME = /\b(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2}:\d{2}(?:\.\d+)?)/g
+/** The core's capital qualifiers (bridge shorthand), sentence case on screen (craft rule C8). */
+const QUALIFIERS: Record<string, string> = { TOWARD: 'Toward', AWAY: 'Away', HIGH: 'High', LOW: 'Low', NIL: 'Nil' }
+const QUALIFIER_CAPS = /\b(TOWARD|AWAY|HIGH|LOW|NIL)\b/g
+
+/**
+ * A step as the officer reads it: an ISO date-time (results saved before the display format) becomes
+ * "21 Jun 2026 08:30:00" with no-break spaces, and the core's capital qualifiers ("4.1 nm TOWARD",
+ * "1.4° LOW") become sentence case, lower case inside a label's sentence. The figures are not touched.
+ */
+export function presentStep<S extends DisplayStep>(s: S): S {
+  return { ...s, label: presentText(s.label, 'label'), value: presentText(s.value, 'value') }
+}
+
+export function presentText(text: string, role: 'label' | 'value' = 'value'): string {
+  return text
+    .replace(ISO_DATE_TIME, (_m, y: string, mo: string, d: string, clock: string) => `${d}\u00A0${MONTHS[Number(mo) - 1] ?? mo}\u00A0${y}\u00A0${clock}`)
+    .replace(/(\d{2}:\d{2}:\d{2}(?:\.\d+)?) UTC\b/g, '$1\u00A0UTC')
+    .replace(QUALIFIER_CAPS, (word: string) => (role === 'label' ? (QUALIFIERS[word] ?? word).toLowerCase() : (QUALIFIERS[word] ?? word)))
+}
+
 export const WORKING_GROUPS = ['time', 'corrections', 'almanac', 'triangle', 'intercept', 'azimuth', 'amplitude', 'gyro', 'compass', 'run', 'lines', 'fix', 'other'] as const
 export type WorkingGroup = (typeof WORKING_GROUPS)[number]
 

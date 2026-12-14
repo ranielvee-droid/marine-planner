@@ -122,15 +122,36 @@ function msToCivil(ms: number): CivilDateTime {
   }
 }
 
-/** "2026-03-20 06:04:05" for step values (seconds rounded to 0.1 s when fractional). */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const
+/** No-break space: a displayed date and time never breaks inside (DESIGN.md, one human date format). */
+const NBSP = '\u00A0'
+
+const p2 = (n: number) => String(n).padStart(2, '0')
+/** Seconds as "05", or "05.3" when fractional (rounded to 0.1 s). */
+const secText = (s: number) => (Number.isInteger(s) ? p2(s) : s.toFixed(1).padStart(4, '0'))
+
+/**
+ * "20 Mar 2026 06:04:05" for what the officer reads (step values, captions): the app's one human date
+ * format (`02 Jan 2027`, as `formatYmdDisplay` writes it) and the 24-hour clock, joined with no-break
+ * spaces so the whole time stays one figure. ISO is for files and storage only: see `formatCivilIso`.
+ */
 export function formatCivil(c: CivilDateTime): string {
-  const p2 = (n: number) => String(n).padStart(2, '0')
-  const s = Number.isInteger(c.second) ? p2(c.second) : c.second.toFixed(1).padStart(4, '0')
-  return `${c.year}-${p2(c.month)}-${p2(c.day)} ${p2(c.hour)}:${p2(c.minute)}:${s}`
+  return `${p2(c.day)}${NBSP}${MONTHS[c.month - 1] ?? '?'}${NBSP}${c.year}${NBSP}${p2(c.hour)}:${p2(c.minute)}:${secText(c.second)}`
 }
 
+/** "2026-03-20 06:04:05": the ISO date and the clock, for files (CSV) and storage only. */
+export function formatCivilIso(c: CivilDateTime): string {
+  return `${c.year}-${p2(c.month)}-${p2(c.day)} ${p2(c.hour)}:${p2(c.minute)}:${secText(c.second)}`
+}
+
+/** "21 Jun 2026 08:30:00 UTC" (no-break spaces), for display. */
 export function formatUtc(utc: Date): string {
-  return `${formatCivil(msToCivil(utc.getTime()))} UTC`
+  return `${formatCivil(msToCivil(utc.getTime()))}${NBSP}UTC`
+}
+
+/** "2026-06-21 08:30:00 UTC", for files (the CSV export) and storage only. */
+export function formatUtcIso(utc: Date): string {
+  return `${formatCivilIso(msToCivil(utc.getTime()))} UTC`
 }
 
 /**
@@ -237,11 +258,11 @@ export function chronometerToUtc(reading: Date, errorSeconds: number): TimeConve
   assertDate(reading, 'chronometer reading')
   assertFinite(errorSeconds, 'chronometer error')
   const utc = new Date(reading.getTime() - errorSeconds * 1000)
-  const named = errorSeconds === 0 ? 'nil' : `${Math.abs(errorSeconds).toFixed(1)} s ${errorSeconds > 0 ? 'FAST (subtract)' : 'SLOW (add)'}`
+  const named = errorSeconds === 0 ? 'nil' : `${Math.abs(errorSeconds).toFixed(1)} s ${errorSeconds > 0 ? 'fast (subtract)' : 'slow (add)'}`
   return {
     utc,
     steps: [
-      step('chronometer', 'Chronometer reading', formatUtc(reading).replace(' UTC', '')),
+      step('chronometer', 'Chronometer reading', formatCivil(msToCivil(reading.getTime()))),
       step('chronometerError', 'Chronometer error', named, errorSeconds, 'seconds'),
       step('utc', 'UTC', formatUtc(utc)),
     ],

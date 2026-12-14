@@ -41,7 +41,7 @@ function Frame({ label, children, testId, className }: { label: string; children
         role="img"
         aria-labelledby={`${id}-cap`}
         viewBox={`0 0 ${SIZE} ${SIZE}`}
-        className="aspect-square w-full max-w-[26rem] rounded-card border border-border font-numeral"
+        className="aspect-square w-full rounded-card border border-border font-ui"
       >
         <defs>
           <clipPath id={`${id}-clip`}>
@@ -78,7 +78,7 @@ function ScaleBar({ nm, pxPerNm }: { nm: number; pxPerNm: number }) {
       <line x1={x} y1={y} x2={x + len} y2={y} strokeWidth={2} />
       <line x1={x} y1={y - 5} x2={x} y2={y + 1} strokeWidth={2} />
       <line x1={x + len} y1={y - 5} x2={x + len} y2={y + 1} strokeWidth={2} />
-      <text x={x} y={y - 9} fontSize={12} stroke="none">
+      <text x={x} y={y - 9} fontSize={12} stroke="none" className="font-numeral">
         {fmtNm(nm)} nm
       </text>
     </g>
@@ -88,14 +88,16 @@ function ScaleBar({ nm, pxPerNm }: { nm: number; pxPerNm: number }) {
 export interface LopPlotProps {
   zn: number
   interceptNm: number
-  /** "Zn 081.9°", "4.1 nm toward": already formatted by the core. */
-  znText: string
-  interceptText: string
+  /** "081.9°" and "4.1 nm": figures already formatted by the core (set in the numeral face). */
+  znFigure: string
+  interceptFigure: string
+  /** "Toward" or "Away" (the UI face). */
+  direction: string
 }
 
 /** DR in the centre, the azimuth line, the intercept toward or away, and the position line through its end. */
-export function LopPlot({ zn, interceptNm, znText, interceptText }: LopPlotProps) {
-  const { t } = useTranslation('navigation')
+export function LopPlot({ zn, interceptNm, znFigure, interceptFigure, direction }: LopPlotProps) {
+  const { t, i18n } = useTranslation('navigation')
   const range = Math.max(Math.abs(interceptNm) * 1.7, 4)
   const s = HALF / range
   const sx = Math.sin(zn * D2R)
@@ -111,7 +113,7 @@ export function LopPlot({ zn, interceptNm, znText, interceptText }: LopPlotProps
   // The DR label on the side away from the intercept.
   const drLabel = clampLabel(px(0) - sx * 18 - 10, py(0) + cy * 18 + 4, 2)
   return (
-    <Frame label={t('plot.lopCaption', { zn: znText, intercept: interceptText })} testId="nav-lop-plot">
+    <Frame label={t('plot.lopCaption', { zn: `Zn ${znFigure}`, intercept: `${interceptFigure} ${direction.toLocaleLowerCase(i18n.language || 'en')}` })} testId="nav-lop-plot">
       <NorthMark />
       {/* Azimuth line through the DR (dashed), both ways. */}
       <line x1={px(-sx * far)} y1={py(-cy * far)} x2={px(sx * far)} y2={py(cy * far)} className="stroke-text-muted" strokeWidth={1.5} strokeDasharray="6 5" />
@@ -140,10 +142,13 @@ export function LopPlot({ zn, interceptNm, znText, interceptText }: LopPlotProps
       {/* Legend, top left: the azimuth and the intercept, so no label sits on a line. */}
       <g className="fill-text" fontSize={13} fontWeight={600}>
         <text x={14} y={24}>
-          {znText}
+          Zn{'\u00A0'}
+          <tspan className="font-numeral">{znFigure}</tspan>
         </text>
         <text x={14} y={42} className="fill-accent-text">
-          {interceptText}
+          <tspan className="font-numeral">{interceptFigure}</tspan>
+          {'\u00A0'}
+          {direction}
         </text>
       </g>
       <ScaleBar nm={niceScale(range)} pxPerNm={s} />
@@ -156,6 +161,8 @@ export interface FixPlotLine {
   e: number
   n: number
   zn: number
+  /** The line's number ("1"), in the numeral face, and its body ("Capella"), in the UI face. */
+  number: string
   label: string
 }
 
@@ -182,7 +189,8 @@ export function FixPlot({ lines, ellipse, dr, caption }: FixPlotProps) {
   // labels already placed, so near-parallel lines never stack their names.
   const box = range * 0.72
   const placed: { x: number; y: number }[] = [{ x: HALF, y: HALF }]
-  const labels = lines.map((l) => {
+  const labels = lines.map((line) => {
+    const l = { ...line, label: `${line.number} ${line.label}`.trim() }
     const d = { e: Math.cos(l.zn * D2R), n: -Math.sin(l.zn * D2R) }
     const ends = [1, -1].map((sign) => {
       const te = Math.abs(d.e) > 1e-9 ? (sign * Math.sign(d.e) * box - l.e) / (sign * d.e) : Infinity
@@ -203,10 +211,11 @@ export function FixPlot({ lines, ellipse, dr, caption }: FixPlotProps) {
       {lines.map((l, i) => {
         const { d, at } = labels[i] ?? { d: { e: 1, n: 0 }, at: { x: 10, y: 64 } }
         return (
-          <g key={`${l.label}-${i}`} data-testid="nav-fix-line">
+          <g key={`${l.number}-${l.label}`} data-testid="nav-fix-line">
             <line x1={px(l.e - d.e * far)} y1={py(l.n - d.n * far)} x2={px(l.e + d.e * far)} y2={py(l.n + d.n * far)} className="stroke-text" strokeWidth={2} strokeDasharray={DASHES[i % DASHES.length]} />
             <text x={at.x} y={at.y} className="fill-text stroke-bg" fontSize={12} fontWeight={600} strokeWidth={5} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>
-              {l.label}
+              <tspan className="font-numeral">{l.number}</tspan>
+              {l.label ? `\u00A0${l.label}` : null}
             </text>
           </g>
         )

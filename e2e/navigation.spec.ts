@@ -69,7 +69,7 @@ test('enter a Sun sight by hand: the intercept and Zn are the core’s; save it 
   await enter(page, 'nav-hs', '30 26.6')
   await enter(page, 'nav-hoe', '15')
   await enter(page, 'nav-ie', '1.2 on')
-  await expect(page.getByTestId('nav-utc-used')).toContainText('2026-06-21 08:30:00 UTC')
+  await expect(page.getByTestId('nav-utc-used')).toContainText('21 Jun 2026 08:30:00 UTC')
   await expect(result).toHaveAttribute('data-state', 'ready')
 
   // The same sight through the navigation core, here in Node.
@@ -82,7 +82,7 @@ test('enter a Sun sight by hand: the intercept and Zn are the core’s; save it 
   await expect(result).toHaveAttribute('data-intercept', r.interceptNm.toFixed(3))
   await expect(result).toHaveAttribute('data-zn', r.zn.toFixed(3))
   await expect(result.getByTestId('nav-sight-result-readout')).toContainText(Math.abs(r.interceptNm).toFixed(1))
-  await expect(result.getByTestId('nav-sight-result-readout')).toContainText(r.direction === 'toward' ? 'TOWARD' : 'AWAY')
+  await expect(result.getByTestId('nav-sight-result-readout')).toContainText(r.direction === 'toward' ? 'Toward' : 'Away')
   await expect(result.getByTestId('nav-sight-result-facts')).toContainText(formatBearing(r.zn))
   await expect(page.getByTestId('nav-lop-plot')).toBeVisible()
 
@@ -120,7 +120,7 @@ test('gyro error by amplitude in both conventions: the bearings differ by the co
   const utc = new Date(Date.UTC(2026, 7, 10, 22, 28, 40))
   const core = gyroErrorByAmplitude({ body: 'sun', utc, lat: 20, lon: -60, event: 'setting', convention: 'celestial', gyroBearing: 287.2 })
   expect(Math.abs(core.trueBearing - celestial)).toBeLessThan(0.0001)
-  await expect(result.getByTestId('nav-amplitude-result-readout')).toContainText(core.gyro.name)
+  await expect(result.getByTestId('nav-amplitude-result-readout')).toContainText({ LOW: 'Low', HIGH: 'High', NIL: 'Nil' }[core.gyro.name])
   expectClean(w)
 })
 
@@ -132,7 +132,11 @@ test('open the almanac: GHA and Dec of the bodies, SHA and Dec of the stars', as
   await expect(page.getByTestId('nav-almanac-bodies').locator('tr[data-body="sun"]')).toBeVisible()
   await expect(page.getByTestId('nav-almanac-stars').locator('tbody tr')).toHaveCount(58)
   await page.getByTestId('nav-almanac-check-dates').getByRole('button').first().click()
-  await expect(page.getByTestId('nav-utc-used')).toContainText('2026-01-15 00:00:00 UTC')
+  await expect(page.getByTestId('nav-utc-used')).toContainText('15 Jan 2026 00:00:00 UTC')
   await expect(page.getByTestId('nav-almanac-check')).toContainText('0.2′')
+  // The check against the printed almanac is in the app: five dates, empty printed columns, a printable sheet.
+  await expect(page.getByTestId('nav-almanac-check-date')).toHaveCount(5)
+  await expect(page.getByTestId('nav-almanac-check-print')).toBeVisible()
+  await expect(page.getByTestId('nav-almanac')).not.toContainText('docs/navigation')
   expectClean(w)
 })

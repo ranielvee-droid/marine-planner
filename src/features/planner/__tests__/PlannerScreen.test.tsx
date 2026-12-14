@@ -56,6 +56,23 @@ function tabletLandscape(): void {
   )
 }
 
+/** A window `width` dp wide, in portrait: min-width queries match up to that width. */
+function windowWidth(width: number): void {
+  vi.spyOn(window, 'matchMedia').mockImplementation(
+    (query: string) =>
+      ({
+        matches: /orientation: portrait/.test(query) || Number(/min-width:\s*(\d+)px/.exec(query)?.[1] ?? Infinity) <= width,
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }) as MediaQueryList,
+  )
+}
+
 describe('PlannerScreen', () => {
   it('a new user: the empty state names the next step, with one primary and no FAB beside it; the watches still show', async () => {
     await render()
@@ -130,6 +147,13 @@ describe('PlannerScreen', () => {
     await waitFor(() => expect(screen.getByTestId('planner-agenda')).toHaveAttribute('data-view', 'week'))
     expect(screen.getAllByTestId('planner-day-section')).toHaveLength(7)
     expect(screen.getByTestId('planner-week-watches')).toHaveTextContent('04:00–08:00, 16:00–20:00')
+    // The week is one raised list with a flat heading per day, never a container per day (craft rule D7).
+    const week = screen.getByTestId('planner-week-list')
+    for (const section of screen.getAllByTestId('planner-day-section')) expect(week).toContainElement(section)
+    // A pinned row's date and time read as one figure: "Due" in the UI face, the whole date-time in mono.
+    const due = within(screen.getByTestId('planner-group-overdue')).getByTestId('planner-job-due')
+    expect(due).toHaveTextContent(/^Due \d{2}\s\w{3}\s\d{4}, 10:00$/)
+    expect(due.querySelector('.numerals')).toHaveTextContent(/^\d{2}\s\w{3}\s\d{4}, 10:00$/)
     // Today is marked in the calendar and in the agenda.
     expect(document.querySelector(`[data-testid="planner-day"][data-day="${today}"]`)).toHaveAttribute('aria-current', 'date')
   })
@@ -171,5 +195,22 @@ describe('PlannerScreen', () => {
     cleanup()
     await render('/planner/jobs/not-a-job')
     expect(await screen.findByTestId('planner-job-missing')).toBeInTheDocument()
+  })
+
+  it('medium tablet (900 dp): one pane with the Segmented view switch; a job opens over the calendar with its own Back', async () => {
+    windowWidth(900)
+    const job = await createJobOrder(db, { personId: contract.personId, assignmentId: contract.id, title: 'Over the calendar', due: { date: today, offsetMinutes: 0 } })
+    const { router } = await render(`/planner?date=${today}`)
+    const planner = await screen.findByTestId('planner')
+    expect(planner).toHaveAttribute('data-layout', 'single')
+    expect(within(screen.getByTestId('planner-view')).getByRole('radiogroup')).toBeInTheDocument()
+    expect(screen.queryByTestId('planner-choose')).toBeNull()
+    fireEvent.click(within(await screen.findByTestId('planner-job-row')).getByRole('button'))
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/planner/jobs/${job.id}`))
+    expect(await screen.findByTestId('planner-job-detail')).toBeInTheDocument()
+    expect(screen.queryByTestId('planner-agenda')).toBeNull()
+    fireEvent.click(within(screen.getByTestId('planner-back')).getByRole('button', { name: 'Back to the calendar' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/planner'))
+    expect(await screen.findByTestId('planner-agenda')).toBeInTheDocument()
   })
 })

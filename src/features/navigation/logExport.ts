@@ -11,6 +11,7 @@ import { CSV_MIME, type CsvValue, toCsvBytes } from '@/lib/csv'
 
 import type { Astro } from './astro'
 import { entryFacts, entryResult, entryTitle, kindLabel, type BodyNameFn } from './logSummary'
+import { presentStep } from './working'
 
 export interface LogExportContext {
   astro: Astro
@@ -42,7 +43,8 @@ export function logCsvRows(entries: readonly NavLogEntry[], ctx: LogExportContex
       .join('; ')
     rows.push([
       kindLabel(e.kind, t),
-      astro.formatUtc(new Date(e.observedAt)),
+      // Files keep the ISO date (DESIGN.md: ISO is for files and storage); the screen shows 21 Jun 2026.
+      astro.formatUtcIso(new Date(e.observedAt)),
       e.lat === null ? '' : astro.formatLat(e.lat),
       e.lon === null ? '' : astro.formatLon(e.lon),
       e.body ? bodyName(e.body) : '',
@@ -90,7 +92,7 @@ export async function buildLogPdf(entries: readonly NavLogEntry[], ctx: LogExpor
           { header: t('navigation:working.step'), width: 3 },
           { header: t('navigation:working.value'), width: 2, align: 'right' },
         ],
-        rows: e.steps.map((s) => [pdfText(s.label), pdfText(s.value)]),
+        rows: e.steps.map(presentStep).map((s) => [pdfText(s.label), pdfText(s.value)]),
       })
     }
     if (e.notes) pdf.text(pdfText(e.notes))

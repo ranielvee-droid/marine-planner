@@ -6,12 +6,15 @@ import { describe, expect, it } from 'vitest'
 import { navLogInputSchema } from '@/domain/schemas'
 import type { NavLogEntry } from '@/domain/types'
 import * as astro from '@/lib/astro'
+import { ALMANAC_CHECK_INSTANTS, TABLE_STARS } from '@/lib/astro/testing/instants'
 
+import { almanacCheckDates, buildAlmanacCheckPdf, CHECK_STARS } from '../almanacCheck'
 import { matchesBody } from '../bodies'
 import { computeFix, computeSight, computeTimeAzimuthGyro } from '../calc'
 import { buildDemoLogEntries } from '../demoLog'
 import { resolveObservation, resolvePosition, resolveTime, type TimeState } from '../inputs'
 import { buildLogPdf, logCsvRows, pdfText } from '../logExport'
+import { presentStep, presentText } from '../working'
 
 const t = ((key: string, opts?: Record<string, unknown>) => (opts ? `${key} ${JSON.stringify(opts)}` : key)) as unknown as TFunction
 
@@ -110,4 +113,44 @@ describe('demo log and exports', () => {
   it('PDF text: glyphs the font may lack are written out', () => {
     expect(pdfText('30° 26.6′ √h')).toBe("30° 26.6' sqrt h")
   })
+})
+
+describe('times shown to the officer are never ISO (DESIGN.md: ISO is for files and storage)', () => {
+  const utc = new Date(Date.UTC(2026, 5, 21, 8, 30))
+  it('the core writes 21 Jun 2026 08:30:00 UTC on screen and keeps ISO for files', () => {
+    expect(astro.formatUtc(utc)).toBe('21 Jun 2026 08:30:00 UTC')
+    expect(astro.formatUtcIso(utc)).toBe('2026-06-21 08:30:00 UTC')
+  })
+  it('the working steps of a sight carry the display time', () => {
+    const r = astro.reduceSight({ body: 'sun', utc, dr: { lat: 36 + 20 / 60, lon: -15.5 }, sextant: { hs: 30 + 26.6 / 60, indexErrorMin: 1.2, heightOfEyeM: 15, limb: 'lower' } })
+    expect(r.steps.find((s) => s.key === 'utc')?.value).toBe('21 Jun 2026 08:30:00 UTC')
+  })
+  it('a result saved with an ISO time and capital qualifiers reads in the display form', () => {
+    expect(presentStep({ key: 'utc', label: 'UT of sight', value: '2026-06-21 08:30:00 UTC' }).value).toBe('21 Jun 2026 08:30:00 UTC')
+    expect(presentStep({ key: 'intercept', label: 'Intercept = Ho − Hc', value: '4.1 nm TOWARD' }).value).toBe('4.1 nm Toward')
+    expect(presentStep({ key: 'gyroError', label: 'Gyro error = true − gyro (gyro less than true: LOW)', value: '1.4° LOW' })).toMatchObject({ label: 'Gyro error = true − gyro (gyro less than true: low)', value: '1.4° Low' })
+    expect(presentText('NIL')).toBe('Nil')
+  })
+})
+
+describe('almanac check against the Nautical Almanac, in the app', () => {
+  const dates = almanacCheckDates(astro)
+  it('the same five instants and bodies as docs/navigation/almanac-check.md', () => {
+    expect(dates.map((d) => d.utc.getTime())).toEqual(ALMANAC_CHECK_INSTANTS.map((d) => d.getTime()))
+    expect([...CHECK_STARS]).toEqual([...TABLE_STARS])
+    for (const d of dates) expect(d.rows.map((r) => r.id)).toEqual(['aries', 'sun', 'moon', 'venus', 'mars', 'jupiter', 'saturn', ...TABLE_STARS.map((n) => `star:${n}`)])
+  })
+  it('the values are the core’s, rounded as the almanac prints them', () => {
+    const d = dates[0]!
+    const sun = astro.bodyPosition('sun', d.utc)
+    expect(d.rows.find((r) => r.id === 'sun')).toMatchObject({ hourAngle: astro.formatHourAngle(sun.gha), dec: astro.formatDec(sun.dec) })
+    const sirius = astro.bodyPosition('star:Sirius', d.utc)
+    expect(d.rows.find((r) => r.id === 'star:Sirius')).toMatchObject({ angle: 'sha', hourAngle: astro.formatHourAngle(sirius.sha), caution: true })
+    expect(d.rows[0]).toMatchObject({ id: 'aries', dec: '' })
+  })
+  it('the check sheet is a valid PDF', async () => {
+    const bytes = await buildAlmanacCheckPdf(dates, { t, rowName: (r) => r.id, formatDate: (ymd) => ymd, generatedOn: '14 Dec 2026', stamp: '20261214' })
+    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-')
+    expect(bytes.length).toBeGreaterThan(3000)
+  }, 30_000)
 })

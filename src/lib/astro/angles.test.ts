@@ -108,6 +108,6 @@ describe('zone time, LMT and chronometer', () => {
     const reading = new Date(Date.UTC(2026, 0, 1, 10, 0, 0))
     expect(chronometerToUtc(reading, 3).utc.toISOString()).toBe('2026-01-01T09:59:57.000Z')
     expect(chronometerToUtc(reading, -2.5).utc.toISOString()).toBe('2026-01-01T10:00:02.500Z')
-    expect(chronometerToUtc(reading, 3).steps[1]!.value).toBe('3.0 s FAST (subtract)')
+    expect(chronometerToUtc(reading, 3).steps[1]!.value).toBe('3.0 s fast (subtract)')
   })
 })

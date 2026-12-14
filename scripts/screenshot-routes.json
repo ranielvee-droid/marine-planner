@@ -12,14 +12,14 @@
       "name": "planner",
       "waitFor": "[data-testid='planner-agenda'][data-view='day']",
       "seed": "demo",
-      "state": "Duty calendar, Day view: the week strip (today framed), the overdue demo job pinned on top, the in-progress job kept in sight, then today's 4-8 watches as time blocks with the job due today. Tablet landscape: calendar left, agenda middle, job panel right (a prompt until a job is chosen)."
+      "state": "Duty calendar, Day view: the week strip (today framed), the overdue demo job pinned on top, the in-progress job kept in sight, then today's 4-8 watches as time blocks with the job due today. Tablets from 1200 dp: calendar left (or on top in portrait), agenda beside, job panel right (a prompt until a job is chosen). Under 1200 dp (800 medium, phone landscape): one pane like the phone."
     },
     {
       "path": "/planner?seed=demo&view=week",
       "name": "planner-week",
       "waitFor": "[data-testid='planner-agenda'][data-view='week']",
       "seed": "demo",
-      "state": "Week view: the daily watches once on top, then a section per day with its job orders (high priority, in progress, due soon)."
+      "state": "Week view: the daily watches once on top, then the whole week in one raised list with a flat heading per day and its job orders (high priority, in progress, due soon); a free day says so on its heading line. Tablets: the day headings stay at the top of the agenda panel while it scrolls."
     },
     {
       "path": "/planner?seed=demo&view=month",
@@ -33,7 +33,7 @@
       "name": "planner-job",
       "waitFor": "[data-testid='planner-job-detail']",
       "seed": "demo",
-      "state": "The demo's overdue job order opened (?open=overdue): Overdue placard, To do tag, Start job and Mark done, every field autosaved, Delete at the bottom. Phone: its own screen with the title in the app bar."
+      "state": "The demo's overdue job order opened (?open=overdue): Overdue placard, To do tag, Start job and Mark done, every field autosaved, Delete at the bottom. Phone: its own screen with the title in the app bar. Medium (800): pushed over the calendar with a Back to the calendar button."
     },
     {
       "path": "/planner/jobs/new?seed=demo&view=day",
@@ -62,7 +62,7 @@
       "name": "navigation-sight",
       "waitFor": "[data-testid='nav-sight-result'][data-state='ready']",
       "seed": "demo",
-      "state": "Sight reduction with ?demo=1: the core's worked example 1 (Sun lower limb, 21 Jun 2026 08:30:00 UTC, DR 36° 20.0′ N 015° 30.0′ W, Hs 30° 26.6′ simulated from a known position). Intercept 4.1 nm TOWARD as the Readout, Ho, Hc, Zn and the intercept point, Save to log, and the LOP plot beside the result on tablet landscape."
+      "state": "Sight reduction with ?demo=1: the core's worked example 1 (Sun lower limb, 21 Jun 2026 08:30:00 UTC, DR 36° 20.0′ N 015° 30.0′ W, Hs 30° 26.6′ simulated from a known position). Intercept 4.1 nm Toward as the Readout, Ho, Hc, Zn and the intercept point, Save to log. Tablet landscape: the result sticky beside the form, the LOP plot and the open working in the right-hand column. Phone: a one-line result strip above the tab bar while the result is out of view."
     },
     {
       "path": "/navigation/fix?seed=demo&demo=1",
@@ -76,28 +76,28 @@
       "name": "navigation-sun-azimuth",
       "waitFor": "[data-testid='nav-sun-azimuth-result'][data-state='ready']",
       "seed": "demo",
-      "state": "Gyro error by Sun azimuth (?demo=1): 1.4° LOW as the Readout, with the compass check (compass error 2.0° W, deviation 2.5° E)."
+      "state": "Gyro error by Sun azimuth (?demo=1): 1.4° Low as the Readout, with the compass check (compass error 2.0° W, deviation 2.5° E). Tablet landscape: the open working takes the column a plot would use."
     },
     {
       "path": "/navigation/amplitude?seed=demo&demo=1",
       "name": "navigation-amplitude",
       "waitFor": "[data-testid='nav-amplitude-result'][data-state='ready']",
       "seed": "demo",
-      "state": "Gyro error by amplitude (?demo=1, setting Sun, 10 Aug 2026, 20° N 060° W): the convention choice (lower limb half a diameter above the visible horizon by default), 0.8° HIGH, and the visible-horizon correction as a figure."
+      "state": "Gyro error by amplitude (?demo=1, setting Sun, 10 Aug 2026, 20° N 060° W): the convention choice as two radio cards (lower limb half a diameter above the visible horizon by default), 0.8° High, and the visible-horizon correction as a figure."
     },
     {
       "path": "/navigation/body-azimuth?seed=demo&demo=1",
       "name": "navigation-body-azimuth",
       "waitFor": "[data-testid='nav-body-azimuth-result'][data-state='ready']",
       "seed": "demo",
-      "state": "Gyro error by a star or planet (?demo=1): Jupiter, 15 Jan 2026 20:20 UTC, 25° N 030° W, 0.9° LOW."
+      "state": "Gyro error by a star or planet (?demo=1): Jupiter, 15 Jan 2026 20:20 UTC, 25° N 030° W, 0.9° Low."
     },
     {
       "path": "/navigation/almanac?seed=demo&demo=1",
       "name": "navigation-almanac",
       "waitFor": "[data-testid='nav-almanac-stars']",
       "seed": "demo",
-      "state": "Almanac at the check date 21 Jun 2026 12:00 UT (?demo=1): GHA and Dec of the Sun, Moon, planets and Aries with SD and HP, the equation of time, the 57 stars and Polaris, the five check dates and the note on the 0.2′ check against the Nautical Almanac."
+      "state": "Almanac at the check date 21 Jun 2026 12:00 UT (?demo=1): GHA and Dec of the Sun, Moon, planets and Aries with SD and HP, the equation of time, the 57 stars and Polaris, the five check dates as presets, and the check against the Nautical Almanac: the app's GHA (SHA) and Dec at the five dates with empty printed columns, and Print the check sheet (the 0.2′ rule)."
     },
     {
       "path": "/navigation/log?seed=demo",

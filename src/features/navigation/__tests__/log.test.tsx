@@ -42,7 +42,7 @@ describe('LogScreen (phone)', () => {
     fireEvent.click(within(screen.getByTestId('nav-log-filter')).getByRole('radio', { name: /Sights/ }))
     await waitFor(() => expect(within(screen.getByTestId('nav-log-list')).getAllByTestId('nav-log-row')).toHaveLength(3))
     const sun = within(screen.getByTestId('nav-log-list')).getByText('Sun sight')
-    expect(within(screen.getByTestId('nav-log-list')).getAllByTestId('nav-log-result')[0]).toHaveTextContent(/4\.1\snm\sTOWARD/)
+    expect(within(screen.getByTestId('nav-log-list')).getAllByTestId('nav-log-result')[0]).toHaveTextContent(/4\.1\snm\sToward/)
     fireEvent.click(sun)
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/navigation\/log\/.+/))
     const detail = await screen.findByTestId('nav-log-detail')

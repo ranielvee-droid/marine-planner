@@ -31,9 +31,9 @@
     "freeDayWatches": "No job orders are due on this day, only your watches.",
     "anyTime": "Any time",
     "givenBy": "Given by {{name}}",
-    "dueOn": "Due {{when}}",
+    "dueOn": "Due <when>{{when}}</when>",
     "onWatch": "On watch",
-    "watchesDaily": "Your watches every day: {{times}}",
+    "watchesDaily": "Your watches every day: <times/>",
     "watchUntil": "Watch until {{end}}"
   },
   "watches": {

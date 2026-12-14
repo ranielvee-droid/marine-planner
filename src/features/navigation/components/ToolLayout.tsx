@@ -1,30 +1,55 @@
-import type { ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 
 import { DisclaimerBanner, PageContainer, Skeleton } from '@/design/components'
 import { cn } from '@/design/cn'
+import { BREAKPOINTS, useMinWidth } from '@/lib/layout'
+
+import { ToolSlotsContext, type ToolSlots } from './toolSlots'
 
 /**
  * One tool's page (DESIGN.md §8, owner's tablet-first layout): the cross-check notice on top, then
- * - phone and medium tablets: the form, then the result, stacked;
- * - from 840 dp: the form on the left, the result and its working on the right; the result column is a
- *   container, so its diagram sits beside the result once that column is wide enough (tablet landscape).
+ * - phone and medium tablets: the form, then the result, stacked, with a one-line result strip pinned
+ *   above the tab bar while the full result is out of view;
+ * - from 840 dp: the form on the left, the result column on the right. The result column is a container:
+ *   once it is wide enough (tablet landscape) it splits in two, the result card sticky on the left (it
+ *   stays in view while the form scrolls) and the plot with the open working on the right. A tool without
+ *   a plot gives that column to the working, so no strip of the page is left empty.
  */
 export function ToolLayout({ form, result, aside, testId }: { form: ReactNode; result: ReactNode; aside?: ReactNode; testId: string }) {
+  const expanded = useMinWidth(BREAKPOINTS.expanded)
+  const large = useMinWidth(BREAKPOINTS.large)
+  const [workingEl, setWorkingEl] = useState<HTMLDivElement | null>(null)
+  const [stripEl, setStripEl] = useState<HTMLDivElement | null>(null)
+  const slots = useMemo<ToolSlots>(() => ({ working: large ? workingEl : null, strip: expanded ? null : stripEl }), [expanded, large, stripEl, workingEl])
+  const side = Boolean(aside) || large
   return (
-    <PageContainer variant="dashboard" data-testid={testId}>
-      <DisclaimerBanner data-testid="nav-disclaimer" className="max-w-3xl" />
-      <div className="mt-6 grid grid-cols-1 items-start gap-8 expanded:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] expanded:gap-10">
-        <div className="flex min-w-0 flex-col gap-8" data-testid={`${testId}-form`}>
-          {form}
-        </div>
-        <div className="@container min-w-0">
-          <div className={cn('grid grid-cols-1 items-start gap-6', Boolean(aside) && '@3xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]')}>
-            <div className={cn('min-w-0', !aside && 'max-w-3xl')}>{result}</div>
-            {aside ? <div className="min-w-0">{aside}</div> : null}
+    <ToolSlotsContext.Provider value={slots}>
+      <PageContainer variant="dashboard" data-testid={testId}>
+        <DisclaimerBanner data-testid="nav-disclaimer" className="max-w-3xl" />
+        <div className="mt-6 grid grid-cols-1 items-start gap-8 expanded:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] expanded:gap-10">
+          <div className="flex min-w-0 flex-col gap-8" data-testid={`${testId}-form`}>
+            {form}
+          </div>
+          <div className="@container min-w-0 self-stretch">
+            <div className={cn('grid h-full grid-cols-1 items-start gap-6', side && '@3xl:grid-cols-2')}>
+              {/* The sticky track: as tall as the row, so the result can stay in view while the form scrolls. */}
+              <div className={cn('min-w-0 self-stretch', !side && 'max-w-3xl')}>
+                <div className="@3xl:[@media(min-height:700px)]:sticky @3xl:[@media(min-height:700px)]:top-6" data-testid={`${testId}-result-column`}>
+                  {result}
+                </div>
+              </div>
+              {side ? (
+                <div className="flex min-w-0 flex-col gap-6">
+                  {aside}
+                  {large ? <div ref={setWorkingEl} className="min-w-0" data-testid={`${testId}-working-column`} /> : null}
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
-      </div>
-    </PageContainer>
+        {expanded ? null : <div ref={setStripEl} className="sticky bottom-0 z-10 -mx-4 medium:-mx-6" />}
+      </PageContainer>
+    </ToolSlotsContext.Provider>
   )
 }
 

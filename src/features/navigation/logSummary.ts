@@ -42,7 +42,7 @@ export function kindLabel(kind: NavLogKind, t: TFunction): string {
   return t(`navigation:log.kinds.${kind}`)
 }
 
-/** The gyro error as the Readout shows it: "1.4° LOW", "NIL". */
+/** The gyro error as the Readout shows it: "1.4° Low", "Nil". */
 function gyroText(entry: NavLogEntry, t: TFunction): string | null {
   const err = num(entry, 'gyroErrorDeg')
   if (err === null) return null
@@ -51,7 +51,7 @@ function gyroText(entry: NavLogEntry, t: TFunction): string | null {
   return `${Math.abs(err).toFixed(1)}° ${name === 'LOW' ? t('navigation:gyro.low') : t('navigation:gyro.high')}`
 }
 
-/** The key result in one line: "4.1 nm TOWARD", "1.4° LOW", or the fix position. */
+/** The key result in one line: "4.1 nm Toward", "1.4° Low", or the fix position. */
 export function entryResult(entry: NavLogEntry, astro: Astro, t: TFunction): string {
   if (entry.kind === 'sight') {
     const i = num(entry, 'interceptNm')

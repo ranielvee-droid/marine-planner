@@ -10,6 +10,7 @@ import type { NavLogEntry } from '@/domain/types'
 
 import { useAstro } from './astro'
 import { useBodyName } from './bodies'
+import { FigureText } from './components/figures'
 import { entryResult, entryTitle } from './logSummary'
 import { NAV_SETTINGS_PATH, TOOL_PATHS, logEntryPath, type ToolId } from './model'
 
@@ -45,14 +46,18 @@ const GROUPS: readonly { id: 'lines' | 'compass' | 'reference'; items: readonly 
  * The Navigation tab: the fixed cross-check notice, then the tools in three groups (position lines, compass
  * checks, almanac and log). Each group is one list container (one raised surface, hairline rows, a chevron
  * because each row opens a tool), never a card per tool or a row of icon cards (craft rules D7, D14). Phone:
- * the groups stack; from 840 dp they sit in the page grid, three across from 1200 dp.
+ * the groups stack; from 840 dp they sit in the page grid, three across from 1200 dp. Recent results take
+ * one cell of the same grid, so each result sits near its title instead of across the page.
  */
 export default function NavigationScreen() {
   const { t } = useTranslation('navigation')
   const navigate = useNavigate()
   return (
     <PageContainer variant="wide" columns={3} data-testid="nav-landing">
-      <DisclaimerBanner data-testid="nav-disclaimer" className="col-span-full max-w-3xl" />
+      {/* The notice sits on the page grid: as wide as one column from 840 dp, so its edge lines up with the groups. */}
+      <div className="col-span-full grid grid-cols-1 gap-4 medium:gap-6 expanded:grid-cols-2 wide:grid-cols-3">
+        <DisclaimerBanner data-testid="nav-disclaimer" />
+      </div>
       {GROUPS.map((group) => (
         <section key={group.id} aria-labelledby={`nav-group-${group.id}`} className="min-w-0" data-testid={`nav-group-${group.id}`}>
           <SectionHeader title={<span id={`nav-group-${group.id}`}>{t(`hub.groups.${group.id}.title`)}</span>} description={t(`hub.groups.${group.id}.description`)} />
@@ -94,7 +99,7 @@ function RecentResults() {
   }, [db])
   if (!astro || entries.length === 0) return null
   return (
-    <section aria-labelledby="nav-recent" className="col-span-full min-w-0" data-testid="nav-recent">
+    <section aria-labelledby="nav-recent" className="min-w-0" data-testid="nav-recent">
       <SectionHeader
         title={<span id="nav-recent">{t('hub.recent.title')}</span>}
         action={
@@ -108,8 +113,8 @@ function RecentResults() {
           <ListItem
             key={e.id}
             title={entryTitle(e, t, bodyName)}
-            supporting={<span className="numerals">{astro.formatUtc(new Date(e.observedAt))}</span>}
-            trailing={<span className="numerals text-right text-body text-numeral-fg">{entryResult(e, astro, t)}</span>}
+            supporting={<span className="numerals whitespace-nowrap">{astro.formatUtc(new Date(e.observedAt))}</span>}
+            trailing={<FigureText text={entryResult(e, astro, t)} className="text-right text-body text-text" />}
             chevron
             onSelect={() => void navigate(logEntryPath(e.id))}
           />

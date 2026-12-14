@@ -7,7 +7,7 @@ import { PanelLayout } from '@/app/shell/PanelLayout'
 import { focusDetailHeading, usePanelCapacity } from '@/app/shell/panels'
 import { reportError } from '@/data/platform/errorReporting'
 import { getJobOrder } from '@/data/repositories/jobOrders'
-import { Button, Card, EmptyState, IconButton, InlineNotice, PageContainer, PillGroup, Segmented, Skeleton, useToastStore } from '@/design/components'
+import { Button, Card, EmptyState, IconButton, InlineNotice, PageContainer, Segmented, Skeleton, useToastStore } from '@/design/components'
 import { cn } from '@/design/cn'
 import { ArrowLeft, ClipboardList, Plus, RotateCcw } from '@/design/icons'
 import { buildAgenda, dayMarks, jobOrderHealth, localParts, shipDateAt } from '@/domain/jobOrders'
@@ -38,7 +38,8 @@ const OPEN_TARGETS = ['overdue', 'in_progress', 'done', 'next'] as const
  *
  * - Phone: the view switch, the week strip (or month grid), the agenda, and the Add FAB; a job order is
  *   its own screen (`/planner/jobs/:id`, Back returns).
- * - Two panels (medium tablets, phone landscape): calendar and agenda in one column, the job beside.
+ * - Medium tablets and phone landscape (two panels' width): one pane like the phone, the job pushed over
+ *   the calendar with its own Back (the app bar shows Back only on phones).
  * - Tablet portrait (three panels' width, taller than wide): calendar on top and agenda below, the job beside.
  * - Tablet landscape from 1200 dp: the calendar on the left, the selected day's (or week's) agenda in the
  *   middle and the job order's detail or the new-job form on the right.
@@ -124,17 +125,21 @@ export default function PlannerScreen({ autosaveDelay }: PlannerScreenProps = {}
   // What the officer last opened here. With three panels the job sits in the tool panel, which PanelLayout
   // does not focus: its heading takes focus here, so a DeX keyboard lands in the job (craft rules F3).
   const openedKey = useRef<string | null>(null)
+  // Side by side (three panels' width), opening another job replaces the one shown; in one pane it is a
+  // screen of its own behind Back.
+  const sideBySide = capacity === 3
   const openJob = useCallback(
     (id: string) => {
       openedKey.current = id
-      go(jobPath(id), capacity > 1 && Boolean(jobId || isNew))
+      go(jobPath(id), sideBySide && Boolean(jobId || isNew))
     },
-    [go, capacity, jobId, isNew],
+    [go, sideBySide, jobId, isNew],
   )
   const addJob = useCallback(() => {
     openedKey.current = 'new'
-    go(NEW_JOB_PATH, capacity > 1 && Boolean(jobId || isNew))
-  }, [go, capacity, jobId, isNew])
+    go(NEW_JOB_PATH, sideBySide && Boolean(jobId || isNew))
+  }, [go, sideBySide, jobId, isNew])
+  const backToCalendar = useCallback(() => (window.history.length <= 1 ? go(PLANNER_BASE, true) : void navigate(-1)), [go, navigate])
   const shownKey = isNew ? 'new' : (jobId ?? null)
   const ready = load.state === 'ready'
   useEffect(() => {
@@ -190,7 +195,7 @@ export default function PlannerScreen({ autosaveDelay }: PlannerScreenProps = {}
   const shape = view === 'month' ? 'month' : 'week'
   const shipId = load.data.ship?.id ?? null
   const changeWatches = (): void => void navigate(shipId ? `/ship/${encodeURIComponent(shipId)}` : '/ship')
-  const selectedId = capacity > 1 ? (selectedJob?.id ?? null) : null
+  const selectedId = sideBySide ? (selectedJob?.id ?? null) : null
 
   const viewOptions = PLANNER_VIEWS.map((v) => ({ value: v, label: t(`views.${v}`) }))
   const controls = (
@@ -200,15 +205,9 @@ export default function PlannerScreen({ autosaveDelay }: PlannerScreenProps = {}
           {t('add')}
         </Button>
       )}
+      {/* One control looks one way (craft rule E11): the Segmented at every width. */}
       <div className="w-full max-w-md" data-testid="planner-view">
-        {capacity === 2 ? (
-          // The 320 dp list panel of two panels is too narrow for three segments in one row, and the
-          // Segmented's radio-list fallback costs 168 dp of a phone-landscape height: the same radio group
-          // as pills instead.
-          <PillGroup<PlannerView> label={t('views.label')} options={viewOptions} value={view} onChange={setView} />
-        ) : (
-          <Segmented<PlannerView> label={t('views.label')} options={viewOptions} value={view} onChange={setView} fullWidth />
-        )}
+        <Segmented<PlannerView> label={t('views.label')} options={viewOptions} value={view} onChange={setView} fullWidth />
       </div>
     </div>
   )
@@ -226,7 +225,8 @@ export default function PlannerScreen({ autosaveDelay }: PlannerScreenProps = {}
       showDone={showDone}
       onShowDone={setShowDone}
       onOpen={openJob}
-      chevrons={phone}
+      chevrons={!sideBySide}
+      stickyHeadings={capacity === 3}
       empty={jobs.length === 0}
       onAdd={addJob}
       onChangeWatches={changeWatches}
@@ -248,7 +248,7 @@ export default function PlannerScreen({ autosaveDelay }: PlannerScreenProps = {}
           upsert(job)
           void navigate(`${jobPath(job.id)}${withParams(search, { date: localParts(job.due, offset).date })}`, { replace: true })
         }}
-        onCancel={() => (capacity > 1 || window.history.length <= 1 ? go(PLANNER_BASE, true) : void navigate(-1))}
+        onCancel={() => (sideBySide ? go(PLANNER_BASE, true) : backToCalendar())}
       />
     )
   } else if (selectedJob) {
@@ -287,7 +287,7 @@ export default function PlannerScreen({ autosaveDelay }: PlannerScreenProps = {}
     )
   } else if (jobId) {
     detail = <DetailSkeleton />
-  } else if (capacity > 1) {
+  } else if (sideBySide) {
     detail = (
       <PageContainer className="flex min-h-full items-center" data-testid="planner-choose">
         {jobs.length > 0 ? (
@@ -330,11 +330,35 @@ export default function PlannerScreen({ autosaveDelay }: PlannerScreenProps = {}
   } else if (capacity === 3) {
     layout = <PanelLayout detail={main} tool={detail} />
   } else {
-    layout = <PanelLayout list={main} detail={detail} compactPanel={jobId || isNew ? 'detail' : 'list'} detailKey={selectedJob?.id ?? (isNew ? 'new' : null)} focusDetailOnChange />
+    // Phones and medium tablets (under 1200 dp): one pane, the job pushed over the calendar like a screen of
+    // its own. Side by side, the 320 dp list column wrapped every title while the empty detail took half the
+    // width (finish review, item 3). The app bar shows Back only on phones, so medium tablets get their own.
+    const pushed = jobId || isNew ? 'detail' : 'list'
+    layout = (
+      <PanelLayout
+        panels={1}
+        list={main}
+        detail={
+          detail != null && !phone && !missing ? (
+            <>
+              <PageContainer padY={false} className="pt-3" data-testid="planner-back">
+                <Button variant="ghost" leadingIcon={ArrowLeft} onClick={backToCalendar} className="-ml-3">
+                  {t('screen.backToCalendar')}
+                </Button>
+              </PageContainer>
+              {detail}
+            </>
+          ) : (
+            detail
+          )
+        }
+        compactPanel={pushed}
+      />
+    )
   }
 
   return (
-    <div className="contents" data-testid="planner" data-panels={capacity} data-layout={landscape3 ? 'landscape' : capacity === 3 ? 'portrait' : phone ? 'phone' : 'two'}>
+    <div className="contents" data-testid="planner" data-panels={capacity} data-layout={landscape3 ? 'landscape' : capacity === 3 ? 'portrait' : phone ? 'phone' : 'single'}>
       {layout}
     </div>
   )

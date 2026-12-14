@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Fragment, type ReactNode } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { Button, EmptyState, FilterPill, Figures, ListGroup, StatusChip, Tag } from '@/design/components'
 import { cn } from '@/design/cn'
-import { formatYmdDisplay, longMonthNames } from '@/design/dates'
+import { formatYmdDisplay, longMonthNames, NBSP } from '@/design/dates'
 import { CalendarDays, ChevronRight, ClipboardList, ICON_SIZES, ICON_STROKE, Pencil, Plus, RotateCw, ShipWheel, TriangleAlert, type LucideIcon } from '@/design/icons'
 import { formatMinute } from '@/features/home/dashboard'
 import { type Agenda, type AgendaDay, type AgendaJob, type AgendaWatch, formatTimeOfDay, localParts } from '@/domain/jobOrders'
@@ -35,6 +35,8 @@ export interface AgendaViewProps {
   onAdd: () => void
   /** Where the watch schedule is changed (the Ship tab); null hides the link. */
   onChangeWatches: (() => void) | null
+  /** Tablets, where the agenda scrolls in its own panel: the Week view's day headings stay in sight. */
+  stickyHeadings?: boolean
   className?: string
 }
 
@@ -72,7 +74,7 @@ function longDate(day: Ymd, language: string): string {
  * through and muted, until "Show done" is turned off. Each list is one raised container (never a card per row).
  */
 export function AgendaView(props: AgendaViewProps) {
-  const { view, agenda, blocks, schedulePattern, nowMs, offsetMinutes, selectedId, doneCount, showDone, onShowDone, onOpen, chevrons, empty, onAdd, onChangeWatches, className } = props
+  const { view, agenda, blocks, schedulePattern, nowMs, offsetMinutes, selectedId, doneCount, showDone, onShowDone, onOpen, chevrons, empty, onAdd, onChangeWatches, stickyHeadings = false, className } = props
   const { t, i18n } = useTranslation('planner')
   const language = i18n.language
   const first = agenda.days[0]?.day
@@ -128,13 +130,17 @@ export function AgendaView(props: AgendaViewProps) {
 
       {view === 'week' ? <WeekWatches blocks={blocks} pattern={schedulePattern} /> : null}
 
-      {agenda.days.map((day) => (
-        <DaySection key={day.day} day={day} view={view} language={language} pattern={schedulePattern} empty={empty}>
-          {day.entries.map((entry) =>
-            entry.kind === 'watch' ? (view === 'week' ? null : <WatchRow key={`w-${entry.startMin}`} watch={entry} />) : row(entry, 'day'),
-          )}
-        </DaySection>
-      ))}
+      {view === 'week' ? (
+        <WeekList days={agenda.days} language={language} label={title} empty={empty} stickyHeadings={stickyHeadings}>
+          {(day) => day.entries.map((entry) => (entry.kind === 'watch' ? null : row(entry, 'day')))}
+        </WeekList>
+      ) : (
+        agenda.days.map((day) => (
+          <DaySection key={day.day} day={day} pattern={schedulePattern} empty={empty}>
+            {day.entries.map((entry) => (entry.kind === 'watch' ? <WatchRow key={`w-${entry.startMin}`} watch={entry} /> : row(entry, 'day')))}
+          </DaySection>
+        ))
+      )}
 
       <WatchSource pattern={schedulePattern} onChange={onChangeWatches} />
     </section>
@@ -157,15 +163,15 @@ function Group({ id, icon: Icon, title, count, strong = false, children }: { id:
   )
 }
 
-function DaySection({ day, view, language, pattern, empty, children }: { day: AgendaDay; view: PlannerView; language: string; pattern: string | null; empty: boolean; children: ReactNode }) {
+/** Day and Month views: the one shown day, its watches and job orders in one raised list. */
+function DaySection({ day, pattern, empty, children }: { day: AgendaDay; pattern: string | null; empty: boolean; children: ReactNode }) {
   const { t } = useTranslation('planner')
   const headingId = `planner-day-${day.day}`
-  const hasRows = day.jobs.length > 0 || (view !== 'week' && day.watches.length > 0)
-  const heading = view === 'week' ? `${shortWeekday(day.day, language)} ${formatYmdDisplay(day.day, language)}` : t('agenda.dayHeading')
+  const hasRows = day.jobs.length > 0 || day.watches.length > 0
   return (
     <section aria-labelledby={headingId} data-testid="planner-day-section" data-day={day.day} data-today={day.isToday || undefined}>
       <h3 id={headingId} className="mb-2 flex items-center gap-2 text-label font-strong text-text-muted">
-        {view === 'week' ? <Figures text={heading} /> : <span>{heading}</span>}
+        <span>{t('agenda.dayHeading')}</span>
         {day.isToday ? <Tag size="sm" icon={CalendarDays} label={t('calendar.today')} data-testid="planner-today-mark" /> : null}
       </h3>
       {hasRows ? (
@@ -175,18 +181,84 @@ function DaySection({ day, view, language, pattern, empty, children }: { day: Ag
       ) : null}
       {day.jobs.length === 0 && !empty ? (
         <p className={cn('text-body text-text-muted', hasRows && 'mt-2')} data-testid="planner-day-free">
-          {view === 'week' ? t('agenda.freeShort') : pattern === 'none' || day.watches.length === 0 ? t('agenda.freeDay') : t('agenda.freeDayWatches')}
+          {pattern === 'none' || day.watches.length === 0 ? t('agenda.freeDay') : t('agenda.freeDayWatches')}
         </p>
       ) : null}
     </section>
   )
 }
 
-/** The time column: the due time in mono, or "Day" for a job due by the end of the day. */
+/**
+ * Week view: the whole week in one raised list (common region, soft-surface §5), each day a flat heading
+ * band inside it, never a card per day. A day with nothing due says so on its heading line. On tablets,
+ * where the agenda scrolls in its own panel, the day heading stays at the top while its rows pass under it.
+ */
+function WeekList({
+  days,
+  language,
+  label,
+  empty,
+  stickyHeadings,
+  children,
+}: {
+  days: readonly AgendaDay[]
+  language: string
+  label: string
+  empty: boolean
+  stickyHeadings: boolean
+  children: (day: AgendaDay) => ReactNode
+}) {
+  const { t } = useTranslation('planner')
+  return (
+    // overflow-clip (not hidden): the rounded corners still clip, and the sticky headings keep working.
+    <ListGroup inset={false} label={label} className="overflow-clip!" data-testid="planner-week-list">
+      {days.map((day) => {
+        const headingId = `planner-day-${day.day}`
+        const free = day.jobs.length === 0 && !empty
+        return (
+          <li key={day.day} className="list-none" aria-labelledby={headingId} data-testid="planner-day-section" data-day={day.day} data-today={day.isToday || undefined}>
+            <div
+              className={cn(
+                'flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 bg-surface-inset px-4 py-2',
+                day.jobs.length > 0 && 'border-b border-divider',
+                stickyHeadings && 'sticky top-0 z-1',
+              )}
+            >
+              <h3 id={headingId} className="flex items-center gap-2 text-label font-strong text-text">
+                <span className="whitespace-nowrap">{dayHeading(day.day, language)}</span>
+                {day.isToday ? <Tag size="sm" icon={CalendarDays} label={t('calendar.today')} data-testid="planner-today-mark" /> : null}
+              </h3>
+              {free ? (
+                <p className="text-label text-text-muted" data-testid="planner-day-free">
+                  {t('agenda.freeShort')}
+                </p>
+              ) : null}
+            </div>
+            {day.jobs.length > 0 ? (
+              <ListGroup variant="plain" inset={false} aria-labelledby={headingId}>
+                {children(day)}
+              </ListGroup>
+            ) : null}
+          </li>
+        )
+      })}
+    </ListGroup>
+  )
+}
+
+/** "Mon 14 Dec 2026": a heading in the UI face (its figures are already tabular), never split into two faces. */
+function dayHeading(day: Ymd, language: string): string {
+  return `${shortWeekday(day, language)}${NBSP}${formatYmdDisplay(day, language)}`
+}
+
+/**
+ * The time column: the due time in mono, or "Any time" for a job due by the end of the day. One width for
+ * every row (4.5 rem, so it grows with the font scale) that holds "Any time" on one line: titles stay aligned.
+ */
 function TimeCell({ minutes, muted }: { minutes: number | null; muted?: boolean }) {
   const { t } = useTranslation('planner')
   return (
-    <span className={cn('w-14 shrink-0 pt-0.5', muted ? 'text-text-muted' : 'text-text')}>
+    <span className={cn('w-18 shrink-0 pt-0.5 whitespace-nowrap', muted ? 'text-text-muted' : 'text-text')}>
       {minutes === null ? <span className="text-label font-strong">{t('agenda.anyTime')}</span> : <span className="numerals text-body font-figure">{formatTimeOfDay(minutes)}</span>}
     </span>
   )
@@ -248,7 +320,12 @@ function JobRow({
             </span>
             {when || supporting.length > 0 ? (
               <span className="flex flex-col text-label text-text-muted">
-                {when ? <Figures text={t('agenda.dueOn', { when })} /> : null}
+                {when ? (
+                  // The date and time are one figure (DESIGN.md, mono rule): "Due" in the UI face, "13 Dec 2026, 16:00" in mono.
+                  <span data-testid="planner-job-due">
+                    <Trans t={t} i18nKey="agenda.dueOn" values={{ when }} components={{ when: <span className="numerals whitespace-nowrap" /> }} />
+                  </span>
+                ) : null}
                 {supporting.map((line) => (
                   <span key={line}>{line}</span>
                 ))}
@@ -283,14 +360,29 @@ function WatchRow({ watch }: { watch: AgendaWatch }) {
   )
 }
 
-/** Week view: the daily watches once, not seven times over. */
+/**
+ * Week view: the daily watches once, not seven times over. The icon keeps to the first line, and each
+ * "04:00–08:00" stays whole when the line wraps on a phone.
+ */
 function WeekWatches({ blocks, pattern }: { blocks: readonly WatchBlock[]; pattern: string | null }) {
   const { t } = useTranslation('planner')
   if (pattern === null || pattern === 'none' || blocks.length === 0) return null
+  const times = (
+    <span>
+      {blocks.map((b, index) => (
+        <Fragment key={`${b.startMin}-${b.endMin}`}>
+          {index > 0 ? ', ' : null}
+          <span className="numerals whitespace-nowrap">{`${formatMinute(b.startMin)}–${formatMinute(b.endMin)}`}</span>
+        </Fragment>
+      ))}
+    </span>
+  )
   return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body text-text-muted" data-testid="planner-week-watches">
-      <ShipWheel aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
-      <Figures text={t('agenda.watchesDaily', { times: blocks.map((b) => `${formatMinute(b.startMin)}–${formatMinute(b.endMin)}`).join(', ') })} />
+    <p className="flex items-start gap-2 text-body text-text-muted" data-testid="planner-week-watches">
+      <ShipWheel aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0" />
+      <span className="min-w-0">
+        <Trans t={t} i18nKey="agenda.watchesDaily" components={{ times }} />
+      </span>
     </p>
   )
 }

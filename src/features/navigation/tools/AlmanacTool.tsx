@@ -1,17 +1,20 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 
-import { Button, Card, DateField, DisclaimerBanner, InlineNotice, KeyValue, PageContainer, SectionHeader } from '@/design/components'
+import { Button, Card, DateField, DisclaimerBanner, KeyValue, PageContainer, SectionHeader, toast } from '@/design/components'
 import { cn } from '@/design/cn'
-import { CircleAlert, ICON_SIZES, ICON_STROKE } from '@/design/icons'
+import { reportError } from '@/data/platform/errorReporting'
+import { CircleAlert, FileText, ICON_SIZES, ICON_STROKE } from '@/design/icons'
 import { formatYmdDisplay } from '@/design/dates'
 import { todayYmd } from '@/domain/ymd'
 import type { BodyPosition } from '@/lib/astro'
 
+import { almanacCheckDates, exportAlmanacCheckPdf, type CheckDate, type CheckRow } from '../almanacCheck'
 import { useAstro, type Astro } from '../astro'
 import { useBodyName } from '../bodies'
 import { ParsedField } from '../components/fields'
+import { FigureIn } from '../components/figures'
 import { FieldRow } from '../components/inputs'
 import { ToolSkeleton } from '../components/ToolLayout'
 import { useDebounced, useNavSettings } from '../hooks'
@@ -24,9 +27,12 @@ export default function AlmanacScreen() {
   return <AlmanacTool astro={astro} />
 }
 
-function Th({ children, right = false }: { children: ReactNode; right?: boolean }) {
+function Th({ children, right = false, wrap = false }: { children: ReactNode; right?: boolean; wrap?: boolean }) {
   return (
-    <th scope="col" className={cn('sticky top-0 bg-surface py-2 pr-3 text-label font-strong whitespace-nowrap text-text-muted last:pr-0', right ? 'text-right' : 'text-left')}>
+    <th
+      scope="col"
+      className={cn('sticky top-0 bg-surface py-2 pr-3 text-label font-strong text-text-muted last:pr-0', wrap ? 'align-bottom' : 'whitespace-nowrap', right ? 'text-right' : 'text-left')}
+    >
       {children}
     </th>
   )
@@ -39,8 +45,9 @@ function Num({ children }: { children: ReactNode }) {
 /**
  * The on-device almanac for a chosen UT: GHA and Dec of the Sun, Moon, planets and Aries; SHA and Dec of
  * the 57 stars and Polaris; SD, HP and the equation of time. Figures mono and right-aligned, units in the
- * column heads. The five check dates of docs/navigation/almanac-check.md are one tap away for the 0.2′
- * comparison with the printed Nautical Almanac.
+ * column heads. The five check dates are one tap away, and the check against the printed Nautical Almanac
+ * is shipped here: the app's values at those dates with empty columns for the printed ones, and a printable
+ * check sheet (the 0.2′ rule).
  */
 export function AlmanacTool({ astro }: { astro: Astro }) {
   const { t, i18n } = useTranslation('navigation')
@@ -113,14 +120,6 @@ export function AlmanacTool({ astro }: { astro: Astro }) {
               )}
             </p>
           </section>
-
-          <InlineNotice kind="info" title={t('almanac.checkTitle')} data-testid="nav-almanac-check">
-            <p>{t('almanac.checkBody')}</p>
-            <p className="mt-1">
-              {t('almanac.checkDoc')}
-              <code className="numerals mt-1 block [overflow-wrap:anywhere]">docs/navigation/almanac-check.md</code>
-            </p>
-          </InlineNotice>
 
           {page ? (
             <>
@@ -221,6 +220,130 @@ export function AlmanacTool({ astro }: { astro: Astro }) {
           </section>
         ) : null}
       </div>
+      <AlmanacCheck astro={astro} />
     </PageContainer>
+  )
+}
+
+/** A blank cell to write the printed value in: a dashed rule, nothing for a screen reader to read. */
+function Blank() {
+  return (
+    <td className="py-2 pr-3 align-bottom last:pr-0">
+      <span aria-hidden className="block h-5 min-w-16 border-b border-dashed border-border-strong" />
+    </td>
+  )
+}
+
+/**
+ * The check against the printed Nautical Almanac, in the app (owner's rule: 5 dates, within 0.2′): the
+ * app's GHA (SHA for a star) and Dec at each check date, for the same bodies as the generated report, with
+ * empty "Printed" columns; and the check sheet as a PDF to print and fill in by hand.
+ */
+function AlmanacCheck({ astro }: { astro: Astro }) {
+  const { t, i18n } = useTranslation('navigation')
+  const name = useBodyName(astro)
+  const lang = i18n.language || 'en'
+  const dates = useMemo(() => almanacCheckDates(astro), [astro])
+  const [busy, setBusy] = useState(false)
+  const rowName = (row: CheckRow): string => (row.id === 'aries' ? t('almanac.aries') : name(row.id))
+
+  const print = async (): Promise<void> => {
+    if (busy) return
+    setBusy(true)
+    const ymd = new Date().toISOString().slice(0, 10)
+    try {
+      const saved = await exportAlmanacCheckPdf(dates, { t, rowName, formatDate: (d) => formatYmdDisplay(d, lang), generatedOn: formatYmdDisplay(ymd, lang), stamp: ymd.replace(/-/g, '') })
+      toast({ message: saved.downloaded ? t('export.downloaded', { name: saved.fileName }) : t('export.saved', { name: saved.fileName }), kind: 'success' })
+    } catch (err) {
+      reportError(err, { source: 'navigation.almanac.checkSheet' })
+      toast({ message: t('export.failed'), kind: 'error' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section aria-labelledby="almanac-check" className="mt-10" data-testid="nav-almanac-check">
+      <SectionHeader
+        as="h3"
+        title={<span id="almanac-check">{t('almanac.check.title')}</span>}
+        description={t('almanac.check.description')}
+        action={
+          <Button variant="secondary" leadingIcon={FileText} loading={busy} busyLabel={t('almanac.check.busy')} onClick={() => void print()} data-testid="nav-almanac-check-print">
+            {t('almanac.check.print')}
+          </Button>
+        }
+      />
+      <div className="mt-4 grid grid-cols-1 items-start gap-6 expanded:grid-cols-2 wide:grid-cols-3" data-testid="nav-almanac-check-tables">
+        {dates.map((d) => (
+          <CheckTable key={d.date} check={d} rowName={rowName} lang={lang} />
+        ))}
+      </div>
+      <p className="mt-3 flex items-start gap-1.5 text-label text-text-muted">
+        <CircleAlert aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
+        <span>
+          {t('almanac.cautionNote')} {t('almanac.check.polarisNote')}
+        </span>
+      </p>
+    </section>
+  )
+}
+
+function CheckTable({ check, rowName, lang }: { check: CheckDate; rowName: (row: CheckRow) => string; lang: string }) {
+  const { t } = useTranslation('navigation')
+  const date = formatYmdDisplay(check.date, lang)
+  const time = check.clock.slice(0, 5)
+  const groupRow = (label: string) => (
+    <tr className="border-t border-divider">
+      <th scope="colgroup" colSpan={5} className="pt-3 pb-1 text-left text-label font-strong text-text-muted">
+        {label}
+      </th>
+    </tr>
+  )
+  return (
+    <Card padding="none" className="overflow-x-auto px-4 [overscroll-behavior-x:contain] medium:px-5" data-testid="nav-almanac-check-date" data-date={check.date}>
+      <table className="w-full border-collapse">
+        <caption className="pt-4 pb-2 text-left text-body-lg font-strong text-text">
+          <FigureIn text={t('almanac.check.dateTitle', { date, time })} figure={[date, time]} />
+        </caption>
+        <thead>
+          <tr className="border-b border-divider">
+            <Th wrap>{t('almanac.check.colBody')}</Th>
+            <Th right wrap>
+              {t('almanac.check.colAppGha')}
+            </Th>
+            <Th right wrap>
+              {t('almanac.check.colAppDec')}
+            </Th>
+            <Th wrap>{t('almanac.check.colPrintedGha')}</Th>
+            <Th wrap>{t('almanac.check.colPrintedDec')}</Th>
+          </tr>
+        </thead>
+        <tbody>
+          {check.rows.map((row, i) => (
+            <Fragment key={row.id}>
+              {i === 0 ? groupRow(t('almanac.check.groupGha')) : row.angle === 'sha' && check.rows[i - 1]?.angle === 'gha' ? groupRow(t('almanac.check.groupSha')) : null}
+              <tr data-body={row.id} className={cn(i > 0 && check.rows[i - 1]?.angle === row.angle && 'border-t border-divider')}>
+                <th scope="row" className="py-2 pr-3 text-left text-body font-body whitespace-nowrap text-text">
+                  <span className="inline-flex items-center gap-1.5">
+                    {rowName(row)}
+                    {row.caution ? (
+                      <>
+                        <CircleAlert aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0 text-text" />
+                        <span className="sr-only">{t('bodyPicker.caution')}</span>
+                      </>
+                    ) : null}
+                  </span>
+                </th>
+                <Num>{row.hourAngle}</Num>
+                <Num>{row.dec || '—'}</Num>
+                <Blank />
+                {row.dec ? <Blank /> : <td className="py-2 text-left text-body text-text-muted">—</td>}
+              </tr>
+            </Fragment>
+          ))}
+        </tbody>
+      </table>
+    </Card>
   )
 }

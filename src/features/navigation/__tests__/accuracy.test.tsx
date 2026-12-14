@@ -26,6 +26,9 @@ afterEach(() => cleanup())
 
 const D2R = Math.PI / 180
 
+/** The core names a gyro error in capitals; the screen shows the qualifier in sentence case (craft rule C8). */
+const SHOWN = { LOW: 'Low', HIGH: 'High', NIL: 'Nil' } as const
+
 async function ready(testId: string): Promise<HTMLElement> {
   const panel = await screen.findByTestId(testId)
   await waitFor(() => expect(panel).toHaveAttribute('data-state', 'ready'), { timeout: 5000 })
@@ -52,7 +55,7 @@ describe('sight reduction (worked example 1: Sun lower limb, 21 Jun 2026 08:30 U
     // The same inputs the screen holds (Hs as typed, to 0.1′).
     const r = astro.reduceSight({ body: 'sun', utc, dr, sextant: { hs: 30 + 26.6 / 60, indexErrorMin: 1.2, heightOfEyeM: 15, limb: 'lower', temperatureC: 10, pressureHPa: 1010 } })
     expect(readout(panel)).toContain(`${Math.abs(r.interceptNm).toFixed(1)}nm`)
-    expect(readout(panel)).toContain(r.direction === 'toward' ? 'TOWARD' : 'AWAY')
+    expect(readout(panel)).toContain(r.direction === 'toward' ? 'Toward' : 'Away')
     expect(fact(panel, 'Observed altitude Ho')).toBe(astro.formatDM(r.ho))
     expect(fact(panel, 'Calculated altitude Hc')).toBe(astro.formatDM(r.hc))
     expect(fact(panel, 'True azimuth Zn')).toBe(astro.formatBearing(r.zn))
@@ -104,8 +107,8 @@ describe('gyro error by Sun azimuth (worked gyro example 1)', () => {
     const panel = await ready('nav-sun-azimuth-result')
     const utc = new Date(Date.UTC(2026, 5, 21, 8, 30))
     const r = astro.gyroErrorByTimeAzimuth({ body: 'sun', utc, lat: 36.25, lon: -15.4, gyroBearing: 80.6, compass: { compassBearing: 84, variationDeg: -4.5 } })
-    expect(readout(panel)).toContain(`${Math.abs(r.gyro.errorDeg).toFixed(1)}°${r.gyro.name}`)
-    expect(readout(panel)).toContain(r.gyro.name)
+    expect(readout(panel)).toContain(`${Math.abs(r.gyro.errorDeg).toFixed(1)}°${SHOWN[r.gyro.name]}`)
+    expect(readout(panel)).toContain(SHOWN[r.gyro.name])
     expect(fact(panel, 'True bearing')).toBe(astro.formatBearing(r.trueBearing))
     expect(fact(panel, 'Compass error')).toBe(r.compass?.compassErrorText)
     expect(fact(panel, 'Deviation')).toBe(r.compass?.deviationText)
@@ -152,7 +155,7 @@ describe('gyro error by a star or planet (Jupiter, 15 Jan 2026 20:20 UT)', () =>
     const r = astro.gyroErrorByTimeAzimuth({ body: 'jupiter', utc, lat: 25, lon: -30, gyroBearing: 72 })
     expect(fact(panel, 'True bearing')).toBe(astro.formatBearing(r.trueBearing))
     expect(fact(panel, 'Altitude of the body')).toBe(astro.formatDM(r.azimuth.hc))
-    expect(readout(panel)).toContain(r.gyro.name)
+    expect(readout(panel)).toContain(SHOWN[r.gyro.name])
     const ind = indSight('jupiter', utc, 25, -30)
     expect(Math.abs(r.trueBearing - ind.zn)).toBeLessThan(0.01)
     await db.close()

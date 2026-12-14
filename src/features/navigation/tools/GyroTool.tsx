@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 
-import { Segmented } from '@/design/components'
+import { RadioCardGroup, Segmented } from '@/design/components'
 import type { NavLogKind } from '@/domain/types'
 import { todayYmd } from '@/domain/ymd'
 import type { AmplitudeConvention, BodyId } from '@/lib/astro'
@@ -13,6 +13,7 @@ import { BodyPicker } from '../components/BodyPicker'
 import { useBodyName } from '../bodies'
 import { ParsedField } from '../components/fields'
 import { FieldRow, FormGroup, PositionFields, TimeFields } from '../components/inputs'
+import { FigureIn } from '../components/figures'
 import { ResultPanel } from '../components/result'
 import { type ResultState } from '../working'
 import { ToolLayout } from '../components/ToolLayout'
@@ -72,6 +73,9 @@ export function GyroTool({ astro, mode }: { astro: Astro; mode: GyroMode }) {
     if (p.ok) remember({ lastDr: p.value })
   }
 
+  /** The core writes a nil compass error or deviation as "NIL"; on screen it is a sentence-case word. */
+  const named = (text: string): string => (text === 'NIL' ? t('gyro.nil') : text)
+
   const facts = check
     ? [
         { label: t('gyro.trueBearing'), value: astro.formatBearing(check.trueBearing), numeric: true, id: 'true' },
@@ -90,8 +94,8 @@ export function GyroTool({ astro, mode }: { astro: Astro; mode: GyroMode }) {
         ...(check.compass
           ? [
               { label: t('compass.magnetic'), value: astro.formatBearing(check.compass.magneticBearing), numeric: true, id: 'mag' },
-              { label: t('compass.error'), value: check.compass.compassErrorText, numeric: true, id: 'ce' },
-              { label: t('compass.deviation'), value: check.compass.deviationText, numeric: true, id: 'dev' },
+              { label: t('compass.error'), value: named(check.compass.compassErrorText), numeric: check.compass.compassErrorText !== 'NIL', id: 'ce' },
+              { label: t('compass.deviation'), value: named(check.compass.deviationText), numeric: check.compass.deviationText !== 'NIL', id: 'dev' },
             ]
           : []),
       ]
@@ -123,12 +127,12 @@ export function GyroTool({ astro, mode }: { astro: Astro; mode: GyroMode }) {
               />
               <div className="flex flex-col gap-1" data-testid="nav-convention">
                 <span className="text-label font-strong text-text-muted">{t('amplitude.conventionLabel')}</span>
-                <Segmented
+                {/* Two long choices: radio cards (each a framed option in every theme), not a reflowed segmented control. */}
+                <RadioCardGroup
                   label={t('amplitude.conventionLabel')}
-                  fullWidth
                   options={[
-                    { value: 'lowerLimbHalfDiameter', label: t('amplitude.conventions.lowerLimbHalfDiameter') },
-                    { value: 'celestial', label: t('amplitude.conventions.celestial') },
+                    { value: 'lowerLimbHalfDiameter', title: t('amplitude.conventions.lowerLimbHalfDiameter') },
+                    { value: 'celestial', title: t('amplitude.conventions.celestial') },
                   ]}
                   value={convention === 'celestial' ? 'celestial' : 'lowerLimbHalfDiameter'}
                   onChange={(v) => {
@@ -197,12 +201,11 @@ export function GyroTool({ astro, mode }: { astro: Astro; mode: GyroMode }) {
         <ResultPanel
           testId={`${testId}-result`}
           state={state}
-          value={check ? `${Math.abs(check.gyro.errorDeg).toFixed(1)}` : undefined}
-          unit="°"
+          value={check ? `${Math.abs(check.gyro.errorDeg).toFixed(1)}°` : undefined}
           qualifier={qualifier}
           label={t('gyro.error')}
           maxChars={5}
-          meta={check && ready && body ? t('gyro.meta', { body: bodyName(body), time: astro.formatUtc(ready.time.utc) }) : undefined}
+          meta={check && ready && body ? <FigureIn text={t('gyro.meta', { body: bodyName(body), time: astro.formatUtc(ready.time.utc) })} figure={astro.formatUtc(ready.time.utc)} /> : undefined}
           facts={facts}
           warnings={check?.warnings}
           steps={ready?.working}

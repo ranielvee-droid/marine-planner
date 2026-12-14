@@ -34,7 +34,7 @@ export interface TimeFieldsProps {
   onChange: (patch: Partial<TimeState>) => void
   /** Longitude (east +) for LMT and for "the time now" in LMT; null until entered. */
   lon: number | null
-  /** The UTC the tool will use, already formatted by the core ("2026-06-21 08:30:00 UTC"). */
+  /** The UTC the tool will use, already formatted by the core ("21 Jun 2026 08:30:00 UTC"). */
   utcText: string | null
   /** The mode was changed by the officer (remember it). */
   onModeChange?: (mode: TimeMode) => void

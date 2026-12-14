@@ -30,6 +30,7 @@ import { NAV_LOG_KINDS, type NavLogEntry, type NavLogKind } from '@/domain/types
 
 import { useAstro, type Astro } from '../astro'
 import { useBodyName } from '../bodies'
+import { FigureText } from '../components/figures'
 import { WorkingSteps } from '../components/result'
 import { exportLogCsv, exportLogPdf, type LogExportContext } from '../logExport'
 import { entryFacts, entryResult, entryTitle } from '../logSummary'
@@ -197,9 +198,7 @@ function LogList({ astro, load, entries, shown, filter, onFilter, selectedId, on
                   title={entryTitle(e, t, bodyName)}
                   supporting={
                     <span className="flex flex-col gap-0.5">
-                      <span className="numerals text-body text-numeral-fg" data-testid="nav-log-result">
-                        {nbsp(entryResult(e, astro, t))}
-                      </span>
+                      <FigureText text={entryResult(e, astro, t)} className="text-body text-text" data-testid="nav-log-result" />
                       <FactList
                         facts={[
                           { value: nbsp(astro.formatUtc(new Date(e.observedAt))), numeric: true },
@@ -261,7 +260,18 @@ function LogDetail({ astro, entry, missing, loading, onDeleted }: { astro: Astro
   return (
     <PageContainer variant="form" data-testid="nav-log-detail" data-kind={entry.kind}>
       <DetailTitle>{title}</DetailTitle>
-      <KeyValue className="mt-4" layout="inline" width="full" rows={facts.map((f) => ({ id: f.id, label: f.label, value: f.value, numeric: f.id !== 'body' && f.id !== 'convention' }))} data-testid="nav-log-facts" />
+      <KeyValue
+        className="mt-4"
+        layout="inline"
+        width="full"
+        rows={facts.map((f) => ({
+          id: f.id,
+          label: f.label,
+          // Figures mono, the qualifier words ("Toward", "Low", "Nil") and the names in the UI face.
+          value: f.id === 'body' || f.id === 'convention' ? f.value : <FigureText text={f.value} />,
+        }))}
+        data-testid="nav-log-facts"
+      />
       {entry.warnings.length ? (
         <div className="mt-4 flex flex-col gap-2">
           {entry.warnings.map((w) => (
@@ -276,7 +286,7 @@ function LogDetail({ astro, entry, missing, loading, onDeleted }: { astro: Astro
           <h3 id="nav-log-working" className="mb-1 text-title font-strong text-text">
             {t('log.working')}
           </h3>
-          <WorkingSteps steps={entry.steps} defaultOpen testId="nav-log-working" />
+          <WorkingSteps steps={entry.steps} collapsible={false} testId="nav-log-working" />
         </section>
       ) : null}
       {entry.notes ? <p className="mt-4 text-body text-text">{entry.notes}</p> : null}

@@ -19,6 +19,7 @@ import { useBodyName } from '../bodies'
 import { AngleField, ParsedField } from '../components/fields'
 import { FieldRow, FormGroup, ObservationFields, PositionFields, TimeFields } from '../components/inputs'
 import { FixPlot } from '../components/plots'
+import { FigureIn } from '../components/figures'
 import { PositionReadout, ResultPanel } from '../components/result'
 import { type ResultState } from '../working'
 import { ToolLayout, ToolSkeleton } from '../components/ToolLayout'
@@ -205,7 +206,7 @@ export function FixTool({ astro }: { astro: Astro }) {
           <FactList
             facts={[
               { value: astro.formatUtc(new Date(s.record.utc)).replace(/ /g, '\u00A0'), numeric: true },
-              { value: `Hs\u00A0${astro.formatDM(s.record.hs).replace(/ /g, '\u00A0')}`, numeric: true },
+              { label: 'Hs', value: astro.formatDM(s.record.hs).replace(/ /g, '\u00A0'), numeric: true },
             ]}
           />
         }
@@ -334,7 +335,14 @@ export function FixTool({ astro }: { astro: Astro }) {
                       })
                     }
                     label={bodyName(record.body)}
-                    description={`${astro.formatUtc(new Date(record.utc))}  Hs ${astro.formatDM(record.hs)}`}
+                    description={
+                      <FactList
+                        facts={[
+                          { value: astro.formatUtc(new Date(record.utc)), numeric: true },
+                          { label: 'Hs', value: astro.formatDM(record.hs).replace(/ /g, '\u00A0'), numeric: true },
+                        ]}
+                      />
+                    }
                   />
                 )
               })}
@@ -347,13 +355,14 @@ export function FixTool({ astro }: { astro: Astro }) {
           testId="nav-fix-result"
           state={state}
           label={t('fix.position')}
+          stripFigure={fix ? `${astro.formatLat(fix.position.lat)}  ${astro.formatLon(fix.position.lon)}` : undefined}
           figure={
             fix && ready ? (
               <PositionReadout
                 lat={astro.formatLat(fix.position.lat)}
                 lon={astro.formatLon(fix.position.lon)}
                 label={running ? t('fix.runningPosition') : t('fix.position')}
-                meta={t('fix.meta', { count: sights.length, time: astro.formatUtc(ready.fixUtc) })}
+                meta={<FigureIn text={t('fix.meta', { count: sights.length, time: astro.formatUtc(ready.fixUtc) })} figure={astro.formatUtc(ready.fixUtc)} />}
                 testId="nav-fix-readout"
               />
             ) : undefined
@@ -446,7 +455,7 @@ export function FixTool({ astro }: { astro: Astro }) {
       aside={
         fix ? (
           <FixPlot
-            lines={fix.lines.map((l, i) => ({ ...local(l.point), zn: l.zn, label: `${i + 1} ${bodyName(fix.reductions[i]?.body)}`.trim() }))}
+            lines={fix.lines.map((l, i) => ({ ...local(l.point), zn: l.zn, number: String(i + 1), label: bodyName(fix.reductions[i]?.body) }))}
             ellipse={{ a: fix.ellipse.semiMajorNm, b: fix.ellipse.semiMinorNm, orientationDeg: fix.ellipse.orientationDeg }}
             dr={lastDr ? local(lastDr) : null}
             caption={t('plot.fixCaption', { count: fix.lines.length })}
