@@ -6,12 +6,11 @@ import { useSettings } from '@/app/providers'
 import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
 import { Button, Card, Figures, PageContainer, ProgressBar, toast } from '@/design/components'
-import { cn } from '@/design/cn'
 import { ScrollText } from '@/design/icons'
 import { type QuizQuestion, type QuizTopic, QUIZ_TOPICS, composeQuiz, isQuizTopic } from '@/domain/colregs/quiz'
 import { shipDateAt } from '@/domain/jobOrders'
 import { Choices } from '@/features/study/Choices'
-import { ACTION_BAR, EVEN_FIGURES } from '@/features/study/format'
+import { ACTION_BAR } from '@/features/study/format'
 import { ResultChip } from '@/features/study/parts'
 import { StudyFallback } from '@/features/study/StudyFallback'
 
@@ -20,6 +19,8 @@ import { QuizPicture } from './QuizPicture'
 import { QuizProgress } from './QuizProgress'
 import { choiceText, reasonOf } from './quizWords'
 import { type QuizApi, useQuizData } from './useQuizData'
+
+const MAIN_BUTTON = 'min-w-40 flex-1 medium:flex-none [@media(max-height:499px)]:min-w-0 [@media(max-height:499px)]:px-5'
 
 /** The picture quiz (`/study/colregs/quiz`, `?topic=`): ten pictures, each of which explains itself after the answer. */
 export default function QuizScreen() {
@@ -90,8 +91,8 @@ function Round({ api, topic, onAgain }: { api: QuizApi; topic: QuizTopic | null;
   return (
     <PageContainer variant="dashboard" className="flex min-h-full flex-col gap-4 pb-0 medium:pb-0" data-testid="quiz" data-item={question.item}>
       <ProgressBar value={at + (answered ? 1 : 0)} max={questions.length} label={t('quiz.progress')} valueText={t('quiz.done', { done: at + (answered ? 1 : 0), total: questions.length })} />
-      <div className="grid grid-cols-1 items-start gap-4 expanded:grid-cols-[minmax(0,1fr)_minmax(340px,42%)] expanded:gap-5">
-        <Card as="section" padding="none" className="min-w-0 overflow-hidden" aria-label={t(`quiz.topic.${question.topic}`)}>
+      <div className="grid grid-cols-1 items-start gap-4 expanded:grid-cols-[minmax(0,1fr)_minmax(340px,42%)] expanded:gap-6 [@media(min-width:600px)_and_(max-height:499px)]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] [@media(min-width:600px)_and_(max-height:499px)]:gap-6">
+        <Card as="section" padding="none" className="min-w-0 overflow-hidden [@media(min-width:600px)_and_(max-height:499px)]:sticky [@media(min-width:600px)_and_(max-height:499px)]:top-3" aria-label={t(`quiz.topic.${question.topic}`)}>
           <QuizPicture key={at} question={question} answered={answered} />
         </Card>
         <div className="flex min-w-0 flex-col gap-4">
@@ -116,7 +117,7 @@ function Round({ api, topic, onAgain }: { api: QuizApi; topic: QuizTopic | null;
           <div className={ACTION_BAR} data-testid="quiz-actions">
             {answered ? (
               <>
-                <Button onClick={(event) => (event.detail > 1 ? undefined : next())} className="min-w-40 flex-1 medium:flex-none" data-testid="quiz-next">
+                <Button onClick={(event) => (event.detail > 1 ? undefined : next())} className={MAIN_BUTTON} data-testid="quiz-next">
                   {t(at + 1 < questions.length ? 'quiz.next' : 'quiz.finish')}
                 </Button>
                 <Button variant="secondary" leadingIcon={ScrollText} onClick={() => void navigate(rulePath(String(reason.rule)))} data-testid="quiz-rule">
@@ -125,10 +126,10 @@ function Round({ api, topic, onAgain }: { api: QuizApi; topic: QuizTopic | null;
               </>
             ) : (
               <>
-                <Button onClick={() => void check(picked)} disabled={busy || picked === null} className="min-w-40 flex-1 medium:flex-none" data-testid="quiz-check">
+                <Button onClick={() => void check(picked)} disabled={busy || picked === null} className={MAIN_BUTTON} data-testid="quiz-check">
                   {t('quiz.check')}
                 </Button>
-                <Button variant="ghost" onClick={() => void check(null)} disabled={busy} data-testid="quiz-unknown">
+                <Button variant="ghost" onClick={() => void check(null)} disabled={busy} className="[@media(max-height:499px)]:px-3" data-testid="quiz-unknown">
                   {t('quiz.unknown')}
                 </Button>
               </>
@@ -149,8 +150,8 @@ function Finished({ total, missed, api, topic, onAgain }: { total: number; misse
     <PageContainer variant="form" className="flex flex-col gap-4" data-testid="quiz-finished">
       <Card as="section" aria-labelledby="quiz-score" className="flex flex-col gap-4">
         <div>
-          <h2 id="quiz-score" ref={headingRef} tabIndex={-1} className={cn('text-headline font-strong text-text outline-none', EVEN_FIGURES)}>
-            <Figures text={t('quiz.score', { right: total - missed.length, total })} />
+          <h2 id="quiz-score" ref={headingRef} tabIndex={-1} className="text-headline font-strong text-text outline-none">
+            {t('quiz.score', { right: total - missed.length, total })}
           </h2>
           <p className="mt-1 text-body text-text-muted">{t(missed.length === 0 ? 'quiz.allRight' : 'quiz.someWrong')}</p>
         </div>

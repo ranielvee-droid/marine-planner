@@ -19,9 +19,9 @@ export interface ShipStageProps {
   aspect: number
   /** Lights against the night sky; else her shapes by day. */
   lit: boolean
-  /** By night: her outline, faint, so that it is clear where each light sits. */
+  /** After dark, her outline, faint, so that it is clear where each light sits. */
   outline?: boolean
-  /** What is seen, in words. */
+  /** What is seen, in words. Empty where the words beside the picture say it. */
   label: string
   className?: string
   /** Drawn over everything, in metres of the drawing (see `toScreen`). */
@@ -143,7 +143,7 @@ export function ShipStage({ variant, aspect, lit, outline = true, label, classNa
   }, [way, length, aspect])
   const fade = 'transition-opacity duration-600 ease-in-out motion-reduce:transition-none'
   return (
-    <svg role="img" aria-label={label} viewBox={`${-width / 2} ${-top * 1.16} ${width} ${height}`} preserveAspectRatio="xMidYMid meet" className={cn('block size-full overflow-visible', className)}>
+    <svg {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} viewBox={`${-width / 2} ${-top * 1.16} ${width} ${height}`} preserveAspectRatio="xMidYMid meet" className={cn('block size-full overflow-visible', className)}>
       <defs>
         <GlowDefs id={id} />
       </defs>

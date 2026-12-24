@@ -55,7 +55,8 @@ export default function EncounterScreen() {
     setMeeting((m) => ({ ...m, ...next }))
   }
   const clamp = (value: number, [min, max]: readonly [number, number]): number => Math.max(min, Math.min(max, value))
-  const onto = collisionCourse(own, meeting.bearing, meeting.speed, now.kind === 'overtaking')
+  // Seen from astern she may be caught up with; where that cannot happen, she can still come across the bow.
+  const onto = (now.kind === 'overtaking' ? collisionCourse(own, meeting.bearing, meeting.speed, true) : null) ?? collisionCourse(own, meeting.bearing, meeting.speed)
   const preset = PRESETS.find((id) => MEETINGS[id] === meeting) ?? ''
 
   const { at } = player

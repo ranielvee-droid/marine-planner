@@ -23,7 +23,7 @@ import { SoundStage } from './scene/SoundStage'
 import { usePlayer } from './scene/usePlayer'
 import { useTurn } from './scene/useTurn'
 
-const STAGE = 'h-[clamp(190px,32dvh,300px)] expanded:h-[clamp(240px,calc(100dvh-210px),560px)]'
+const STAGE = 'h-[clamp(190px,32dvh,420px)] expanded:h-[clamp(200px,calc(100dvh-210px),560px)] [@media(max-height:499px)]:h-[clamp(170px,calc(100dvh-180px),240px)]'
 
 /** The picture of a question. Once it is answered it comes to life and shows why. */
 export function QuizPicture({ question, answered }: { question: QuizQuestion; answered: boolean }) {
@@ -76,7 +76,7 @@ function ShipPicture({ question, answered }: { question: Extract<QuizQuestion, {
     <div className={cn('relative overflow-hidden touch-pan-y select-none', STAGE, answered && 'cursor-grab active:cursor-grabbing')} {...(answered ? turn : {})} data-testid="quiz-picture">
       <ShipStage variant={variant} aspect={aspect} lit={lit} outline={answered} label={answered ? words(variant, aspect, lit) : t(lit ? 'quiz.sceneLights' : 'quiz.sceneShapes')} />
       {question.topic === 'heading' && answered ? (
-        <div className={cn('pic-in absolute bottom-3 w-28 expanded:w-40', question.aspect < 0 ? 'right-3' : 'left-3')}>
+        <div className={cn('pic-in absolute bottom-3 w-28 expanded:w-40 [@media(max-height:499px)]:w-24', question.aspect < 0 ? 'right-3' : 'left-3')}>
           <ArcPlan hull={variant.hull} lights={variant.lights} aspect={aspect} label={t('lights.planTitle')} degrees={false} />
         </div>
       ) : null}

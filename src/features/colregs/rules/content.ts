@@ -152,7 +152,7 @@ export const RULES: readonly RuleCard[] = [
       'Any vessel that overtakes another keeps clear of her, whatever kind of vessel either of them is. You overtake when you come up from more than 22.5° abaft her beam. At night that is where you see only her sternlight.',
       'If you are in doubt, treat it as overtaking. A later change of bearing does not turn it into a crossing: you keep clear until you are well past.',
     ],
-    keys: ['More than 22.5° abaft the beam', 'At night: sternlight only, no sidelight', 'Overtaking beats every other rank, sail over power as well', 'Your duty ends only when you are past and clear'],
+    keys: ['More than 22.5° abaft the beam', 'After dark, her sternlight only and no sidelight', 'Overtaking beats every other rank, sail over power as well', 'Your duty ends only when you are past and clear'],
     tool: { to: 'encounter', preset: 'overtaking' },
   },
   {
@@ -260,7 +260,7 @@ export const RULES: readonly RuleCard[] = [
     part: 'C',
     title: 'Towing and pushing',
     summary: [
-      'A tug towing astern shows two masthead lights in a line instead of the one forward or aft, and three when the tow is longer than 200 m, measured from her stern to the end of the tow. A yellow towing light sits above her sternlight. By day, a tow longer than 200 m has a diamond on the tug and on the tow.',
+      'A tug towing astern shows two masthead lights in a line instead of the one forward or aft. She shows three when the tow is longer than 200 m, measured from her stern to the end of the tow. A yellow towing light sits above her sternlight. By day, a tow longer than 200 m has a diamond on the tug and on the tow.',
       'A vessel that pushes ahead or tows alongside shows two masthead lights in a line, without the towing light. If she and the vessel ahead are joined into one rigid unit, they count as one power-driven vessel. The vessel towed shows sidelights and a sternlight.',
     ],
     keys: ['Tow over 200 m: three masthead lights, and a diamond by day', 'Yellow over white astern: a tug with something behind her', 'Pushing or alongside: no yellow light', 'Never pass between the tug and her tow'],

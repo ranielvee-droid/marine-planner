@@ -8,8 +8,9 @@ import { type SeaView, fitTracks, useGlidingView } from './useView'
 import { useBoxSize } from './useBoxSize'
 
 const PLAN = planPath('cargo')
-/** Length of a drawn ship in px, far larger than to scale. */
-const SHIP_PX = 44
+/** Length of a drawn ship in px, far larger than to scale; less on a low chart, where the tracks are short as well. */
+const shipPx = (height: number): number => (height < LOW ? 32 : 44)
+const LOW = 235
 /** Height kept free for the scale at the bottom, px. */
 const SCALE_STRIP = 26
 /** Distance of the course handle from the middle of the ship. */
@@ -61,7 +62,7 @@ export function SeaChart({ run, at, label, names, closest, scaleLabel, onMove, o
   const [box, size] = useBoxSize<HTMLDivElement>()
   const ready = size.width > 0
   // The strip along the bottom belongs to the scale.
-  const fit = fitTracks([run.own, run.other], size.width, size.height - SCALE_STRIP)
+  const fit = fitTracks([run.own, run.other], size.width, size.height - SCALE_STRIP, size.height < LOW ? 32 : 46)
   fit.y -= SCALE_STRIP / 2 / fit.scale
   const view = useGlidingView(fit, ready, dragging)
   return (
@@ -180,7 +181,7 @@ function Drawing({ run, at, label, names, closest, scaleLabel, onMove, onTurn, o
         ] as const).map(([who, ship, p]) => (
           <g key={who} transform={`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${ship.course.toFixed(2)})`} data-ship={who}>
             {/* Half as broad again as a ship, so that she reads as one at this size. */}
-            <path d={PLAN} transform={`scale(${(SHIP_PX / 100) * 1.55} ${SHIP_PX / 100})`} fill={COLOUR[who]} stroke="var(--color-surface)" strokeWidth={4} strokeLinejoin="round" />
+            <path d={PLAN} transform={`scale(${(shipPx(height) / 100) * 1.55} ${shipPx(height) / 100})`} fill={COLOUR[who]} stroke="var(--color-surface)" strokeWidth={4} strokeLinejoin="round" />
             <rect x={-3} y={9} width={6} height={5.4} rx={1.2} fill="var(--color-surface)" opacity={0.92} />
           </g>
         ))}
