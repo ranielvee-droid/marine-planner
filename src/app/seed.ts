@@ -34,8 +34,10 @@ import {
   settingsRepo,
   shipsRepo,
   watchSchedulesRepo,
+  studyRepo,
 } from '@/data/repositories'
 import type { CertificateInput, JobOrderInput } from '@/domain/schemas'
+import { type StudyQuestion, type StudyState, planToday, seededRandom, sessionToday } from '@/domain/study'
 import { newId, nowIso } from '@/domain/ids'
 import type { CertificateScanKind } from '@/domain/types'
 import { addDaysYmd, addMonthsYmd, todayYmd } from '@/domain/ymd'
@@ -191,6 +193,29 @@ async function writeFileBytes(store: AttachmentFileStore | null, bytes: Uint8Arr
   return { id, bytes, sha256: await sha256Hex(bytes) }
 }
 
+/** The officer's own sample questions, and a sample month of answers given by the study rules themselves. */
+const DEMO_QUESTIONS = [
+  { category: 'navigation', prompt: 'Sample: at which waypoint do we call the VTS on this route?', answer: 'Waypoint 7, on channel 12', wrong: [], explanation: 'Sample note: it is also marked on the passage plan.' },
+  { category: 'cargo', prompt: 'Sample: what is the tank top limit of hold 3?', answer: '20 t/m²', wrong: ['12 t/m²', '15 t/m²', '25 t/m²'], reference: 'Sample ship’s loading manual' },
+] as const
+
+export async function seedStudy(tx: Executor, personId: string, today: string, bank: readonly StudyQuestion[], now: () => string): Promise<void> {
+  const own: StudyQuestion[] = []
+  for (const q of DEMO_QUESTIONS) own.push(await studyRepo.save(tx, personId, { ...q, wrong: [...q.wrong] }, now))
+  const questions = [...own, ...bank]
+  const states = new Map<string, StudyState>()
+  const chance = seededRandom(3)
+  // Some days off, some short days, and nothing yet today: Home and the overview then show questions to do.
+  for (let ago = 27; ago >= 1; ago--) {
+    if (ago % 7 === 3 || ago === 12) continue
+    const day = addDaysYmd(today, -ago) ?? today
+    for (const question of sessionToday(planToday(questions, states, day, 6), ago).slice(0, 7 + Math.floor(chance() * 14))) {
+      const { state } = await studyRepo.record(tx, personId, question, chance() < 0.78 ? 'right' : 'wrong', day, now)
+      states.set(question.id, state)
+    }
+  }
+}
+
 async function seedMe(tx: Executor, personId: string, assignmentId: string, today: string, scans: Map<string, { id: string; bytes: Uint8Array; sha256: string }>): Promise<void> {
   const photo = scans.get('photo')
   if (photo) {
@@ -289,6 +314,7 @@ export async function seedDemo(db: Database, now: () => string = nowIso, deps: S
   }
   // The navigation log's fictional entries are worked by the navigation core, loaded lazily like the tools do.
   const navEntries = meData ? await demoNavLogEntries() : []
+  const bank = meData ? (await import('@/features/study/bank')).BANK : []
   await db.transaction(async (tx) => {
     const person = await personsRepo.create(tx, { ...DEMO_PERSON })
     const ship = await shipsRepo.create(tx, { ...DEMO_SHIP, grt: 32000, kw: 9000 })
@@ -306,6 +332,7 @@ export async function seedDemo(db: Database, now: () => string = nowIso, deps: S
       await seedMe(tx, person.id, assignment.id, today, scans)
       await seedJobOrders(tx, person.id, assignment.id, today, now())
       await seedRestDays(tx, person.id, assignment.id, today, now)
+      await seedStudy(tx, person.id, today, bank, now)
       for (const entry of navEntries) await navLogRepo.create(tx, { ...entry, personId: person.id, assignmentId: assignment.id }, now)
       // Demo only: a bridge height of eye so the tools open ready to use.
       await settingsRepo.patch(tx, 'navigation', { heightOfEyeM: 18 })

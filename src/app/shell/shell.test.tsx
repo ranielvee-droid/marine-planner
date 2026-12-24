@@ -54,7 +54,7 @@ describe('AppShell', () => {
     windowClass = cls
     const { db } = await renderWithProviders(<AppShell />)
     const sidebar = screen.getByTestId('sidebar')
-    expect(within(sidebar).getAllByRole('link').map((link) => link.textContent)).toEqual(['Home', 'Planner', 'Navigation', 'Ship', 'Me', 'Settings'])
+    expect(within(sidebar).getAllByRole('link').map((link) => link.textContent)).toEqual(['Home', 'Planner', 'Navigation', 'Ship', 'Me', 'Exam study', 'Settings'])
     expect(screen.queryByTestId('bottom-nav')).toBeNull()
     await db.close()
   })

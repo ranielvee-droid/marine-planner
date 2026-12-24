@@ -12,6 +12,7 @@ import { routes as onboardingRoutes } from '@/features/onboarding/routes'
 import { routes as plannerRoutes } from '@/features/planner/routes'
 import { routes as settingsRoutes } from '@/features/settings/routes'
 import { routes as shipRoutes } from '@/features/ship/routes'
+import { routes as studyRoutes } from '@/features/study/routes'
 
 import { RouteErrorScreen } from './ErrorBoundary'
 import { AppShell } from './shell/AppShell'
@@ -29,7 +30,8 @@ import type { RouteHandle } from './shell/routeHandle'
  *   │       ├─ /            home          ├─ /ship/*      ship
  *   │       ├─ /planner     planner       ├─ /me/*        me, certificates, exports (behind MeGate)
  *   │       ├─ /navigation  navigation    ├─ /settings/*  settings
- *   │       ├─ /backup/*    backup        └─ *            not found
+ *   │       ├─ /study/*     exam study    ├─ /backup/*    backup
+ *   │       └─ *            not found
  *   ├─ /onboarding/*  full page
  *   └─ /dev/kit       component gallery, full page
  */
@@ -52,6 +54,7 @@ export function buildRoutes(): RouteObject[] {
                 ...plannerRoutes,
                 ...navigationRoutes,
                 ...shipRoutes,
+                ...studyRoutes,
                 {
                   element: (
                     <MeGate>

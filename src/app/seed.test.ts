@@ -14,6 +14,9 @@ import {
   listHomeLeavePlans,
   listNextOfKin,
   listSeaServiceEntries,
+  listOwnQuestions,
+  listStudyAnswers,
+  listStudyStates,
 } from '@/data/repositories'
 import { certificateStatus, documentsForNextContract } from '@/domain/expiry'
 import { makeTestDb } from '@/test/utils'
@@ -105,6 +108,19 @@ describe('demo seed: the ship', () => {
   })
 })
 
+describe('demo seed: exam study', () => {
+  it('has a month of answers, own questions, and something left to do today', async () => {
+    const id = (await getFirstPerson(db))!.id
+    expect(await listOwnQuestions(db, id)).toHaveLength(2)
+    const answers = await listStudyAnswers(db, id, '2026-01-01')
+    expect(answers.length).toBeGreaterThan(100)
+    expect(answers.some((a) => a.day === TODAY)).toBe(false)
+    const states = await listStudyStates(db, id)
+    expect(states.some((s) => s.step >= 4)).toBe(true)
+    expect(states.some((s) => s.due <= TODAY)).toBe(true)
+  })
+})
+
 describe('fresh variant (?seed=fresh)', () => {
   it('creates the person, ship and contract but no documents, scans or Me records', async () => {
     const fresh = await makeTestDb()
@@ -113,6 +129,7 @@ describe('fresh variant (?seed=fresh)', () => {
     const person = await getFirstPerson(fresh)
     expect(person?.fullName).toBe('Sample Officer')
     expect(await listCertificates(fresh, person!.id, { includeSuperseded: true })).toEqual([])
+    expect(await listStudyStates(fresh, person!.id)).toEqual([])
     expect(await listAllAttachments(fresh)).toEqual([])
     expect(store.files.size).toBe(0)
     await fresh.close()

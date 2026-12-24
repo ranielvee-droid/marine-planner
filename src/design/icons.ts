@@ -118,6 +118,12 @@ export {
   Star,
   Sun,
   Sunrise,
+  // Exam study: the subjects without a glyph of their own, and practice
+  Sailboat,
+  Scale,
+  Container,
+  CloudSun,
+  RadioTower,
 } from 'lucide-react'
 
 export type { LucideIcon, LucideProps } from 'lucide-react'

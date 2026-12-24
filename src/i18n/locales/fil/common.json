@@ -26,7 +26,8 @@
     "planner": "Planner",
     "navigation": "Nabigasyon",
     "ship": "Barko",
-    "me": "Ako"
+    "me": "Ako",
+    "study": "Pag-aaral"
   },
   "offline": {
     "badge": "Gumagana offline"

@@ -20,6 +20,7 @@ import { BackupCard } from './cards/BackupCard'
 import { ContractCard } from './cards/ContractCard'
 import { RestCard } from './cards/RestCard'
 import { StatTiles } from './cards/StatTiles'
+import { StudyCard } from './cards/StudyCard'
 import { TodayCard } from './cards/TodayCard'
 import { minuteOfDay } from './dashboard'
 import { EXPIRING_WINDOW_MONTHS, attentionRows, chooseLayout } from './layout'
@@ -191,6 +192,7 @@ export default function DashboardScreen() {
             {tiles}
             {attention}
             <RestCard />
+            <StudyCard />
             {backup}
           </div>
         </div>
@@ -201,6 +203,7 @@ export default function DashboardScreen() {
           {todayCard}
           {attention}
           <RestCard />
+          <StudyCard />
           {backup}
         </div>
       )}

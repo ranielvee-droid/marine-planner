@@ -90,6 +90,16 @@
   --color-disabled-bg: #E9EEF7;
   --color-progress-track: #DCE6F9;
   --color-progress-fill: #1D5BF0;
+  /* Charts: one blue in two steps, never the status colours (checked for colour blindness, DESIGN.md charts).
+     The pale step is under 3:1 on white, so its figure always stands beside it in words. */
+  --color-chart-strong: #1D5BF0;
+  --color-chart-soft: #7FA8FF;
+  /* Drawn navigation lights on a night sky (exam study): the colours of the lights themselves. */
+  --color-night: #081434;
+  --color-light-red: #FF4B55;
+  --color-light-white: #FFFFFF;
+  --color-light-green: #2FE08A;
+  --color-light-yellow: #FFC93C;
 
   /* Type: one family in two optical sizes (Red Hat Display for titles and large figures, Red Hat Text for
      everything else), both with tabular figures. Atkinson stays as the fallback for the few signs Red Hat

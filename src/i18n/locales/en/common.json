@@ -30,7 +30,8 @@
     "planner": "Planner",
     "navigation": "Navigation",
     "ship": "Ship",
-    "me": "Me"
+    "me": "Me",
+    "study": "Exam study"
   },
   "offline": {
     "badge": "Works offline"

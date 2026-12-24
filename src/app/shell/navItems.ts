@@ -1,7 +1,7 @@
-import { CalendarDays, Compass, House, Ship, UserRound, type LucideIcon } from '@/design/icons'
+import { CalendarDays, Compass, GraduationCap, House, Ship, UserRound, type LucideIcon } from '@/design/icons'
 
 export interface NavItem {
-  id: 'home' | 'planner' | 'navigation' | 'ship' | 'me'
+  id: 'home' | 'planner' | 'navigation' | 'ship' | 'me' | 'study'
   to: string
   icon: LucideIcon
   /** common namespace: nav.* */
@@ -16,6 +16,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'ship', to: '/ship', icon: Ship, labelKey: 'nav.ship' },
   { id: 'me', to: '/me', icon: UserRound, labelKey: 'nav.me' },
 ]
+
+/** The sidebar has room for one more place; on a phone it opens from Home and the bar keeps its five. */
+export const SIDEBAR_ITEMS: readonly NavItem[] = [...NAV_ITEMS, { id: 'study', to: '/study', icon: GraduationCap, labelKey: 'nav.study' }]
 
 /** Root destinations: Back leaves the app from here instead of trapping the user. */
 export const ROOT_PATHS: readonly string[] = [...NAV_ITEMS.map((item) => item.to), '/onboarding']

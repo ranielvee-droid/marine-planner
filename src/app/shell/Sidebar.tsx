@@ -7,7 +7,7 @@ import { haptics } from '@/data/platform/haptics'
 import { cn } from '@/design/cn'
 import { ICON_SIZES, ICON_STROKE, Settings, type LucideIcon } from '@/design/icons'
 
-import { NAV_ITEMS, isNavItemActive } from './navItems'
+import { SIDEBAR_ITEMS, isNavItemActive } from './navItems'
 
 interface SidebarLinkProps {
   to: string
@@ -23,10 +23,10 @@ function SidebarLink({ to, icon: Icon, label, active, end, narrow }: SidebarLink
   const common = { to, end, 'data-sidebar-item': true, 'aria-current': active ? ('page' as const) : undefined, onClick: () => void haptics.selection() }
   if (narrow) {
     return (
-      <NavLink {...common} className={cn('group flex min-h-16 w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-key', active ? 'text-accent-text' : 'text-text-muted')}>
+      <NavLink {...common} className={cn('group flex min-h-16 w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-key [@media(max-height:449px)]:min-h-13', active ? 'text-accent-text' : 'text-text-muted')}>
         <span
           className={cn(
-            'flex h-9 w-14 items-center justify-center rounded-pill transition-colors duration-(--duration-2) ease-out',
+            'flex h-9 w-14 items-center justify-center rounded-pill transition-colors duration-(--duration-2) ease-out [@media(max-height:449px)]:h-8',
             active ? 'surface-accent' : 'group-hover:bg-state-hover group-active:bg-state-pressed',
           )}
         >
@@ -70,9 +70,10 @@ export interface SidebarProps {
 
 /**
  * The tablet sidebar: a white rounded panel floating 12 dp inside the window edge. Full (232 dp): the app
- * mark and name, the five destinations as pills with the current one in blue, Settings at the foot.
+ * mark and name, the five destinations and exam study as pills with the current one in blue, Settings at the foot.
  * Narrow (76 dp): the same items as icons over captions. On short windows (under 600 tall) Settings would
- * fall off the panel, so it moves to the app bar (AppShell) and the foot is hidden.
+ * fall off the panel, so it moves to the app bar (AppShell), the foot is hidden. Under 450 tall
+ * (a phone held sideways) the items are 52 dp high and spread over the panel, so all six show.
  */
 export function Sidebar({ narrow = false, top }: SidebarProps) {
   const { t } = useTranslation()
@@ -88,8 +89,8 @@ export function Sidebar({ narrow = false, top }: SidebarProps) {
           </div>
           {top ? <div className="flex justify-center pt-3">{top}</div> : null}
           <nav aria-label={t('shell:nav.label')} className={cn('min-h-0 flex-1 overflow-y-auto', narrow ? 'mt-4 [@media(max-height:599px)]:mt-0' : '-mx-3 mt-6 px-3')}>
-            <ul className={cn('m-0 flex list-none flex-col p-0', narrow ? 'gap-1' : 'gap-1.5')}>
-              {NAV_ITEMS.map((item) => (
+            <ul className={cn('m-0 flex list-none flex-col p-0', narrow ? 'gap-1 [@media(max-height:449px)]:min-h-full [@media(max-height:449px)]:justify-between [@media(max-height:449px)]:gap-0' : 'gap-1.5')}>
+              {SIDEBAR_ITEMS.map((item) => (
                 <li key={item.id}>
                   <SidebarLink to={item.to} end={item.to === '/'} icon={item.icon} label={t(item.labelKey)} active={isNavItemActive(item, pathname)} narrow={narrow} />
                 </li>

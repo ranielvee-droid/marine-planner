@@ -1,0 +1,22 @@
+{
+  "title": "Pag-aaral para sa eksamen",
+  "retry": "Subukan muli",
+  "undo": "I-undo",
+  "today": {
+    "start": "Magsimula",
+    "continue": "Ituloy",
+    "done": "Tapos na para ngayon"
+  },
+  "session": {
+    "check": "Tingnan ang sagot",
+    "unknown": "Hindi ko alam",
+    "right": "Tama",
+    "wrong": "Mali",
+    "rightAnswer": "Tamang sagot",
+    "yourAnswer": "Sagot mo",
+    "next": "Susunod na tanong"
+  },
+  "form": {
+    "cancel": "Kanselahin"
+  }
+}
