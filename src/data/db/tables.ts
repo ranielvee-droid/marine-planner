@@ -32,6 +32,8 @@ export const TABLES = [
   'study_answer',
   // v9: mock exams
   'study_exam',
+  // v10: the COLREGs picture quiz
+  'colregs_answer',
 ] as const
 
 export type TableName = (typeof TABLES)[number]
@@ -58,6 +60,7 @@ export const BACKUP_TABLES: readonly TableName[] = [
   'study_progress',
   'study_answer',
   'study_exam',
+  'colregs_answer',
 ]
 
 export function isTableName(value: unknown): value is TableName {

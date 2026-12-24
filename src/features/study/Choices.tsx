@@ -16,11 +16,13 @@ export interface ChoicesProps {
   /** The right choice, once the answer is checked; the choices are then fixed. */
   answer?: string
   onPick: (choice: string) => void
+  /** After the check a phone keeps only the marked choices, so that the explanation follows at once. */
+  fold?: boolean
   className?: string
 }
 
 /** The choices as a radiogroup: one tab stop, arrow keys move and choose. After the check, icon and word mark them. */
-export function Choices({ labelledBy, choices, picked, answer, onPick, className }: ChoicesProps) {
+export function Choices({ labelledBy, choices, picked, answer, onPick, fold = false, className }: ChoicesProps) {
   const checked = answer !== undefined
   const { t } = useTranslation('study')
   const refs = useRef<(HTMLButtonElement | null)[]>([])
@@ -64,6 +66,7 @@ export function Choices({ labelledBy, choices, picked, answer, onPick, className
               right ? 'border-status-ok-border bg-status-ok-bg text-text' : wrong ? 'border-status-overdue-border bg-status-overdue-bg text-text' : chosen ? 'border-accent bg-accent-muted font-strong text-accent-text' : 'border-outline bg-surface-raised text-text',
               checked ? cn('cursor-default', !right && !wrong && 'text-text-muted') : 'cursor-pointer',
               !checked && !chosen && 'hover:bg-state-hover active:bg-state-pressed',
+              fold && checked && !right && !wrong && '[@media(max-width:599px)]:hidden [@media(max-height:499px)]:hidden',
             )}
           >
             <span className={cn('min-w-0 flex-1', EVEN_FIGURES)}>

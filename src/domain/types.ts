@@ -718,6 +718,17 @@ export interface StudyExamRow {
   updated_at: string
 }
 
+export interface ColregsAnswerRow {
+  id: string
+  person_id: string
+  day: string
+  topic: string
+  item: string
+  was_right: number
+  created_at: string
+  updated_at: string
+}
+
 export interface RestDayRow {
   id: string
   person_id: string

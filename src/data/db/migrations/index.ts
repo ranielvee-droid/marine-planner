@@ -14,6 +14,7 @@ import { navLogMigration } from './006_nav_log'
 import { restHoursMigration } from './007_rest_hours'
 import { examStudyMigration } from './008_exam_study'
 import { mockExamMigration } from './009_mock_exam'
+import { colregsQuizMigration } from './010_colregs_quiz'
 import type { Migration } from './Migration'
 
 export type { Migration } from './Migration'
@@ -32,6 +33,7 @@ export { SCHEMA_V6_SQL, navLogMigration } from './006_nav_log'
 export { SCHEMA_V7_SQL, restHoursMigration } from './007_rest_hours'
 export { SCHEMA_V8_SQL, examStudyMigration } from './008_exam_study'
 export { SCHEMA_V9_SQL, mockExamMigration } from './009_mock_exam'
+export { SCHEMA_V10_SQL, colregsQuizMigration } from './010_colregs_quiz'
 
 /** Append-only registry. New phases add `00N_…` here. */
 export const MIGRATIONS: readonly Migration[] = [
@@ -44,6 +46,7 @@ export const MIGRATIONS: readonly Migration[] = [
   restHoursMigration,
   examStudyMigration,
   mockExamMigration,
+  colregsQuizMigration,
 ]
 
 export const LATEST_SCHEMA_VERSION: number = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 0

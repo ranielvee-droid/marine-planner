@@ -791,6 +791,7 @@ export const studyExamRowSchema = z.object({
   items_json: z.string(),
   ...timestampsRow,
 })
+export const colregsAnswerRowSchema = z.object({ id: idSchema, person_id: idSchema, day: z.string(), topic: z.string(), item: z.string(), was_right: z.number().int(), ...timestampsRow })
 export const homeLeavePlanRowSchema = z.object({
   id: idSchema,
   person_id: idSchema,
@@ -825,6 +826,7 @@ export const rowSchemas = {
   study_progress: studyProgressRowSchema,
   study_answer: studyAnswerRowSchema,
   study_exam: studyExamRowSchema,
+  colregs_answer: colregsAnswerRowSchema,
   error_log: errorLogRowSchema,
   backup_log: backupLogRowSchema,
 } as const

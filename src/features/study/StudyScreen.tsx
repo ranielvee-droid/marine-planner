@@ -11,6 +11,7 @@ import { shipDateAt } from '@/domain/jobOrders'
 import { KNOWN_STEP, NEW_PER_DAY_OPTIONS, STUDY_INTERVALS, type TodayPlan, categoryTotals, dayTotals, planToday } from '@/domain/study'
 import type { Ymd } from '@/domain/types'
 import { addDaysYmd } from '@/domain/ymd'
+import { ColregsEntry } from '@/features/colregs/ColregsEntry'
 import { useMinuteClock } from '@/features/home/useClock'
 import { formatYmd } from '@/lib/dates'
 
@@ -57,7 +58,8 @@ function Overview({ data, today }: { data: StudyData; today: Ymd }) {
     <PageContainer variant="wide" className="items-start gap-4 medium:gap-5" data-testid="study">
       <TodayHero plan={plan} answeredToday={answers.some((a) => a.day === today)} language={i18n.language} onStart={go(SESSION_PATH)} onPractise={go(practicePath())} />
 
-      <ExamEntry exams={data.exams} className="col-span-full" />
+      <ExamEntry exams={data.exams} />
+      <ColregsEntry />
 
       <Card as="section" aria-labelledby="study-subjects" padding="none" className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 pt-5 pb-2">

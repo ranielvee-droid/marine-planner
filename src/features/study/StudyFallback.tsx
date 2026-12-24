@@ -4,10 +4,13 @@ import { useNavigate } from 'react-router'
 import { Button, EmptyState, InlineNotice, PageContainer, Skeleton } from '@/design/components'
 import { GraduationCap, RotateCcw } from '@/design/icons'
 
-import type { StudyApi } from './useStudyData'
+
+export interface StudyFallbackProps {
+  api: { load: { state: 'loading' | 'error' | 'ready' }; reload: () => void }
+}
 
 /** What every study screen shows until its data is there: loading, a read error, or no profile yet. */
-export function StudyFallback({ api }: { api: StudyApi }) {
+export function StudyFallback({ api }: StudyFallbackProps) {
   const { t } = useTranslation('study')
   const navigate = useNavigate()
   if (api.load.state === 'loading') {

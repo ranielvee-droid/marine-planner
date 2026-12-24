@@ -133,7 +133,7 @@ export function PlotsFigure() {
     [-27, 29.5],
   ]
   return (
-    <Pic label={t('figure.plots.label')} tone="night" height={228}>
+    <Pic label={t('figure.plots.label')} tone="dusk" height={228}>
       {([small, large] as const).map((dots, i) => (
         <g key={i} transform={`translate(${95 + i * 170} 104)`}>
           <circle r={80} fill="var(--color-night-low)" />
@@ -317,7 +317,7 @@ export function SeaplaneFigure() {
   const { t } = useTranslation('colregs')
   const id = useId()
   return (
-    <Pic label={t('figure.seaplane.label')} tone="night" height={210}>
+    <Pic label={t('figure.seaplane.label')} tone="dusk" height={210}>
       <defs>
         <GlowDefs id={id} />
       </defs>
@@ -350,7 +350,7 @@ export function SearchlightFigure() {
   const { t } = useTranslation('colregs')
   const id = useId()
   return (
-    <Pic label={t('figure.searchlight.label')} tone="night" height={220}>
+    <Pic label={t('figure.searchlight.label')} tone="dusk" height={220}>
       <defs>
         <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={92} y1={150} x2={250} y2={64}>
           <stop offset="0" stopColor="var(--color-light-white)" stopOpacity={0.75} />
@@ -417,7 +417,7 @@ export function PairsFigure() {
     ['seiner', 'yellow', 'yellow'],
   ] as const
   return (
-    <Pic label={t('figure.pairs.label')} tone="night" height={196}>
+    <Pic label={t('figure.pairs.label')} tone="dusk" height={196}>
       <defs>
         <GlowDefs id={id} />
       </defs>

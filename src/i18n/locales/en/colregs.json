@@ -90,7 +90,7 @@
     },
     "motorsail": {
       "name": "Under sail with the engine running",
-      "note": "With the engine driving her she counts as a power-driven vessel, sails up or not. At night she shows those lights. By day a cone with its point down says so. Under 12 m the cone is not required.",
+      "note": "With the engine driving her she counts as a power-driven vessel, sails up or not. At night she shows those lights. By day a cone with its point down says so.",
       "as": {
         "one": "Sail and engine"
       }
@@ -186,7 +186,7 @@
     },
     "aground": {
       "name": "Aground",
-      "note": "The anchor lights and two red lights in a line. By day, three balls in a line. Under 12 m neither is required.",
+      "note": "The anchor lights and two red lights in a line. By day, three balls in a line. Under 12 m the red lights and the balls are not required.",
       "as": {
         "from50": "50 m or more",
         "under50": "Under 50 m"
@@ -725,6 +725,111 @@
       "air": "To be found from the air",
       "canvas": "Orange canvas with a black square and circle",
       "dye": "Dye that colours the water"
+    }
+  },
+  "quiz": {
+    "title": "Picture quiz",
+    "progress": "Progress",
+    "done": "{{done}} of {{total}} answered",
+    "topic": {
+      "lights": "Lights at night",
+      "shapes": "Shapes by day",
+      "heading": "Which way she heads",
+      "giveWay": "Who gives way",
+      "sounds": "Sound signals",
+      "fog": "Turns in fog"
+    },
+    "ask": {
+      "lights": "What kind of vessel is this?",
+      "shapes": "What do her shapes tell you?",
+      "heading": "From which side do you see this ship?",
+      "giveWay": "What do you do?",
+      "sounds": "What does this signal say?",
+      "fog": "Which turn do you avoid?"
+    },
+    "hint": {
+      "giveWay": "You are the blue ship, and there is a risk of collision.",
+      "fog": "A radar contact on a steady bearing. You are in the middle, and you do not see her."
+    },
+    "fishing": "Fishing",
+    "side": {
+      "ahead": "From right ahead of her",
+      "starboardBow": "From her starboard bow",
+      "portBow": "From her port bow",
+      "astern": "From right astern"
+    },
+    "action": {
+      "giveWay": "I give way: she crosses from starboard",
+      "standOn": "I keep my course and speed",
+      "both": "We both turn to starboard",
+      "overtake": "I overtake, so I keep clear of her"
+    },
+    "turn": {
+      "port": "A turn to port",
+      "starboard": "A turn to starboard",
+      "either": "None, both sides are open"
+    },
+    "drag": "Drag the ship to look at her from other sides.",
+    "answerWas": "The answer",
+    "why": "Why",
+    "sceneLights": "Lights of a ship at night",
+    "sceneShapes": "Shapes on a ship by day",
+    "soundPlay": "Play the signal",
+    "check": "Check answer",
+    "unknown": "I do not know",
+    "next": "Next question",
+    "finish": "See the result",
+    "score": "{{right}} of {{total}} right",
+    "allRight": "Every answer was right. The next round brings other pictures.",
+    "someWrong": "What you missed comes back first in the next round.",
+    "again": "Another round",
+    "leave": "Finish",
+    "missed": "Look at these again",
+    "known": "{{known}} of {{total}} known",
+    "saveFailed": "Your answer could not be saved. Try again.",
+    "rule": "Rule {{rule}}",
+    "reason": {
+      "ahead": "Red and green together: you see both sidelights, so she comes straight at you. The two masthead lights stand one above the other.",
+      "starboardBow": "Green is her starboard sidelight. The lower masthead light is the forward one, so she heads to the side on which it stands.",
+      "portBow": "Red is her port sidelight. The lower masthead light is the forward one, so she heads to the side on which it stands.",
+      "astern": "One white light and no other: her sternlight. Whoever sees only that is overtaking her."
+    }
+  },
+  "entry": {
+    "title": "COLREGs",
+    "body": "The Rules in pictures: lights, encounters, fog and sound signals"
+  },
+  "hub": {
+    "quizBody": "Ten pictures. After each answer the picture shows why.",
+    "known": "of {{total}} pictures known",
+    "start": "Start the quiz",
+    "next": "Start a round",
+    "try": "Try it out",
+    "tile": {
+      "encounter": {
+        "title": "Encounters",
+        "body": "Two ships meet: who gives way?"
+      },
+      "lights": {
+        "title": "Lights and shapes",
+        "body": "Walk round a ship, night or day"
+      },
+      "fog": {
+        "title": "Radar in fog",
+        "body": "Which turn does Rule 19 leave you?"
+      },
+      "sounds": {
+        "title": "Sound signals",
+        "body": "Hear them and see who gives them"
+      }
+    },
+    "topics": "Quiz by topic",
+    "range": "Rules {{from}} to {{to}}",
+    "annexes": "Annexes {{from}} to {{to}}",
+    "legend": {
+      "known": "Known",
+      "learning": "Learning",
+      "fresh": "Not asked yet"
     }
   }
 }

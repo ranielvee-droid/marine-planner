@@ -23,6 +23,8 @@ export interface RadarScopeProps {
   playing: boolean
   label: string
   words: { avoid: string; forward: string; abaft: string; handle: string }
+  /** False: the parts of the Rule and the turns are left out, so that the picture asks and does not answer. */
+  answer?: boolean
   /** With it the contact can be pulled round the own ship while the run stands at its start. */
   onBearing?: (bearing: number) => void
   className?: string
@@ -32,7 +34,7 @@ export interface RadarScopeProps {
  * A radar picture, north up, the own ship in the middle: a contact on a steady bearing runs straight at her. At the
  * start the picture shows the two parts of Rule 19(d) and the turn to avoid.
  */
-export function RadarScope({ run, at, rate, playing, label, words, onBearing, className }: RadarScopeProps) {
+export function RadarScope({ run, at, rate, playing, label, words, answer = true, onBearing, className }: RadarScopeProps) {
   const id = useId()
   const reduced = useReducedMotion() === true
   const svg = useRef<SVGSVGElement>(null)
@@ -66,7 +68,7 @@ export function RadarScope({ run, at, rate, playing, label, words, onBearing, cl
   const arrow = (dir: number): string => `M0 -30 C0 -52 ${dir * 14} -60 ${dir * 38} -60`
 
   return (
-    <svg ref={svg} viewBox="-178 -178 356 356" className={cn('block aspect-square w-full select-none', className)} role={onBearing ? 'group' : 'img'} aria-label={label} data-testid="radar" data-sector={sector}>
+    <svg ref={svg} viewBox="-178 -178 356 356" className={cn('block aspect-square w-full select-none', className)} role={onBearing ? 'group' : 'img'} aria-label={label} data-testid="radar" data-sector={answer ? sector : undefined}>
       <defs>
         <radialGradient id={`${id}-face`}>
           <stop offset="0" stopColor="var(--color-night-low)" />
@@ -76,9 +78,9 @@ export function RadarScope({ run, at, rate, playing, label, words, onBearing, cl
           <circle r={EDGE} />
         </clipPath>
       </defs>
-            <circle r={EDGE} fill={`url(#${id}-face)`} />
+      <circle r={EDGE} fill={`url(#${id}-face)`} />
       <g clipPath={`url(#${id}-clip)`}>
-        {still ? (
+        {still && answer ? (
           <g>
             <path d={wedge([-90, 90], EDGE)} fill="var(--color-radar-echo)" opacity={sector === 'forward' ? 0.2 : 0.05} className="transition-opacity duration-(--duration-3) ease-out" />
             <path d={wedge([90, 270], EDGE)} fill="var(--color-radar-echo)" opacity={sector === 'forward' ? 0.05 : 0.2} className="transition-opacity duration-(--duration-3) ease-out" />
@@ -121,9 +123,9 @@ export function RadarScope({ run, at, rate, playing, label, words, onBearing, cl
           )
         })}
       </g>
-      {still ? (
+      {still && answer ? (
         <g>
-          <g className="fill-night-ink" fontSize={11} textAnchor="middle">
+          <g className="fill-night-ink" fontSize={11} textAnchor="middle" stroke="var(--color-night)" strokeWidth={5} strokeLinejoin="round" paintOrder="stroke">
             <text y={-100}>{words.forward}</text>
             <text y={108}>{words.abaft}</text>
           </g>

@@ -11,7 +11,7 @@ const star = (x: number, y: number, r: number): string => Array.from({ length: 1
 const waves = (x: number, y: number, dir: 1 | -1, colour: string): ReactNode => [7, 13, 19].map((r) => <path key={r} d={`M${x + dir * r * 0.7} ${y - r * 0.7} A${r} ${r} 0 0 ${dir > 0 ? 1 : 0} ${x + dir * r * 0.7} ${y + r * 0.7}`} stroke={colour} {...line} />)
 
 /** One small picture for each signal of Annex IV, drawn in an 80 × 66 box. */
-const PICTURES: Record<string, { night?: boolean; draw: ReactNode }> = {
+const PICTURES: Record<string, { lit?: boolean; draw: ReactNode }> = {
   gun: {
     draw: (
       <>
@@ -30,7 +30,7 @@ const PICTURES: Record<string, { night?: boolean; draw: ReactNode }> = {
     ),
   },
   stars: {
-    night: true,
+    lit: true,
     draw: (
       <>
         <path d="M20 60 C26 44 34 34 46 24" stroke={WHITE} opacity={0.5} strokeDasharray="1 5" {...line} />
@@ -101,7 +101,7 @@ const PICTURES: Record<string, { night?: boolean; draw: ReactNode }> = {
     ),
   },
   flare: {
-    night: true,
+    lit: true,
     draw: (
       <>
         <path d="M22 26 A16 16 0 0 1 54 26 Z" fill={WHITE} opacity={0.85} />
@@ -144,7 +144,7 @@ const PICTURES: Record<string, { night?: boolean; draw: ReactNode }> = {
     ),
   },
   satellite: {
-    night: true,
+    lit: true,
     draw: (
       <>
         <g transform="translate(52 20) rotate(-32)">
@@ -168,7 +168,7 @@ const PICTURES: Record<string, { night?: boolean; draw: ReactNode }> = {
     ),
   },
   sart: {
-    night: true,
+    lit: true,
     draw: (
       <>
         <circle cx={40} cy={33} r={27} fill="none" stroke="var(--color-radar-ring)" strokeWidth={1.4} />
@@ -209,10 +209,10 @@ function Grid({ ids }: { ids: readonly string[] }) {
   return (
     <ul className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-4 p-0 @md:grid-cols-3 @2xl:grid-cols-4">
       {ids.map((id, i) => {
-        const { night, draw } = PICTURES[id]!
+        const { lit, draw } = PICTURES[id]!
         return (
           <li key={id} className="pic-in" style={delay(Math.min(i, 8) * 40)}>
-            <svg aria-hidden viewBox="0 0 80 66" className={`block h-24 w-full rounded-inner ${night ? 'bg-night' : 'bg-accent-muted'}`}>
+            <svg aria-hidden viewBox="0 0 80 66" className={`block h-24 w-full rounded-inner ${lit ? 'bg-night' : 'bg-accent-muted'}`}>
               {draw}
             </svg>
             <p className="mt-1.5 text-label text-text">{t(`figure.distress.${id}`)}</p>

@@ -14,6 +14,7 @@ import {
   seaServiceEntriesRepo,
   settingsRepo,
   shipsRepo,
+  colregsQuizRepo,
   studyExamRepo,
   studyRepo,
   watchSchedulesRepo,
@@ -39,6 +40,7 @@ export const repos = {
   restDays: restDaysRepo,
   study: studyRepo,
   studyExam: studyExamRepo,
+  colregsQuiz: colregsQuizRepo,
 } as const
 
 export type Repos = typeof repos

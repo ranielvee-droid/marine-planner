@@ -83,6 +83,7 @@ describe('createBackup', () => {
       'attachment',
       'bank_account',
       'certificate',
+      'colregs_answer',
       'employer',
       'home_leave_plan',
       'job_order',

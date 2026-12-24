@@ -6,8 +6,7 @@ import type { HullId } from '@/domain/colregs/vessels'
 import { lengthOf, planPath } from '../../scene/hulls'
 import { delay } from './delay'
 
-
-const TONES = { sea: 'bg-chart-sea', land: 'bg-chart-land', night: 'bg-night', plain: 'bg-accent-muted' }
+const TONES = { sea: 'bg-chart-sea', land: 'bg-chart-land', dusk: 'bg-night', plain: 'bg-accent-muted' }
 
 export interface PicProps {
   /** What the picture shows, in words. */

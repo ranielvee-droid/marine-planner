@@ -34,10 +34,12 @@ import {
   settingsRepo,
   shipsRepo,
   watchSchedulesRepo,
+  colregsQuizRepo,
   studyExamRepo,
   studyRepo,
 } from '@/data/repositories'
 import type { CertificateInput, JobOrderInput } from '@/domain/schemas'
+import { type QuizAnswerLine, composeQuiz } from '@/domain/colregs/quiz'
 import { type StudyCategory, type StudyQuestion, type StudyState, planToday, seededRandom, sessionToday } from '@/domain/study'
 import { type ExamKind, type StudyExam, composeExam, emptyItems, examMinutes, examPool, markExam } from '@/domain/studyExam'
 import { newId, nowIso } from '@/domain/ids'
@@ -243,6 +245,20 @@ export async function seedStudy(tx: Executor, personId: string, today: string, b
   }
 }
 
+/** Five rounds of the picture quiz, better from round to round. */
+async function seedColregsQuiz(tx: Executor, personId: string, today: string, now: () => string): Promise<void> {
+  const answers: QuizAnswerLine[] = []
+  const chance = seededRandom(17)
+  for (const [round, ago] of [16, 11, 8, 5, 2].entries()) {
+    const day = addDaysYmd(today, -ago) ?? today
+    for (const question of composeQuiz(null, answers, round + 1)) {
+      const answer = { topic: question.topic, item: question.item, right: chance() < 0.6 + round * 0.09, day }
+      await colregsQuizRepo.add(tx, personId, answer, now)
+      answers.push(answer)
+    }
+  }
+}
+
 async function seedMe(tx: Executor, personId: string, assignmentId: string, today: string, scans: Map<string, { id: string; bytes: Uint8Array; sha256: string }>): Promise<void> {
   const photo = scans.get('photo')
   if (photo) {
@@ -360,6 +376,7 @@ export async function seedDemo(db: Database, now: () => string = nowIso, deps: S
       await seedJobOrders(tx, person.id, assignment.id, today, now())
       await seedRestDays(tx, person.id, assignment.id, today, now)
       await seedStudy(tx, person.id, today, bank, now)
+      await seedColregsQuiz(tx, person.id, today, now)
       for (const entry of navEntries) await navLogRepo.create(tx, { ...entry, personId: person.id, assignmentId: assignment.id }, now)
       // Demo only: a bridge height of eye so the tools open ready to use.
       await settingsRepo.patch(tx, 'navigation', { heightOfEyeM: 18 })

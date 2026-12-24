@@ -8,6 +8,8 @@ export interface SignalBarsProps {
   /** Seconds across the full width, so that signals in a list share one scale. */
   span?: number
   height?: number
+  /** In the middle of its box, not at its start. */
+  centred?: boolean
   className?: string
 }
 
@@ -17,14 +19,14 @@ const UNIT = 20
  * A sound signal as it runs in time: a short blast is a dot, a prolonged one a long bar, a bell a row of quick strokes,
  * a gong a row of rings. The words beside it say the same.
  */
-export function SignalBars({ signal, at, span, height = 24, className }: SignalBarsProps) {
+export function SignalBars({ signal, at, span, height = 24, centred = false, className }: SignalBarsProps) {
   const total = span ?? signalSeconds(signal)
   const sounds = timeline(signal)
   const filled = (from: number, to: number): number => (at === undefined ? 1 : Math.max(0, Math.min(1, (at - from) / (to - from))))
   const mid = height / 2
   const thick = height * 0.42
   return (
-    <svg aria-hidden viewBox={`0 0 ${(total * UNIT).toFixed(0)} ${height}`} preserveAspectRatio="xMinYMid meet" className={cn('block h-6 max-w-full text-accent', className)}>
+    <svg aria-hidden viewBox={`0 0 ${(total * UNIT).toFixed(0)} ${height}`} preserveAspectRatio={centred ? 'xMidYMid meet' : 'xMinYMid meet'} className={cn('block h-6 max-w-full text-accent', className)}>
       {sounds.map((s, i) => {
         const [x, w] = [s.start * UNIT, s.seconds * UNIT]
         const part = filled(s.start, s.start + s.seconds)
