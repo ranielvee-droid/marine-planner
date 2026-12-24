@@ -94,6 +94,9 @@ describe('createBackup', () => {
       'sea_service_entry',
       'ship',
       'ship_assignment',
+      'study_answer',
+      'study_progress',
+      'study_question',
       'watch_schedule',
     ])
     expect(result.manifest).toMatchObject({

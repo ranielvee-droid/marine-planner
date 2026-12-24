@@ -662,6 +662,46 @@ export interface RestDay extends Timestamps {
   confirmedAt: IsoDateTime | null
 }
 
+/** Schema v8: an own exam question, the progress of a question, and an answer given (`domain/study.ts`). */
+export interface StudyQuestionRow {
+  id: string
+  person_id: string
+  category: string
+  prompt: string
+  answer: string
+  wrong_json: string
+  explanation: string | null
+  reference: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface StudyProgressRow {
+  id: string
+  person_id: string
+  question_id: string
+  step: number
+  due_day: string
+  first_day: string
+  last_day: string
+  asked: number
+  right_count: number
+  hidden: number
+  created_at: string
+  updated_at: string
+}
+
+export interface StudyAnswerRow {
+  id: string
+  person_id: string
+  question_id: string
+  category: string
+  day: string
+  result: string
+  created_at: string
+  updated_at: string
+}
+
 export interface RestDayRow {
   id: string
   person_id: string

@@ -21,6 +21,7 @@ import {
   ORIGINAL_LOCATIONS,
   WATCH_PATTERNS,
 } from './types'
+import { STUDY_CATEGORIES } from './study'
 import { isValidYmd } from './ymd'
 
 /** Human-readable zod issues: `path: message`. */
@@ -503,6 +504,27 @@ export type RestDayInput = z.infer<typeof restDayInputSchema>
 export const restDayPatchSchema = restDayInputSchema.pick({ comment: true }).extend({ offsetMinutes: z.number().int().min(-840).max(840).optional() })
 
 // ---------------------------------------------------------------------------
+// exam study
+// ---------------------------------------------------------------------------
+
+export const STUDY_TEXT_MAX = { prompt: 400, choice: 200, explanation: 1000, reference: 120 } as const
+const studyChoice = z.string().trim().min(1).max(STUDY_TEXT_MAX.choice)
+/** The wrong choices of an own question: none for a card, at most three. */
+export const studyWrongSchema = z.array(studyChoice).max(3)
+export const ownQuestionInputSchema = z
+  .object({
+    id: idSchema.optional(),
+    category: z.enum(STUDY_CATEGORIES),
+    prompt: z.string().trim().min(1).max(STUDY_TEXT_MAX.prompt),
+    answer: studyChoice,
+    wrong: studyWrongSchema,
+    explanation: z.string().trim().max(STUDY_TEXT_MAX.explanation).nullable().optional(),
+    reference: z.string().trim().max(STUDY_TEXT_MAX.reference).nullable().optional(),
+  })
+  .refine((q) => new Set([q.answer, ...q.wrong].map((c) => c.toLowerCase())).size === q.wrong.length + 1, { path: ['wrong'], message: 'choices must differ' })
+export type OwnQuestionInput = z.input<typeof ownQuestionInputSchema>
+
+// ---------------------------------------------------------------------------
 // rows as stored (backup data.json)
 // ---------------------------------------------------------------------------
 
@@ -725,6 +747,31 @@ export const restDayRowSchema = z.object({
   confirmed_at: textOrNull,
   ...timestampsRow,
 })
+export const studyQuestionRowSchema = z.object({
+  id: idSchema,
+  person_id: idSchema,
+  category: z.string(),
+  prompt: z.string(),
+  answer: z.string(),
+  wrong_json: z.string(),
+  explanation: textOrNull,
+  reference: textOrNull,
+  ...timestampsRow,
+})
+export const studyProgressRowSchema = z.object({
+  id: idSchema,
+  person_id: idSchema,
+  question_id: idSchema,
+  step: z.number().int(),
+  due_day: z.string(),
+  first_day: z.string(),
+  last_day: z.string(),
+  asked: z.number().int(),
+  right_count: z.number().int(),
+  hidden: flag01,
+  ...timestampsRow,
+})
+export const studyAnswerRowSchema = z.object({ id: idSchema, person_id: idSchema, question_id: idSchema, category: z.string(), day: z.string(), result: z.string(), ...timestampsRow })
 export const homeLeavePlanRowSchema = z.object({
   id: idSchema,
   person_id: idSchema,
@@ -755,6 +802,9 @@ export const rowSchemas = {
   job_order: jobOrderRowSchema,
   nav_log: navLogRowSchema,
   rest_day: restDayRowSchema,
+  study_question: studyQuestionRowSchema,
+  study_progress: studyProgressRowSchema,
+  study_answer: studyAnswerRowSchema,
   error_log: errorLogRowSchema,
   backup_log: backupLogRowSchema,
 } as const

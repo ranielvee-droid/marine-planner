@@ -26,6 +26,10 @@ export const TABLES = [
   'nav_log',
   // v7: the hours of rest record
   'rest_day',
+  // v8: exam study
+  'study_question',
+  'study_progress',
+  'study_answer',
 ] as const
 
 export type TableName = (typeof TABLES)[number]
@@ -48,6 +52,9 @@ export const BACKUP_TABLES: readonly TableName[] = [
   'job_order',
   'nav_log',
   'rest_day',
+  'study_question',
+  'study_progress',
+  'study_answer',
 ]
 
 export function isTableName(value: unknown): value is TableName {

@@ -108,6 +108,11 @@ export const navigationSettingSchema = z.object({
   timeMode: z.enum(['utc', 'zone', 'lmt']),
 })
 
+/** Exam study (schema v8): how many questions never asked before come up in a day; 0 = repeats only. */
+export const studySettingSchema = z.object({
+  newPerDay: z.number().int().min(0).max(100),
+})
+
 export const settingSchemas = {
   language: languageSchema,
   units: unitsSchema,
@@ -123,6 +128,7 @@ export const settingSchemas = {
   certificates: certificatesSettingSchema,
   planner: plannerSettingSchema,
   navigation: navigationSettingSchema,
+  study: studySettingSchema,
 } as const
 
 export type SettingSchemas = typeof settingSchemas
@@ -160,6 +166,7 @@ export const SETTINGS: Readonly<Settings> = {
     lastDr: null,
     timeMode: 'utc',
   },
+  study: { newPerDay: 10 },
 }
 
 /** A fresh copy of the default value (safe to mutate). */

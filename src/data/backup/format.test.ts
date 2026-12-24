@@ -46,6 +46,9 @@ describe('backup format', () => {
       'job_order',
       'nav_log',
       'rest_day',
+      'study_question',
+      'study_progress',
+      'study_answer',
     ])
     expect(BACKUP_DELETE_ORDER.indexOf('home_leave_plan')).toBeLessThan(BACKUP_DELETE_ORDER.indexOf('ship_assignment'))
     expect(BACKUP_DELETE_ORDER.indexOf('job_order')).toBeLessThan(BACKUP_DELETE_ORDER.indexOf('ship_assignment'))
