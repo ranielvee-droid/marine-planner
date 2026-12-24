@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { haptics } from '@/data/platform/haptics'
@@ -6,8 +6,9 @@ import { cn } from '@/design/cn'
 import { formatTimeOfDay } from '@/domain/jobOrders'
 import { REST_STEP, type WorkBlock, isWorkAt, paintWork } from '@/domain/restHours'
 
-/** Four hours a row, as watches run. */
-const COLUMNS = 8
+/** Four hours a row, as watches run; three where four would make a half hour narrower than a 48 dp touch target. */
+const COLUMNS = { wide: 8, narrow: 6 } as const
+const WIDE_FROM = COLUMNS.wide * 48 + 2
 
 export interface RestGridProps {
   /** null: nothing is recorded yet (the first mark starts the record). */
@@ -35,6 +36,20 @@ export function RestGrid({ work, length, now, onChange, label }: RestGridProps) 
   const [focus, setFocus] = useState(0)
   const shown = preview ?? work
   const cells = Math.ceil(length / REST_STEP)
+  const [columns, setColumns] = useState<number>(COLUMNS.wide)
+  useLayoutEffect(() => {
+    const node = root.current
+    if (!node) return
+    const fit = (): void => {
+      const width = node.clientWidth
+      if (width > 0) setColumns(width < WIDE_FROM ? COLUMNS.narrow : COLUMNS.wide)
+    }
+    fit()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(fit)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
 
   const painted = useCallback(
     (from: number, to: number, paint: 'work' | 'rest') => {
@@ -88,7 +103,7 @@ export function RestGrid({ work, length, now, onChange, label }: RestGridProps) 
     onChange(painted(cell, cell, paintOf(cell)))
   }
   const onKeyDown = (event: KeyboardEvent): void => {
-    const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLUMNS, ArrowDown: COLUMNS }
+    const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? cells - 1 : steps[event.key] !== undefined ? focus + steps[event.key]! : null
     if (next === null || next < 0 || next >= cells) return
     event.preventDefault()
@@ -112,10 +127,10 @@ export function RestGrid({ work, length, now, onChange, label }: RestGridProps) 
       // A drag across marks, a drag up or down scrolls. The browser cancels the pointer when it scrolls.
       className="flex touch-pan-y flex-col gap-1.5 select-none"
     >
-      {Array.from({ length: Math.ceil(cells / COLUMNS) }, (_, row) => (
-        <div key={row} className={cn('grid grid-cols-8 overflow-hidden rounded-field border', shown ? 'border-border bg-surface-inset' : 'border-dashed border-edge bg-surface')}>
-          {Array.from({ length: Math.min(COLUMNS, cells - row * COLUMNS) }, (_, column) => {
-            const cell = row * COLUMNS + column
+      {Array.from({ length: Math.ceil(cells / columns) }, (_, row) => (
+        <div key={row} className={cn('grid overflow-hidden rounded-field border', shown ? 'border-border bg-surface-inset' : 'border-dashed border-edge bg-surface')} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+          {Array.from({ length: Math.min(columns, cells - row * columns) }, (_, column) => {
+            const cell = row * columns + column
             const minute = cell * REST_STEP
             const on = shown !== null && isWorkAt(shown, minute)
             const planned = on && now !== null && minute >= now

@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
+import { sampleSaved } from './sampleSaved'
+
 /**
  * Me section end to end, against the production build (`vite preview`, see playwright.config.ts):
  * profile autosave survives a reload, next of kin, bank masking, manual sea service, home leave.
@@ -52,6 +54,8 @@ test('Me: profile, next of kin, bank masking, sea service and home leave', async
   await page.goto('/me?seed=demo')
   await expect(page.getByTestId('me-service-total')).toBeVisible()
   const totalBefore = Number(await page.getByTestId('me-service-total').locator('span').first().innerText().then((s) => s.replace(/\D/g, '')))
+
+  await sampleSaved(page)
 
   // Profile: edit a field, reload, still there.
   await page.goto('/me/profile')

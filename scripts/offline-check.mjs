@@ -12,6 +12,7 @@ import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs'
 import { join, extname, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { startPreview, isLocalRequest } from './lib/preview-server.mjs'
+import { withDates } from './screenshots.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = join(ROOT, 'dist')
@@ -106,7 +107,7 @@ async function main(args) {
     let browser
     try {
       const routesFile = join(ROOT, 'scripts', 'screenshot-routes.json')
-      const routes = existsSync(routesFile) ? JSON.parse(readFileSync(routesFile, 'utf8')).routes.map((r) => (typeof r === 'string' ? r : r.path)) : ['/']
+      const routes = existsSync(routesFile) ? JSON.parse(readFileSync(routesFile, 'utf8')).routes.map((r) => withDates(typeof r === 'string' ? r : r.path)) : ['/']
       browser = await chromium.launch()
       const context = await browser.newContext({ viewport: { width: 412, height: 915 }, acceptDownloads: true })
       const attempts = []

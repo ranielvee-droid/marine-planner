@@ -117,6 +117,16 @@ describe('marking a day', () => {
     expect(cell(9)).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it('keeps every half hour 48 wide: three hours a row where the grid is narrow', async () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(348)
+    await render(`/planner/rest/${d(-1)}`)
+    const grid = await screen.findByTestId('rest-grid')
+    expect(grid.children).toHaveLength(8)
+    fireEvent.keyDown(cell(0), { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(cell(6))
+    width.mockRestore()
+  })
+
   it('names the breach in words, and the day after its limit is checked again', async () => {
     await usual(-9, -1)
     await saveRestDay(db, { personId: contract.personId, day: d(-1), offsetMinutes: 0, work: [{ startMin: 240, endMin: 720 }, { startMin: 780, endMin: 1200 }] }, () => NOW)

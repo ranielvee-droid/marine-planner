@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 
 import { extractPdfText } from '../src/test/pdfText'
+import { sampleSaved } from './sampleSaved'
 
 /**
  * Rest hours against the production build with the demo record: the way in from Home and the Planner, marking a day
@@ -85,6 +86,7 @@ test('a breach is named on its day, and the month exports as PDF and CSV', async
   const w = await watch(page)
   await page.goto(`/planner/rest/${day(9)}?seed=demo`)
   await expect(page.getByTestId('rest-rule-day')).toHaveAttribute('data-state', 'breach')
+  await sampleSaved(page)
   await page.goto(`/planner/rest?month=${day(9).slice(0, 7)}`)
   await page.getByTestId('rest-export').click()
   const pdfDownload = page.waitForEvent('download')

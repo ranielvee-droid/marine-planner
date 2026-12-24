@@ -233,7 +233,7 @@ Every number the app works out uses `Readout`: the value in the display cut at 5
 
 | Date | Decision |
 |---|---|
-| 24 Dec 2026 | Rest hours: the day is a grid of six rows of four hours, as watches run, half an hour a cell, 48 high. Work is solid blue with white hours, planned work pale blue with blue hours, rest empty, and a day not recorded is dashed. The month shows each day as one bar in the same terms (`src/features/rest`) |
+| 24 Dec 2026 | Rest hours: the day is a grid of four hours a row, as watches run, half an hour a cell, never under 48 × 48 (three hours a row where the grid is narrower than 386). Work is solid blue with white hours, planned work pale blue with blue hours, rest empty, and a day not recorded is dashed. The month shows each day as one bar in the same terms (`src/features/rest`) |
 | 24 Dec 2026 | One light look, in blue, after the owner's picture. Dark, Night red, Auto, the theme control and the Appearance setting removed. Vibration has its own setting |
 | 24 Dec 2026 | Navigation takes the raised centre button: it is the tool used on the bridge, and it sits third of five |
 | 24 Dec 2026 | Red Hat Display and Text replace the condensed and monospaced faces; Atkinson stays in PDFs |
