@@ -108,3 +108,24 @@ test('radar, signals and rule cards open and answer', async ({ page }) => {
   await expect(page).toHaveURL(/\/colregs\/fog$/)
   await expectClean(page, w)
 })
+
+test('a meeting is watched with its controls in view, on every screen size', async ({ page }) => {
+  const w = await watch(page)
+  await page.goto('/study/colregs/encounter?seed=demo')
+  await sampleSaved(page)
+  for (const path of ['encounter', 'fog']) {
+    await page.goto(`/study/colregs/${path}`)
+    const play = page.getByTestId('player-play')
+    await play.scrollIntoViewIfNeeded()
+    // The picture (its card starts with it) down to the Play button, against the room under the header.
+    const [height, room] = await play.evaluate((button) => {
+      const card = button.closest('section')!
+      const main = document.querySelector('main')!
+      const header = document.querySelector('header')
+      const sticky = header && main.contains(header) ? header.getBoundingClientRect().height : main.getBoundingClientRect().top
+      return [button.getBoundingClientRect().bottom - card.getBoundingClientRect().top, innerHeight - sticky]
+    })
+    expect(height, `${path}: picture and Play together`).toBeLessThanOrEqual(room)
+  }
+  await expectClean(page, w)
+})

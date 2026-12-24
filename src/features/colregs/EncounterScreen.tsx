@@ -82,10 +82,11 @@ export default function EncounterScreen() {
         layout="auto"
         testId="encounter-presets"
       />
-      {/* One column on phones, in the order set on each card; two columns from 840 dp. */}
-      <div className="grid grid-cols-1 items-start gap-4 expanded:grid-cols-[minmax(0,1fr)_minmax(300px,34%)] expanded:gap-5">
-        <div className="contents min-w-0 expanded:flex expanded:flex-col expanded:gap-5">
-          <Card as="section" padding="none" className="order-1 min-w-0 overflow-hidden" aria-label={t('encounter.chart')}>
+      {/* One column on phones, in the order set on each card; two columns from 840 dp. On a phone
+          held sideways the chart and its controls stand side by side, so both are in view while it plays. */}
+      <div className="grid grid-cols-1 items-start gap-4 expanded:grid-cols-[minmax(0,1fr)_minmax(300px,34%)] expanded:gap-5 low:grid-cols-1">
+        <div className="contents min-w-0 expanded:flex expanded:flex-col expanded:gap-5 low:contents">
+          <Card as="section" padding="none" className="order-1 min-w-0 overflow-hidden low:grid low:grid-cols-[minmax(0,1fr)_minmax(264px,38%)]" aria-label={t('encounter.chart')}>
             <SeaChart
               run={run}
               at={at}
@@ -103,9 +104,9 @@ export default function EncounterScreen() {
               onMove={(b, range) => change({ bearing: Math.round(norm180(b)), range: Math.round(clamp(range, RANGE_LIMITS) * 10) / 10 })}
               onTurn={(course) => change({ course })}
               handles={{ move: t('encounter.move'), turn: t('encounter.turnHer') }}
-              className="h-[clamp(300px,46dvh,460px)] expanded:h-[clamp(300px,calc(100dvh-392px),660px)]"
+              className="h-[clamp(300px,46dvh,460px)] expanded:h-[clamp(300px,calc(100dvh-392px),660px)] low:h-[max(240px,calc(100dvh-104px))]"
             />
-            <div className="flex flex-col gap-2 px-5 pt-3 pb-4">
+            <div className="flex flex-col gap-2 px-5 pt-3 pb-4 low:justify-between">
               <p className="min-h-12 text-body-lg text-pretty text-text" aria-live="polite" data-testid="encounter-caption">
                 <Figures text={at === 0 ? t(now.risk ? 'encounter.ready' : 'encounter.readyClear') : caption} />
               </p>
@@ -123,7 +124,7 @@ export default function EncounterScreen() {
           </Card>
         </div>
 
-        <div className="contents min-w-0 expanded:flex expanded:flex-col expanded:gap-5">
+        <div className="contents min-w-0 expanded:flex expanded:flex-col expanded:gap-5 low:contents">
           <Card as="section" aria-labelledby="encounter-verdict" className="order-2 flex flex-col gap-3">
             <StatusChip kind={now.risk ? 'due' : 'ok'} icon={now.risk ? TriangleAlert : undefined} label={t(now.risk ? 'encounter.risk' : 'encounter.noRisk')} className="self-start" data-testid="encounter-risk" />
             <div>

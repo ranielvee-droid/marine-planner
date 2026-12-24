@@ -41,8 +41,8 @@ export default function FogScreen() {
   return (
     <PageContainer variant="dashboard" className="flex flex-col gap-4" data-testid="fog" data-sector={sector}>
       <PillGroup<Place | ''> label={t('fog.places')} options={(Object.keys(PLACES) as Place[]).map((id) => ({ value: id, label: t(`fog.place.${id}`) }))} value={place} onChange={(id) => (id ? go(PLACES[id]) : undefined)} layout="auto" testId="fog-places" />
-      <div className="grid grid-cols-1 items-start gap-4 expanded:grid-cols-[minmax(0,1fr)_minmax(300px,38%)] expanded:gap-5">
-        <Card as="section" padding="none" className="min-w-0 overflow-hidden expanded:sticky expanded:top-0" aria-label={t('fog.scope')}>
+      <div className="grid grid-cols-1 items-start gap-4 expanded:grid-cols-[minmax(0,1fr)_minmax(300px,38%)] expanded:gap-5 low:grid-cols-1">
+        <Card as="section" padding="none" className="min-w-0 overflow-hidden expanded:sticky expanded:top-0 low:static low:grid low:grid-cols-[minmax(0,1fr)_minmax(264px,38%)]" aria-label={t('fog.scope')}>
           <div className="flex justify-center bg-night">
             <RadarScope
               run={run}
@@ -52,10 +52,10 @@ export default function FogScreen() {
               label={t('fog.scope')}
               words={{ avoid: t(`fog.avoid.${sector}`), forward: t('fog.forward'), abaft: t('fog.abaft'), handle: t('fog.handle') }}
               onBearing={go}
-              className="max-w-[min(100%,max(300px,calc(100dvh-392px)))]"
+              className="max-w-[min(100%,max(300px,calc(100dvh-392px)))] low:max-w-[max(240px,calc(100dvh-104px))]"
             />
           </div>
-          <div className="flex flex-col gap-2 px-5 pt-3 pb-4">
+          <div className="flex flex-col gap-2 px-5 pt-3 pb-4 low:justify-between">
             <p className="min-h-12 text-body-lg text-pretty text-text" aria-live="polite" data-testid="fog-caption">
               <Figures text={at === 0 ? t('fog.ready') : momentText(t, run, at, true)} />
             </p>

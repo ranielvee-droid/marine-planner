@@ -191,6 +191,9 @@
   --breakpoint-wide: 75rem;       /* 1200 */
 }
 
+/* low: a phone held sideways, wide enough for two columns and too low for a picture above its controls. */
+@custom-variant low (@media (min-width: 37.5rem) and (max-height: 499px));
+
 :root {
   color-scheme: light;
   --scroll-clear-top: 80px;    /* sticky header 64 + 16 (craft rule B6) */
