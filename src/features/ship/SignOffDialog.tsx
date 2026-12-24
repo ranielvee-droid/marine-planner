@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Button, Dialog, TextField } from '@/design/components'
+import { Button, DateField, Dialog } from '@/design/components'
 import { LogOut } from '@/design/icons'
 import type { ShipAssignment, Ymd } from '@/domain/types'
-import { formatYmdDisplay as formatYmd } from '@/design/dates'
 
 import { readDateNotBefore } from './shipForm'
 
@@ -14,19 +13,17 @@ export interface SignOffDialogProps {
   assignment: ShipAssignment
   /** Ship's date, the default sign-off date. */
   today: Ymd
-  language: string
   busy: boolean
   onCancel: () => void
   onConfirm: (date: Ymd) => void
 }
 
-/** Confirms the sign-off and asks for the actual date (typing is always allowed). */
-export function SignOffDialog({ open, shipName, assignment, today, language, busy, onCancel, onConfirm }: SignOffDialogProps) {
+/** Confirms the sign-off and asks for the actual date (typing is possible in the date sheet). */
+export function SignOffDialog({ open, shipName, assignment, today, busy, onCancel, onConfirm }: SignOffDialogProps) {
   const { t } = useTranslation('ship')
   const [date, setDate] = useState(today)
   const [error, setError] = useState<string | null>(null)
   const read = readDateNotBefore(assignment.signOnDate, 'signOffBeforeSignOn')
-  const reading = read(date)
 
   const confirm = (): void => {
     const r = read(date)
@@ -55,21 +52,20 @@ export function SignOffDialog({ open, shipName, assignment, today, language, bus
         </>
       }
     >
-      <TextField
-        label={t('signOff.date')}
-        value={date}
-        numeric
-        inputMode="numeric"
-        placeholder={t('datePlaceholder')}
-        autoComplete="off"
-        hint={reading.ok && reading.value ? t('dateReads', { date: formatYmd(reading.value, language) }) : t('dateHint')}
-        error={error ?? undefined}
-        onChange={(event) => {
-          setDate(event.target.value)
-          setError(null)
-        }}
-        data-testid="ship-sign-off-date"
-      />
+      <div data-testid="ship-sign-off-date">
+        <DateField
+          label={t('signOff.date')}
+          value={date}
+          today={today}
+          quick={['today', 'yesterday']}
+          min={assignment.signOnDate ?? undefined}
+          error={error ?? undefined}
+          onChange={(next) => {
+            setDate(next ?? today)
+            setError(null)
+          }}
+        />
+      </div>
     </Dialog>
   )
 }

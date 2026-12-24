@@ -92,6 +92,15 @@ describe('Button', () => {
     }
   })
 
+  it('a flush ghost button lines its label up with the text around it', () => {
+    render(
+      <Button variant="ghost" flush>
+        View working
+      </Button>,
+    )
+    expect(screen.getByRole('button', { name: 'View working' })).toHaveClass('px-5', '-ml-5')
+  })
+
   it('icon buttons are round: standard flat, outlined the white header circle, filled blue, tonal pale', () => {
     render(
       <>

@@ -421,7 +421,7 @@ function DatePickerPanel({ label, value, noExpiry, allowNoExpiry, clearable, all
       <div className="flex flex-col gap-2 pt-2 pb-4">
         {clearable ? (
           <div>
-            <Button variant="ghost" leadingIcon={X} className="-ml-3" onClick={() => onCommit(null, false)}>
+            <Button variant="ghost" leadingIcon={X} flush onClick={() => onCommit(null, false)}>
               {t('date.clear', { label: inSentence(label) })}
             </Button>
           </div>

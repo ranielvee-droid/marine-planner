@@ -122,7 +122,7 @@ export default function BankScreen() {
                     />
                     {/* Delete on the far side from Edit (craft rule C5). */}
                     <div className="flex flex-wrap-reverse items-center justify-between gap-2">
-                      <Button variant="danger-ghost" className="-ml-4" onClick={() => setDeleting(account)} aria-label={t('delete.named', { name })}>
+                      <Button variant="danger-ghost" flush onClick={() => setDeleting(account)} aria-label={t('delete.named', { name })}>
                         {t('bank.delete')}
                       </Button>
                       <Button variant="secondary" leadingIcon={Pencil} onClick={() => setEditing({ id: account.id, key: nextSheetKey() })} aria-label={t('edit.named', { name })} data-testid="me-bank-edit">

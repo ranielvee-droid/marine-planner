@@ -168,7 +168,6 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
         defaultRank={data.person?.rank ?? ''}
         openContractShip={openContract ? data.ships.find((s) => s.id === openContract.shipId)?.name ?? t('list.title') : null}
         today={today}
-        language={language}
         busy={busy}
         onCancel={() => setAddOpen(false)}
         onSubmit={(input) => void submitAdd(input)}
@@ -180,7 +179,6 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
           shipName={ship.name}
           assignment={current}
           today={today}
-          language={language}
           busy={busy}
           onCancel={() => setSignOffOpen(false)}
           onConfirm={(date) => void confirmSignOff(date)}

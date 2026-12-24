@@ -1,6 +1,8 @@
 # Soft-surface direction: "The Instrument Panel"
 
-Status: **proposed spec**, ready to merge into `DESIGN.md` and `src/design/tokens.css`. This file edits no source. Owner requests: "Use neomorphism or soft surface UI", then "Implement these also. Avoid AI slop." (`docs/design/craft-rules.md`, sections A–F, binding). Where the craft rules and this spec touch the same thing, this spec implements the craft rule and cites it, for example "(C7)".
+Status: **superseded on 24 Dec 2026** by the blue, always-light look (`DESIGN.md`, `docs/scope-change-2026-12-24.md`). Kept for the record; do not build from it.
+
+Original status: proposed spec. Owner requests: "Use neomorphism or soft surface UI", then "Implement these also. Avoid AI slop." (`docs/design/craft-rules.md`, sections A–F, binding). Where the craft rules and this spec touch the same thing, this spec implements the craft rule and cites it, for example "(C7)".
 
 **In one line:** Day and Dark become one matte, navy-tinted panel lit from the top-left. Pressable things are raised keys with a crisp 1 dp edge. Inputs and tracks are inset wells. Content sits flat on the panel. Status placards, Night red and every contrast floor stay as they are.
 

@@ -12,8 +12,9 @@ import { CalendarDays, LogOut } from '@/design/icons'
 import type { ShipAssignment, WatchPattern, WatchSchedule } from '@/domain/types'
 import { formatYmdDisplay as formatYmd } from '@/design/dates'
 
+import { AutosaveDate } from './AutosaveDate'
 import { AutosaveField } from './AutosaveField'
-import { readDate, readDateNotBefore, readMonths, readOptionalText, readRank } from './shipForm'
+import { readDateNotBefore, readMonths, readOptionalText, readRank } from './shipForm'
 
 export interface AssignmentCardProps {
   assignment: ShipAssignment
@@ -27,25 +28,20 @@ export interface AssignmentCardProps {
 
 const PATTERNS: readonly WatchPattern[] = ['4-8', '8-12', '12-4', 'none']
 
-const showDate = (value: string | null): string => value ?? ''
-
 /** The current contract on this ship: rank, dates, length, notes and the watch. Autosaved. */
 export function AssignmentCard({ assignment, schedule, language, onSaved, onScheduleSaved, onSignOff, delay }: AssignmentCardProps) {
   const { t } = useTranslation('ship')
   const db = useDb()
   const repos = useRepos()
   const navigate = useNavigate()
-  // Remounts the planned sign-off field when the repository re-derived it from another field.
-  const [plannedKey, setPlannedKey] = useState(0)
   const [watchStatus, setWatchStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
 
   const save = useCallback(
     async (patch: AssignmentPatch): Promise<void> => {
       const updated = await repos.assignments.update(db, assignment.id, patch)
-      if (patch.plannedSignOffDate === undefined && updated.plannedSignOffDate !== assignment.plannedSignOffDate) setPlannedKey((k) => k + 1)
       onSaved(updated)
     },
-    [db, repos, assignment.id, assignment.plannedSignOffDate, onSaved],
+    [db, repos, assignment.id, onSaved],
   )
 
   const derived = derivePlannedSignOff(assignment.signOnDate, assignment.contractMonths)
@@ -55,7 +51,6 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
     if (!derived) return
     try {
       await save({ plannedSignOffDate: derived })
-      setPlannedKey((k) => k + 1)
       void haptics.tap()
     } catch (err) {
       reportError(err, { source: 'ship.assignment' })
@@ -88,7 +83,7 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
     label: t(`assignment.watchOptions.${p}`),
     description: t(`assignment.watchTimes.${p}`),
   }))
-  const dateHint = (value: string | null): string => (value ? t('dateReads', { date: formatYmd(value, language) }) : t('dateHint'))
+  const plannedCheck = readDateNotBefore(assignment.signOnDate, 'plannedBeforeSignOn')(assignment.plannedSignOffDate ?? '')
   const common = {
     delay,
     formatError: (key: string) => t(`errors.${key}`),
@@ -122,18 +117,13 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
           onChange={(p) => void changeWatch(p)}
           autosave={<AutosaveIndicator status={watchStatus} onRetry={currentPattern ? () => void changeWatch(currentPattern) : undefined} />}
         />
-        <AutosaveField
-          {...common}
+        <AutosaveDate
           label={t('assignment.signOn')}
-          hint={dateHint(assignment.signOnDate)}
-          numeric
-          inputMode="numeric"
-          placeholder={t('datePlaceholder')}
-          autoComplete="off"
-          initial={assignment.signOnDate ?? ''}
-          parse={readDate}
-          display={showDate}
+          stored={assignment.signOnDate}
+          quick={['today']}
+          clearable
           save={(signOnDate) => save({ signOnDate })}
+          source={common.source}
           data-testid="ship-field-signOn"
         />
         <AutosaveField
@@ -149,28 +139,21 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
           data-testid="ship-field-months"
         />
         <div className="flex flex-col gap-1">
-          <AutosaveField
-            key={plannedKey}
-            {...common}
+          <AutosaveDate
             label={t('assignment.planned')}
-            hint={
-              assignment.plannedSignOffDate
-                ? `${dateHint(assignment.plannedSignOffDate)}. ${plannedIsDerived ? t('assignment.plannedDerived') : t('assignment.plannedManual')}`
-                : t('dateHint')
-            }
-            numeric
-            inputMode="numeric"
-            placeholder={t('datePlaceholder')}
-            autoComplete="off"
-            initial={assignment.plannedSignOffDate ?? ''}
-            parse={readDateNotBefore(assignment.signOnDate, 'plannedBeforeSignOn')}
-            display={showDate}
+            hint={assignment.plannedSignOffDate ? (plannedIsDerived ? t('assignment.plannedDerived') : t('assignment.plannedManual')) : undefined}
+            error={plannedCheck.ok ? undefined : t(`errors.${plannedCheck.error}`)}
+            stored={assignment.plannedSignOffDate}
+            min={assignment.signOnDate ?? undefined}
+            defaultPickerDate={derived ?? undefined}
+            clearable
             save={(plannedSignOffDate) => save({ plannedSignOffDate })}
+            source={common.source}
             data-testid="ship-field-planned"
           />
           {derived && !plannedIsDerived ? (
             <div>
-              <Button variant="ghost" onClick={() => void applyDerived()} data-testid="ship-use-derived">
+              <Button variant="ghost" flush onClick={() => void applyDerived()} data-testid="ship-use-derived">
                 {t('assignment.useDerived', {
                   date: formatYmd(derived, language),
                 })}
@@ -190,11 +173,11 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
           data-testid="ship-field-notes"
         />
       </div>
-      <CardFooter className="flex-wrap justify-start gap-2">
+      <CardFooter className="flex-col items-start gap-1">
         <Button variant="secondary" leadingIcon={LogOut} onClick={onSignOff} data-testid="ship-sign-off">
           {t('assignment.signOff')}
         </Button>
-        <Button variant="ghost" leadingIcon={CalendarDays} onClick={() => void navigate('/me/contract')} data-testid="ship-open-tracker">
+        <Button variant="ghost" flush leadingIcon={CalendarDays} onClick={() => void navigate('/me/contract')} data-testid="ship-open-tracker">
           {t('assignment.tracker')}
         </Button>
       </CardFooter>

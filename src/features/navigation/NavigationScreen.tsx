@@ -54,8 +54,8 @@ export default function NavigationScreen() {
   const navigate = useNavigate()
   return (
     <PageContainer variant="wide" columns={3} data-testid="nav-landing">
-      {/* The notice sits on the page grid: as wide as one column from 840 dp, so its edge lines up with the groups. */}
-      <div className="col-span-full grid grid-cols-1 gap-4 medium:gap-6 expanded:grid-cols-2 wide:grid-cols-3">
+      {/* The width of its sentence, on one line wherever that fits. */}
+      <div className="col-span-full flex">
         <DisclaimerBanner data-testid="nav-disclaimer" />
       </div>
       {GROUPS.map((group) => (

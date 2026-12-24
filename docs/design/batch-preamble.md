@@ -1,5 +1,7 @@
 # Shared brief for the soft-surface feature batches and Phase 3 UI (14 Dec 2026)
 
+> **Superseded on 24 Dec 2026.** The look is now blue and always light: read `DESIGN.md` first. The raised and inset rules, `ThemeControl` and every Night red rule below no longer apply. The craft rules and the tablet-only motion rule still do.
+
 **App.** Seafarer Assistant is an offline Android app for a merchant-ship Third Officer: React 19, Tailwind 4, Capacitor 8. The repo is /home/user/marine-planner.
 
 **The owner's direction, in order:**

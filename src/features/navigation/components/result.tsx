@@ -47,7 +47,7 @@ export function WorkingSteps({
   return (
     <div className="flex flex-col gap-2" data-testid={testId}>
       {collapsible ? (
-        <Button variant="ghost" leadingIcon={ListChecks} aria-expanded={open} aria-controls={`${id}-steps`} onClick={() => setOpen((v) => !v)} className="self-start" data-testid={`${testId}-toggle`}>
+        <Button variant="ghost" leadingIcon={ListChecks} aria-expanded={open} aria-controls={`${id}-steps`} onClick={() => setOpen((v) => !v)} flush className="self-start" data-testid={`${testId}-toggle`}>
           {open ? t('working.hide') : t('working.show')}
         </Button>
       ) : null}

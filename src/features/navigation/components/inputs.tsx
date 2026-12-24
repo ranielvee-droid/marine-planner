@@ -66,24 +66,27 @@ export function TimeFields({ state, onChange, lon, utcText, onModeChange, title,
           onModeChange?.(mode)
         }}
       />
-      <FieldRow>
-        <DateField label={t('time.date')} value={state.date} onChange={(date) => onChange({ date })} quick={['today', 'yesterday']} today={todayYmd(new Date(), 'utc')} />
-        <div className="flex min-w-0 flex-col gap-1">
-          <ParsedField
-            label={clockLabel}
-            value={state.clock}
-            onChange={(clock) => onChange({ clock })}
-            parse={parseClock}
-            field="clock"
-            format={formatClock}
-            placeholder={t('time.clockPlaceholder')}
-            testId="nav-clock"
-          />
-          <Button variant="ghost" leadingIcon={Clock} onClick={useNow} className="self-start" data-testid="nav-time-now">
-            {t('time.useNow')}
-          </Button>
+      {/* Side by side only where the date fits in full: a tablet's form column can be narrower than a phone. */}
+      <div className="@container">
+        <div className="grid grid-cols-1 items-start gap-4 @min-[26rem]:grid-cols-2">
+          <DateField label={t('time.date')} value={state.date} onChange={(date) => onChange({ date })} quick={['today', 'yesterday']} today={todayYmd(new Date(), 'utc')} />
+          <div className="flex min-w-0 flex-col gap-1">
+            <ParsedField
+              label={clockLabel}
+              value={state.clock}
+              onChange={(clock) => onChange({ clock })}
+              parse={parseClock}
+              field="clock"
+              format={formatClock}
+              placeholder={t('time.clockPlaceholder')}
+              testId="nav-clock"
+            />
+            <Button variant="ghost" leadingIcon={Clock} onClick={useNow} flush className="self-start" data-testid="nav-time-now">
+              {t('time.useNow')}
+            </Button>
+          </div>
         </div>
-      </FieldRow>
+      </div>
       {state.mode === 'zone' ? (
         <ParsedField
           label={t('time.zd')}
@@ -217,6 +220,7 @@ export function ObservationFields({ state, onChange, onRemember, showIndexError 
         trailingIcon={more ? ChevronUp : ChevronDown}
         aria-expanded={more}
         onClick={() => setMore((v) => !v)}
+        flush
         className="self-start"
         data-testid="nav-more-details"
       >

@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Button, InlineNotice, NumberField, Sheet, TextField, Toggle } from '@/design/components'
+import { Button, DateField, InlineNotice, NumberField, Sheet, TextField, Toggle } from '@/design/components'
 import { Plus } from '@/design/icons'
 import type { Ymd } from '@/domain/types'
-import { formatYmdDisplay as formatYmd } from '@/design/dates'
 
 import type { NewShipInput } from './shipActions'
-import { readDate, readImo, readMeasure, readMonths, readName, readRank } from './shipForm'
+import { readImo, readMeasure, readMonths, readName, readRank } from './shipForm'
 
 export interface AddShipSheetProps {
   open: boolean
@@ -15,18 +14,18 @@ export interface AddShipSheetProps {
   /** Name of the ship whose contract is still open, if any (the sheet warns before ending it). */
   openContractShip: string | null
   today: Ymd
-  language: string
   busy: boolean
   onCancel: () => void
   onSubmit: (input: Omit<NewShipInput, 'personId'>) => void
 }
 
-type Field = 'name' | 'imo' | 'grt' | 'kw' | 'rank' | 'signOn' | 'months'
+type Field = 'name' | 'imo' | 'grt' | 'kw' | 'rank' | 'months'
 
 /** Small sheet: a new ship and a current contract on it. */
-export function AddShipSheet({ open, defaultRank, openContractShip, today, language, busy, onCancel, onSubmit }: AddShipSheetProps) {
+export function AddShipSheet({ open, defaultRank, openContractShip, today, busy, onCancel, onSubmit }: AddShipSheetProps) {
   const { t } = useTranslation('ship')
-  const [values, setValues] = useState<Record<Field, string>>({ name: '', imo: '', grt: '', kw: '', rank: defaultRank, signOn: today, months: '' })
+  const [values, setValues] = useState<Record<Field, string>>({ name: '', imo: '', grt: '', kw: '', rank: defaultRank, months: '' })
+  const [signOn, setSignOn] = useState<Ymd | null>(today)
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   // With a contract still open, default to "ship only" so nothing is ended by surprise.
   const [startContract, setStartContract] = useState(openContractShip === null)
@@ -42,7 +41,6 @@ export function AddShipSheet({ open, defaultRank, openContractShip, today, langu
     const grt = readMeasure(values.grt)
     const kw = readMeasure(values.kw)
     const rank = readRank(values.rank)
-    const signOn = readDate(values.signOn)
     const months = readMonths(values.months)
     const next: Partial<Record<Field, string>> = {}
     if (!name.ok) next.name = t(`errors.${name.error}`)
@@ -51,7 +49,6 @@ export function AddShipSheet({ open, defaultRank, openContractShip, today, langu
     if (!kw.ok) next.kw = t(`errors.${kw.error}`)
     if (startContract) {
       if (!rank.ok) next.rank = t(`errors.${rank.error}`)
-      if (!signOn.ok) next.signOn = t(`errors.${signOn.error}`)
       if (!months.ok) next.months = t(`errors.${months.error}`)
     }
     setErrors(next)
@@ -61,11 +58,9 @@ export function AddShipSheet({ open, defaultRank, openContractShip, today, langu
       onSubmit({ ...ship, rank: '', signOnDate: null, contractMonths: null, startContract: false })
       return
     }
-    if (!rank.ok || !signOn.ok || !months.ok) return
-    onSubmit({ ...ship, rank: rank.value, signOnDate: signOn.value, contractMonths: months.value, startContract: true })
+    if (!rank.ok || !months.ok) return
+    onSubmit({ ...ship, rank: rank.value, signOnDate: signOn, contractMonths: months.value, startContract: true })
   }
-
-  const signOnRead = readDate(values.signOn)
 
   return (
     <Sheet
@@ -123,18 +118,9 @@ export function AddShipSheet({ open, defaultRank, openContractShip, today, langu
         {startContract ? (
           <>
             <TextField label={t('assignment.rank')} autoComplete="off" value={values.rank} onChange={set('rank')} error={errors.rank} />
-            <TextField
-              label={t('assignment.signOn')}
-              numeric
-              inputMode="numeric"
-              placeholder={t('datePlaceholder')}
-              autoComplete="off"
-              hint={signOnRead.ok && signOnRead.value ? t('dateReads', { date: formatYmd(signOnRead.value, language) }) : t('dateHint')}
-              value={values.signOn}
-              onChange={set('signOn')}
-              error={errors.signOn}
-              data-testid="ship-add-signon"
-            />
+            <div data-testid="ship-add-signon">
+              <DateField label={t('assignment.signOn')} value={signOn} onChange={setSignOn} today={today} quick={['today', 'yesterday']} clearable />
+            </div>
             <NumberField label={t('assignment.months')} mode="numeric" unit={t('assignment.monthsUnit')} value={values.months} onChange={set('months')} error={errors.months} />
           </>
         ) : null}

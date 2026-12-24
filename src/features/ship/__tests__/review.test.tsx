@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { SqlJsDatabase } from '@/data/db/sqljs'
 import { getAssignment, listShips } from '@/data/repositories'
 import { useToastStore } from '@/design/components'
-import { makeTestDb, renderWithProviders, seedAssignment } from '@/test/utils'
+import { makeTestDb, pickDate, renderWithProviders, seedAssignment } from '@/test/utils'
 
 import enHome from '@/i18n/locales/en/home.json'
 import enMe from '@/i18n/locales/en/me.json'
@@ -41,23 +41,16 @@ describe('date entry without a hyphen key', () => {
     expect(readDateNotBefore('2026-10-01', 'signOffBeforeSignOn')('20260930')).toEqual({ ok: false, error: 'signOffBeforeSignOn' })
   })
 
-  it('saves a sign-on typed as digits and shows it as YYYY-MM-DD after blur', async () => {
+  it('saves dates typed as digits in the date sheet', async () => {
     const contract = await seedAssignment(db)
     await renderWithProviders(<ShipScreen autosaveDelay={0} />, { db, route: '/ship' })
-    const signOn = await screen.findByTestId('ship-field-signOn')
-    fireEvent.change(signOn, { target: { value: '20261015' } })
-    fireEvent.blur(signOn)
+    await screen.findByTestId('ship-field-signOn')
+    await pickDate('ship-field-signOn', '20261015')
     await waitFor(async () => expect((await getAssignment(db, contract.id))?.signOnDate).toBe('2026-10-15'))
-    expect(signOn).toHaveValue('2026-10-15')
-    expect(signOn).not.toHaveAttribute('aria-invalid', 'true')
-  })
-
-  it('accepts a digits-only sign-off date in the dialog', async () => {
-    const contract = await seedAssignment(db)
-    await renderWithProviders(<ShipScreen autosaveDelay={0} />, { db, route: '/ship' })
     fireEvent.click(await screen.findByTestId('ship-sign-off'))
-    fireEvent.change(await screen.findByTestId('ship-sign-off-date'), { target: { value: '20270315' } })
-    expect(screen.getByText('Reads as 15 Mar 2027')).toBeInTheDocument()
+    await screen.findByTestId('ship-sign-off-date')
+    await pickDate('ship-sign-off-date', '20270315')
+    expect(screen.getByTestId('ship-sign-off-date')).toHaveTextContent(/15\s+Mar\s+2027/)
     fireEvent.click(screen.getByTestId('ship-sign-off-confirm'))
     await waitFor(async () => expect((await getAssignment(db, contract.id))?.signOffDate).toBe('2027-03-15'))
   })

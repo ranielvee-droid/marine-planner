@@ -7,11 +7,11 @@ This document is the contract between modules. Implementers build against it; in
 | Concern | Choice | Notes |
 |---|---|---|
 | UI | React 19, TypeScript 5.9 (strict), Vite 7 | `@/` alias → `src/` |
-| Styling | Tailwind CSS 4 via `@tailwindcss/vite`; tokens in `src/design/tokens.css` (`@theme` + `[data-theme]` blocks) | No hard-coded colours in components; use semantic tokens only |
+| Styling | Tailwind CSS 4 via `@tailwindcss/vite`; tokens in `src/design/tokens.css` (one light look, one `@theme` block) | No hard-coded colours in components; use semantic tokens only |
 | Animation | `motion` (Framer Motion successor): `import { motion, AnimatePresence } from 'motion/react'` | Durations/easings from `src/design/motion.ts`; honour `prefers-reduced-motion` |
 | Icons | `lucide-react`, re-exported from `src/design/icons.ts` | One stroke weight; decorative icons `aria-hidden`; icon-only buttons need `aria-label` |
 | Routing | `react-router` 7 (`createBrowserRouter`, `RouterProvider`) | Routes assembled in `src/app/router.tsx` from each feature's `routes.tsx` |
-| State | React state + `zustand` stores for cross-cutting state (theme, lock, toasts, layout) | Persistent data always goes through repositories, never only in stores |
+| State | React state + `zustand` stores for cross-cutting state (lock, toasts, layout) | Persistent data always goes through repositories, never only in stores |
 | Validation | `zod` 4 | Schemas in `src/domain/schemas.ts`; used for backup import and forms |
 | Dates | `date-fns` 4 + `@date-fns/tz` | Store ISO 8601 UTC strings (`2026-12-12T15:04:05.000Z`); dates-only as `YYYY-MM-DD` |
 | i18n | `i18next` + `react-i18next` | One JSON per feature per language under `src/i18n/locales/<lng>/<feature>.json`, deep-merged at init. English complete; Filipino (`fil`) partial with fallback to `en` |
@@ -30,11 +30,11 @@ Everything is bundled. **No network request may ever be made** (no CDN, remote f
 
 ```
 src/
-  main.tsx                 entry; applies saved theme before React mounts; renders <App/>
+  main.tsx                 entry; renders <App/>
   app/                     [shell module] App, providers, boot sequence, router, adaptive shell
     App.tsx  boot.ts  router.tsx
-    providers/  (ThemeProvider, DbProvider, ToastProvider, I18nProvider)
-    shell/      (AppShell, TopBar, BottomNav, NavRail, PanelLayout, QuickAddButton, BackHandler)
+    providers/  (AppProviders, DbProvider, SettingsProvider)
+    shell/      (AppShell, TopBar, BottomNav, Sidebar, PanelLayout, QuickAddButton, BackHandler)
   design/                  [ui-kit module] tokens.css, fonts.css, icons.ts, motion.ts, components/*
   domain/                  [data module] types.ts, schemas.ts, status.ts, ids.ts, settings.ts (keys + defaults)
   data/
@@ -52,8 +52,8 @@ src/
     planner/  navigation/  [home module] tab landing screens with designed empty states ("built in a later phase")
     backup/                [backup module] Backup & Restore screens
     lock/                  [security module] lock screen (PIN pad, biometric), security settings section
-    settings/              [settings module] Settings hub: theme, language, units, time, alerts, ship profile link, backup link, security link, error log, about/privacy
-    dev/                   [ui-kit module] /dev/kit component gallery (all states, all themes) used for screenshots and reviews
+    settings/              [settings module] Settings hub: language, units, time, vibration, alerts, ship profile link, backup link, security link, error log, about/privacy
+    dev/                   [ui-kit module] /dev/kit component gallery (all states) used for screenshots and reviews
   i18n/                    index.ts + locales/en/*.json + locales/fil/*.json (one file per feature)
   lib/                     layout.ts (window classes), dates.ts, format.ts, text.ts
   test/                    setup.ts, utils.ts (makeTestDb, seedPerson/Ship/Assignment, TEST_TODAY); renderWithProviders is added by the shell module once providers exist
@@ -68,11 +68,11 @@ Ownership rule for parallel work: a module edits only its own directories plus i
 
 ## 3. Boot sequence (`src/app/boot.ts`)
 
-1. `main.tsx` imports `design/fonts.css`, `design/tokens.css`, `app/app.css`; reads `localStorage['sa.theme']` (a mirror of the setting) and sets `document.documentElement.dataset.theme` before rendering, so there is no flash.
+1. `main.tsx` imports `design/fonts.css`, `design/tokens.css`, `app/app.css` before rendering, so there is no flash. There is one light look and nothing to read first.
 2. `<App/>` renders `<BootGate/>`: a token-coloured splash (no spinner for the first 300 ms) while `boot()` runs:
    a. `const { backend } = await initPlatform()` (`@/data/platform/initPlatform`): on web it defines the `jeep-sqlite` custom element (loaded on demand from `jeep-sqlite/loader`), appends one `<jeep-sqlite autoSave="false">`, waits for it and calls `CapacitorSQLite.initWebStore()`. Idempotent, never throws. If the web store cannot start it reports the error and returns `backend: 'sqljs'`.
    b. `openDatabase({ backend })` (`@/data/db/open`) → `PRAGMA foreign_keys = ON` → `migrate()` → `Database`. With `backend: 'sqljs'` the web build uses the sql.js fallback (image in IndexedDB) instead of a half-started jeep-sqlite. Then `setErrorSink(db)` and `installGlobalErrorHandlers()` (§10).
-   c. Load settings (`settingsRepo.getAll(db)` = `getAllSettings(db)`; never throws, invalid values are repaired or defaulted), `await initI18n(settings.language)`, apply theme from settings (overrides the mirror). `localStorage['sa.theme']` holds the **bare** theme name (`night`, not `"night"`); `src/design/theme.ts` owns the key (`THEME_STORAGE_KEY`).
+   c. Load settings (`settingsRepo.getAll(db)` = `getAllSettings(db)`; never throws, invalid values are repaired or defaulted), `await initI18n(settings.language)`. A `theme` row or `localStorage['sa.theme']` left by an older version is ignored.
    d. Security: `if (await hasPin()) lockStore.getState().lockAll(computeScopesToLock(settings.security))`.
    e. Decide start route: no `person` row → `/onboarding`; else `/`.
    f. Start background services: autosave flush on `visibilitychange`/`pagehide` (built into `useAutosave`); `createBackupService(db).runScheduler()` (daily auto backup, keep 7, reminder; toast when `autoBackup === 'failed'`, Dashboard card when `showReminder`).
@@ -178,7 +178,7 @@ CREATE INDEX idx_attachment_owner ON attachment(owner_table, owner_id);
 
 Plain async functions whose first parameter is a `Database` or a `Transaction` (`Executor`), typed with `domain/types.ts`, returning camelCase objects; re-exported from `@/data/repositories` and grouped as `personsRepo`, `shipsRepo`, `assignmentsRepo`, `watchSchedulesRepo`, `settingsRepo`, `errorLogRepo`, `backupLogRepo`, `attachmentsRepo`. No SQL outside `src/data/`. Naming: `list*`, `get*`, `create*`, `update*` (partial patch + `updated_at`), `delete*`. `settingsRepo` stores JSON by key with typed accessors from `domain/settings.ts` (`SETTINGS` defaults are the only place defaults live; `getAllSettings(db)`, `getSetting(db, key)`, `setSetting(db, key, value)` (zod-validated, throws `ValidationError`), `setManySettings`, `patchSetting`, `resetSetting`, `ensureDeviceSetting`). Deleting a person, ship or contract runs in one transaction and also removes the attachment metadata of rows the foreign keys cascade away. Attachment ids must match `[A-Za-z0-9_-]{1,64}` (they are file names).
 
-Settings keys (all JSON): `theme` ('day'|'dark'|'night'|'auto'), `language` ('en'|'fil'), `units` ({ distance:'nm', depth:'m', speed:'kn', temperature:'C', pressure:'hPa' }), `time` ({ display:'utc'|'zone', zoneOffsetMinutes:number, use24h:true }), `alerts` ({ monthsBefore:[6,3,1], onDay:true }), `backup` ({ autoDaily:true, keep:7, reminderDays:7, lastAutoAt?:string, lastReminderAt?:string }), `security` ({ appLock:false, meLock:false, biometric:false, autoLockMinutes:5, dbEncrypted:false }), `onboarding` ({ completedAt?:string, draft?:object }), `device` ({ id:string, name:string, role:'main'|'secondary' }).
+Settings keys (all JSON): `language` ('en'|'fil'), `units` ({ distance:'nm', depth:'m', speed:'kn', temperature:'C', pressure:'hPa' }), `time` ({ display:'utc'|'zone', zoneOffsetMinutes:number, use24h:true }), `alerts` ({ monthsBefore:[6,3,1], onDay:true }), `backup` ({ autoDaily:true, keep:7, reminderDays:7, lastAutoAt?:string, lastReminderAt?:string }), `security` ({ appLock:false, meLock:false, biometric:false, autoLockMinutes:5, dbEncrypted:false }), `onboarding` ({ completedAt?:string, draft?:object }), `device` ({ id:string, name:string, role:'main'|'secondary' }).
 
 ## 5. Status language (`src/domain/status.ts`)
 
@@ -186,13 +186,13 @@ Settings keys (all JSON): `theme` ('day'|'dark'|'night'|'auto'), `language` ('en
 export type StatusKind = 'ok' | 'due' | 'overdue' | 'info' | 'neutral'
 export function expiryStatus(expires: string | null, today: string, windows: { monthsBefore: number[] }): { kind: StatusKind; daysLeft: number | null }
 ```
-`ok` (beyond the largest window), `due` (inside the window), `overdue` (expired, daysLeft < 0). Boundary rules: the expiry day itself is `due` with daysLeft 0; the day after is `overdue`. Every UI status uses `<StatusChip kind label />` which always renders icon + text. Night-red theme encodes kinds by brightness tier, never hue.
+`ok` (beyond the largest window), `due` (inside the window), `overdue` (expired, daysLeft < 0). Boundary rules: the expiry day itself is `due` with daysLeft 0; the day after is `overdue`. Every UI status uses `<StatusChip kind label />` which always renders icon + text.
 
-## 6. Theme and layout
+## 6. Look and layout
 
-- `data-theme` on `<html>`: `day | dark | night`. `ThemeProvider` exposes `theme`, `setTheme`, `cycleTheme()` (day → dark → night → day). The TopBar has a one-tap theme button (icon shows current theme; `aria-label` includes the next theme). Changing theme also updates `<meta name="theme-color">` and, on Android, `StatusBar` style. `auto` follows `prefers-color-scheme` between day and dark only.
+- One look, always light and blue (owner's decision, 24 Dec 2026): no `data-theme`, no provider, no switch. `color-scheme: light` in the tokens, a light Android theme with no `values-night`, and a dark-icon status bar. `DESIGN.md` is the spec.
 - Window classes (`src/lib/layout.ts`): `compact` < 600, `medium` 600–839, `expanded` 840–1199, `large` ≥ 1200 (CSS px = dp). Hook `useWindowClass()`; CSS also exposes `--window-class`.
-- Shell: compact → `TopBar` + content + `BottomNav` (5 tabs, 80 dp incl. inset); medium → `NavRail` (72 dp, icon + label) + content; expanded/large → `NavRail` + content with up to three panels. `PanelLayout` takes `list`, `detail`, `tool` nodes and renders 1/2/3 by class; on compact the route decides which single panel shows.
+- Shell: compact → `TopBar` + content + `BottomNav` on the five main screens (68 dp plus the inset, raised Navigation button in the middle); medium and up → `Sidebar` + content, full (232 dp) from 960 × 600 and narrow (76 dp) below. `PanelLayout` takes `list`, `detail`, `tool` nodes and renders 1/2/3 by `PANEL_FIT` (two from 800 dp, three from 1400 dp); on compact the route decides which single panel shows.
 - Safe areas via `env(safe-area-inset-*)`; `viewport-fit=cover`. Touch targets ≥ 48×48 dp with ≥ 8 dp gaps (`min-h-12 min-w-12`).
 
 ## 7. Autosave (`src/data/autosave/`)
@@ -212,7 +212,7 @@ Service (as built): `createBackupService(db, deps?)` from `@/data/backup` → `b
 
 Export: `createBackup(db, { kind, password? })` → bytes + manifest; the `BackupStore` (`createBackupStore()`) writes to `Directory.Documents/SeafarerAssistant/Backups/` on Android (visible in the Files app for copying to USB-C) and to IndexedDB + optional download on web; keeps the newest 7 (per `backup.keep`); logs to `backup_log`. Share via `@capacitor/share`.
 
-Restore: `inspectBackup(bytes, password?)` → manifest + preview (person name, ships, counts, created date, app/schema versions, integrity OK?) **without touching data**; `restoreBackup()` first writes a `pre-restore` backup, then in one transaction deletes all rows from the included tables and inserts the backup rows by **column intersection** (unknown columns ignored, missing columns take defaults), then re-runs `migrate()`. Only the tables the app has now are read: a backup made by the Phase 3 build (schema v3) restores without its ship-register tables, without the attachment rows they owned and without the `shipAlerts` / `checklists` settings and checklist drafts (`isRetiredRow`), as migration 4 would leave it. The caller then reloads settings/theme/i18n (simplest: `location.reload()`). The `device` and `security` settings are device-local (`DEVICE_LOCAL_SETTING_KEYS`): this phone's rows are kept and the backup's are ignored, because the PIN, biometrics and database encryption state never travel in a backup. `BackupError('restore-failed')` with `details.restored === true` means the data was replaced but the follow-up `migrate()` failed (the pre-restore backup is the way back). Backups from a newer `schemaVersion` than the app are refused with a clear message. Attachments are written to the attachment store.
+Restore: `inspectBackup(bytes, password?)` → manifest + preview (person name, ships, counts, created date, app/schema versions, integrity OK?) **without touching data**; `restoreBackup()` first writes a `pre-restore` backup, then in one transaction deletes all rows from the included tables and inserts the backup rows by **column intersection** (unknown columns ignored, missing columns take defaults), then re-runs `migrate()`. Only the tables the app has now are read: a backup made by the Phase 3 build (schema v3) restores without its ship-register tables, without the attachment rows they owned and without the `shipAlerts` / `checklists` settings and checklist drafts (`isRetiredRow`), as migration 4 would leave it. The caller then reloads settings/i18n (simplest: `location.reload()`). The `device` and `security` settings are device-local (`DEVICE_LOCAL_SETTING_KEYS`): this phone's rows are kept and the backup's are ignored, because the PIN, biometrics and database encryption state never travel in a backup. `BackupError('restore-failed')` with `details.restored === true` means the data was replaced but the follow-up `migrate()` failed (the pre-restore backup is the way back). Backups from a newer `schemaVersion` than the app are refused with a clear message. Attachments are written to the attachment store.
 
 Scheduler: on boot and on resume, if `backup.autoDaily` and `lastAutoAt` older than 24 h → create an `auto` backup silently (toast on failure). If `lastReminderAt` older than `reminderDays` → show a non-blocking reminder card on the Dashboard ("Copy a backup to a USB-C drive or laptop").
 
@@ -236,7 +236,7 @@ Scheduler: on boot and on resume, if `backup.autoDaily` and `lastAutoAt` older t
 
 ## 12. Definition of done for any screen (Phase 1)
 
-1. Tokens only (no raw hex/px colours in components); works in Day, Dark and Night-red.
+1. Tokens only (no raw hex/px colours in components).
 2. All controls ≥ 48 dp, labelled, keyboard reachable, visible focus ring.
 3. Status shown with icon + text + colour.
 4. Empty, loading, error states designed (no bare "nothing here").

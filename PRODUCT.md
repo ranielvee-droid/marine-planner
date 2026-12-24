@@ -14,7 +14,7 @@ delegated: React 19 + TypeScript + Vite, Tailwind CSS 4 for tokens and utilities
 
 ## Users
 
-- **Primary:** a newly promoted Third Officer (3rd Mate) on merchant ships. On board for months at a time with no internet. Uses the app on a Samsung Galaxy Tab S11 Ultra (landscape and portrait, S Pen) and a Galaxy S25 Ultra (mostly portrait, one-handed). Situations: on the bridge during watch (day glare on the bridge wing, red-lit bridge at night), in the cabin off-watch, in port with brief connectivity, and at home between contracts.
+- **Primary:** a newly promoted Third Officer (3rd Mate) on merchant ships. On board for months at a time with no internet. Uses the app on a Samsung Galaxy Tab S11 Ultra (landscape and portrait, S Pen) and a Galaxy S25 Ultra (mostly portrait, one-handed). Situations: on the bridge during watch (day glare on the bridge wing, a dark bridge at night), in the cabin off-watch, in port with brief connectivity, and at home between contracts.
 - **Secondary (later):** other seafarers of any rank who install the APK. Start from a clean app with onboarding. English first; Filipino planned.
 
 The job: keep the 3rd Mate's responsibilities under control without a laptop: personal certificates and documents, the duty calendar with job orders, and navigation cross-checks (LOP, azimuth, amplitude, gyro error). The ship's LSA/FFA register was removed on 14 Dec 2026 by owner decision (`docs/scope-change-2026-12-14.md`); rest hours and exam study wait until the owner asks again.
@@ -30,19 +30,19 @@ Built for one real 3rd Mate's actual duties, organised by person and by ship (co
 ## Operating Context
 
 - No network after installation: no CDNs, remote fonts, APIs, analytics or cloud AI. Updates arrive as an APK file in port.
-- Used with gloves or a wet hand on a moving ship; in direct sunlight on the bridge wing; under red light at night (night-vision protection).
+- Used with gloves or a wet hand on a moving ship; in direct sunlight on the bridge wing. At night the app is still light (owner's decision, 24 Dec 2026): lower the device brightness on a dark bridge.
 - Alongside: the ship's PMS, SMS, official publications (COLREGs, SOLAS, IAMSAR, Bowditch), the company's forms, the agency's certificate requests, the Master's standing and night orders.
 - Data stays on the device. Daily automatic backups to device storage (keep 7), manual backup and restore, reminders to copy backups to a USB-C drive or laptop. Offline sync between tablet and phone by QR code and backup file (later phase).
-- Phone: one-handed, bottom tab bar, home-screen widget (later). Tablet: two or three panels, S Pen drawing and markup (later), keyboard and mouse in DeX.
+- Phone: one-handed, bottom bar with a raised Navigation button, home-screen widget (later). Tablet: a sidebar, two or three panels, S Pen drawing and markup (later), keyboard and mouse in DeX.
 
 ## Capabilities and Constraints
 
 - Works 100% offline. Everything is bundled.
-- One APK, adaptive layout: phone (< 600 dp) one panel with bottom tabs; tablet portrait (600–840 dp) two panels with side navigation; tablet landscape (> 840 dp) up to three panels. Re-layouts on rotation, Android split-screen and DeX.
+- One APK, adaptive layout: phone (< 600 dp) one panel with the bottom bar; tablets a sidebar (full from 960 dp wide, narrow below) with two panels from 800 dp and three from 1400 dp. Re-layouts on rotation, Android split-screen and DeX.
 - Main tabs: Home · Planner · Navigation · Ship · Me.
-- Three themes switchable in one tap from any screen: Day, Dark, Night red (red on black).
+- One look: always light, blue. No dark mode, no Night red, no theme switch (owner's decision, 24 Dec 2026, `docs/scope-change-2026-12-24.md`).
 - Status vocabulary everywhere: green OK, amber due soon, red overdue/expired, always with an icon and a text label, never colour alone.
-- Monospace numerals for bearings, times and positions. One bundled icon set (Lucide).
+- Tabular numerals for bearings, times and positions, so columns line up. One bundled icon set (Lucide).
 - Touch targets at least 48 dp. Screens open instantly; animations are small and never slow.
 - Autosave every field as it is edited. Nothing lost on app close or battery death.
 - Optional PIN or fingerprint lock for the whole app and separately for the "Me" section. Bank details masked to the last 4 digits. Sensitive data encrypted at rest where Capacitor and SQLite allow it.
@@ -55,7 +55,7 @@ Built for one real 3rd Mate's actual duties, organised by person and by ship (co
 ## Brand Commitments
 
 - Name: **Seafarer Assistant**.
-- Look (binding, from the owner's brief): a "modern bridge instrument": deep navy base, clean cards, a teal/cyan accent, clear status colours, high contrast readable in sunlight, monospace numerals, Day / Dark / Night-red themes.
+- Look (binding, owner's direction of 24 Dec 2026, which replaces the first brief's navy, teal and three themes): always light and blue, after a reference picture the owner sent. White, very round cards on a pale blue ground, one blue gradient card per screen, vivid figure tiles, clear status colours, high contrast readable in sunlight. `DESIGN.md` is the spec.
 - Voice: plain, exact, professional. Short labels. No hype. Every navigation tool carries: "Cross-check only. Doesn't replace official methods, publications or ECDIS."
 
 ## Evidence on Hand
@@ -73,4 +73,4 @@ Built for one real 3rd Mate's actual duties, organised by person and by ship (co
 
 ## Accessibility & Inclusion
 
-Legible in direct sunlight and under red night lighting. Minimum 4.5:1 text contrast in every theme (3:1 for large text and controls). 48 dp targets with 8 dp gaps. Respects reduced motion and system font scaling. Keyboard and mouse usable in DeX. Screen-reader names on every control.
+Legible in direct sunlight. Minimum 4.5:1 text contrast (3:1 for large text and controls). 48 dp targets with 8 dp gaps. Respects reduced motion and system font scaling. Keyboard and mouse usable in DeX. Screen-reader names on every control.

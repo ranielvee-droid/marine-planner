@@ -3,8 +3,6 @@
   "loadError": "The ship's details could not be read from this device. Try again.",
   "retry": "Retry",
   "notSet": "Not set",
-  "dateHint": "Year-month-day, e.g. 2026-10-01 or 20261001",
-  "dateReads": "Reads as {{date}}",
   "list": {
     "title": "Your ships",
     "current": "Current",
@@ -113,6 +111,5 @@
     "plannedBeforeSignOn": "The planned sign-off can't be before the sign-on date.",
     "signOffBeforeSignOn": "The sign-off can't be before the sign-on date.",
     "measure": "Enter a number from 0 to 1000000, e.g. 32000."
-  },
-  "datePlaceholder": "YYYY-MM-DD"
+  }
 }

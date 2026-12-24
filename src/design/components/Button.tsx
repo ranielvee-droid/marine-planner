@@ -26,6 +26,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Busy: disables, sets aria-busy, swaps the leading icon for LoaderCircle; label and width stay. */
   loading?: boolean
   fullWidth?: boolean
+  /** A ghost button that starts a line: pulled left by its padding, so its label lines up with the text around it. */
+  flush?: boolean
   /**
    * Rich tier (tablets) only: the label while `loading` ("Backing up…"). Phones keep the label as is.
    * The swap rises in (text state swap) and the button reserves the width of every label it can show.
@@ -79,6 +81,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     trailingIcon: Trailing,
     loading = false,
     fullWidth = false,
+    flush = false,
     disabled = false,
     type = 'button',
     className,
@@ -132,6 +135,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         inactive ? cn(disabledLook, 'border') : VARIANTS[variant],
         loading && 'cursor-progress',
         fullWidth && 'w-full',
+        flush && '-ml-5',
         className,
       )}
       {...rest}

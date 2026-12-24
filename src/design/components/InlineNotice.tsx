@@ -53,7 +53,7 @@ export function InlineNotice({ kind = 'info', title, children, action, compact =
         {title ? <p className={cn('font-strong text-text', compact ? 'text-label' : 'text-body')}>{title}</p> : null}
         {children ? <div className={cn('text-text', compact ? 'text-label' : 'text-body')}>{children}</div> : null}
         {action ? (
-          <div data-notice-actions="" className="mt-2 -ml-3 flex flex-wrap items-center justify-start gap-x-2 gap-y-1 [&_button]:justify-start [&_button]:text-left">
+          <div data-notice-actions="" className="mt-2 flex flex-wrap items-center justify-start gap-x-2 gap-y-1 [&>[data-variant=ghost]:first-child]:-ml-5 [&_button]:justify-start [&_button]:text-left">
             {action}
           </div>
         ) : null}

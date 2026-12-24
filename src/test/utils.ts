@@ -15,8 +15,9 @@ import { type AssignmentInput, createAssignment } from '@/data/repositories/assi
 import { type PersonInput, createPerson } from '@/data/repositories/persons'
 import { type ShipInput, createShip } from '@/data/repositories/ships'
 import type { Person, Ship, ShipAssignment } from '@/domain/types'
+import { expect } from 'vitest'
 import { createElement, type ReactElement } from 'react'
-import { render, type RenderResult } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within, type RenderResult } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { AppProviders } from '@/app/providers'
 import { repos as appRepos } from '@/app/repos'
@@ -103,4 +104,13 @@ export async function renderWithProviders(ui: ReactElement, options: RenderWithP
   const router = createMemoryRouter([...(options.routes ?? []), { path: '*', element: ui }], { initialEntries: [options.route ?? '/'] })
   const result = render(createElement(AppProviders, { db, settings, repos: appRepos, children: createElement(RouterProvider, { router }) }))
   return { ...result, db, router }
+}
+
+/** Opens a kit DateField (by the test id of its container), types a date in the sheet's typed entry and sets it. */
+export async function pickDate(testId: string, typed: string, { expectError = false }: { expectError?: boolean } = {}): Promise<void> {
+  fireEvent.click(within(screen.getByTestId(testId)).getAllByRole('button')[0]!)
+  const box = await screen.findByRole('textbox', { name: 'Or type a date' })
+  fireEvent.change(box, { target: { value: typed } })
+  fireEvent.click(screen.getByRole('button', { name: 'Set date' }))
+  if (!expectError) await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Or type a date' })).toBeNull())
 }

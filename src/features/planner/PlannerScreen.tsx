@@ -330,7 +330,7 @@ export default function PlannerScreen({ autosaveDelay }: PlannerScreenProps = {}
     detail != null && !phone && !missing ? (
       <>
         <PageContainer padY={false} className="pt-3" data-testid="planner-back">
-          <Button variant="ghost" leadingIcon={ArrowLeft} onClick={backToCalendar} className="-ml-3">
+          <Button variant="ghost" leadingIcon={ArrowLeft} onClick={backToCalendar} flush>
             {t('screen.backToCalendar')}
           </Button>
         </PageContainer>

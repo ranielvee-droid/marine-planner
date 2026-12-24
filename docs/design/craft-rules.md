@@ -1,5 +1,11 @@
 # Craft rules: the owner's five lists, applied to Seafarer Assistant
 
+> **Update, 24 Dec 2026.** The owner chose a new look from a reference picture: always light, blue, gradient hero card and tiles (`DESIGN.md`). These rules still bind, with four changes:
+> - Everything about Dark, Night red, raised and inset surfaces is void.
+> - Gradients are allowed where DESIGN.md §2 lists them (never on text).
+> - Coloured icon tiles in menus are allowed, in the blue family only.
+> - The coloured shadow under the primary button is allowed; other glows stay banned.
+
 On 13 Dec 2026 the owner sent five lists:
 - 20 Practical Animation Tips
 - 10 Niche Design Hacks

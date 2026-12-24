@@ -63,8 +63,8 @@ Do this once per new APK, on each device:
    this proves the first-run path too).
 2. Force-stop the app (long-press icon → App info → Force stop).
 3. Turn on **Airplane mode**, and make sure Wi-Fi and Bluetooth are also off.
-4. Open the app. Check: it starts, the splash is navy (no white flash), every screen in the
-   navigation opens, fonts and icons render, switching Day / Dark / Night themes works, adding
+4. Open the app. Check: it starts, the splash is blue with the white mark (no white flash), every screen in the
+   navigation opens, fonts and icons render, the app stays light with the phone in dark mode, adding
    and editing a record works, and notifications scheduled for a minute ahead fire.
 5. Rotate the device, use split-screen (tablet) and Samsung DeX if available: the layout should
    re-flow without reloading.
@@ -115,7 +115,7 @@ To change the icon or splash, edit the SVG sources in `assets/` (or the mark in
 mipmaps, splash drawables and the notification icon. Commit the generated files.
 
 To refresh the documentation screenshots: `npm run build && npm run screenshots`
-(options: `--set <name>`, `--theme day|dark|night`, `--viewport <name>`, `--routes <file>`).
+(options: `--set <name>`, `--viewport <name>`, `--routes <file>`).
 
 ## 6. Data stays on the device (no cloud backup)
 
@@ -126,14 +126,11 @@ the device. This means **uninstalling the app or losing the phone loses the data
 have exported a backup from inside the app and kept that file somewhere safe. Make exports a
 habit, especially before changing APKs.
 
-## 7. Why the INTERNET permission is still in the manifest
+## 7. The app has no INTERNET permission
 
-The app makes no network requests: there is no server, no analytics and no remote content, and
-the CI offline check fails the build if the bundle references external resources. However,
-Capacitor's WebView loads the app from a local `https://localhost` scheme that it serves from
-inside the APK, and Capacitor's template declares `android.permission.INTERNET`. Removing it
-may affect how the WebView handles that local origin on some Android/WebView versions. Whether
-it can be removed safely is an experiment to run **on the real devices** (remove it, build,
-repeat the airplane-mode test and the full feature check), not something CI can prove. Until
-then it stays, and offline behaviour is guaranteed by the code and the checks, not by the
-permission.
+The release manifest removes `android.permission.INTERNET` (`tools:node="remove"`), so Android
+itself refuses any connection the app might try. `scripts/check-android-resources.mjs` fails the
+build check if the permission comes back, and the offline check fails if the bundle references
+anything outside the device. Capacitor serves the app from `https://localhost` inside the APK,
+which is not a network connection. Still do the airplane-mode test above on each device after
+installing a new APK: it proves the same thing on real hardware.
