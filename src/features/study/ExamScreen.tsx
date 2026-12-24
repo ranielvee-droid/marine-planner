@@ -153,7 +153,7 @@ function Results({ exams }: { exams: readonly StudyExam[] }) {
         {exams.length === 0 ? <p className="max-w-[60ch] text-body text-text-muted">{t('exam.noResults')}</p> : <ExamChart exams={exams} />}
       </Card>
       {exams.length > 0 ? (
-        <ListGroup label={t('exam.resultsTitle')}>
+        <ListGroup label={t('exam.resultsTitle')} inset={false}>
           {exams.slice(0, rows).map((exam) => {
             const score = examScore(exam)
             return (

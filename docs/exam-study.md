@@ -1,8 +1,9 @@
 # Exam study
 
 Built 24 Dec 2026, after the owner said "Next phase, build the exam study" (plan section 6.8). Screens: `/study`
-(overview), `/study/session` (questions one by one) and `/study/questions` (the bank). Rules: `src/domain/study.ts`.
-Record: tables `study_question`, `study_progress` and `study_answer` (schema v8), all in the backup.
+(overview), `/study/session` (questions one by one), `/study/questions` (the bank) and `/study/exam` (mock exams, below).
+Rules: `src/domain/study.ts` and `src/domain/studyExam.ts`. Record: tables `study_question`, `study_progress` and
+`study_answer` (schema v8) and `study_exam` (schema v9), all in the backup.
 
 ## The questions
 
@@ -39,6 +40,36 @@ The app's own questions can only be taken out and brought back.
 
 The days follow the ship's date, as in the planner.
 
+## Mock exam
+
+Built 24 Dec 2026. The owner asked for a timed mock exam and left every decision to the builder, so each choice below
+can still be changed.
+
+| Exam | Questions | Time | Subjects |
+|---|---|---|---|
+| Full | 60 | 90 min | 10 from each |
+| Short | 30 | 45 min | 5 from each |
+| One subject | 20 | 30 min | the one you choose |
+
+- **A minute and a half a question.** With fewer questions available the time shrinks with them. These are not the
+  numbers of an official examination.
+- **Pass mark:** 60, 70, 75 or 80 %, first set to 70. It is the officer's own target and the screen says so. Each exam
+  keeps the mark it was taken with. The score is rounded down, so 69.9 % never reads as a pass at 70.
+- **Which questions:** drawn at random, those that were never in an exam first, then those whose last exam is longest
+  ago. Own questions take part when they have wrong answers. Questions taken out and cards do not.
+- **During the exam** nothing says whether an answer is right. Go back and forth, change answers, mark a question for
+  later, jump from the overview. Tablets show the overview beside the question, phones behind a button.
+- **The clock runs by the time of day.** It goes on when the exam is left or the app is closed. The last five minutes
+  turn amber with words. When the time is up the exam is handed in as it stands, also when the app was closed: it is
+  then marked the next time the app opens, with the end of its time as the time it was finished.
+- Each answer is stored at once. There is one exam at a time. Leaving it is not giving up: Exam study and Home lead
+  back to it, at the first question without an answer. "Cancel exam" deletes it, after asking.
+- **The result:** the score, passed or not, time used, right, wrong and not answered for each subject, and every
+  question with both answers and the explanation. A result can be deleted (with Undo).
+- **It does not touch the daily study.** An exam changes nothing about when a question returns, and is not in the
+  "Your answers" chart. "Study the missed questions" starts a normal practice session with them (20 at a time).
+- The chart shows the last ten exams, each with the pass mark it was measured against.
+
 ## Charts
 
 - Answers a day for the last 14 days, right and wrong. Tap a day, or use the arrow keys, to read it.
@@ -46,6 +77,5 @@ The days follow the ship's date, as in the planner.
 
 ## Left out
 
-- A timed mock examination with a pass mark.
 - A reminder to study.
 - The other parts of plan section 6.8 (COLREGs in motion, the library of summaries): they wait until the owner asks.

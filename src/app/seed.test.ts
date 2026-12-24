@@ -14,11 +14,13 @@ import {
   listHomeLeavePlans,
   listNextOfKin,
   listSeaServiceEntries,
+  listExams,
   listOwnQuestions,
   listStudyAnswers,
   listStudyStates,
 } from '@/data/repositories'
 import { certificateStatus, documentsForNextContract } from '@/domain/expiry'
+import { examScore } from '@/domain/studyExam'
 import { makeTestDb } from '@/test/utils'
 import { DEMO_BANK_ACCOUNT_NUMBER, seedDemo } from './seed'
 
@@ -118,6 +120,13 @@ describe('demo seed: exam study', () => {
     const states = await listStudyStates(db, id)
     expect(states.some((s) => s.step >= 4)).toBe(true)
     expect(states.some((s) => s.due <= TODAY)).toBe(true)
+  })
+
+  it('has four marked mock exams of three kinds, passed and not passed, and none running', async () => {
+    const exams = await listExams(db, (await getFirstPerson(db))!.id)
+    expect(exams.map((e) => [e.kind, e.items.length])).toEqual([['full', 60], ['subject', 20], ['full', 60], ['short', 30]])
+    expect(exams.every((e) => e.finishedAt !== null)).toBe(true)
+    expect(new Set(exams.map((e) => examScore(e).passed))).toEqual(new Set([true, false]))
   })
 })
 

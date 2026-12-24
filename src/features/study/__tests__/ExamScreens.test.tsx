@@ -228,7 +228,7 @@ describe('the result', () => {
     expect(screen.getByTestId('exam-review')).toHaveTextContent('Not answered')
     fireEvent.click(within(screen.getByTestId('exam-review-filter')).getByRole('radio', { name: /All/ }))
     expect(screen.getAllByTestId('exam-review-line')).toHaveLength(10)
-    fireEvent.click(within(screen.getByTestId('exam-review-filter')).getByRole('radio', { name: /Look at again/ }))
+    fireEvent.click(within(screen.getByTestId('exam-review-filter')).getByRole('radio', { name: /Marked/ }))
     expect(screen.getAllByTestId('exam-review-line')).toHaveLength(1)
   })
 

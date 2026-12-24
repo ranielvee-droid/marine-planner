@@ -27,7 +27,7 @@ export function ExamMap({ paper, at, onGo }: ExamMapProps) {
   const { t } = useTranslation('study')
   const numbered = paper.map((line, n) => ({ ...line, n }))
   return (
-    <div className="flex flex-col gap-4" data-testid="exam-map">
+    <div className="@container flex flex-col gap-4" data-testid="exam-map">
       <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-label text-text-muted" aria-hidden>
         <li className="flex items-center gap-1.5">
           <span className={cn('size-4 rounded-[4px] border', ANSWERED)} />
@@ -48,7 +48,8 @@ export function ExamMap({ paper, at, onGo }: ExamMapProps) {
         return (
           <section key={category} aria-label={t(`category.${category}`)}>
             <h3 className="mb-2 text-label font-strong text-text-muted">{t(`category.${category}`)}</h3>
-            <div className="grid grid-cols-5 gap-2">
+            {/* Five numbers of 48 dp need 260. */}
+            <div className="grid grid-cols-4 gap-x-[5px] gap-y-2 @min-[260px]:grid-cols-5 @min-[280px]:gap-x-2">
               {lines.map(({ item, n }) => (
                 <button
                   key={item.questionId}

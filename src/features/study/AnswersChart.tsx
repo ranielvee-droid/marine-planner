@@ -57,25 +57,28 @@ export function AnswersChart({ totals }: { totals: readonly DayTotal[] }) {
         </div>
       </div>
       {/* The caption line above has a table's figures one day at a time; this is the whole table. */}
-      <table className="visually-hidden">
-        <caption>{t('chart.title')}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t('chart.day')}</th>
-            <th scope="col">{t('session.right')}</th>
-            <th scope="col">{t('session.wrong')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {totals.map((d) => (
-            <tr key={d.day}>
-              <th scope="row">{date(d.day)}</th>
-              <td>{d.right}</td>
-              <td>{d.wrong}</td>
+      {/* The frame is hidden, not the table: a table does not shrink below its text and would widen a phone. */}
+      <div className="visually-hidden">
+        <table>
+          <caption>{t('chart.title')}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('chart.day')}</th>
+              <th scope="col">{t('session.right')}</th>
+              <th scope="col">{t('session.wrong')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {totals.map((d) => (
+              <tr key={d.day}>
+                <th scope="row">{date(d.day)}</th>
+                <td>{d.right}</td>
+                <td>{d.wrong}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   )
 }

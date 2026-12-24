@@ -86,6 +86,20 @@
       "state": "A session at its first question (the order is random). Tablets: the buttons under the question; phones: at the bottom edge."
     },
     {
+      "path": "/study/exam?seed=demo",
+      "name": "study-exam",
+      "waitFor": "[data-testid='exam-chart']",
+      "seed": "demo",
+      "state": "Mock exam: the kind of exam, the pass mark and the start button, beside the results so far (a bar for each exam with the pass mark it was measured against)."
+    },
+    {
+      "path": "/study/exam/run?seed=demo",
+      "name": "study-exam-none",
+      "waitFor": "[data-testid='exam-none']",
+      "seed": "demo",
+      "state": "No exam in progress, with the way to the mock exams. The running exam and its result are covered by e2e/exam.spec.ts."
+    },
+    {
       "path": "/study/questions/col-035?seed=demo",
       "name": "study-question",
       "waitFor": "[data-testid='study-detail']",

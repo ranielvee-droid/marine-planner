@@ -17,17 +17,19 @@ export interface ExamTimerProps {
   exam: StudyExam
   /** `chip`: one line for a phone. `panel`: the large figure at the head of the overview. */
   as: 'chip' | 'panel'
+  /** Of the chip. */
+  size?: 'md' | 'lg'
   className?: string
 }
 
 /** The time left. Only this part of the screen renders each second. */
-export function ExamTimer({ exam, as, className }: ExamTimerProps) {
+export function ExamTimer({ exam, as, size = 'lg', className }: ExamTimerProps) {
   const { t } = useTranslation('study')
   const left = useTimeLeft(exam)
   const last = left <= LAST_MINUTES * MINUTE
   const time = clockText(left)
   if (as === 'chip') {
-    return <StatusChip kind={last ? 'due' : 'neutral'} icon={Timer} label={t(last ? 'exam.onlyLeft' : 'exam.left', { time })} role="timer" className={cn('numerals', className)} data-testid="exam-timer" data-last={last} />
+    return <StatusChip kind={last ? 'due' : 'neutral'} icon={Timer} size={size} label={t(last ? 'exam.onlyLeft' : 'exam.left', { time })} role="timer" className={cn('numerals [font-weight:var(--font-weight-strong)]', className)} data-testid="exam-timer" data-last={last} />
   }
   return (
     <div className={cn('flex flex-wrap items-end justify-between gap-x-3 gap-y-1', className)}>
@@ -48,7 +50,7 @@ export function ExamTimer({ exam, as, className }: ExamTimerProps) {
 export function ExamTimeSpoken({ exam }: { exam: StudyExam }) {
   const { t } = useTranslation('study')
   const left = useTimeLeft(exam)
-  const mark = [...SPOKEN_AT].reverse().find((m) => left <= m * MINUTE)
+  const mark = [...SPOKEN_AT].reverse().find((m) => left < m * MINUTE)
   return (
     <p className="visually-hidden" aria-live="polite">
       {mark ? t('exam.spokenLeft', { count: mark }) : ''}

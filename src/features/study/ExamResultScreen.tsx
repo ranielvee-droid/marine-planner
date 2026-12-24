@@ -57,7 +57,6 @@ function Result({ api, exam, questions }: { api: StudyApi; exam: StudyExam; ques
   const repos = useRepos()
   const name = useExamName()
   const score = useMemo(() => examScore(exam), [exam])
-  const missed = score.total - score.right
   const byId = useMemo(() => new Map(questions.map((q) => [q.id, q])), [questions])
   const canPractise = exam.items.some((i) => !i.right && byId.has(i.questionId))
   const date = formatYmd(exam.day, i18n.language)
@@ -86,13 +85,13 @@ function Result({ api, exam, questions }: { api: StudyApi; exam: StudyExam; ques
       <HeroCard className="col-span-full" aria-labelledby="exam-result-title" data-testid="exam-result-hero" data-state={score.passed ? 'passed' : 'not-passed'}>
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
           <h2 id="exam-result-title" className="text-title font-strong">
-            {name(exam)}, <span className="numerals [font-weight:inherit]">{date}</span>
+            {name(exam)}, {date}
           </h2>
           <PassedChip passed={score.passed} />
         </div>
         <div className="mt-3 flex flex-wrap items-end gap-x-12 gap-y-4">
-          <Readout value={t('exam.percent', { percent: score.percent })} label={<Figures text={t('exam.rightOf', { right: score.right, total: score.total })} />} data-testid="exam-score" />
-          <dl className="m-0 grid grid-cols-3 gap-x-6">
+          <Readout value={t('exam.percent', { percent: score.percent })} label={<Figures text={t('exam.rightOf', { right: score.right, total: score.total })} />} className={EVEN_FIGURES} data-testid="exam-score" />
+          <dl className="m-0 flex flex-wrap gap-x-6 gap-y-3">
             {[
               { id: 'pass', label: t('exam.passMark'), value: t('exam.percent', { percent: exam.passMark }) },
               { id: 'time', label: t('exam.timeUsed'), value: t('exam.minutes', { count: score.usedMinutes }) },
@@ -106,54 +105,52 @@ function Result({ api, exam, questions }: { api: StudyApi; exam: StudyExam; ques
           </dl>
           {canPractise ? (
             <Button variant="on-hero" onClick={() => void navigate(practiceExamPath(exam.id))} className="w-full medium:ml-auto medium:w-auto" data-testid="exam-practise">
-              {t('exam.practise', { count: missed })}
+              {t('exam.practise')}
             </Button>
           ) : null}
         </div>
         {score.timeUp ? <p className="mt-4 max-w-[60ch] text-body text-on-hero-muted">{t('exam.ranOut')}</p> : null}
       </HeroCard>
 
-      <div className={cn('flex min-w-0 flex-col gap-4 medium:gap-5 expanded:sticky expanded:top-6', score.parts.length < 2 && 'expanded:order-1')}>
-        {score.parts.length > 1 ? (
-          <Card as="section" aria-labelledby="exam-parts-title" className="flex flex-col gap-3" data-testid="exam-parts">
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-              <h2 id="exam-parts-title" className="text-title font-strong text-text">
-                {t('subjects.title')}
-              </h2>
-              <span className="flex flex-wrap gap-x-4 gap-y-1">
-                {(['right', 'wrong', 'open'] as const).map((part) => (
-                  <LegendItem key={part} fill={PART_FILL[part]} label={t(`exam.part.${part}`)} />
-                ))}
-              </span>
-            </div>
-            <ul className="m-0 flex list-none flex-col gap-4 p-0">
-              {score.parts.map((part) => {
-                const Icon = CATEGORY_ICONS[part.category]
-                return (
-                  <li key={part.category} className="flex flex-col gap-1.5">
-                    <span className="flex items-baseline justify-between gap-3 text-body">
-                      <span className="flex items-center gap-2 font-strong text-text">
-                        <Icon aria-hidden size={20} strokeWidth={2} className="shrink-0 text-accent-text" />
-                        {t(`category.${part.category}`)}
-                      </span>
-                      <span className="text-label text-text-muted">
-                        <Figures text={t('exam.rightOf', { right: part.right, total: part.total })} />
-                      </span>
+      {score.parts.length > 1 ? (
+        <Card as="section" aria-labelledby="exam-parts-title" className="flex min-w-0 flex-col gap-4 expanded:sticky expanded:top-6" data-testid="exam-parts">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <h2 id="exam-parts-title" className="text-title font-strong text-text">
+              {t('subjects.title')}
+            </h2>
+            <span className="flex flex-wrap gap-x-4 gap-y-1">
+              {(['right', 'wrong', 'open'] as const).map((part) => (
+                <LegendItem key={part} fill={PART_FILL[part]} label={t(`exam.part.${part}`)} />
+              ))}
+            </span>
+          </div>
+          <ul className="m-0 flex list-none flex-col gap-4 p-0">
+            {score.parts.map((part) => {
+              const Icon = CATEGORY_ICONS[part.category]
+              return (
+                <li key={part.category} className="flex flex-col gap-1.5">
+                  <span className="flex items-center justify-between gap-3 text-body">
+                    <span className="flex items-center gap-2 font-strong text-text">
+                      <Icon aria-hidden size={20} strokeWidth={2} className="shrink-0 text-accent-text" />
+                      {t(`category.${part.category}`)}
                     </span>
-                    <PartsBar parts={(['right', 'wrong', 'open'] as const).map((p) => ({ id: p, count: part[p], fill: PART_FILL[p] }))} />
-                  </li>
-                )
-              })}
-            </ul>
-          </Card>
-        ) : null}
-        <div className="flex">
-          <Button variant="danger-ghost" leadingIcon={Trash2} flush onClick={() => void remove()} data-testid="exam-delete">
-            {t('exam.delete')}
-          </Button>
-        </div>
-      </div>
+                    <span className="text-label text-text-muted">
+                      <Figures text={t('exam.rightOf', { right: part.right, total: part.total })} />
+                    </span>
+                  </span>
+                  <PartsBar parts={(['right', 'wrong', 'open'] as const).map((p) => ({ id: p, count: part[p], fill: PART_FILL[p] }))} />
+                </li>
+              )
+            })}
+          </ul>
+        </Card>
+      ) : null}
       <ReviewCard exam={exam} questions={byId} className={score.parts.length < 2 ? 'col-span-full' : undefined} />
+      <div className="col-span-full flex">
+        <Button variant="danger-ghost" leadingIcon={Trash2} flush onClick={() => void remove()} data-testid="exam-delete">
+          {t('exam.delete')}
+        </Button>
+      </div>
     </PageContainer>
   )
 }
@@ -189,9 +186,9 @@ function ReviewCard({ exam, questions, className }: { exam: StudyExam; questions
 function ReviewLine({ item, n, question }: { item: ExamItem; n: number; question: StudyQuestion | null }) {
   const { t } = useTranslation('study')
   return (
-    <li className="flex max-w-[72ch] flex-col gap-2 border-t border-divider py-4 last:pb-0" data-testid="exam-review-line">
+    <li className="flex flex-col gap-2 border-t border-divider py-4 last:pb-0 [&>p]:max-w-[72ch]" data-testid="exam-review-line">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="text-label font-strong text-text-muted">
+        <span className={cn('text-label font-strong text-text-muted', EVEN_FIGURES)}>
           <Figures text={t('exam.number', { n })} />
         </span>
         {item.picked === null ? <StatusChip kind="neutral" size="sm" label={t('exam.open')} /> : <ResultChip right={item.right === true} size="sm" />}

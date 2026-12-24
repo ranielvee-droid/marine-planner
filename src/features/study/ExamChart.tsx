@@ -57,7 +57,7 @@ export function ExamChart({ exams }: { exams: readonly StudyExam[] }) {
           <div role="group" aria-label={t('exam.chartLabel', { count: lines.length })} {...plotProps} className="relative flex h-36 cursor-pointer touch-pan-y border-t border-b border-t-divider border-b-edge" data-testid="exam-chart-plot">
             <span aria-hidden className="absolute inset-x-0 top-1/2 border-t border-divider" />
             {lines.map(({ exam, percent }, i) => (
-              <div key={exam.id} className={cn('relative flex h-full max-w-20 min-w-0 flex-1 items-end justify-center px-1', picked === i && 'bg-state-pressed')}>
+              <div key={exam.id} className={cn('relative flex h-full min-w-0 flex-1 items-end justify-center px-1', picked === i && 'bg-state-pressed')}>
                 <div className="w-full max-w-8 rounded-t-[4px] bg-chart-strong" style={{ height: `${percent}%`, minHeight: 3 }} />
                 <span aria-hidden className="absolute inset-x-0.5 h-0.5 -translate-y-1/2 bg-text outline-2 outline-surface" style={{ top: `${100 - exam.passMark}%` }} />
               </div>
@@ -69,27 +69,30 @@ export function ExamChart({ exams }: { exams: readonly StudyExam[] }) {
           </div>
         </div>
       </div>
-      <table className="visually-hidden">
-        <caption>{t('exam.resultsTitle')}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t('chart.day')}</th>
-            <th scope="col">{t('exam.title')}</th>
-            <th scope="col">{t('exam.score')}</th>
-            <th scope="col">{t('exam.passMark')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {lines.map(({ exam, percent }) => (
-            <tr key={exam.id}>
-              <th scope="row">{date(exam)}</th>
-              <td>{name(exam)}</td>
-              <td>{percent}</td>
-              <td>{exam.passMark}</td>
+      {/* The frame is hidden, not the table: a table does not shrink below its text and would widen a phone. */}
+      <div className="visually-hidden">
+        <table>
+          <caption>{t('exam.resultsTitle')}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('chart.day')}</th>
+              <th scope="col">{t('exam.title')}</th>
+              <th scope="col">{t('exam.score')}</th>
+              <th scope="col">{t('exam.passMark')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {lines.map(({ exam, percent }) => (
+              <tr key={exam.id}>
+                <th scope="row">{date(exam)}</th>
+                <td>{name(exam)}</td>
+                <td>{percent}</td>
+                <td>{exam.passMark}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   )
 }

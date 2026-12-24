@@ -190,9 +190,9 @@
     "nameSubject": "{{subject}} exam",
     "kindBody": {
       "full_one": "{{count}} question in {{minutes}} minutes",
-      "full_other": "{{count}} questions in {{minutes}} minutes, from all six subjects",
+      "full_other": "{{count}} questions in {{minutes}} minutes, all subjects",
       "short_one": "{{count}} question in {{minutes}} minutes",
-      "short_other": "{{count}} questions in {{minutes}} minutes, from all six subjects",
+      "short_other": "{{count}} questions in {{minutes}} minutes, all subjects",
       "subject_one": "{{count}} question in {{minutes}} minutes",
       "subject_other": "{{count}} questions in {{minutes}} minutes"
     },
@@ -209,8 +209,8 @@
     "onlyLeft": "Only {{time}} left",
     "lastMinutes_one": "Last minute",
     "lastMinutes_other": "Last {{count}} minutes",
-    "spokenLeft_one": "{{count}} minute left",
-    "spokenLeft_other": "{{count}} minutes left",
+    "spokenLeft_one": "Less than {{count}} minute left",
+    "spokenLeft_other": "Less than {{count}} minutes left",
     "progress": "Questions answered",
     "answeredOf": "{{done}} of {{total}} answered",
     "overview": "All questions",
@@ -220,8 +220,8 @@
     "number": "Question {{n}}",
     "answered": "Answered",
     "open": "Not answered",
-    "marked": "Look at again",
-    "mark": "Look at again",
+    "marked": "Marked",
+    "mark": "Mark for later",
     "previous": "Back",
     "next": "Next",
     "handIn": "Hand in exam",
@@ -229,8 +229,8 @@
     "handInAll": "All questions are answered.",
     "handInOpen_one": "{{count}} question is not answered and will not count as right.",
     "handInOpen_other": "{{count}} questions are not answered and will not count as right.",
-    "handInMarked_one": "You marked {{count}} question to look at again.",
-    "handInMarked_other": "You marked {{count}} questions to look at again.",
+    "handInMarked_one": "{{count}} question is still marked for later.",
+    "handInMarked_other": "{{count}} questions are still marked for later.",
     "handInNote": "After this you cannot change your answers.",
     "goOn": "Keep working",
     "cancel": "Cancel exam",
@@ -261,8 +261,6 @@
     "rightOf": "{{right}} of {{total}} right",
     "timeUsed": "Time used",
     "minutes": "{{count}} min",
-    "practise_one": "Study the missed question",
-    "practise_other": "Study the {{count}} missed",
     "ranOut": "The time ran out, so the exam was marked as it stood.",
     "part": {
       "right": "Right",
@@ -271,7 +269,7 @@
     },
     "review": {
       "missed": "Missed",
-      "marked": "Look at again",
+      "marked": "Marked",
       "all": "All"
     },
     "noneMarked": "You did not mark any questions in this exam.",
@@ -280,9 +278,10 @@
     "delete": "Delete this result",
     "deleted": "Exam result deleted",
     "entryNew": "A timed exam from the question bank, with a score for each subject",
-    "entryLast": "{{name}} on {{date}}: {{percent}} %",
+    "entryLast": "{{name}}, {{percent}} %",
     "entryContinue": "Mock exam in progress",
-    "entryRunning": "{{name}}, {{done}} of {{total}} answered. The clock is running."
+    "entryRunning": "{{name}}, {{done}} of {{total}} answered. The clock is running.",
+    "practise": "Study the missed questions"
   },
   "home": {
     "start": "{{count}} questions for the Second Officer examination, a few each day.",

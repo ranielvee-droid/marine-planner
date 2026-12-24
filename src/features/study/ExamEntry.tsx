@@ -21,14 +21,19 @@ export function ExamEntry({ exams, className }: { exams: readonly StudyExam[]; c
   const text = running
     ? t('exam.entryRunning', { name: name(running), done: running.items.filter((i) => i.picked !== null).length, total: running.items.length })
     : last && score
-      ? t('exam.entryLast', { name: name(last), percent: score.percent, date: formatYmd(last.day, i18n.language) })
+      ? t('exam.entryLast', { name: name(last), percent: score.percent })
       : t('exam.entryNew')
   return (
     <ListGroup label={t('exam.title')} className={className}>
       <ListItem
         leadingIcon={Timer}
         title={t(running ? 'exam.entryContinue' : 'exam.title')}
-        supporting={<Figures text={text} />}
+        supporting={
+          <>
+            <Figures text={text} />
+            {!running && last ? <span className="numerals block">{formatYmd(last.day, i18n.language)}</span> : null}
+          </>
+        }
         trailing={!running && score ? <PassedChip passed={score.passed} size="sm" /> : undefined}
         chevron
         onSelect={() => void navigate(running ? EXAM_RUN_PATH : EXAM_BASE)}

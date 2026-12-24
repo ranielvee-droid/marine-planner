@@ -13,6 +13,7 @@ import { Bookmark, BookmarkCheck, ClipboardCheck, LayoutGrid } from '@/design/ic
 import { shipDateAt } from '@/domain/jobOrders'
 import { choicesOf } from '@/domain/study'
 import { type ExamItem, type StudyExam, runningExam } from '@/domain/studyExam'
+import { useMinHeight } from '@/lib/layout'
 
 import { Choices } from './Choices'
 import { ExamMap, type PaperLine } from './ExamMap'
@@ -39,6 +40,8 @@ function Run({ api, data, exam }: { api: StudyApi; data: StudyData; exam: StudyE
   const { t } = useTranslation('study')
   const navigate = useNavigate()
   const single = usePanelCapacity() === 1
+  // A small phone held sideways has no room for a bar above the question: the clock joins the buttons below it.
+  const short = !useMinHeight(500)
   const questions = useMemo(() => new Map(data.questions.map((q) => [q.id, q])), [data.questions])
   // An own question that was deleted meanwhile is left out.
   const paper = useMemo<PaperLine[]>(
@@ -142,20 +145,24 @@ function Run({ api, data, exam }: { api: StudyApi; data: StudyData; exam: StudyE
 
   const progress = <ProgressBar value={answered} max={paper.length} label={t('exam.progress')} valueText={t('exam.answeredOf', { done: answered, total: paper.length })} />
   const cancelButton = (
-    <Button variant="danger-ghost" onClick={ask('cancel')} className="mr-auto" data-testid="exam-cancel">
+    <Button variant="danger-ghost" flush onClick={ask('cancel')} data-testid="exam-cancel">
       {t('exam.cancel')}
     </Button>
   )
 
+  const overviewButton = (
+    <Button variant="tonal" leadingIcon={LayoutGrid} aria-label={t('exam.openOverview', { n: at + 1, total: paper.length })} onClick={() => setOverview(true)} data-testid="exam-overview">
+      <span className="numerals">{t('exam.positionShort', { n: at + 1, total: paper.length })}</span>
+    </Button>
+  )
+
   const questionPanel = (
-    <PageContainer variant="form" className={cn('flex flex-col gap-4 pb-0 medium:pb-0', single ? 'min-h-full pt-0 medium:pt-0' : 'min-h-full')} data-testid="exam-run" data-question={question.id}>
-      {single ? (
-        // The clock stays in view while a long question scrolls. A phone held sideways has it beside the buttons.
-        <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-3 border-b border-divider bg-bg px-4 py-2 medium:-mx-6 medium:px-6 [@media(max-height:499px)]:static">
+    <PageContainer variant="form" className={cn('flex flex-col gap-4 pb-0 medium:pb-0', 'min-h-full', single && !short && 'pt-0 medium:pt-0')} data-testid="exam-run" data-question={question.id}>
+      {single && !short ? (
+        // The clock stays in view while a long question scrolls.
+        <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-3 border-b border-divider bg-bg px-4 py-2 medium:-mx-6 medium:px-6">
           <ExamTimer exam={exam} as="chip" />
-          <Button variant="tonal" leadingIcon={LayoutGrid} aria-label={t('exam.openOverview', { n: at + 1, total: paper.length })} onClick={() => setOverview(true)} data-testid="exam-overview">
-            <span className="numerals">{t('exam.positionShort', { n: at + 1, total: paper.length })}</span>
-          </Button>
+          {overviewButton}
         </div>
       ) : null}
       <Card as="section" aria-labelledby="exam-prompt" className="flex flex-col gap-4">
@@ -168,31 +175,39 @@ function Run({ api, data, exam }: { api: StudyApi; data: StudyData; exam: StudyE
             {t('exam.mark')}
           </Button>
         </div>
-        <div className={cn('flex flex-col gap-4', question.figure && 'medium:flex-row-reverse medium:items-start medium:gap-6')}>
-          {question.figure ? <QuestionFigure figure={question.figure} className="medium:w-64 medium:shrink-0" /> : null}
-          <div className="flex min-w-0 flex-1 flex-col gap-4">
-            <h2 id="exam-prompt" ref={promptRef} tabIndex={-1} className="max-w-[48ch] text-title font-strong text-pretty text-text outline-none">
-              {question.prompt}
-            </h2>
-            <Choices
-              key={question.id}
-              labelledBy="exam-prompt"
-              choices={choicesOf(question, exam.seed)}
-              picked={item.picked}
-              onPick={(picked) => (picked === item.picked ? undefined : change({ picked }))}
-              className={question.figure ? undefined : CHOICES_TWO_COLUMNS}
-            />
+        {/* The drawing stands beside the choices where the card has room for both; the window says little about that. */}
+        <div className="@container">
+          <div className={cn('flex flex-col gap-4', question.figure && '@xl:flex-row-reverse @xl:items-start @xl:gap-6')}>
+            {question.figure ? <QuestionFigure figure={question.figure} className="@xl:w-64 @xl:shrink-0" /> : null}
+            <div className="flex min-w-0 flex-1 flex-col gap-4">
+              <h2 id="exam-prompt" ref={promptRef} tabIndex={-1} className="max-w-[48ch] text-title font-strong text-pretty text-text outline-none">
+                {question.prompt}
+              </h2>
+              <Choices
+                key={question.id}
+                labelledBy="exam-prompt"
+                choices={choicesOf(question, exam.seed)}
+                picked={item.picked}
+                onPick={(picked) => (picked === item.picked ? undefined : change({ picked }))}
+                className={question.figure ? undefined : CHOICES_TWO_COLUMNS}
+              />
+            </div>
           </div>
         </div>
       </Card>
       <div className={ACTION_BAR} data-testid="exam-actions">
-        <Button variant="primary" onClick={last ? ask('handIn') : () => go(at + 1)} className="min-w-36 flex-1 medium:flex-none" data-testid={last ? 'exam-finish' : 'exam-next'}>
+        <Button variant="primary" onClick={last ? ask('handIn') : () => go(at + 1)} className={cn('flex-1 medium:flex-none', short ? 'min-w-24' : 'min-w-36')} data-testid={last ? 'exam-finish' : 'exam-next'}>
           {t(last ? 'exam.handIn' : 'exam.next')}
         </Button>
-        <Button variant="secondary" onClick={() => go(at - 1)} disabled={at === 0} className="min-w-28 flex-1 medium:flex-none" data-testid="exam-previous">
+        <Button variant="secondary" onClick={() => go(at - 1)} disabled={at === 0} className={cn('flex-1 medium:flex-none', short ? 'min-w-20' : 'min-w-28')} data-testid="exam-previous">
           {t('exam.previous')}
         </Button>
-        {single ? <ExamTimer exam={exam} as="chip" className="mr-auto hidden [@media(max-height:499px)]:inline-flex" /> : null}
+        {single && short ? (
+          <>
+            {overviewButton}
+            <ExamTimer exam={exam} as="chip" size="md" className="mr-auto" />
+          </>
+        ) : null}
       </div>
     </PageContainer>
   )
@@ -209,7 +224,7 @@ function Run({ api, data, exam }: { api: StudyApi; data: StudyData; exam: StudyE
       <Card as="section" aria-label={t('exam.overview')}>
         <ExamMap paper={paper} at={at} onGo={go} />
       </Card>
-      <div className="flex">{cancelButton}</div>
+      <div className="flex pl-6">{cancelButton}</div>
     </PageContainer>
   )
 
@@ -222,17 +237,15 @@ function Run({ api, data, exam }: { api: StudyApi; data: StudyData; exam: StudyE
         onClose={() => setOverview(false)}
         title={t('exam.overview')}
         actions={
-          <>
-            {cancelButton}
-            <Button variant="primary" onClick={ask('handIn')} data-testid="exam-hand-in">
-              {t('exam.handIn')}
-            </Button>
-          </>
+          <Button variant="primary" onClick={ask('handIn')} fullWidth data-testid="exam-hand-in">
+            {t('exam.handIn')}
+          </Button>
         }
       >
         <div className="flex flex-col gap-4">
           {progress}
           <ExamMap paper={paper} at={at} onGo={go} />
+          <div className="flex">{cancelButton}</div>
         </div>
       </Sheet>
       <Dialog
