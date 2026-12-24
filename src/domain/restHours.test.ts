@@ -101,7 +101,7 @@ describe('breaches', () => {
     const d = checkDays(after(8, usual, work([4, 12], [13, 20]), usual), FAR)[8]!
     expect(d.checks?.day).toMatchObject({ state: 'breach', value: h(9), at: at(plus(8), 15) })
     expect(d.checks?.day.to).toBe(at(plus(8), 16))
-    expect(d.checks?.split).toMatchObject({ state: 'breach', value: h(9), longest: h(8), from: at(plus(8), 4) })
+    expect(d.checks?.split).toMatchObject({ state: 'breach', value: h(9), longest: h(8), from: at(plus(7), 16) })
     expect(d.checks?.interval.state).toBe('ok')
   })
 
@@ -141,6 +141,26 @@ describe('breaches', () => {
   })
 })
 
+describe('the day a breach belongs to', () => {
+  it('two rests in 24 h: the day the limit is passed, not the day the 24 h began', () => {
+    // Watches 04–08 and 16–20, then a long day. The 24 h from 16:00 the evening before also fail, on the long day.
+    const usual = presetBlocks('4-8')
+    const days = checkDays(after(8, usual, work([4, 12], [13, 20]), usual), FAR)
+    expect(days[7]!.state).toBe('ok')
+    expect(days[8]!.state).toBe('breach')
+    expect(days[9]!.checks?.split.state).toBe('ok')
+  })
+
+  it('the first breach ahead is the earliest one, not the worst', () => {
+    const usual = presetBlocks('4-8')
+    // Slightly too little rest on the 9th day, far too little on the 11th.
+    const list = after(8, usual, work([4, 12], [13, 20]), usual, work([4, 24]), usual)
+    const now = at(plus(8), 0)
+    const line = prepareTimeline({ days: list, from: now - WEEK_MIN - 2 * DAY_MIN, to: now + WEEK_MIN, now })
+    expect(firstBreachAhead(line)!.at).toBeLessThan(at(plus(9), 0))
+  })
+})
+
 describe('time nobody recorded', () => {
   it('is never taken as rest: the first days need more of the record', () => {
     const days = checkDays(after(10, presetBlocks('8-12')), FAR)
@@ -158,7 +178,8 @@ describe('time nobody recorded', () => {
     expect(days[10]).toMatchObject({ state: 'none', checks: null })
     expect(days[11]!.checks?.day.state).toBe('incomplete')
     expect(days[9]!.checks?.day.state).toBe('ok')
-    expect(days[9]!.checks?.split.state).toBe('incomplete')
+    // The 24 h from that evening's watch run into the missing day: what is not known is on that day.
+    expect(days[9]!.checks?.split.state).toBe('ok')
     const gone = checkDays(run(list).filter((d) => d.work !== null), FAR)
     expect(gone.find((d) => d.source.day === plus(11))?.checks?.day.state).toBe('incomplete')
   })
@@ -345,20 +366,27 @@ describe('agrees with a cell-by-cell count on random records', () => {
             return (e - s) * 30
           }),
         )
-        let splitOk = true
-        for (let i = d * 48; i < d * 48 + 48; i++) {
-          if (!cell[i] || cell[i - 1]) continue
+        // The two longest rests of the 24 h from cell `i`, if everything from cell `upTo` on were rest.
+        const met = (i: number, upTo: number): boolean => {
           const lengths: number[] = []
           let open = 0
           for (let k = i; k <= i + 48; k++) {
-            if (k < i + 48 && !cell[k]) open += 30
+            if (k < i + 48 && (k >= upTo || !cell[k])) open += 30
             else if (open) {
-              lengths.push(open)
+              if (open >= 60 || upTo === i + 48) lengths.push(open)
               open = 0
             }
           }
           lengths.sort((x, y) => y - x)
-          if ((lengths[0] ?? 0) + (lengths[1] ?? 0) < 600 || (lengths[0] ?? 0) < 360) splitOk = false
+          return (lengths[0] ?? 0) + (lengths[1] ?? 0) >= 600 && (lengths[0] ?? 0) >= 360
+        }
+        let splitOk = true
+        for (let i = (d - 1) * 48; i < d * 48 + 48; i++) {
+          if (!cell[i] || cell[i - 1] || met(i, i + 48)) continue
+          // The breach is in the cell whose work made it too late, whatever rest had followed.
+          let k = i
+          while (met(i, k + 1)) k++
+          if (k >= d * 48 && k < d * 48 + 48) splitOk = false
         }
         const got = days[d]!.checks!
         const where = `seed ${seed}, day ${d}`
@@ -389,8 +417,7 @@ describe('agrees with a cell-by-cell count on random records', () => {
         const more = Array.from({ length: 3 }, (_, i) => ({ day: plus(n + i), offsetMinutes: 0, work: normaliseWork([{ startMin: -i * DAY_MIN, endMin: stop - now - i * DAY_MIN }], DAY_MIN) }))
         const line = prepareTimeline({ days: [...days, ...more], from: now - WEEK_MIN - 2 * DAY_MIN, to: now + 3 * DAY_MIN, now: FAR })
         const all = checkSpan(line, now, now + DAY_MIN)
-        const open = checkSpan(line, now - DAY_MIN, now)
-        return [...REST_RULES.filter((r) => all[r].state === 'breach'), ...(open.split.state === 'breach' && (open.split.at ?? 0) >= now ? (['split'] as const) : [])]
+        return REST_RULES.filter((r) => all[r].state === 'breach')
       }
       expect(rules(result.at), `seed ${seed}`).toEqual([])
       expect(rules(result.at + 30).length, `seed ${seed}`).toBeGreaterThan(0)

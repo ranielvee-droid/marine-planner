@@ -24,7 +24,7 @@ import type { Database } from '@/data/db/Database'
 import { isNative } from '@/data/platform/capacitor'
 import { type InitPlatformResult, type DatabaseBackend } from '@/data/platform/initPlatform'
 import { installGlobalErrorHandlers, reportError, reportWarning, setErrorSink } from '@/data/platform/errorReporting'
-import { jobOrderTapPath } from '@/data/platform/jobOrderTap'
+import { jobOrderTapPath, restTapPath } from '@/data/platform/jobOrderTap'
 import { getAllSettings, getFirstPerson } from '@/data/repositories'
 import {
   type AutoLockSecuritySettings,
@@ -253,14 +253,15 @@ const CERTIFICATE_ID = /^[A-Za-z0-9_-]{1,64}$/
 /**
  * The route a tapped notification opens: an expiry alert (`extra.certificateId`, data contract §8)
  * opens `/me/certificates/<id>`; a job order reminder (`extra.jobOrderId`) opens `/planner/jobs/<id>`;
+ * the rest hours warning opens `/planner/rest`;
  * anything else (the backup reminder, or a ship alert left from the
  * removed Phase 3 features) opens nothing.
  */
 export function notificationTapPath(tap: NotificationTap): string | null {
   const extra = tap.notification?.extra
   if (!extra || typeof extra !== 'object') return null
-  const job = jobOrderTapPath(extra)
-  if (job) return job
+  const planner = jobOrderTapPath(extra) ?? restTapPath(extra)
+  if (planner) return planner
   const id = (extra as Record<string, unknown>).certificateId
   if (typeof id !== 'string' || !CERTIFICATE_ID.test(id)) return null
   return `/me/certificates/${encodeURIComponent(id)}`

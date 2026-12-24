@@ -24,7 +24,7 @@ describe('months and names', () => {
     expect(stepMonth('2026-12', 1)).toBe('2027-01')
     expect(stepMonth('2027-01', -1)).toBe('2026-12')
     expect(monthDays('2028-02')).toHaveLength(29)
-    expect(monthRange('2026-12')).toEqual({ from: '2026-11-22', to: '2027-01-03' })
+    expect(monthRange('2026-12')).toEqual({ from: '2026-11-22', to: '2027-01-09' })
     expect([isMonth('2026-12'), isMonth('2026-13'), isMonth('26-1')]).toEqual([true, false, false])
   })
   it('reads the clock from the address, within the ship’s range', () => {

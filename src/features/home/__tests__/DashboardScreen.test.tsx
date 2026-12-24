@@ -36,12 +36,13 @@ describe('DashboardScreen', () => {
     await seedPerson(db)
     await renderWithProviders(<DashboardScreen />, { db })
     await screen.findByTestId('home-today')
+    await screen.findByTestId('home-rest')
     // The clocks are Readouts: the label sits under the ledger line, after the figure.
     const utc = screen.getByTestId('home-clock-utc')
     expect(utc).toHaveAttribute('data-readout')
     expect(utc).toHaveAccessibleName('UTC')
     const order = Array.from(document.querySelectorAll('section[data-testid^="home-"][aria-labelledby]')).map((el) => el.getAttribute('data-testid'))
-    expect(order).toEqual(['home-contract', 'home-today', 'home-attention', 'home-backup', 'home-later'])
+    expect(order).toEqual(['home-contract', 'home-today', 'home-attention', 'home-rest', 'home-backup'])
     // The three figures sit between the contract and today; a zero is a white tile, not a colour.
     const tiles = screen.getByTestId('home-tiles')
     expect(screen.getByTestId('home-contract').compareDocumentPosition(tiles) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -49,9 +50,9 @@ describe('DashboardScreen', () => {
     await waitFor(() => expect(screen.getByTestId('home-overdue-count')).toHaveTextContent('0'))
     for (const id of ['home-overdue-count', 'home-expiring-count', 'home-jobs-count']) expect(screen.getByTestId(id)).toHaveAttribute('data-tone', 'plain')
     expect(screen.getByTestId('home-attention-ok')).toBeInTheDocument()
-    // "Coming in an app update" is a note about the future: flat, not a raised card.
-    expect(screen.getByTestId('home-later')).toHaveAttribute('data-surface', 'flat')
-    expect(within(screen.getByTestId('home-later')).getByText('Rest hours')).toBeInTheDocument()
+    // Rest hours starts with what it does and one way in; the old "Coming in an app update" note is gone.
+    expect(within(screen.getByTestId('home-rest')).getByRole('button', { name: 'Start your record' })).toBeInTheDocument()
+    expect(screen.queryByText(/app update/)).toBeNull()
     expect(screen.getByText('No current contract')).toBeInTheDocument()
     expect(screen.getByText('No watch schedule')).toBeInTheDocument()
     expect(await screen.findByText('Never backed up')).toBeInTheDocument()

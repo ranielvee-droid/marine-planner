@@ -14,6 +14,7 @@
  *   during a pass share one follow-up pass. The total stays within `MAX_SCHEDULED_ALERTS`.
  * - The same pass also schedules the job order reminders (`jobOrderAlerts.ts`, their own id range), so
  *   every caller (boot, saves, settings, restore) re-plans both and the passes never overlap.
+ * - It also schedules the warning before a breach of the rest rules (`restAlert.ts`, one id), first of all.
  * - The Phase 3 build also scheduled ship alerts (equipment, ship certificates, survey windows) in
  *   `RETIRED_SHIP_ALERT_ID_MIN`…`RETIRED_SHIP_ALERT_ID_MAX`. Those features were removed on 14 Dec 2026;
  *   every pass still cancels any pending alert in that range, so none fires after the update.
@@ -31,6 +32,7 @@ import { JOB_ALERT_KIND, type JobAlertTextBuilder, isJobOrderAlertId, makeJobAle
 
 export { shipTimeToInstant } from './alertTime'
 import { isNative } from './capacitor'
+import { REST_ALERT_ID, type RestAlertTextBuilder, makeRestAlertText, planRestAlert } from './restAlert'
 import { NOTIFICATION_SMALL_ICON, type NotificationPermission, ensureNotificationPermission } from './notifications'
 
 export const CERT_ALERT_ID_MIN = 100_000_000
@@ -128,6 +130,8 @@ export interface CertificateAlertDeps {
   typeLabel?: (cert: Certificate) => string
   /** Job order reminder text; default `planner:notifications.*` through i18next. */
   jobText?: JobAlertTextBuilder
+  /** Rest hours warning text; default `rest:notifications.*` through i18next. */
+  restText?: RestAlertTextBuilder
 }
 
 export interface RescheduleResult {
@@ -166,12 +170,12 @@ function defaultTypeLabel(t: (key: string) => string): (cert: Certificate) => st
 
 async function cancelPending(api: LocalNotificationsApi): Promise<number> {
   const pending = await api.getPending()
-  const ids = pending.notifications.map((n) => n.id).filter((id) => isCertificateAlertId(id) || isRetiredShipAlertId(id) || isJobOrderAlertId(id))
+  const ids = pending.notifications.map((n) => n.id).filter((id) => isCertificateAlertId(id) || isRetiredShipAlertId(id) || isJobOrderAlertId(id) || id === REST_ALERT_ID)
   if (ids.length > 0) await api.cancel({ notifications: ids.map((id) => ({ id })) })
   return ids.length
 }
 
-/** Cancels every pending certificate alert and job order reminder (and any left from the removed ship alerts). No-op on web. */
+/** Cancels every pending certificate alert, job order reminder and rest warning (and any left from the removed ship alerts). No-op on web. */
 export async function cancelCertificateAlerts(deps: CertificateAlertDeps = {}): Promise<number> {
   if (!(deps.isNative ?? isNative)()) return 0
   try {
@@ -186,6 +190,7 @@ interface ReadPlanDeps {
   text?: AlertTextBuilder
   typeLabel?: (cert: Certificate) => string
   jobText?: JobAlertTextBuilder
+  restText?: RestAlertTextBuilder
 }
 
 /** One notification to schedule. */
@@ -195,6 +200,8 @@ interface Scheduled {
   title: string
   body: string
   extra: Record<string, string>
+  /** Minutes matter: also delivered while the phone sleeps. */
+  whileIdle?: boolean
 }
 
 /**
@@ -204,8 +211,9 @@ interface Scheduled {
  */
 async function readPlan(db: Executor, deps: ReadPlanDeps): Promise<Scheduled[]> {
   const [certs, jobs, settings] = await Promise.all([listActiveCertificates(db), listJobOrdersWithReminders(db), getAllSettings(db)])
-  const t = deps.text && deps.typeLabel && deps.jobText ? null : await i18nT()
+  const t = deps.text && deps.typeLabel && deps.jobText && deps.restText ? null : await i18nT()
   const now = deps.now()
+  const rest = await planRestAlert(db, settings, now, deps.restText ?? makeRestAlertText(t ?? ((key) => key)))
   const jobAlerts = planJobOrderAlerts(jobs, settings, now, deps.jobText ?? makeJobAlertText(t ?? ((key) => key))).map((p) => ({
     id: p.id,
     at: p.at,
@@ -219,16 +227,16 @@ async function readPlan(db: Executor, deps: ReadPlanDeps): Promise<Scheduled[]> 
     now,
     deps.text ?? makeAlertText(t ?? ((key) => key)),
     deps.typeLabel ?? defaultTypeLabel(t ?? ((key) => key)),
-    MAX_SCHEDULED_ALERTS - jobAlerts.length,
+    MAX_SCHEDULED_ALERTS - jobAlerts.length - (rest ? 1 : 0),
   ).map((p) => ({ id: p.id, at: p.at, title: p.title, body: p.body, extra: { kind: 'certificate-alert', certificateId: p.certificateId } }))
-  return [...jobAlerts, ...certAlerts]
+  return [...(rest ? [{ ...rest, whileIdle: true }] : []), ...jobAlerts, ...certAlerts]
 }
 
 /** One full pass: plan, ask for permission if needed, re-plan, cancel, schedule. Never throws. */
 async function reschedulePass(db: Executor, deps: CertificateAlertDeps): Promise<RescheduleResult> {
   if (!(deps.isNative ?? isNative)()) return { scheduled: 0, cancelled: 0, skipped: 'web' }
   const api = deps.notifications ?? LocalNotifications
-  const planDeps: ReadPlanDeps = { now: deps.now ?? (() => new Date()), text: deps.text, typeLabel: deps.typeLabel, jobText: deps.jobText }
+  const planDeps: ReadPlanDeps = { now: deps.now ?? (() => new Date()), text: deps.text, typeLabel: deps.typeLabel, jobText: deps.jobText, restText: deps.restText }
   let cancelled = 0
   try {
     const first = await readPlan(db, planDeps)
@@ -254,7 +262,7 @@ async function reschedulePass(db: Executor, deps: CertificateAlertDeps): Promise
         // Inexact on purpose, like the backup reminder: a day-level alert does not justify the exact-alarm
         // permission. The plugin defaults isExactNotification to true, which on Android 12+ opens the
         // "Alarms & reminders" settings screen; the manifest also removes SCHEDULE_EXACT_ALARM.
-        schedule: { at: p.at, allowWhileIdle: false },
+        schedule: { at: p.at, allowWhileIdle: p.whileIdle ?? false },
         isExactNotification: false,
         smallIcon: NOTIFICATION_SMALL_ICON,
         autoCancel: true,

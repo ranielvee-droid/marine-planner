@@ -180,7 +180,7 @@
     "notRecorded": "Not recorded",
     "skipped": "Date line: no such date",
     "unconfirmed": "Not confirmed",
-    "daysMissing": "Earlier days not recorded",
+    "daysMissing": "Not fully checked: a day near it is not recorded",
     "clock": "Ship’s time {{offset}}",
     "long": "Day of {{hours}}",
     "after24": "work after 24:00 until {{time}}",
@@ -191,7 +191,7 @@
       "split": "two rests in 24 h",
       "interval": "14 h between rests"
     },
-    "legend": "A solid line is rest, a blank is work. Hours are ship’s time. A break under 1 h is not rest. Figures with * are below the limit.",
+    "legend": "A solid line is rest, a blank is work. A row without figures is a day not recorded. Hours are ship’s time. A break under 1 h is not rest. Figures with * are below the limit.",
     "limits": "Limits checked: 10 h of rest in any 24 h, in no more than two rests with one of 6 h or more; 77 h in any 7 days; no more than 14 h between rests (STCW Code A-VIII/1, MLC 2006 A2.3). No exceptions applied.",
     "sign": "By signing, both confirm that this record is right.",
     "signMaster": "Master, or person authorised by the master: name and signature",
@@ -212,9 +212,11 @@
       "remarks": "Remarks",
       "ship": "Ship",
       "ok": "OK",
-      "incomplete": "Earlier days not recorded",
+      "incomplete": "Not fully checked: a day near it is not recorded",
       "below": "Below the limit: {{rules}}"
-    }
+    },
+    "more": "Remarks that end in … are in full on the next page.",
+    "inFull": "Remarks in full"
   },
   "line": {
     "start": "Mark your work, see your limits",
@@ -230,5 +232,9 @@
     "record": "Record the last 24 hours",
     "rest": "Rest {{day}} in the last 24 h, {{week}} in the last 7 days",
     "ahead": "Your plan leads to a breach on {{when}}: {{what}}."
+  },
+  "notifications": {
+    "title": "Rest hours",
+    "body": "By your plan you break a rest limit at {{time}}. Check when you can rest."
   }
 }

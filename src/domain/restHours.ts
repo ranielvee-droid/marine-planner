@@ -335,11 +335,15 @@ function rolling(track: Track, a: number, b: number, length: number, limit: numb
   return { value: worst.value, longest: null, from: worst.t - length, to: worst.t, at, madeGood }
 }
 
-/** The two longest rests in the 24 h from every start of work in [a, b); the worst one. */
-function split(track: Track, starts: readonly number[], a: number, b: number): Finding | null {
-  let worst: Finding | null = null
+/**
+ * The two longest rests in the 24 h from every start of work that belongs to [a, b). A window that is met belongs
+ * to the time its work starts; a broken one to the minute it can no longer be put right, so the breach is on the day
+ * it happened and not on the day before, when the work only began.
+ */
+function splits(track: Track, starts: readonly number[], a: number, b: number): Finding[] {
+  const found: Finding[] = []
   for (const start of starts) {
-    if (start < a || start >= b) continue
+    if (start < a - DAY_MIN || start >= b) continue
     const end = start + DAY_MIN
     const lengths = track.rests
       .filter((r) => r.end > start && r.start < end)
@@ -349,9 +353,14 @@ function split(track: Track, starts: readonly number[], a: number, b: number): F
     const value = longest + (lengths[1] ?? 0)
     const met = value >= REST_LIMITS.day && longest >= REST_LIMITS.longest
     const finding: Finding = { value, longest, from: start, to: end, at: met ? null : splitDeadline(track, start) }
-    if (worst === null || rank(finding) < rank(worst)) worst = finding
+    const belongs = finding.at ?? start
+    if (belongs >= a && belongs < b) found.push(finding)
   }
-  return worst
+  return found
+}
+
+function worstSplit(track: Track, starts: readonly number[], a: number, b: number): Finding | null {
+  return splits(track, starts, a, b).reduce<Finding | null>((worst, f) => (worst === null || rank(f) < rank(worst) ? f : worst), null)
 }
 
 /** A broken window before a met one, then the least rest. */
@@ -444,7 +453,7 @@ export function checkSpan(timeline: RestTimeline, a: number, b: number): RestChe
   return {
     day: window('day', DAY_MIN),
     week: window('week', WEEK_MIN),
-    split: join('split', split(best, starts, a, b), split(strict, starts, a, b)),
+    split: join('split', worstSplit(best, starts, a, b), worstSplit(strict, starts, a, b)),
     interval: join('interval', interval(best, a, b), interval(strict, a, b)),
   }
 }
@@ -476,16 +485,14 @@ export interface FirstBreach {
 
 /** The first breach after `now` in the next `minutes`, if the plan is followed; null when there is none. */
 export function firstBreachAhead(timeline: RestTimeline, minutes: number = WEEK_MIN): FirstBreach | null {
-  const { now } = timeline
+  const { now, best } = timeline
   const checks = checkSpan(timeline, now, now + minutes)
-  // A rule 3 window that started before now can still fail after it.
-  const open = split(timeline.best, timeline.best.works.map((w) => w.start), now - DAY_MIN, now)
   const found: FirstBreach[] = []
   for (const rule of REST_RULES) {
-    const { at } = checks[rule]
-    if (at !== null && at > now) found.push({ rule, at })
+    // Of the two-rest breaches the check names the worst; here the first one counts.
+    const times = rule === 'split' ? splits(best, best.works.map((w) => w.start), now, now + minutes).map((f) => f.at) : [checks[rule].at]
+    for (const at of times) if (at !== null && at > now) found.push({ rule, at })
   }
-  if (open?.at != null && open.at > now) found.push({ rule: 'split', at: open.at })
   return found.sort((x, y) => x.at - y.at)[0] ?? null
 }
 
@@ -521,9 +528,8 @@ export function stopWorkBy(days: readonly RestRecord[], now: number): StopWorkBy
   }
   const running = track.works[track.works.length - 1]
   if (running) limits.push({ rule: 'interval', at: running.start + REST_LIMITS.interval })
-  for (const { start } of track.works) {
-    if (start > now - DAY_MIN && start <= now && split(track, [start], start, start + 1)?.at != null) limits.push({ rule: 'split', at: splitDeadline(track, start) })
-  }
+  const starts = track.works.map((w) => w.start).filter((start) => start > now - DAY_MIN && start <= now)
+  for (const { at } of splits(track, starts, now - DAY_MIN, now + DAY_MIN + 1)) if (at !== null) limits.push({ rule: 'split', at })
   const first = limits.sort((x, y) => x.at - y.at)[0]
   if (!first) return { state: 'unknown' }
   if (first.at < now) return { state: 'breached', rule: first.rule }

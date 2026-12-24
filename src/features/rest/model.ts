@@ -24,9 +24,9 @@ import type { RestDay, WatchSchedule, Ymd } from '@/domain/types'
 import { addDaysYmd, diffDaysYmd, isValidYmd, ymdFromDate } from '@/domain/ymd'
 
 export const REST_BASE = '/planner/rest'
-/** Records read before and after the shown days, so the 7-day check of the first one is complete. */
+/** Records read before and after the shown days: the 7-day check of the first one, and the 7 days ahead of the last. */
 export const REST_LEAD_DAYS = 9
-export const REST_TAIL_DAYS = 3
+export const REST_TAIL_DAYS = 9
 /** From this offset on, crossing the date line is possible and "Repeat this date" is offered. */
 export const DATE_LINE_OFFSET = 11 * 60
 

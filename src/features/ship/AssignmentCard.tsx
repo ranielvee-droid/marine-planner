@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { useDb, useRepos } from '@/app/providers'
+import { requestAlertsReschedule } from '@/data/platform/alertsRescheduler'
 import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
 import type { AssignmentPatch } from '@/data/repositories'
@@ -68,6 +69,8 @@ export function AssignmentCard({ assignment, schedule, language, onSaved, onSche
         }),
       )
       setWatchStatus('saved')
+      // The warning before a breach of the rest rules follows the planned watches.
+      requestAlertsReschedule(db)
       void haptics.tap()
     } catch (err) {
       reportError(err, { source: 'ship.watch' })

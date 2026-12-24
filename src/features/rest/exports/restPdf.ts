@@ -13,7 +13,13 @@ import type { RestExportContext, RestRecordFile, RestRecordPage } from './record
 const DATE_W = 48
 const GRID_W = 384
 const FIGURE_W = 44
-const ROW_H = 11.2
+const ROW_H = 10.6
+/** The next line of a remark. */
+const LINE_H = 9
+const HEAD_H = 31
+const NOTE_H = 9
+/** The signature lines, with the space to sign in. */
+const SIGN_H = 46
 const SIZE = 7.5
 
 export async function restRecordPdf(record: RestRecordFile, ctx: RestExportContext): Promise<{ bytes: Uint8Array<ArrayBuffer>; pageCount: number }> {
@@ -62,21 +68,39 @@ function drawPage(pdf: PdfBuilder, record: RestRecordFile, page: RestRecordPage,
   })
   pdf.spacer(34)
 
-  drawTable(pdf, page.rows, ctx)
+  const remarksWidth = width - DATE_W - GRID_W - 3 * FIGURE_W - 8
+  const rows = page.rows.map((row) => {
+    const text = row.kind === 'recorded' ? remarkOf(row, ctx) : ''
+    return { row, text, lines: text ? pdf.wrap(text, remarksWidth, SIZE) : [] }
+  })
+  // Long remarks take more lines while the page has room to spare; past that they follow in full on the next page.
+  const extra = rows.reduce((sum, r) => sum + Math.max(0, r.lines.length - 1) * LINE_H, 0)
+  const notes = [t('rest:record.legend'), t('rest:record.limits')].flatMap((text) => pdf.wrap(text, width, 7))
+  const grow = pdf.remaining - HEAD_H - rows.length * ROW_H - 6 - notes.length * NOTE_H - SIGN_H >= extra
+  drawTable(pdf, rows, grow, ctx)
 
   pdf.spacer(6)
-  const note = (text: string): void => {
-    for (const line of pdf.wrap(text, width, 7)) {
-      pdf.textAt(line, left, pdf.cursor - 7, { size: 7, tone: 'muted' })
-      pdf.spacer(9)
-    }
+  for (const line of grow ? notes : [...notes, t('rest:record.more')]) {
+    pdf.textAt(line, left, pdf.cursor - 7, { size: 7, tone: 'muted' })
+    pdf.spacer(NOTE_H)
   }
-  note(t('rest:record.legend'))
-  note(t('rest:record.limits'))
   drawSignatures(pdf, ctx)
+  if (grow) return
+  pdf.newPage()
+  pdf.heading(`${t('rest:record.inFull')}, ${ctx.monthName}`)
+  pdf.keyValues(
+    rows.filter((r) => r.lines.length > 1).map((r): [string, string] => [ctx.dayLabel(r.row.day), r.text]),
+    { labelFraction: 0.08 },
+  )
 }
 
-function drawTable(pdf: PdfBuilder, rows: readonly ExportRow[], ctx: RestExportContext): void {
+interface PrintedRow {
+  row: ExportRow
+  text: string
+  lines: string[]
+}
+
+function drawTable(pdf: PdfBuilder, rows: readonly PrintedRow[], grow: boolean, ctx: RestExportContext): void {
   const { t } = ctx
   const left = pdf.margins.left
   const width = pdf.contentWidth
@@ -85,7 +109,7 @@ function drawTable(pdf: PdfBuilder, rows: readonly ExportRow[], ctx: RestExportC
   const remarks = figures + 3 * FIGURE_W
   const remarksW = left + width - remarks
   const top = pdf.cursor
-  const headerH = 31
+  const headerH = HEAD_H
 
   pdf.boxAt(left, top - headerH, width, headerH, 'shade')
   pdf.textAt(t('rest:record.date'), left + 3, top - headerH + 5, { size: SIZE, bold: true })
@@ -98,20 +122,26 @@ function drawTable(pdf: PdfBuilder, rows: readonly ExportRow[], ctx: RestExportC
   pdf.textAt(t('rest:record.remarks'), remarks + 5, top - headerH + 5, { size: SIZE, bold: true })
 
   const body = top - headerH
-  rows.forEach((row, i) => drawRow(pdf, row, body - (i + 1) * ROW_H, { left, grid, figures, remarks, remarksW }, ctx))
-  const bottom = body - rows.length * ROW_H
+  const edges = [body]
+  let bottom = body
+  for (const printed of rows) {
+    bottom -= ROW_H + (grow ? Math.max(0, printed.lines.length - 1) * LINE_H : 0)
+    drawRow(pdf, printed, grow, edges[edges.length - 1]! - ROW_H, { left, grid, figures, remarks, remarksW }, ctx)
+    edges.push(bottom)
+  }
   // Hour lines through the grid, and the frame of each column.
   for (let hour = 0; hour <= 24; hour++) {
     const x = grid + (hour / 24) * GRID_W
     pdf.lineAt(x, hour % 4 === 0 ? top : body, x, bottom, { thickness: hour % 4 === 0 ? 0.8 : 0.3 })
   }
   for (const x of [left, figures + FIGURE_W, figures + 2 * FIGURE_W, remarks, left + width]) pdf.lineAt(x, top, x, bottom)
-  for (let i = 0; i <= rows.length; i++) pdf.lineAt(left, body - i * ROW_H, left + width, body - i * ROW_H)
+  for (const y of edges) pdf.lineAt(left, y, left + width, y)
   pdf.lineAt(left, top, left + width, top)
   pdf.spacer(top - bottom)
 }
 
-function drawRow(pdf: PdfBuilder, row: ExportRow, y: number, at: { left: number; grid: number; figures: number; remarks: number; remarksW: number }, ctx: RestExportContext): void {
+/** `y`: the foot of the row's first line. */
+function drawRow(pdf: PdfBuilder, { row, text, lines }: PrintedRow, grow: boolean, y: number, at: { left: number; grid: number; figures: number; remarks: number; remarksW: number }, ctx: RestExportContext): void {
   const { t } = ctx
   const base = y + 3
   pdf.textAt(ctx.dayLabel(row.day), at.left + 3, base, { size: SIZE })
@@ -128,7 +158,8 @@ function drawRow(pdf: PdfBuilder, row: ExportRow, y: number, at: { left: number;
   figure(row.rest, null, 0)
   figure(row.least24, REST_LIMITS.day, 1)
   figure(row.least7, REST_LIMITS.week, 2)
-  pdf.textAt(remarkOf(row, ctx), at.remarks + 5, base, { size: SIZE, width: at.remarksW - 8 })
+  if (grow) lines.forEach((line, i) => pdf.textAt(line, at.remarks + 5, base - i * LINE_H, { size: SIZE }))
+  else if (text) pdf.textAt(text, at.remarks + 5, base, { size: SIZE, width: at.remarksW - 8 })
 }
 
 /** What the figures cannot show, then the seafarer's own words. */
