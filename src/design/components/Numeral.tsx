@@ -10,7 +10,7 @@ export interface NumeralProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'chi
   value: string | number
   /** Unit set in the same run ("°", "kn", "nm", "d"). */
   unit?: string
-  /** Qualifier in body-lg strong text-muted on the same baseline ("HIGH", "E"). */
+  /** Qualifier in strong text-muted on the same baseline ("High", "E"). */
   qualifier?: string
   size?: NumeralSize
   /** Reserve room for this many characters so a changing figure never shifts what follows it. */
@@ -29,16 +29,19 @@ const SIZE: Record<NumeralSize, string> = {
  * when the value changes after mount its changed digits roll into place (RollingFigures). Phones: unchanged.
  */
 export function Numeral({ value, unit, qualifier, size = 'body', maxChars, className, style, ...rest }: NumeralProps) {
+  const large = size === 'l' || size === 'xl'
+  // A word unit ("nm", "kn") is set at half a large figure's size; a sign ("°") keeps it.
+  const wordUnit = large && unit !== undefined && /^[a-z]/i.test(unit)
   return (
     <span className={cn('inline-flex items-baseline gap-2', className)} {...rest}>
       <span
-        className={cn(size === 'l' || size === 'xl' ? null : 'numerals', 'text-numeral-fg', SIZE[size], maxChars && 'inline-block')}
+        className={cn(large ? null : 'numerals', 'text-numeral-fg', SIZE[size], maxChars && 'inline-block')}
         style={maxChars ? { minWidth: `${maxChars}ch`, ...style } : style}
       >
         <RollingFigures text={String(value)} />
-        {unit ? <span className={cn(size === 'body' ? 'ml-0.5' : 'ml-1')}>{unit}</span> : null}
+        {unit ? <span className={wordUnit ? 'ml-1.5 text-[0.5em]' : size === 'body' ? 'ml-0.5' : large ? undefined : 'ml-1'}>{unit}</span> : null}
       </span>
-      {qualifier ? <span className="text-body-lg font-strong text-text-muted">{qualifier}</span> : null}
+      {qualifier ? <span className={cn('font-strong text-text-muted', size === 'xl' ? 'text-title' : 'text-body-lg')}>{qualifier}</span> : null}
     </span>
   )
 }

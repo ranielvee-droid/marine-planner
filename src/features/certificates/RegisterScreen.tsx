@@ -34,7 +34,7 @@ const BASE = '/me/certificates'
  * The certificate and document register: /me/certificates (list), /me/certificates/new (create step)
  * and /me/certificates/:certId (detail). Phone: one panel, list then detail behind Back. Tablet: the
  * list beside the detail, with the scan pinned at the top of the detail on a medium tablet; from
- * 1200 dp a third panel previews the selected document's scans so the officer can edit while reading
+ * 1400 dp a third panel previews the selected document's scans so the officer can edit while reading
  * it (owner's request).
  */
 export default function RegisterScreen({ autosaveDelay }: RegisterScreenProps = {}) {

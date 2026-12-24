@@ -14,10 +14,11 @@ import {
   DateField,
   EmptyState,
   Figures,
+  HeroCard,
+  HeroProgress,
   KeyValue,
   ListGroup,
   ListItem,
-  ProgressBar,
   Readout,
   StatusChip,
   Tag,
@@ -105,39 +106,43 @@ function ContractCard({ contract }: { contract: CurrentContract }) {
   const notSet = t('notSet')
 
   return (
-    <Card as="section" aria-labelledby="me-contract-title" className="flex flex-col gap-3" data-testid="me-contract">
-      <CardHeader trailing={chip ? <StatusChip kind={chip.kind} label={chip.label} /> : <Tag icon={TAG_ICONS.current} size="md" label={t('service.current')} data-testid="current-badge" />}>
-        {/* The app bar already says "Contract": the card is named by the ship, not by a second "Contract". */}
-        <CardTitle id="me-contract-title" as="h2">
-          {ship?.name || t('service.unknownShip')}
-        </CardTitle>
-        <p className="text-body text-text-muted">{assignment.rank || notSet}</p>
-      </CardHeader>
+    <HeroCard aria-labelledby="me-contract-title" className="flex flex-col" data-testid="me-contract">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <div className="min-w-0">
+          {/* The app bar already says "Contract": the card is named by the ship, not by a second "Contract". */}
+          <h2 id="me-contract-title" className="text-title font-figure-display">
+            {ship?.name || t('service.unknownShip')}
+          </h2>
+          <p className="text-body text-on-hero-muted">{assignment.rank || notSet}</p>
+        </div>
+        {chip ? <StatusChip kind={chip.kind} label={chip.label} /> : <Tag icon={TAG_ICONS.current} size="md" label={t('service.current')} data-testid="current-badge" />}
+      </div>
 
       {days === null ? (
-        <p className="text-body text-text-muted">{t('contract.noPlanned')}</p>
+        <p className="mt-4 max-w-[52ch] text-body text-on-hero-muted">{t('contract.noPlanned')}</p>
       ) : (
-        <Readout data-testid="me-contract-days" value={Math.abs(days)} qualifier={days < 0 ? t('contract.daysOver') : t('contract.daysLeft')} label={t('contract.countdown')} />
+        <Readout className="mt-5" data-testid="me-contract-days" value={Math.abs(days)} qualifier={days < 0 ? t('contract.daysOver') : t('contract.daysLeft')} label={t('contract.countdown')} />
       )}
 
       {summary.totalDays !== null && summary.contractDay !== null ? (
-        <div className="flex flex-col gap-1.5">
-          <ProgressBar
+        <>
+          <HeroProgress
+            className="mt-3"
             label={t('contract.progress')}
             value={summary.contractDay}
             max={summary.totalDays}
-            tone={summary.status === 'overdue' ? 'overdue' : summary.status === 'due' ? 'due' : 'accent'}
             valueText={t('contract.progressValue', { percent: Math.round((summary.contractDay / summary.totalDays) * 100) })}
           />
-          <p data-testid="me-contract-day" className="text-label text-text-muted">
+          <p data-testid="me-contract-day" className="mt-1.5 text-label text-on-hero-muted">
             <Trans t={t} i18nKey="contract.dayOf" values={{ day: summary.contractDay, total: summary.totalDays }} components={{ n: <span className="numerals text-numeral-fg" /> }} />
           </p>
-        </div>
+        </>
       ) : summary.contractDay === null && assignment.signOnDate ? (
-        <p className="text-label text-text-muted">{t('contract.beforeSignOn')}</p>
+        <p className="mt-3 text-label text-on-hero-muted">{t('contract.beforeSignOn')}</p>
       ) : null}
 
       <KeyValue
+        className="mt-3"
         rows={[
           { label: t('contract.signOn'), value: assignment.signOnDate ? formatYmdDisplay(assignment.signOnDate, language) : '', numeric: true },
           {
@@ -149,12 +154,10 @@ function ContractCard({ contract }: { contract: CurrentContract }) {
         emptyText={notSet}
       />
 
-      <div className="mt-auto -mx-2 flex justify-end">
-        <Button variant="secondary" leadingIcon={Pencil} onClick={() => void navigate(`/ship/${assignment.shipId}`)} data-testid="me-contract-edit">
-          {t('contract.edit')}
-        </Button>
-      </div>
-    </Card>
+      <Button variant="on-hero" leadingIcon={Pencil} onClick={() => void navigate(`/ship/${assignment.shipId}`)} className="mt-4 self-start" data-testid="me-contract-edit">
+        {t('contract.edit')}
+      </Button>
+    </HeroCard>
   )
 }
 
@@ -216,7 +219,7 @@ function HomeLeaveCard({ data, contract }: { data: MeData; contract: CurrentCont
         <CardDescription>{t('leave.description')}</CardDescription>
       </CardHeader>
 
-      {/* Two Readouts: the figure, the ledger line, then its name under it (no eyebrow). "—" until set. */}
+      {/* Two Readouts: the figure, then its name under it (no eyebrow). "—" until set. */}
       <div className="grid grid-cols-2 gap-4">
         <Readout
           size="l"

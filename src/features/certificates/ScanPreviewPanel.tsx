@@ -24,10 +24,9 @@ export interface ScanPreviewPanelProps {
 }
 
 /**
- * The third panel (>= 1200 dp): the selected document's scan, large, beside the form, so the officer can
+ * The third panel (>= 1400 dp): the selected document's scan, large, beside the form, so the officer can
  * type while reading it (owner's tablet request). One way to look at a scan: the page tiles choose what
- * the preview shows, and "Full screen" opens the viewer. Replace and Remove act on the page shown. In
- * Night the image stays hidden until "Show image" (Night rule 3) and is then drawn red-only.
+ * the preview shows, and "Full screen" opens the viewer. Replace and Remove act on the page shown.
  */
 export function ScanPreviewPanel({ label, shareLabel, api, readOnly = false, creating = false }: ScanPreviewPanelProps) {
   const { t } = useTranslation('certificates')

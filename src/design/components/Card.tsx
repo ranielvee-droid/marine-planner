@@ -1,9 +1,11 @@
 import { forwardRef, useContext, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 
 import { cn } from '../cn'
-import { ChevronRight, ICON_SIZES, ICON_STROKE } from '../icons'
+import { ChevronRight, ICON_SIZES, ICON_STROKE, type LucideIcon } from '../icons'
 import { CardContext, CardInteractiveContext } from './cardContext'
+import { IconTile } from './IconTile'
 import { transition } from './styles'
+import type { TileTone } from './tileTone'
 
 export type CardElevation = 0 | 1 | 2
 
@@ -115,13 +117,17 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
 export interface CardHeaderProps extends HTMLAttributes<HTMLDivElement> {
   /** Trailing slot: a status chip, an icon button or a figure. */
   trailing?: ReactNode
+  /** Leading icon tile, for a card that opens a section (a hub). */
+  icon?: LucideIcon
+  iconTone?: TileTone
 }
 
 /** Header row: title block, then the trailing slot (and, in an interactive Card, the ChevronRight 24). */
-export function CardHeader({ trailing, className, children, ...rest }: CardHeaderProps) {
+export function CardHeader({ trailing, icon, iconTone = 'azure', className, children, ...rest }: CardHeaderProps) {
   const interactive = useContext(CardInteractiveContext)
   return (
-    <div className={cn('flex min-h-8 flex-wrap items-start justify-between gap-x-3 gap-y-2', className)} {...rest}>
+    <div className={cn('flex min-h-8 justify-between gap-x-3 gap-y-2', icon ? 'items-center' : 'flex-wrap items-start', className)} {...rest}>
+      {icon ? <IconTile icon={icon} tone={iconTone} size="md" /> : null}
       <div className="min-w-0 flex-1">{children}</div>
       {trailing || interactive ? (
         <div className="flex shrink-0 items-center gap-2">

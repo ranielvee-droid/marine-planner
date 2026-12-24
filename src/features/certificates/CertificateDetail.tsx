@@ -50,7 +50,7 @@ export interface CertificateDetailProps {
   /**
    * Where the scans are: `inline` slots in the form (phone, short windows); `pinned` slots plus a compact
    * preview pinned at the top while the form scrolls (two panels on a tall window); `panel` none here,
-   * the third panel has them (>= 1200 dp).
+   * the third panel has them (>= 1400 dp).
    */
   scansLayout: 'inline' | 'pinned' | 'panel'
   today: Ymd
@@ -292,7 +292,7 @@ export function CertificateDetail({ entry, scans, scansLayout, today, onSaved, o
       <PageContainer className="flex flex-col gap-4 medium:gap-5">
       {header}
 
-      {/* The status is a placard and a sentence: it sits flat on the panel (soft-surface §5b), no raised card. */}
+      {/* The status is a placard and a sentence: it sits flat on the panel, no raised card. */}
       <section aria-labelledby="cert-status-title" className="flex flex-col gap-4" data-testid="cert-status-card">
         <h3 id="cert-status-title" className="text-title font-strong text-text">
           {t('detail.status')}

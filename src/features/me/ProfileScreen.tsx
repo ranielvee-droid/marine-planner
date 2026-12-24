@@ -384,7 +384,7 @@ function PhotoControls({ personId, photoId }: { personId: string; photoId: strin
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [confirmRemove, setConfirmRemove] = useState(false)
-  // "Remove photo" only when a stored photo is shown (or hidden behind Show image in Night), never beside
+  // "Remove photo" only when a stored photo is shown, never beside
   // the silhouette placeholder: a missing or unreadable file has nothing to remove (final review #8).
   const photo = useAttachmentUrl(photoId)
   const hasPhoto = photo.state === 'ready'

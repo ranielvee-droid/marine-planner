@@ -45,7 +45,7 @@ function useViewportOwnership(): boolean {
 
 /**
  * Renders the toast queue one at a time as a snackbar: surface-inverse + text-inverse, action in
- * inverse-action (Night: border-strong edge, underlined action). Place once, inside the shell,
+ * inverse-action. Place once, inside the shell,
  * above the bottom bar: it is fixed to the bottom and reads `--toast-offset` (default 16 px + inset).
  *
  * Two live regions stay mounted: polite (role=status) for info/success, assertive (role=alert) for

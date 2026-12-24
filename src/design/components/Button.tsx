@@ -9,14 +9,14 @@ import { SuccessCheck } from './MotionGlyph'
 import { disabledLook, transition } from './styles'
 import { TextSwap } from './TextSwap'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'tonal' | 'ghost' | 'danger' | 'danger-ghost'
+export type ButtonVariant = 'primary' | 'secondary' | 'tonal' | 'ghost' | 'danger' | 'danger-ghost' | 'on-hero'
 export type ButtonSize = 'md' | 'lg'
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /**
    * primary = the blue gradient pill (one per view), secondary = a white pill, tonal = a pale blue pill
    * ("Add …"), ghost = a flat text action, danger = the red pill of a delete confirm, danger-ghost = the flat
-   * Delete entry point (red text + Trash2).
+   * Delete entry point (red text + Trash2), on-hero = the white pill on a blue surface.
    */
   variant?: ButtonVariant
   /** md 48 dp; lg 56 dp (the screen's primary action at the bottom on phone). */
@@ -45,6 +45,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'border border-transparent bg-action-bg bg-(image:--gradient-accent) bg-origin-border text-action-fg shadow-(--shadow-accent) active:bg-(image:--gradient-accent-pressed) active:shadow-(--shadow-soft-pressed-solid)',
   secondary: 'border border-outline bg-surface-raised text-text hover:bg-state-hover active:bg-state-pressed',
+  'on-hero': 'border border-transparent bg-surface text-accent-text hover:bg-state-hover active:bg-state-pressed',
   tonal: 'border border-transparent bg-accent-muted text-accent-text hover:bg-accent-muted-pressed active:bg-accent-muted-pressed',
   ghost: 'border border-transparent bg-transparent text-accent-text hover:bg-state-hover active:bg-state-pressed',
   // The confirm step of a delete (that dialog's one primary).
@@ -68,7 +69,7 @@ const PADDING: Record<ButtonSize, string> = { md: 'px-5', lg: 'px-6' }
 const LOADING_NO_ICON_PADDING: Record<ButtonSize, string> = { md: 'px-1.5', lg: 'px-2.5' }
 
 /** Filled and destructive buttons confirm with a light impact (state grammar). */
-const HAPTIC_VARIANTS: ReadonlySet<ButtonVariant> = new Set(['primary', 'danger'])
+const HAPTIC_VARIANTS: ReadonlySet<ButtonVariant> = new Set(['primary', 'danger', 'on-hero'])
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {

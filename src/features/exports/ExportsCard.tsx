@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { Card, CardDescription, CardHeader, CardTitle } from '@/design/components'
+import { Download } from '@/design/icons'
 
 export interface ExportsCardProps {
   className?: string
@@ -23,7 +24,7 @@ export function ExportsCard({ className }: ExportsCardProps) {
       className={className}
       data-testid="me-exports"
     >
-      <CardHeader>
+      <CardHeader icon={Download} iconTone="azure">
         <CardTitle id="me-hub-exports-title" as="h2">
           {t('hubCard.title')}
         </CardTitle>

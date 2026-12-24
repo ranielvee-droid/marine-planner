@@ -33,7 +33,7 @@ export interface TodayCardProps {
 /**
  * A clock as a Readout: the time large, then what it is ("UTC",
  * "Ship time") under it like an instrument's legend, never as an eyebrow above the figure. The ship-time
- * Pencil sits at the end of the label line (a 48 dp target pulled into the line, so it adds no height).
+ * Pencil sits in the tile's bottom corner (a 48 dp target that adds no height and never wraps the label).
  */
 export function ClockReadout({
   label,
@@ -53,7 +53,7 @@ export function ClockReadout({
   large?: boolean
   action?: ReactNode
 }) {
-  return (
+  const readout = (
     <Readout
       data-testid={testId}
       value={value}
@@ -61,9 +61,16 @@ export function ClockReadout({
       maxChars={5}
       size={large ? 'xl' : 'l'}
       label={label}
-      status={action ? <span className="-my-3.5 -mr-3">{action}</span> : undefined}
       meta={meta}
     />
+  )
+  return action ? (
+    <div className="relative">
+      {readout}
+      <span className="absolute -right-3 -bottom-3">{action}</span>
+    </div>
+  ) : (
+    readout
   )
 }
 

@@ -7,7 +7,7 @@ import { CalendarDays, ICON_SIZES, ICON_STROKE } from '@/design/icons'
 
 /**
  * Later-phase features folded into one row at the bottom of Home, so the cards with data come first.
- * Each entry says what will be here, not a blank stub. Flat (soft-surface.md §5b): a note about the
+ * Each entry says what will be here, not a blank stub. Flat: a note about the
  * future is content, not something to act on, so it sits on the panel with a hairline frame.
  */
 export const ComingSoonCard = memo(function ComingSoonCard({ className }: { className?: string }) {

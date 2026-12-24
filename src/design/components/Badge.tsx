@@ -8,7 +8,7 @@ export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'child
   count: number
   /** Accessible text, e.g. "3 overdue". Required: a bare number means nothing to a screen reader. */
   label: string
-  /** overdue (default; count badges exist for overdue only, per Night rule 6) or neutral. */
+  /** overdue (default) or neutral. */
   kind?: 'overdue' | 'neutral'
   max?: number
 }

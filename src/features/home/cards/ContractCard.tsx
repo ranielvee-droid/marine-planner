@@ -29,7 +29,7 @@ export const ContractCard = memo(function ContractCard({ assignment, ship, today
           {t('contract.emptyTitle')}
         </h2>
         <p className="max-w-[36ch] text-body text-on-hero-muted">{t('contract.emptyBody')}</p>
-        <Button variant="secondary" leadingIcon={Plus} onClick={onOpenShip} className="mt-4 border-transparent">
+        <Button variant="on-hero" leadingIcon={Plus} onClick={onOpenShip} className="mt-4">
           {t('contract.emptyAction')}
         </Button>
       </HeroCard>

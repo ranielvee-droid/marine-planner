@@ -18,8 +18,7 @@ export interface SnackbarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
 
 /**
  * The snackbar surface used by ToastViewport (and shown statically in the gallery):
- * surface-inverse + text-inverse, action in inverse-action; Night adds a border-strong edge and
- * underlines the action because colour cannot separate it from the message.
+ * surface-inverse + text-inverse, action in inverse-action.
  */
 export function Snackbar({ kind = 'info', message, action, onDismiss, dismissLabel, className, ...rest }: SnackbarProps) {
   const Icon = ICONS[kind]

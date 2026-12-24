@@ -20,10 +20,9 @@ export interface FilterPillProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 }
 
 /**
- * One filter pill (DESIGN.md §7 "Tab / pill filters"): a 40 dp pill inside a 48 dp target, radius 9999,
- * label strong. At rest a raised key (lit face, 1 dp `edge`, raised-1); selected it stays pressed in: an
- * inset well with a 1 dp `accent` edge, `accent-text` and a leading Check, so the state is never colour
- * alone. Night keeps its 2 dp frames and the accent-muted fill. The caller sets the role / aria state.
+ * One filter pill: a 40 dp pill inside a 48 dp target, label strong. At rest white with a thin outline;
+ * selected pale blue with an accent edge and a leading Check, so the state is never colour alone. The caller sets the
+ * role / aria state.
  */
 export const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(function FilterPill(
   { label, selected, numeric = false, icon, count, type = 'button', className, ...rest },
@@ -41,10 +40,9 @@ export const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(functio
         className={cn(
           'inline-flex min-h-10 items-center gap-1.5 rounded-pill border px-4 text-label font-strong transition-colors duration-(--duration-1) ease-out',
           selected
-            ? // Chosen = pressed in and held there: an inset well with a 1 dp accent edge, accent-text and a Check.
-              'surface-accent border-transparent bg-origin-border group-active/pill:bg-(image:--gradient-accent-pressed)'
-            : // At rest a raised key; press cuts it to the inset well.
-              'border-outline bg-surface-raised text-text group-hover/pill:bg-state-hover group-active/pill:bg-state-pressed',
+            ? // Pale blue, not the gradient: that belongs to the primary action and the segmented thumb.
+              'border-accent bg-accent-muted text-accent-text group-active/pill:bg-accent-muted-pressed'
+            : 'border-outline bg-surface-raised text-text group-hover/pill:bg-state-hover group-active/pill:bg-state-pressed',
         )}
       >
         {Glyph ? <Glyph aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className={glyphMotion ? cn('shrink-0', glyphMotion) : 'shrink-0'} /> : null}
@@ -204,7 +202,7 @@ export function PillGroup<V extends string>(props: PillGroupProps<V>) {
 const FADE_PX = 24
 
 /**
- * A mask (alpha only, no colour is drawn, so Night stays red-only) that fades the row out at an edge
+ * A mask (alpha only) that fades the row out at an edge
  * where more pills are hidden: a cue that the row scrolls, without a gradient of light.
  */
 function fadeMask(start: boolean, end: boolean): CSSProperties | undefined {

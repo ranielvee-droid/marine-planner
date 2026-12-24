@@ -14,9 +14,8 @@ export interface RadioCardProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
 
 /**
  * A choice drawn as a card row (>= 64 dp): title body-lg, one muted line, trailing Check 20 when chosen.
- * At rest a raised key; selected it stays pressed in (an inset well, `accent` 1 dp edge), accent-text title
- * at strong weight, Check; in Night the `selection` fill and the 2 dp inset `selection-edge`. Use inside
- * RadioCardGroup.
+ * At rest white with a thin outline; selected a pale blue fill with an `accent` edge, accent-text title at
+ * strong weight and a Check. Use inside RadioCardGroup.
  */
 export const RadioCard = forwardRef<HTMLButtonElement, RadioCardProps>(function RadioCard({ title, description, checked, type = 'button', className, ...rest }, ref) {
   return (
@@ -27,8 +26,6 @@ export const RadioCard = forwardRef<HTMLButtonElement, RadioCardProps>(function 
       aria-checked={checked}
       data-press="sink"
       className={cn(
-        // A raised key with a 1 dp control `edge` (soft-surface.md §6); chosen, it stays pressed in: an inset
-        // well with a 1 dp `accent` edge. Night keeps its 2 dp frames and the selection fill + edge.
         'flex min-h-16 cursor-pointer items-center gap-3 rounded-inner border px-4 py-2 text-left transition-colors duration-(--duration-1) ease-out',
         checked
           ? 'border-accent bg-accent-muted'

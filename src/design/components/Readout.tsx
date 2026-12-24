@@ -1,6 +1,7 @@
 import { useId, type HTMLAttributes, type ReactNode } from 'react'
 
 import { cn } from '../cn'
+import { HeroArt } from './HeroArt'
 import { Numeral, type NumeralSize } from './Numeral'
 
 export interface ReadoutProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
@@ -14,28 +15,26 @@ export interface ReadoutProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>
   size?: Extract<NumeralSize, 'l' | 'xl'>
   /** Fix the value box to this many characters, so a changing result never shifts the layout. */
   maxChars?: number
-  /** What the figure is ("Gyro error", "Contract days left"). Named under the ledger line, not above the value. */
+  /** What the figure is ("Gyro error", "Contract days left"). Named under the value, not above it. */
   label?: ReactNode
   /** The status placard (a StatusChip), on the label line, trailing. */
   status?: ReactNode
   /** One short meta line ("From 3 sights", "At 14:05 UTC"). Use separate facts, never " · " joiners. */
   meta?: ReactNode
   /**
-   * The instrument well (soft-surface.md §6): value, ledger and status line sit in one recessed panel
-   * (`surface-inset`, radius 10, padding 12 x 16, inset shadow, 1 dp hairline). One well per Readout.
-   * Night: no well, no shadow.
+   * A panel of its own for the value and its label: `true` the pale well (nothing worked out yet), `hero` the
+   * blue gradient panel (the one result of a screen).
    */
-  instrumentWell?: boolean
+  instrumentWell?: boolean | 'hero'
   /** Working: the disclosure under the Readout ("View working" and its table). Outside the well. */
   children?: ReactNode
   as?: 'div' | 'section'
 }
 
 /**
- * The Readout (DESIGN.md §11), the signature figure: the value line (numeral-xl, unit and qualifier on one
- * baseline), a 1 dp ledger line, then the label with the status placard and a meta line, then the working.
- * The label names the figure under the ledger, like an instrument's legend, so there is no eyebrow above
- * the value (craft rule D3). The group is named by the label for screen readers.
+ * The Readout, the signature figure: the value line (numeral-xl, unit and qualifier on one baseline), then its
+ * name with the status placard, a meta line and the working. The label sits under the value like an
+ * instrument's legend, so there is no eyebrow above it (craft rule D3). It names the group for screen readers.
  */
 export function Readout({
   value,
@@ -60,8 +59,9 @@ export function Readout({
         data-instrument-well={instrumentWell || undefined}
         className={cn(
           'flex min-w-0 flex-col justify-end',
-          instrumentWell &&
-            'rounded-inner bg-surface-inset px-4 py-3.5',
+          instrumentWell && 'rounded-inner px-4 py-3.5',
+          instrumentWell === true && 'bg-surface-inset',
+          instrumentWell === 'hero' && 'surface-hero relative isolate overflow-hidden px-5 py-4.5',
         )}
       >
         <Numeral value={value} unit={unit} qualifier={qualifier} size={size} maxChars={maxChars} />
@@ -78,6 +78,7 @@ export function Readout({
           </div>
         ) : null}
         {meta ? <div className="mt-0.5 text-label text-text-muted">{meta}</div> : null}
+        {instrumentWell === 'hero' ? <HeroArt className="-top-10 -right-12 -z-10 size-44" /> : null}
       </div>
       {children ? <div className="mt-2">{children}</div> : null}
     </Tag>

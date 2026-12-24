@@ -6,14 +6,14 @@ type GlyphProps = Omit<React.ComponentProps<LucideIcon>, 'ref'>
 
 export interface SwapIconProps extends GlyphProps {
   icon: LucideIcon
-  /** Never animate (frequent UI such as the theme control): renders `<Icon {...props} />`. */
+  /** Never animate (frequent UI): renders `<Icon {...props} />`. */
   still?: boolean
 }
 
 /**
  * A Lucide glyph that animates when it is swapped for another after mount (rich tier only): a Check
  * draws itself, any other glyph crossfades in from a 2 px blur over 120 ms (Eye <-> EyeOff,
- * Copy -> Check; Night: opacity only).
+ * Copy -> Check).
  * On phones, and before the first swap, it renders exactly `<Icon {...props} />`.
  */
 export function SwapIcon({ icon: Icon, still = false, className, ...props }: SwapIconProps) {
@@ -26,7 +26,7 @@ export function SwapIcon({ icon: Icon, still = false, className, ...props }: Swa
 export interface CheckMarkProps extends GlyphProps {
   /** Whether the check shows (a checked box, a selected row). Renders nothing when false. */
   shown?: boolean
-  /** Never draw (frequent UI: row selection, the theme control). */
+  /** Never draw (frequent UI: row selection). */
   still?: boolean
 }
 
@@ -45,7 +45,7 @@ export function CheckMark({ shown = true, still = false, className, ...props }: 
 
 export interface SuccessCheckProps extends GlyphProps {
   /**
-   * `ok` (default): the status-ok token (red-only in Night by design). `inherit`: currentColor, for a
+   * `ok` (default): the status-ok token. `inherit`: currentColor, for a
    * success glyph on another surface (the inverse snackbar).
    */
   tone?: 'ok' | 'inherit'

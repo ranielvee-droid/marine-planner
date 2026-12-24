@@ -4,8 +4,8 @@ export type PanelId = 'list' | 'detail' | 'tool'
 
 /**
  * Panel widths with two panels: the list scales with the window, clamp(320, 28vw, 440), so two-line rows
- * breathe on large screens; the detail takes the rest. With three (from 1280 dp) the list and the tool give
- * up a little so the detail keeps at least 380.
+ * breathe on large screens; the detail takes the rest. With three (from 1400 dp) the list and the tool give
+ * up a little so the detail keeps at least 440.
  */
 export const PANEL_WIDTH_CLASS: Readonly<Record<PanelId, string>> = {
   list: 'w-[clamp(320px,28vw,440px)] shrink-0',
@@ -25,7 +25,7 @@ const ORDER: readonly PanelId[] = ['list', 'detail', 'tool']
  * Panel capacity (never a list under 300 dp or a detail under 370):
  * - compact, and medium under 800: one panel;
  * - from 800: list + detail (a tool opens as a side sheet, owned by the screen);
- * - from 1280: list + detail + tool.
+ * - from 1400: list + detail + tool.
  */
 export function panelCapacity(windowClass: WindowClass, twoFit: boolean, threeFit: boolean): PanelCapacity {
   if (windowClass === 'compact') return 1

@@ -13,6 +13,7 @@ import { ArrowLeft, ClipboardList, Plus, RotateCcw } from '@/design/icons'
 import { buildAgenda, dayMarks, jobOrderHealth, localParts, shipDateAt } from '@/domain/jobOrders'
 import type { JobOrder } from '@/domain/types'
 import { EXTENDED_FAB_QUERY, useMediaQuery } from '@/features/certificates/layoutHooks'
+import { SIDEBAR_FULL, useMinHeight, useMinWidth } from '@/lib/layout'
 import { sortBlocks } from '@/features/home/dashboard'
 import { useMinuteClock } from '@/features/home/useClock'
 
@@ -38,10 +39,12 @@ const OPEN_TARGETS = ['overdue', 'in_progress', 'done', 'next'] as const
  *
  * - Phone: the view switch, the week strip (or month grid), the agenda, and the Add FAB; a job order is
  *   its own screen (`/planner/jobs/:id`, Back returns).
- * - Medium tablets and phone landscape (two panels' width): one pane like the phone, the job pushed over
- *   the calendar with its own Back (the app bar shows Back only on phones).
+ * - Small tablets and phone landscape: one pane like the phone, the job pushed over the calendar with its own
+ *   Back (the app bar shows Back only on phones).
+ * - Tablet landscape under 1400 dp: the calendar on the left, the agenda on the right; a job order takes the
+ *   agenda's place, with its own Back.
  * - Tablet portrait (three panels' width, taller than wide): calendar on top and agenda below, the job beside.
- * - Tablet landscape from 1200 dp: the calendar on the left, the selected day's (or week's) agenda in the
+ * - Tablet landscape from 1400 dp: the calendar on the left, the selected day's (or week's) agenda in the
  *   middle and the job order's detail or the new-job form on the right.
  */
 export default function PlannerScreen({ autosaveDelay }: PlannerScreenProps = {}) {
@@ -55,6 +58,9 @@ export default function PlannerScreen({ autosaveDelay }: PlannerScreenProps = {}
   const [searchParams] = useSearchParams()
   const capacity = usePanelCapacity()
   const portrait = useMediaQuery(PORTRAIT_QUERY)
+  const wideEnough = useMinWidth(SIDEBAR_FULL.width)
+  const tallEnough = useMinHeight(SIDEBAR_FULL.height)
+  const roomy = wideEnough && tallEnough
   const nowMs = useMinuteClock()
   const offset = settings.time.zoneOffsetMinutes
   const today = shipDateAt(nowMs, offset)
@@ -192,6 +198,7 @@ export default function PlannerScreen({ autosaveDelay }: PlannerScreenProps = {}
 
   const phone = capacity === 1
   const landscape3 = capacity === 3 && !portrait
+  const twoUp = capacity === 2 && !portrait && roomy
   const shape = view === 'month' ? 'month' : 'week'
   const shipId = load.data.ship?.id ?? null
   const changeWatches = (): void => void navigate(shipId ? `/ship/${encodeURIComponent(shipId)}` : '/ship')
@@ -226,7 +233,7 @@ export default function PlannerScreen({ autosaveDelay }: PlannerScreenProps = {}
       onShowDone={setShowDone}
       onOpen={openJob}
       chevrons={!sideBySide}
-      stickyHeadings={capacity === 3}
+      stickyHeadings={capacity === 3 || twoUp}
       empty={jobs.length === 0}
       onAdd={addJob}
       onChangeWatches={changeWatches}
@@ -308,57 +315,61 @@ export default function PlannerScreen({ autosaveDelay }: PlannerScreenProps = {}
     </MainColumn>
   )
 
+  const calendarPanel = (
+    <PageContainer variant="dashboard" className="flex flex-col gap-5" data-testid="planner-calendar-panel">
+      {controls}
+      {calendar}
+    </PageContainer>
+  )
+  const agendaPanel = (
+    <PageContainer variant="dashboard" className="flex max-w-5xl flex-col gap-5" data-testid="planner-agenda-panel">
+      {agendaView}
+    </PageContainer>
+  )
+  const detailWithBack =
+    detail != null && !phone && !missing ? (
+      <>
+        <PageContainer padY={false} className="pt-3" data-testid="planner-back">
+          <Button variant="ghost" leadingIcon={ArrowLeft} onClick={backToCalendar} className="-ml-3">
+            {t('screen.backToCalendar')}
+          </Button>
+        </PageContainer>
+        {detail}
+      </>
+    ) : (
+      detail
+    )
+
   let layout: ReactNode
   if (landscape3) {
     layout = (
       <PanelLayout
-        list={
-          <PageContainer variant="dashboard" className="flex flex-col gap-5" data-testid="planner-calendar-panel">
-            {controls}
-            {calendar}
-          </PageContainer>
-        }
-        detail={
-          <PageContainer variant="dashboard" className="flex max-w-5xl flex-col gap-5" data-testid="planner-agenda-panel">
-            {agendaView}
-          </PageContainer>
-        }
+        list={calendarPanel}
+        detail={agendaPanel}
         // No detailKey: PanelLayout's reveal and focus belong to its detail slot, which holds the agenda here.
         tool={detail}
       />
     )
   } else if (capacity === 3) {
     layout = <PanelLayout detail={main} tool={detail} />
+  } else if (twoUp) {
+    layout = <PanelLayout list={calendarPanel} detail={jobId || isNew ? detailWithBack : agendaPanel} detailKey={shownKey ?? 'agenda'} focusDetailOnChange />
   } else {
-    // Phones and medium tablets (under 1200 dp): one pane, the job pushed over the calendar like a screen of
-    // its own. Side by side, the 320 dp list column wrapped every title while the empty detail took half the
-    // width (finish review, item 3). The app bar shows Back only on phones, so medium tablets get their own.
+    // Phones and small tablets: one pane, the job pushed over the calendar like a screen of its own. The app
+    // bar shows Back only on phones, so tablets get their own.
     const pushed = jobId || isNew ? 'detail' : 'list'
     layout = (
       <PanelLayout
         panels={1}
         list={main}
-        detail={
-          detail != null && !phone && !missing ? (
-            <>
-              <PageContainer padY={false} className="pt-3" data-testid="planner-back">
-                <Button variant="ghost" leadingIcon={ArrowLeft} onClick={backToCalendar} className="-ml-3">
-                  {t('screen.backToCalendar')}
-                </Button>
-              </PageContainer>
-              {detail}
-            </>
-          ) : (
-            detail
-          )
-        }
+        detail={detailWithBack}
         compactPanel={pushed}
       />
     )
   }
 
   return (
-    <div className="contents" data-testid="planner" data-panels={capacity} data-layout={landscape3 ? 'landscape' : capacity === 3 ? 'portrait' : phone ? 'phone' : 'single'}>
+    <div className="contents" data-testid="planner" data-panels={capacity} data-layout={landscape3 ? 'landscape' : twoUp ? 'two' : capacity === 3 ? 'portrait' : phone ? 'phone' : 'single'}>
       {layout}
     </div>
   )
@@ -380,7 +391,7 @@ function MainColumn({ phone, showFab, onAdd, children }: { phone: boolean; showF
       {showFab ? (
         <div
           className={cn(
-            'fixed right-[calc(var(--spacing)*4+var(--safe-right))] bottom-[calc(var(--spacing)*20+var(--safe-bottom))] z-30 transition-[translate,opacity] duration-(--duration-2) ease-out motion-reduce:transition-none',
+            'fixed right-[calc(var(--spacing)*4+var(--safe-right))] bottom-[calc(var(--spacing)*25+var(--safe-bottom))] z-30 transition-[translate,opacity] duration-(--duration-2) ease-out motion-reduce:transition-none',
             toastShowing && 'pointer-events-none translate-y-[calc(100%+var(--spacing)*24)] opacity-0',
           )}
           aria-hidden={toastShowing || undefined}

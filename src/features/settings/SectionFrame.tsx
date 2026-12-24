@@ -87,7 +87,7 @@ export interface SettingsGroupProps {
 }
 
 /**
- * One settings block (soft-surface §5a, craft rules E9): the group's rows in one raised container,
+ * One settings block (craft rules E9): the group's rows in one raised container,
  * divided by hairlines. The group name sits flat above it and any guidance flat below it.
  */
 export function SettingsGroup({ title, label, footnote, children, testId }: SettingsGroupProps) {

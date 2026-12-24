@@ -5,7 +5,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router'
 import { useSettings } from '@/app/providers'
 import { PanelLayout } from '@/app/shell/PanelLayout'
 import { usePanelCapacity } from '@/app/shell/panels'
-import { Button, Card, InlineNotice, ListGroup, ListItem, PageContainer, Skeleton } from '@/design/components'
+import { Button, Card, InlineNotice, ListGroup, ListItem, PageContainer, Skeleton, tileToneAt } from '@/design/components'
 import { RotateCcw } from '@/design/icons'
 import { todayYmd } from '@/lib/dates'
 
@@ -47,10 +47,11 @@ export default function MeLayout({ autosaveDelay }: MeLayoutProps = {}) {
       </h2>
       <PageContainer variant="dashboard">
         <ListGroup label={t('sections.title')}>
-          {ME_SECTIONS.map((s) => (
+          {ME_SECTIONS.map((s, index) => (
             <ListItem
               key={s.id}
               leadingIcon={s.icon}
+              iconTone={tileToneAt(index)}
               title={t(`sections.${s.key}.title`)}
               supporting={t(`sections.${s.key}.supporting`)}
               selected={s.id === section}

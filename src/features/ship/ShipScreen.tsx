@@ -11,6 +11,7 @@ import {
   Button,
   Card,
   EmptyState,
+  HeroCard,
   InlineNotice,
   ListGroup,
   ListItem,
@@ -23,7 +24,7 @@ import {
   TAG_ICONS,
   toast,
 } from '@/design/components'
-import { Anchor, Plus, RotateCcw, Ship as ShipIcon } from '@/design/icons'
+import { Anchor, ICON_SIZES, ICON_STROKE, Plus, RotateCcw, Ship as ShipIcon } from '@/design/icons'
 import type { Ship, ShipAssignment, WatchSchedule } from '@/domain/types'
 import { formatYmdDisplay } from '@/design/dates'
 import { todayYmd } from '@/lib/dates'
@@ -212,21 +213,25 @@ export default function ShipScreen({ autosaveDelay }: ShipScreenProps = {}) {
   const detail = (
     // Full width, the particulars and the contract side by side from 840 dp; the forms keep their own width.
     <PageContainer variant="dashboard" className="@container/page flex flex-col gap-6 medium:gap-8" data-testid="ship-detail">
-      <header className="flex flex-col gap-2">
-        {shipIdParam ? (
-          <DetailTitle>{ship.name}</DetailTitle>
-        ) : (
-          // The Ship tab root keeps the short bar title "Ship" (no Back, so the bar title shares its row with
-          // the theme control): the ship's name is the content's first heading, and a long name wraps here.
-          <h2 data-detail-heading="" className="text-headline font-strong text-balance text-text" data-testid="ship-name">
-            {ship.name}
-          </h2>
-        )}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {current ? <Tag icon={TAG_ICONS.current} size="md" data-testid="current-badge" label={t('list.current')} /> : null}
-          <ShipFactsLine ship={ship} language={language} />
+      {/* On the tab root the bar says "Ship"; opened from a list, the name is the bar's title on phone. */}
+      <HeroCard as="div" data-testid="ship-hero" className="flex items-center gap-4">
+        <span aria-hidden className="flex size-14 shrink-0 items-center justify-center self-start rounded-[18px] bg-hero-chip">
+          <ShipIcon size={ICON_SIZES.lg} strokeWidth={ICON_STROKE} />
+        </span>
+        <div className="flex min-w-0 flex-col gap-2">
+          {shipIdParam ? (
+            <DetailTitle>{ship.name}</DetailTitle>
+          ) : (
+            <h2 data-detail-heading="" className="text-headline font-strong text-balance text-text" data-testid="ship-name">
+              {ship.name}
+            </h2>
+          )}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {current ? <Tag icon={TAG_ICONS.current} size="md" data-testid="current-badge" label={t('list.current')} /> : null}
+            <ShipFactsLine ship={ship} language={language} />
+          </div>
         </div>
-      </header>
+      </HeroCard>
       <PageGrid columns={2}>
         <ShipParticularsCard key={`p-${ship.id}`} ship={ship} onSaved={onShipSaved} delay={autosaveDelay} />
         {current ? (

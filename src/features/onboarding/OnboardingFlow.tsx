@@ -30,7 +30,7 @@ import {
   type OnboardingDraft,
   type StepId,
 } from './model'
-import { OnboardingFrame } from './OnboardingFrame'
+import { OnboardingFrame, WelcomeArt } from './OnboardingFrame'
 import type { StepProps } from './stepProps'
 import { StepDots, StepsList } from './StepsList'
 import { BackupStep } from './steps/BackupStep'
@@ -278,6 +278,7 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
   const stepProps: StepProps = { draft, update, errorFor, touch, headingId }
   const stepNames = STEPS.map((id) => t(`steps.${id}`))
   const isLast = index === STEPS.length - 1
+  const welcome = step === 'welcome'
   // Security without a PIN: the footer offers Skip for now (outlined, moves on) and Set a PIN
   // (filled, opens the PIN sheet): one primary, and every way forward sits in the footer.
   const offerPin = step === 'security' && securityPin !== 'set'
@@ -298,7 +299,7 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
   const next = (
     <Button
       type="submit"
-      variant={offerPin ? 'secondary' : 'primary'}
+      variant={offerPin ? 'secondary' : welcome ? 'on-hero' : 'primary'}
       size="lg"
       // No arrow on the way forward (craft rule D1): the label says what happens; Finish keeps its Check.
       trailingIcon={isLast ? Check : undefined}
@@ -323,9 +324,9 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
   ) : null
 
   return (
-    <OnboardingFrame autosave={<AutosaveIndicator status={answered ? autosave.status : 'idle'} onRetry={() => void autosave.retry()} />}>
-      {compact ? (
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
+    <OnboardingFrame hero={compact && welcome} autosave={<AutosaveIndicator status={answered ? autosave.status : 'idle'} onRetry={() => void autosave.retry()} />}>
+      {compact && !welcome ? (
+        <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-3">
           <p aria-hidden className="min-w-0 truncate text-label font-strong text-text">
             {t('stepOfNamed', { current: index + 1, total: STEPS.length, name: stepNames[index] })}
           </p>
@@ -334,11 +335,16 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
       ) : null}
       <div className="flex min-h-0 flex-1">
         {compact ? null : (
-          <nav aria-label={t('stepsLabel')} className="w-60 shrink-0 overflow-y-auto overscroll-contain border-r border-border bg-bg-sunken expanded:w-72">
+          <nav aria-label={t('stepsLabel')} className="mb-4 ml-4 w-60 shrink-0 self-start overflow-y-auto overscroll-contain rounded-sheet bg-surface shadow-(--shadow-soft-raised-1) expanded:w-72" style={{ maxHeight: 'calc(100% - 16px)' }}>
             <StepsList current={index} furthest={draft.furthest} openUpTo={preview ? STEPS.length - 1 : draft.furthest} names={stepNames} onSelect={goTo} />
           </nav>
         )}
-        <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto overscroll-contain" style={{ scrollPaddingBottom: 96 }}>
+        <main
+          ref={mainRef}
+          className={cn('min-w-0 flex-1 overflow-y-auto overscroll-contain', !compact && welcome && 'surface-hero relative isolate mx-4 mb-4 rounded-sheet')}
+          style={{ scrollPaddingBottom: 96 }}
+        >
+          {!compact && welcome ? <WelcomeArt /> : null}
           <form
             ref={formRef}
             noValidate
@@ -378,7 +384,7 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
               right. In short windows (phone landscape, under 500 dp tall) it joins the scroll instead of
               sticking, so the form keeps the height.
             */}
-            <div className="sticky bottom-0 border-t border-border bg-bg pb-safe [@media(max-height:499px)]:static">
+            <div className={cn('sticky bottom-0 pb-safe [@media(max-height:499px)]:static', !welcome && 'border-t border-border bg-bg')}>
               {compact && offerPin ? (
                 <div className="flex flex-col gap-3 px-4 py-3">
                   <div className="flex items-center gap-3">
@@ -395,10 +401,10 @@ export function OnboardingFlow({ initialDraft, resumed = false, preview = false 
               ) : (
                 // Bound to the form column (Fitts): the same flex row as the content above, so Back sits
                 // under the form's left edge and the way forward under its right edge, never a screen away.
-                <PageContainer variant="dashboard" padY={false} className="flex gap-10 py-3">
+                <PageContainer variant="dashboard" padY={false} className={cn('flex gap-10', welcome ? 'py-6' : 'py-3')}>
                   <div className="flex w-full max-w-2xl min-w-0 flex-wrap items-center gap-3">
                     {back}
-                    <span aria-hidden className="flex-1" />
+                    {welcome ? null : <span aria-hidden className="flex-1" />}
                     {next}
                     {setPin}
                   </div>
@@ -452,8 +458,7 @@ function SetupSummary({ draft, rows }: { draft: OnboardingDraft; rows: readonly 
   const { t } = useTranslation('onboarding')
   const answered = rows.filter((row) => row.value !== '')
   return (
-    // Flat (soft-surface.md §5b): read-only particulars, content on the panel with a hairline frame,
-    // not a raised group to act on. Every value is changed in its own step.
+    // Flat: read-only particulars. Every value is changed in its own step.
     <Card
       as="section"
       variant="flat"

@@ -41,8 +41,8 @@
     "empty": "Your answers show here as you fill in each step."
   },
   "welcome": {
-    "title": "Welcome to Seafarer Assistant",
-    "body": "A working companion for the officer of the watch. It keeps your certificates and contracts in order, plans your watches and job orders, and checks your navigation sums with the working shown. Setup takes about two minutes, and every answer can be changed later.",
+    "title": "Welcome to <name>Seafarer Assistant</name>",
+    "body": "Your certificates, contracts, watches, job orders and navigation checks in one place. Setup takes about two minutes, and you can change every answer later.",
     "factsLabel": "How your data is kept",
     "facts": {
       "offline": {

@@ -210,7 +210,7 @@ export function RegisterList({ entries, filters, onFiltersChange, selectedId, on
         // (left), so the FAB at rest never covers a status placard (final review #6).
         <div
           className={cn(
-            'fixed right-[calc(var(--spacing)*4+var(--safe-right))] bottom-[calc(var(--spacing)*20+var(--safe-bottom))] z-30 transition-[translate,opacity] duration-(--duration-2) ease-out motion-reduce:transition-none',
+            'fixed right-[calc(var(--spacing)*4+var(--safe-right))] bottom-[calc(var(--spacing)*5+var(--safe-bottom))] z-30 transition-[translate,opacity] duration-(--duration-2) ease-out motion-reduce:transition-none',
             fabHidden && 'pointer-events-none translate-y-[calc(100%+var(--spacing)*24)] opacity-0',
           )}
           aria-hidden={fabHidden || undefined}

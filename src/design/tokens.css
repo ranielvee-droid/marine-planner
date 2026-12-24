@@ -256,6 +256,20 @@
   background-color: var(--color-accent-pressed);
   background-image: var(--gradient-hero);
   color: var(--color-on-hero);
+  /* Text tokens turn white inside, so kit parts (Numeral, Readout, KeyValue, Tag) work here unchanged. Status
+     placards and white controls keep their own colours. */
+  --color-text: var(--color-on-hero);
+  --color-text-muted: var(--color-on-hero-muted);
+  --color-text-faint: var(--color-on-hero-muted);
+  --color-numeral-fg: var(--color-on-hero);
+  --color-divider: rgb(255 255 255 / 0.24);
+  --color-outline: rgb(255 255 255 / 0.6);
+  & > * { --color-focus-ring: #FFFFFF; }
+}
+/* The gradient alone, as a ground for white panels that keep the ordinary text colours (the app lock). */
+@utility ground-hero {
+  background-color: var(--color-accent-pressed);
+  background-image: var(--gradient-hero);
 }
 @utility surface-accent {
   background-color: var(--color-accent);

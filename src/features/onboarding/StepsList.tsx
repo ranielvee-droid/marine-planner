@@ -17,9 +17,7 @@ export interface StepsListProps {
 
 /**
  * The steps as a vertical list (medium and wider): done steps carry a Check, the current one the
- * selection fill (+ Night edge) and aria-current="step"; steps already reached are buttons.
- * In Night a done step is a hairline ring with a stroked check in text-muted, not a solid red
- * disc: seven lit discs would be the brightest thing on a dark-adapted screen (Night rule 3).
+ * selection fill and aria-current="step"; steps already reached are buttons.
  */
 export function StepsList({ current, furthest, openUpTo = furthest, names, onSelect }: StepsListProps) {
   const { t } = useTranslation('onboarding')
@@ -36,9 +34,7 @@ export function StepsList({ current, furthest, openUpTo = furthest, names, onSel
               aria-hidden
               className={cn(
                 'numerals inline-flex size-8 shrink-0 items-center justify-center rounded-pill border-2 text-label',
-                active ? 'border-accent bg-accent-muted text-accent-text' : done
-                    ? 'border-accent bg-accent text-on-accent'
-                    : 'border-border-strong bg-surface text-text',
+                active || done ? 'border-accent bg-accent text-on-accent' : 'border-outline bg-surface text-text-muted',
               )}
             >
               {done ? <Check size={ICON_SIZES.sm} strokeWidth={3} /> : index + 1}

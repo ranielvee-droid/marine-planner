@@ -103,7 +103,6 @@ export function SightTool({ astro }: { astro: Astro }) {
           unit="nm"
           qualifier={direction}
           label={t('sight.intercept')}
-          maxChars={5}
           meta={r ? <FigureIn text={t('sight.meta', { body: bodyName(r.body), time: astro.formatUtc(r.utc) })} figure={astro.formatUtc(r.utc)} /> : undefined}
           facts={
             r

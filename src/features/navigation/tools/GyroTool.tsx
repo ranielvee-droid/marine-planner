@@ -204,7 +204,6 @@ export function GyroTool({ astro, mode }: { astro: Astro; mode: GyroMode }) {
           value={check ? `${Math.abs(check.gyro.errorDeg).toFixed(1)}°` : undefined}
           qualifier={qualifier}
           label={t('gyro.error')}
-          maxChars={5}
           meta={check && ready && body ? <FigureIn text={t('gyro.meta', { body: bodyName(body), time: astro.formatUtc(ready.time.utc) })} figure={astro.formatUtc(ready.time.utc)} /> : undefined}
           facts={facts}
           warnings={check?.warnings}

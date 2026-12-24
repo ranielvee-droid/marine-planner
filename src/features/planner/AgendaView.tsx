@@ -189,7 +189,7 @@ function DaySection({ day, pattern, empty, children }: { day: AgendaDay; pattern
 }
 
 /**
- * Week view: the whole week in one raised list (common region, soft-surface §5), each day a flat heading
+ * Week view: the whole week in one raised list (common region), each day a flat heading
  * band inside it, never a card per day. A day with nothing due says so on its heading line. On tablets,
  * where the agenda scrolls in its own panel, the day heading stays at the top while its rows pass under it.
  */
@@ -315,7 +315,7 @@ function JobRow({
         {context === 'day' ? <TimeCell minutes={entry.minutes} muted={done} /> : null}
         <span className="flex min-w-0 flex-1 flex-col gap-1 @min-[34rem]:flex-row @min-[34rem]:items-start @min-[34rem]:justify-between @min-[34rem]:gap-4">
           <span className="flex min-w-0 flex-col gap-1">
-            <span className={cn('text-body-lg break-words', done ? 'text-text-muted line-through decoration-1' : selected ? 'font-strong text-accent-text' : 'text-text')} data-testid="planner-job-title">
+            <span className={cn('text-body-lg break-words', done ? 'text-text-muted line-through decoration-1' : cn('font-strong', selected ? 'text-accent-text' : 'text-text'))} data-testid="planner-job-title">
               {job.title || t('detail.untitled')}
             </span>
             {when || supporting.length > 0 ? (

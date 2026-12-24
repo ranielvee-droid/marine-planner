@@ -23,14 +23,14 @@ export const SIDEBAR_FULL = { width: 960, height: 600 } as const
 
 /**
  * Panel fit: two panels need the narrow sidebar 88 + list 320 + detail 392 = 800 dp; three need the full
- * sidebar 244 + list 308 + detail 380 + tool 348 = 1280 dp. Below 800 a medium window shows one panel (list,
+ * sidebar 244 + list 336 + detail 442 + tool 378 = 1400 dp. Below 800 a medium window shows one panel (list,
  * then a Back-navigable detail), so no list is squeezed under 300 dp and no detail under 370.
  */
-export const PANEL_FIT = { two: 800, three: 1280 } as const
+export const PANEL_FIT = { two: 800, three: 1400 } as const
 
 /**
  * Upper bound of side-by-side panels per class (the shell's PanelLayout applies the stricter
- * `PANEL_FIT` widths: medium shows two only from 800, the tool panel only from 1280).
+ * `PANEL_FIT` widths: medium shows two only from 800, the tool panel only from 1400).
  */
 export function panelsFor(windowClass: WindowClass): 1 | 2 | 3 {
   switch (windowClass) {

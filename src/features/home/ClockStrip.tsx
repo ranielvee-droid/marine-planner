@@ -12,7 +12,7 @@ import { useDashboardData } from './useDashboardData'
 /**
  * The live readout strip for tablet hubs (Planner): UTC, ship time and the next watch, read from the
  * same settings, schedule and minute clock as Home's Today card. Flat on the panel (three Readouts,
- * labels under the ledger), with a hairline under it; nothing here is pressable. The ship clock is
+ * labels under the values), with a hairline under it; nothing here is pressable. The ship clock is
  * changed on Home or in Settings, Time.
  */
 export function ClockStrip({ className }: { className?: string }) {

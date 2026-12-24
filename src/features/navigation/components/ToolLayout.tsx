@@ -26,12 +26,12 @@ export function ToolLayout({ form, result, aside, testId }: { form: ReactNode; r
     <ToolSlotsContext.Provider value={slots}>
       <PageContainer variant="dashboard" data-testid={testId}>
         <DisclaimerBanner data-testid="nav-disclaimer" className="max-w-3xl" />
-        <div className="mt-6 grid grid-cols-1 items-start gap-8 expanded:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] expanded:gap-10">
-          <div className="flex min-w-0 flex-col gap-8" data-testid={`${testId}-form`}>
+        <div className="mt-6 grid grid-cols-1 items-start gap-4 medium:gap-5 expanded:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] expanded:gap-6">
+          <div className="flex min-w-0 flex-col gap-4 medium:gap-5" data-testid={`${testId}-form`}>
             {form}
           </div>
           <div className="@container min-w-0 self-stretch">
-            <div className={cn('grid h-full grid-cols-1 items-start gap-6', side && '@3xl:grid-cols-2')}>
+            <div className={cn('grid h-full grid-cols-1 items-start gap-4 medium:gap-5', side && '@3xl:grid-cols-2')}>
               {/* The sticky track: as tall as the row, so the result can stay in view while the form scrolls. */}
               <div className={cn('min-w-0 self-stretch', !side && 'max-w-3xl')}>
                 <div className="@3xl:[@media(min-height:700px)]:sticky @3xl:[@media(min-height:700px)]:top-6" data-testid={`${testId}-result-column`}>

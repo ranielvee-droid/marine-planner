@@ -140,7 +140,7 @@ html[data-motion="rich"] .motion-digit-down::before { top: 100%; }
 
   /* Press (craft rules A1, F1): buttons, pressable cards, filter pills and radio cards scale to 0.97
      while pressed. box-shadow never
-     transitions (soft-surface.md §7, A20): only the colours and the transform ease, so the press reads
+     transitions (A20): only the colours and the transform ease, so the press reads
      within one frame. Not the PIN keypad or any key (A6): its keys carry neither data-variant nor
      data-press. The FAB lifts instead (A18, data-press="lift"). */
   html[data-motion="rich"] button[data-variant],

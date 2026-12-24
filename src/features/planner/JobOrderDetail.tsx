@@ -118,7 +118,7 @@ export function JobOrderDetail({ job, nowMs, today, offsetMinutes, givenBySugges
     <PageContainer className="flex flex-col gap-4 medium:gap-5" data-testid="planner-job-detail" data-job-id={job.id} data-status={job.status}>
       <DetailTitle data-testid="planner-job-title-heading">{job.title || t('detail.untitled')}</DetailTitle>
 
-      {/* Status: a placard and the one-tap actions, flat on the panel (soft-surface §5b). */}
+      {/* Status: a placard and the one-tap actions, flat on the panel. */}
       <section aria-labelledby="planner-status-title" className="flex flex-col gap-3" data-testid="planner-job-status">
         <h3 id="planner-status-title" className="visually-hidden">
           {t('detail.status')}

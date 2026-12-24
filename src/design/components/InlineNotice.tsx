@@ -25,8 +25,8 @@ export interface InlineNoticeProps extends Omit<HTMLAttributes<HTMLDivElement>, 
 /**
  * `frame` paints the box; `icon` colours the glyph only. Titles and body sentences are always `text`
  * (the contrast floor is set by reading copy, not by the tint), so a notice title never reads as a
- * link or a status word. Info and caution are a quiet hairline frame on the surface they sit on: they
- * never become a lit block (Dark) or compete with the Night status tiers.
+ * link or a status word. Info is a pale blue block, caution a white
+ * one with an outline; the status kinds take their status tint.
  */
 const KIND: Record<NoticeKind, { glyph: LucideIcon; frame: string; icon: string }> = {
   info: { glyph: Info, frame: 'bg-accent-muted border-transparent', icon: 'text-accent' },
@@ -37,8 +37,7 @@ const KIND: Record<NoticeKind, { glyph: LucideIcon; frame: string; icon: string 
 }
 
 /**
- * Inline message with icon + text and a full 1 dp frame (never a one-sided bar). Errors are role=alert.
- * Flat (soft-surface.md §5b): a note sits on the panel, never raised, never a card.
+ * Inline message with icon + text in a flat rounded block (never a one-sided bar). Errors are role=alert.
  */
 export function InlineNotice({ kind = 'info', title, children, action, compact = false, className, ...rest }: InlineNoticeProps) {
   const { glyph: Icon, frame, icon } = KIND[kind]

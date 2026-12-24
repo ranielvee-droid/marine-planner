@@ -5,8 +5,8 @@ import { cn } from '@/design/cn'
 
 /**
  * Small plotting diagrams, drawn in a local plane in nautical miles (east, north) like a plotting sheet.
- * Strokes and text use colour tokens only (`stroke-text`, `fill-accent-text`…), so Night draws them in red
- * and nothing else (DESIGN.md Night rule 3: series told apart by dash pattern and label, never by hue).
+ * Strokes and text use colour tokens only (`stroke-text`, `fill-accent-text`…); series are told apart by dash
+ * pattern and label, never by hue alone.
  * Flat content: no surface, no shadow, a hairline frame.
  */
 

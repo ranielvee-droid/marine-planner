@@ -17,7 +17,6 @@ export interface ToggleProps {
 
 /**
  * Switch row: the whole >= 56 dp row is the target (role=switch). Space and Enter toggle.
- * The thumb is a small accent shape (Night: a bright red thumb on a framed track).
  */
 export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle({ checked, onChange, label, description, disabled = false, className, id }, ref) {
   const autoId = useId()
@@ -67,12 +66,9 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle({ 
 })
 
 /**
- * The switch track and thumb (shared by Toggle and SettingRow). Track 52 x 32: an inset well (`surface-inset`
- * + inset shadow + 1 dp `edge`); the 20 dp knob is a raised key (`surface-raised` + 1 dp edge + raised-1).
- * Checked: a pale teal track (`accent-muted`, 1 dp `accent` edge) with a solid `accent` knob carrying a
- * tinted `on-accent` Check, so the primary button stays the only large solid teal fill (E3). The knob moves by
- * translate (compositor-only), and On is told by position AND the Check glyph, never by brightness alone
- * (Night has only one hue). Night keeps its 2 dp frame, the `border-strong` knob and the red checked knob.
+ * The switch track and thumb (shared by Toggle and SettingRow). Track 52 x 32 with a 1 dp `edge`; checked, a
+ * solid blue track with a white 24 dp knob carrying a Check. The knob moves by translate (compositor-only),
+ * and On is told by position and the Check glyph, never by colour alone.
  */
 export function SwitchTrack({ checked, disabled = false }: { checked: boolean; disabled?: boolean }) {
   return (

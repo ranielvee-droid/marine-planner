@@ -11,10 +11,10 @@ import { nowIn, type ObservationState, type PositionState, type TimeMode, type T
 import { formatClock, parseChronometerError, parseClock, parseIndexError, parseNumber, parseZoneDescription, formatZoneDescription } from '../parse'
 import { AngleField, ParsedField } from './fields'
 
-/** A titled group of fields, flat on the panel (soft-surface.md §5b: one heading, more space above than below). */
-export function FormGroup({ title, description, children, className, testId }: { title: ReactNode; description?: ReactNode; children: ReactNode; className?: string; testId?: string }) {
+/** A titled group of fields on its own white card; `plain` when the group already holds a list surface. */
+export function FormGroup({ title, description, plain = false, children, className, testId }: { title: ReactNode; description?: ReactNode; plain?: boolean; children: ReactNode; className?: string; testId?: string }) {
   return (
-    <section className={cn('flex flex-col gap-4', className)} data-testid={testId}>
+    <section className={cn('flex flex-col gap-4', !plain && 'rounded-card bg-surface p-4.5 shadow-(--shadow-soft-raised-1) medium:p-6', className)} data-testid={testId}>
       <div>
         <h3 className="text-title font-strong text-balance text-text">{title}</h3>
         {description ? <p className="mt-1 text-body text-text-muted">{description}</p> : null}

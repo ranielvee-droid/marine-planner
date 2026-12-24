@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import { opensSoftKeyboard } from '@/app/shell/useSoftKeyboardOpen'
-import { Button, Card, InlineNotice, KeyValue, Numeral, Readout, toast, type KeyValueRow } from '@/design/components'
+import { Button, Card, HeroArt, InlineNotice, KeyValue, Numeral, Readout, toast, type KeyValueRow } from '@/design/components'
 import { cn } from '@/design/cn'
 import { ArrowDown, ListChecks, Save } from '@/design/icons'
 import { REDUCED_MOTION_QUERY } from '@/design/motionTier'
@@ -99,7 +99,6 @@ export interface ResultPanelProps {
   unit?: string
   qualifier?: string
   label: ReactNode
-  maxChars?: number
   meta?: ReactNode
   status?: ReactNode
   facts?: readonly KeyValueRow[]
@@ -120,25 +119,13 @@ export interface ResultPanelProps {
 }
 
 /**
- * The Readout's value line as the navigation results set it (craft rules C8, C9): the figure's mono
- * tracking tightened so "4.1" reads as one number, a word unit at half the value's size, and the qualifier
- * the same size as the unit, sentence case. Targets the kit Numeral's parts (value, unit span, qualifier
- * span) from outside; see the kit request in the navigation report.
- */
-const READOUT_LINE = cn(
-  '[&>div:first-child>span:first-child>.numerals]:tracking-[-0.06em]',
-  '[&>div:first-child>span:first-child>.numerals>span:last-child:not(.motion-digit)]:ml-2 [&>div:first-child>span:first-child>.numerals>span:last-child:not(.motion-digit)]:text-[0.5em] [&>div:first-child>span:first-child>.numerals>span:last-child:not(.motion-digit)]:tracking-normal',
-  '[&>div:first-child>span:first-child>span:last-child:not(.numerals)]:text-[1.75rem] [&>div:first-child>span:first-child>span:last-child:not(.numerals)]:leading-none',
-)
-
-/**
  * The result: one raised container holding the Readout (instrument well), the key figures, the core's
  * warnings, the working and "Save to log" (the view's one primary). Before the inputs are complete it shows
  * "—" and names what is missing; a calculation the core refuses shows its reason. On wide screens the
  * working moves beside the result, open (ToolLayout); on stacked layouts a one-line strip keeps the result in
  * view while the officer works the form.
  */
-export function ResultPanel({ state, value, unit, qualifier, label, maxChars, meta, status, facts, warnings, steps, children, figure, stripFigure, onSave, resultKey, testId, data }: ResultPanelProps) {
+export function ResultPanel({ state, value, unit, qualifier, label, meta, status, facts, warnings, steps, children, figure, stripFigure, onSave, resultKey, testId, data }: ResultPanelProps) {
   const { t } = useTranslation('navigation')
   const incompleteText = useIncompleteText()
   const slots = useToolSlots()
@@ -179,11 +166,9 @@ export function ResultPanel({ state, value, unit, qualifier, label, maxChars, me
           unit={ready ? unit : undefined}
           qualifier={ready ? qualifier : undefined}
           label={label}
-          maxChars={maxChars}
           meta={ready ? meta : undefined}
           status={ready ? status : undefined}
-          instrumentWell
-          className={READOUT_LINE}
+          instrumentWell={ready ? 'hero' : true}
           data-testid={`${testId}-readout`}
         />
       )}
@@ -315,22 +300,19 @@ function ResultStrip({ target, label, figure, qualifier, testId }: { target: Ref
   )
 }
 
-/**
- * A position as the Readout of a fix: latitude and longitude on two value lines in one instrument well,
- * then the ledger line, the label, and the meta (DESIGN.md §11 anatomy).
- */
+/** A position as the Readout of a fix: latitude and longitude on two value lines, then the label and the meta. */
 export function PositionReadout({ lat, lon, label, meta, testId }: { lat: string; lon: string; label: ReactNode; meta?: ReactNode; testId?: string }) {
   const id = useId()
   return (
     <div role="group" aria-labelledby={id} data-readout="" data-testid={testId} className="flex min-w-0 flex-col">
-      <div className="flex min-h-24 min-w-0 flex-col justify-end rounded-inner bg-surface-inset px-4 py-3.5">
+      <div className="surface-hero relative isolate flex min-w-0 flex-col justify-end overflow-hidden rounded-inner px-5 py-4.5">
+        <HeroArt className="-top-10 -right-12 -z-10 size-44" />
         <Numeral value={lat} size="l" className="block tracking-[-0.04em]" />
         <Numeral value={lon} size="l" className="block tracking-[-0.04em]" />
-        <div aria-hidden className="my-2 h-px w-full bg-divider" />
-        <span id={id} className="text-body font-strong text-text">
+        <span id={id} className="mt-1 text-body font-strong text-text-muted">
           {label}
         </span>
-        {meta ? <div className="mt-1 text-label text-text-muted">{meta}</div> : null}
+        {meta ? <div className="mt-0.5 text-label text-text-muted">{meta}</div> : null}
       </div>
     </div>
   )

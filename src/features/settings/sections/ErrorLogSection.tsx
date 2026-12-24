@@ -118,7 +118,7 @@ export function ErrorLogSection({ copy = copyText }: ErrorLogSectionProps) {
           {t('errors.loadError')}
         </InlineNotice>
       ) : entries.length === 0 ? (
-        // Flat on the background (soft-surface §5b): nothing to act on, so no surface.
+        // Flat on the background: nothing to act on, so no surface.
         <EmptyState data-testid="errors-empty" icon={CircleCheck} headingLevel={3} title={t('errors.emptyTitle')} body={t('errors.emptyBody')} />
       ) : (
         <>

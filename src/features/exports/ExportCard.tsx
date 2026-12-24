@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { Button, Card, CardHeader, CardTitle, FactList, InlineNotice, ProgressBar, SuccessCheck } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, FactList, IconTile, InlineNotice, ProgressBar, SuccessCheck } from '@/design/components'
 import { cn } from '@/design/cn'
 import { PROGRESS_DELAY_MS, useDelayedFlag, useSuccessFlash } from '@/design/motionHooks'
 import { Download, FileSpreadsheet, FileText, ICON_SIZES, ICON_STROKE, RotateCcw, Share2, ShieldCheck } from '@/design/icons'
@@ -60,7 +60,7 @@ export function ExportCard<K extends ExportKind>({ kind, options, run, native, o
     <Card as="section" aria-labelledby={titleId} data-testid={`export-card-${kind}`} data-phase={run.phase} className={cn('@container', className)}>
       <CardHeader>
         <div className="flex items-start gap-3">
-          <Icon aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0 text-text-muted" />
+          <IconTile icon={Icon} tone={csv ? 'teal' : 'azure'} size="md" />
           <div className="min-w-0">
             <CardTitle id={titleId} as="h2">
               {t(`kinds.${id}.title`)}

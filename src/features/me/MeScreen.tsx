@@ -2,10 +2,10 @@ import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { useSettings } from '@/app/providers'
-import { Figures, KeyValue, ListGroup, ListItem, Numeral, ProgressBar, Readout, StatusChip, Tag, TAG_ICONS } from '@/design/components'
+import { Figures, HeroCard, KeyValue, ListGroup, ListItem, Numeral, ProgressBar, Readout, StatusChip, Tag, TAG_ICONS } from '@/design/components'
 import { cn } from '@/design/cn'
 import { formatYmdDisplay } from '@/design/dates'
-import { ICON_SIZES, ICON_STROKE, Lock, Smartphone } from '@/design/icons'
+import { Banknote, Building2, CalendarDays, ChevronRight, ICON_SIZES, ICON_STROKE, Lock, ShipWheel, Shirt, Smartphone, Users } from '@/design/icons'
 import { lastCharacters } from '@/design/mask'
 import { contractSummary } from '@/features/home/dashboard'
 import { CertificatesSummaryCard } from '@/features/certificates'
@@ -36,7 +36,7 @@ function MaskedLine({ value, label }: { value: string | null | undefined; label:
 }
 
 /**
- * Me hub (`/me`). Phone: the cards in the brief's order (profile, certificates, sea service,
+ * Me hub (`/me`). Phone: the profile on the blue card, then the cards in the brief's order (certificates, sea service,
  * contract and home leave, next of kin, employers, bank, sizes, exports), then Security. Tablet:
  * the same cards in the detail panel beside the sections list, two columns when there is room.
  */
@@ -73,25 +73,35 @@ export default function MeScreen() {
       {/* Cards size to their content (start-aligned rows). One column under 720 dp of panel, so a title
           such as "Contract and home leave" never wraps beside its chevron; three on a wide panel. */}
       <div className="grid auto-rows-min grid-cols-1 items-start gap-4 @min-[720px]:grid-cols-2 @min-[1120px]:grid-cols-3 medium:gap-5">
-        <HubCard id="me-hub-profile" title={t('profile.title')} onOpen={open('/me/profile')} data-testid="me-profile">
-          <div className="flex items-center gap-4">
-            <Avatar attachmentId={profile?.photoAttachmentId ?? null} size={56} />
-            <div className="min-w-0">
-              <p className="text-body-lg font-strong break-words text-text" data-testid="me-hub-name">
+        <HeroCard onOpen={open('/me/profile')} aria-labelledby="me-hub-profile-title" aria-describedby="me-hub-profile-body" data-testid="me-profile">
+          <h2 id="me-hub-profile-title" className="visually-hidden">
+            {t('profile.title')}
+          </h2>
+          <div id="me-hub-profile-body" className="flex items-center gap-4">
+            <span className="shrink-0 rounded-full border-[3px] border-hero-track">
+              <Avatar attachmentId={profile?.photoAttachmentId ?? null} size={72} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-title font-figure-display break-words" data-testid="me-hub-name">
                 {person.fullName || t('profile.noName')}
               </p>
-              <p className="text-body text-text-muted">{person.rank || notSet}</p>
-              {profile?.nationality ? <p className="text-body text-text-muted">{profile.nationality}</p> : null}
+              <p className="text-body text-on-hero-muted">{person.rank || notSet}</p>
+              {profile?.nationality ? <p className="text-body text-on-hero-muted">{profile.nationality}</p> : null}
             </div>
+            <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-accent">
+              <ChevronRight size={ICON_SIZES.md} strokeWidth={ICON_STROKE} />
+            </span>
           </div>
-        </HubCard>
+        </HeroCard>
 
         <CertificatesSummaryCard personId={person.id} />
 
-        {/* The kit Readout: value + unit on one baseline, the ledger line, then the label and the meta under it. */}
+        {/* The kit Readout: value + unit on one baseline, then the label and the meta under it. */}
         <HubCard
           id="me-hub-service"
           title={t('service.title')}
+          icon={ShipWheel}
+          iconTone="teal"
           trailing={totals.overlaps.length > 0 ? <StatusChip kind="due" size="sm" label={t('service.overlapShort')} /> : undefined}
           onOpen={open('/me/sea-service')}
           data-testid="me-service"
@@ -116,7 +126,7 @@ export default function MeScreen() {
           ) : null}
         </HubCard>
 
-        <HubCard id="me-hub-contract" title={t('hub.contractTitle')} onOpen={open('/me/contract')} data-testid="me-hub-contract">
+        <HubCard id="me-hub-contract" title={t('hub.contractTitle')} icon={CalendarDays} iconTone="navy" onOpen={open('/me/contract')} data-testid="me-hub-contract">
           {contract && summary ? (
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -150,7 +160,7 @@ export default function MeScreen() {
           ) : null}
         </HubCard>
 
-        <HubCard id="me-hub-kin" title={t('nextOfKin.title')} onOpen={open('/me/next-of-kin')} data-testid="me-hub-kin">
+        <HubCard id="me-hub-kin" title={t('nextOfKin.title')} icon={Users} iconTone="azure" onOpen={open('/me/next-of-kin')} data-testid="me-hub-kin">
           {primaryKin ? (
             <div className="flex flex-col gap-1">
               <p className="text-body-lg font-strong break-words text-text">{primaryKin.name || t('nextOfKin.noName')}</p>
@@ -168,7 +178,7 @@ export default function MeScreen() {
           )}
         </HubCard>
 
-        <HubCard id="me-hub-employers" title={t('employers.title')} onOpen={open('/me/employers')} data-testid="me-hub-employers">
+        <HubCard id="me-hub-employers" title={t('employers.title')} icon={Building2} iconTone="indigo" onOpen={open('/me/employers')} data-testid="me-hub-employers">
           {/* Label above value at every width: a hub column can be 340 dp beside the sections list. */}
           <dl className="m-0 flex flex-col gap-3">
             {[
@@ -183,7 +193,7 @@ export default function MeScreen() {
           </dl>
         </HubCard>
 
-        <HubCard id="me-hub-bank" title={t('bank.title')} onOpen={open('/me/bank')} data-testid="me-hub-bank">
+        <HubCard id="me-hub-bank" title={t('bank.title')} icon={Banknote} iconTone="teal" onOpen={open('/me/bank')} data-testid="me-hub-bank">
           {bank ? (
             <div className="flex flex-col gap-1">
               <p className="text-body-lg font-strong break-words text-text">{bank.bankName || t('bank.noName')}</p>
@@ -194,7 +204,7 @@ export default function MeScreen() {
           )}
         </HubCard>
 
-        <HubCard id="me-hub-sizes" title={t('sizes.title')} onOpen={open('/me/profile#sizes')} data-testid="me-hub-sizes">
+        <HubCard id="me-hub-sizes" title={t('sizes.title')} icon={Shirt} iconTone="navy" onOpen={open('/me/profile#sizes')} data-testid="me-hub-sizes">
           <KeyValue
             layout="inline"
             width="full"
@@ -212,8 +222,8 @@ export default function MeScreen() {
         {/* Beside the sections list (tablets) Security is already a row there, so it is not repeated as an
             orphan card. On phone it closes the hub as a full-width row (final review #8). */}
         {besideList ? null : (
-          <ListGroup label={t('security.title')} className="col-span-full">
-            <ListItem leadingIcon={Lock} title={t('security.title')} supporting={t('security.supporting')} chevron onSelect={open('/settings/security')} data-testid="me-security" />
+          <ListGroup variant="rows" label={t('security.title')} className="col-span-full">
+            <ListItem leadingIcon={Lock} iconTone="indigo" title={t('security.title')} supporting={t('security.supporting')} chevron onSelect={open('/settings/security')} data-testid="me-security" />
           </ListGroup>
         )}
       </div>

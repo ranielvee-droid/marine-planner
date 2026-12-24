@@ -24,7 +24,7 @@
     "today": "Ngayon"
   },
   "welcome": {
-    "title": "Maligayang pagdating sa Seafarer Assistant",
+    "title": "Maligayang pagdating sa <name>Seafarer Assistant</name>",
     "facts": {
       "offline": {
         "title": "Gumagana kahit walang internet"

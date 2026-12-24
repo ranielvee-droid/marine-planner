@@ -32,8 +32,6 @@ export interface PinPanelProps {
   biometric?: ReactNode
   /** Content under the primary action (secondary actions). */
   footer?: ReactNode
-  /** Extra content at the end of the heading column (short landscape: the theme control). */
-  aside?: ReactNode
   layout?: PinPanelLayout
   /** Listen to a hardware keyboard (DeX, emulator): digits, Backspace, Enter. */
   captureKeyboard?: boolean
@@ -80,7 +78,6 @@ export function PinPanel({
   disabled = false,
   biometric,
   footer,
-  aside,
   layout = 'screen',
   captureKeyboard = true,
   headingLevel = 'h1',
@@ -136,8 +133,8 @@ export function PinPanel({
       data-testid={testId}
       className={cn(
         'mx-auto flex w-full flex-col items-center gap-6',
-        layout === 'screen' && 'max-w-sm',
-        layout === 'inline' && 'max-w-sm',
+        // On a page the prompt is a white panel of its own; in a sheet the sheet is the panel.
+        short && 'max-w-sm rounded-sheet bg-surface px-6 pt-7 pb-6 shadow-(--shadow-soft-raised-1)',
         short && 'landscape:[@media(max-height:640px)]:max-w-3xl landscape:[@media(max-height:640px)]:flex-row landscape:[@media(max-height:640px)]:items-center landscape:[@media(max-height:640px)]:justify-center landscape:[@media(max-height:640px)]:gap-10',
         className,
       )}
@@ -156,7 +153,6 @@ export function PinPanel({
         <div aria-live="polite" className="flex min-h-12 w-full flex-col items-center justify-center" data-testid="pin-message">
           {message}
         </div>
-        {aside}
       </div>
       <div className="flex w-full max-w-80 flex-col items-center gap-4">
         <PinKeypad

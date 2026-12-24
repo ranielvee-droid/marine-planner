@@ -36,7 +36,7 @@ export function AboutSection({ showGallery = import.meta.env.DEV, getVersion = a
 
   return (
     <SectionFrame id="about" title={t('sections.about.title')}>
-      {/* Reading content, flat on the background (soft-surface §5b): nothing here is acted on. */}
+      {/* Reading content, flat on the background: nothing here is acted on. */}
       <section aria-labelledby="about-app-title" className="flex flex-col gap-3">
         <header className="flex flex-col gap-1">
           <h3 id="about-app-title" className="text-title font-strong text-balance text-text">
@@ -84,7 +84,7 @@ export function AboutSection({ showGallery = import.meta.env.DEV, getVersion = a
           </h3>
           <p className="max-w-[68ch] text-body text-text-muted">{t('about.licencesBody')}</p>
         </header>
-        {/* A plain register: hairlines between rows, no surface (soft-surface §5b). */}
+        {/* A plain register: hairlines between rows, no surface. */}
         <table className="w-full max-w-2xl border-collapse text-body" data-testid="about-licences">
           <thead>
             <tr className="border-b border-divider">

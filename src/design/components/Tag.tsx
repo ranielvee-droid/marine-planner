@@ -36,9 +36,8 @@ export const TAG_ICONS = {
 /**
  * Neutral tag: a fact about a record ("Current", "Next", "Coming", "In renewal", "Submitted to agency"),
  * not its health, so it must never read as a status placard. One of the three chip shapes (StatusChip
- * for status, Tag for facts, FilterPill for filters). Spec: flat, a 1 dp `border-strong` frame (never dashed),
- * no fill, `text-muted` word at strong weight, 16 px icon. Night: a `border` hairline, no fill (a lit block
- * would read as the Info placard).
+ * for status, Tag for facts, FilterPill for filters). Spec: flat, a 1 dp `outline` frame (never dashed), no
+ * fill, `text-muted` word at strong weight, 16 px icon. On a blue surface it turns white with the text.
  */
 export const Tag = forwardRef<HTMLSpanElement, TagProps>(function Tag({ label, icon: Icon, size = 'md', className, ...rest }, ref) {
   return (
@@ -46,9 +45,6 @@ export const Tag = forwardRef<HTMLSpanElement, TagProps>(function Tag({ label, i
       ref={ref}
       data-tag=""
       className={cn(
-        // Flat (soft-surface.md §6): no fill, no shadow, a 1 dp `border-strong` hairline so the tag holds its
-        // shape on every surface; the word reads on whatever it sits on (text-muted >= 7.87 Day, 9.10 Dark).
-        // Night: the quieter `border` hairline (a lit frame would compete with the status placards).
         'inline-flex shrink-0 items-center rounded-chip border border-outline bg-transparent font-strong text-text-muted',
         SIZE[size],
         className,

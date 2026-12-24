@@ -5,7 +5,8 @@ import { useNavigate } from 'react-router'
 import { useDb } from '@/app/providers'
 import { reportError } from '@/data/platform/errorReporting'
 import { listNavLog } from '@/data/repositories/navLog'
-import { Button, DisclaimerBanner, ListGroup, ListItem, PageContainer, SectionHeader } from '@/design/components'
+import { Button, DisclaimerBanner, ListGroup, ListItem, PageContainer, SectionHeader, type TileTone } from '@/design/components'
+import { BookOpen, Crosshair, ScrollText, SlidersHorizontal, Star, Sun, Sunrise, Telescope, type LucideIcon } from '@/design/icons'
 import type { NavLogEntry } from '@/domain/types'
 
 import { useAstro } from './astro'
@@ -14,40 +15,39 @@ import { FigureText } from './components/figures'
 import { entryResult, entryTitle } from './logSummary'
 import { NAV_SETTINGS_PATH, TOOL_PATHS, logEntryPath, type ToolId } from './model'
 
-type HubItem = { id: ToolId | 'settings'; path: string }
+type HubItem = { id: ToolId | 'settings'; path: string; icon: LucideIcon; tone: TileTone }
 
 const GROUPS: readonly { id: 'lines' | 'compass' | 'reference'; items: readonly HubItem[] }[] = [
   {
     id: 'lines',
     items: [
-      { id: 'sight', path: TOOL_PATHS.sight },
-      { id: 'fix', path: TOOL_PATHS.fix },
+      { id: 'sight', path: TOOL_PATHS.sight, icon: Telescope, tone: 'azure' },
+      { id: 'fix', path: TOOL_PATHS.fix, icon: Crosshair, tone: 'indigo' },
     ],
   },
   {
     id: 'compass',
     items: [
-      { id: 'sunAzimuth', path: TOOL_PATHS.sunAzimuth },
-      { id: 'amplitude', path: TOOL_PATHS.amplitude },
-      { id: 'bodyAzimuth', path: TOOL_PATHS.bodyAzimuth },
+      { id: 'sunAzimuth', path: TOOL_PATHS.sunAzimuth, icon: Sun, tone: 'azure' },
+      { id: 'amplitude', path: TOOL_PATHS.amplitude, icon: Sunrise, tone: 'indigo' },
+      { id: 'bodyAzimuth', path: TOOL_PATHS.bodyAzimuth, icon: Star, tone: 'teal' },
     ],
   },
   {
     id: 'reference',
     items: [
-      { id: 'almanac', path: TOOL_PATHS.almanac },
-      { id: 'log', path: TOOL_PATHS.log },
-      { id: 'settings', path: NAV_SETTINGS_PATH },
+      { id: 'almanac', path: TOOL_PATHS.almanac, icon: BookOpen, tone: 'azure' },
+      { id: 'log', path: TOOL_PATHS.log, icon: ScrollText, tone: 'indigo' },
+      { id: 'settings', path: NAV_SETTINGS_PATH, icon: SlidersHorizontal, tone: 'navy' },
     ],
   },
 ]
 
 /**
  * The Navigation tab: the fixed cross-check notice, then the tools in three groups (position lines, compass
- * checks, almanac and log). Each group is one list container (one raised surface, hairline rows, a chevron
- * because each row opens a tool), never a card per tool or a row of icon cards (craft rules D7, D14). Phone:
- * the groups stack; from 840 dp they sit in the page grid, three across from 1200 dp. Recent results take
- * one cell of the same grid, each result under its title (as in the log) instead of across the page.
+ * checks, almanac and log), each a menu of white rows with a blue icon tile. Phone: the groups stack; from
+ * 840 dp they sit in the page grid. Recent results take one cell of the same grid, each result under its
+ * title (as in the log).
  */
 export default function NavigationScreen() {
   const { t } = useTranslation('navigation')
@@ -61,10 +61,12 @@ export default function NavigationScreen() {
       {GROUPS.map((group) => (
         <section key={group.id} aria-labelledby={`nav-group-${group.id}`} className="min-w-0" data-testid={`nav-group-${group.id}`}>
           <SectionHeader title={<span id={`nav-group-${group.id}`}>{t(`hub.groups.${group.id}.title`)}</span>} description={t(`hub.groups.${group.id}.description`)} />
-          <ListGroup label={t(`hub.groups.${group.id}.title`)} inset={false} className="mt-3">
+          <ListGroup variant="rows" label={t(`hub.groups.${group.id}.title`)} className="mt-3">
             {group.items.map((item) => (
               <ListItem
                 key={item.id}
+                leadingIcon={item.icon}
+                iconTone={item.tone}
                 title={t(`hub.tools.${item.id}.title`)}
                 supporting={t(`hub.tools.${item.id}.description`)}
                 chevron

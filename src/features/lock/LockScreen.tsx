@@ -5,7 +5,7 @@ import { AppMark } from '@/app/AppMark'
 import { useSettings } from '@/app/providers'
 import { haptics } from '@/data/platform/haptics'
 import { authenticateBiometric, hasPin, type LockScope, lockStore } from '@/data/security'
-import { IconButton } from '@/design/components'
+import { HeroArt, HeroWaves, IconButton } from '@/design/components'
 import { Fingerprint } from '@/design/icons'
 
 import { biometricErrorKey, showBiometricButton, useBiometricAvailability } from './biometric'
@@ -21,9 +21,8 @@ export interface LockScreenProps {
 }
 
 /**
- * The PIN / fingerprint lock. `app`: full screen over everything (LockGate), with the app
- * mark. `me`: an inline panel in
- * the Me tab's content area (MeGate). Unlocking clears the scope in the lock store, then calls
+ * The PIN / fingerprint lock. `app`: full screen over everything (LockGate), a white panel on the blue
+ * ground. `me`: the same panel in the Me tab's content area (MeGate). Unlocking clears the scope in the lock store, then calls
  * `onUnlocked`.
  */
 export function LockScreen({ scope, onUnlocked }: LockScreenProps) {
@@ -130,8 +129,12 @@ export function LockScreen({ scope, onUnlocked }: LockScreenProps) {
   }
 
   return (
-    <div data-testid="lock-screen" data-lock-scope="app" className="flex min-h-full flex-col px-4 py-3 medium:px-6">
-      <div className="flex flex-1 items-center justify-center py-4 landscape:[@media(max-height:640px)]:py-1">{panel}</div>
+    <div data-testid="lock-screen" data-lock-scope="app" className="relative isolate flex min-h-full flex-col overflow-hidden px-4 py-3 medium:px-6">
+      <HeroArt className="-top-28 -right-28 -z-10 size-96" />
+      <HeroWaves className="inset-x-0 bottom-6 -z-10 h-24 w-full" />
+      <div className="flex flex-1 items-center justify-center py-4 landscape:[@media(max-height:640px)]:py-1">
+        {panel}
+      </div>
     </div>
   )
 }

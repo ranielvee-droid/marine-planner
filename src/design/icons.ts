@@ -18,7 +18,6 @@ export {
   Info,
   CircleAlert,
   CircleDashed,
-  // Theme
   // Shell and actions
   ClipboardList,
   Hourglass,
@@ -110,6 +109,13 @@ export {
   Maximize2,
   // Polish: neutral tags (Current Anchor, Next ArrowRight, Coming CircleDashed)
   ArrowRight,
+  // Navigation tools
+  Crosshair,
+  ScrollText,
+  SlidersHorizontal,
+  Star,
+  Sun,
+  Sunrise,
 } from 'lucide-react'
 
 export type { LucideIcon, LucideProps } from 'lucide-react'

@@ -229,7 +229,7 @@ export function FixTool({ astro }: { astro: Astro }) {
       testId="nav-fix"
       form={
         <>
-          <FormGroup title={t('fix.sightsTitle')} description={t('fix.sightsDescription')} testId="nav-fix-sights">
+          <FormGroup plain title={t('fix.sightsTitle')} description={t('fix.sightsDescription')} testId="nav-fix-sights">
             {sights.length ? (
               <ListGroup label={t('fix.sightsTitle')} inset={false}>
                 {sights.map(sightRow)}

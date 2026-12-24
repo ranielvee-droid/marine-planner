@@ -68,7 +68,7 @@ export function ContractStep({ draft, update, errorFor, touch, headingId }: Step
         <div className="px-4 py-4 medium:px-5">
           {/*
             The Readout (DESIGN.md §11): the date as people say it (DD Mon YYYY; ISO is only what is typed in
-            a field), the ledger, then what it is under it, never as an eyebrow above the figure.
+            a field), then what it is under it, never as an eyebrow above the figure.
           */}
           {planned ? (
             <Readout

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { Card, CardHeader, CardTitle, InlineNotice, Skeleton, StatusChip } from '@/design/components'
-import { ICON_SIZES, ICON_STROKE, ListChecks } from '@/design/icons'
+import { FileText, ICON_SIZES, ICON_STROKE, ListChecks } from '@/design/icons'
 import { formatYmdDisplay } from '@/design/dates'
 import { certificateTypeLabel } from '@/domain/certificatePresets'
 import { certificateStatus } from '@/domain/expiry'
@@ -79,7 +79,7 @@ export function CertificatesSummaryCard({ personId, className }: CertificatesSum
       data-testid="cert-summary"
       className={className}
     >
-      <CardHeader>
+      <CardHeader icon={FileText} iconTone="indigo">
         <CardTitle id="cert-summary-title" as="h2">
           {t('summary.title')}
         </CardTitle>

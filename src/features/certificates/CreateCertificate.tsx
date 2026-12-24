@@ -39,7 +39,7 @@ export interface CreateCertificateProps {
 /**
  * The short create step: the type (preset or own label), then the number, the date of issue and the
  * expiry date or "No expiry". "Add a scan first" lets the officer type while looking at the document
- * (pinned above the form on a medium tablet, in the third panel from 1200 dp). Once created the record
+ * (pinned above the form on a medium tablet, in the third panel from 1400 dp). Once created the record
  * opens and every other field autosaves.
  */
 export function CreateCertificate({ personId, today, initialType, onCreated, onCancel, pending, scansLayout }: CreateCertificateProps) {

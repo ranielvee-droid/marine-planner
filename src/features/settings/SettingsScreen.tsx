@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { useSettings } from '@/app/providers'
 import { PanelLayout } from '@/app/shell/PanelLayout'
 import { usePanelCapacity } from '@/app/shell/panels'
-import { ListGroup, ListItem, PageContainer } from '@/design/components'
+import { ListGroup, ListItem, PageContainer, tileToneAt } from '@/design/components'
 
 import { DEFAULT_SECTION, SETTINGS_GROUPS, sectionFromPath, type InlineSectionId, type SettingsSection } from './sections'
 import { AboutSection } from './sections/AboutSection'
@@ -92,10 +92,11 @@ export function SettingsHub({ selected, onOpen }: { selected?: InlineSectionId; 
               {t(`groups.${group.id}`)}
             </h2>
             <ListGroup label={t(`groups.${group.id}`)}>
-              {group.sections.map((section) => (
+              {group.sections.map((section, index) => (
                 <ListItem
                   key={section.id}
                   leadingIcon={section.icon}
+                  iconTone={tileToneAt(index)}
                   title={t(`sections.${section.id}.title`)}
                   supporting={summary[section.id]}
                   chevron={selected !== section.id}

@@ -8,7 +8,7 @@ import { type PhotoState, useAttachmentUrl } from './useAttachmentUrl'
 export interface AvatarProps {
   attachmentId: string | null
   /** Circle diameter in dp. */
-  size: 56 | 96
+  size: 56 | 72 | 96
   /** The photo already read by the caller (so it is read once); by default the Avatar reads it. */
   photo?: PhotoState
   className?: string
@@ -19,7 +19,7 @@ export function Avatar({ attachmentId, size, photo: given, className }: AvatarPr
   const { t } = useTranslation('me')
   const read = useAttachmentUrl(given ? null : attachmentId)
   const photo = given ?? read
-  const box = size === 96 ? 'size-24' : 'size-14'
+  const box = size === 96 ? 'size-24' : size === 72 ? 'size-18' : 'size-14'
 
   if (photo.state === 'ready') {
     return (

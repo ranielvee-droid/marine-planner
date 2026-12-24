@@ -1,15 +1,17 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Button, Card, CardHeader, CardTitle, Dialog, EmptyState, PageContainer } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, Dialog, EmptyState, PageContainer, type TileTone } from '@/design/components'
 import { cn } from '@/design/cn'
-import { ICON_SIZES, ICON_STROKE, Smartphone, Trash2, UserRound } from '@/design/icons'
+import { ICON_SIZES, ICON_STROKE, Smartphone, Trash2, UserRound, type LucideIcon } from '@/design/icons'
 
 import { telHref } from './fields'
 
 export interface HubCardProps {
   id: string
   title: string
+  icon?: LucideIcon
+  iconTone?: TileTone
   trailing?: ReactNode
   children?: ReactNode
   /** The whole card opens the section (the open grammar: one target, chevron in the header). */
@@ -22,10 +24,10 @@ export interface HubCardProps {
  * A hub card: the whole card is one target (`Card interactive`), named by its title, with the
  * summary as its description. No footer link and no other controls inside (no call link, no eye).
  */
-export function HubCard({ id, title, trailing, children, onOpen, className, 'data-testid': testId }: HubCardProps) {
+export function HubCard({ id, title, icon, iconTone, trailing, children, onOpen, className, 'data-testid': testId }: HubCardProps) {
   return (
     <Card interactive onClick={onOpen} aria-labelledby={`${id}-title`} aria-describedby={children ? `${id}-body` : undefined} data-testid={testId} className={className}>
-      <CardHeader trailing={trailing}>
+      <CardHeader trailing={trailing} icon={icon} iconTone={iconTone}>
         <CardTitle id={`${id}-title`} as="h2">
           {title}
         </CardTitle>
@@ -47,7 +49,7 @@ export function CallLink({ phone, label, className, 'data-testid': testId }: { p
       aria-label={label}
       data-testid={testId}
       className={cn(
-        'inline-flex min-h-12 max-w-full items-center gap-2 rounded-button border-2 border-border-strong px-4 py-2 font-strong text-text transition-colors duration-(--duration-1) ease-out hover:bg-state-hover active:bg-state-pressed',
+        'inline-flex min-h-12 max-w-full items-center gap-2 rounded-button border border-outline bg-surface-raised px-4 py-2 font-strong text-text transition-colors duration-(--duration-1) ease-out hover:bg-state-hover active:bg-state-pressed',
         className,
       )}
     >

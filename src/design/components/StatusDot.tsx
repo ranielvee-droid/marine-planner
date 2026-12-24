@@ -14,7 +14,7 @@ export interface StatusDotProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'c
 
 /**
  * The smallest status mark for dense places (table cells, calendar days). It is the status glyph,
- * not a coloured dot, so the shape still reads in greyscale and in Night; the word is in the DOM.
+ * not a coloured dot, so the shape still reads in greyscale; the word is in the DOM.
  */
 export function StatusDot({ kind, label, showLabel = false, className, ...rest }: StatusDotProps) {
   const Icon = STATUS_ICONS[kind]

@@ -21,7 +21,7 @@ export function LockGate({ children }: { children: ReactNode }) {
         {children}
       </div>
       {locked ? (
-        <div data-testid="lock-gate" className="fixed inset-0 z-60 overflow-y-auto bg-bg pt-safe pb-safe px-safe">
+        <div data-testid="lock-gate" className="fixed inset-0 z-60 overflow-y-auto ground-hero pt-safe pb-safe px-safe">
           <LockScreen scope="app" onUnlocked={onUnlocked} />
         </div>
       ) : null}

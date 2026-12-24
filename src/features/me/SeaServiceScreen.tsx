@@ -15,6 +15,7 @@ import {
   EmptyState,
   FactList,
   Figures,
+  HeroCard,
   InlineNotice,
   ListGroup,
   ListItem,
@@ -201,9 +202,8 @@ function YearsMonthsDays({ days, testId, className }: { days: number; testId?: s
 
 function TotalsCard({ totals, periods }: { totals: SeaServiceTotals; periods: number }) {
   const { t } = useTranslation('me')
-  // The kit Readout: the figure, the ledger line, then its name and the working under it (no eyebrow).
   return (
-    <Card as="section" aria-label={t('service.total')} className="flex flex-col" data-testid="me-service-readout">
+    <HeroCard aria-label={t('service.total')} className="flex flex-col" data-testid="me-service-readout">
       <Readout
         data-testid="me-service-total"
         value={totals.totalDays}
@@ -211,7 +211,7 @@ function TotalsCard({ totals, periods }: { totals: SeaServiceTotals; periods: nu
         label={t('service.total')}
         meta={<FactList layout="stack" facts={[<YearsMonthsDays key="split" days={totals.totalDays} testId="me-service-split" className="text-text" />, t('service.periodsMeta', { count: periods })]} />}
       />
-    </Card>
+    </HeroCard>
   )
 }
 

@@ -460,7 +460,7 @@ function BackupRow({ backup, time, language, native, onShare, onDelete }: Backup
   )
 }
 
-/** How to copy a backup off the device: guidance, so it sits flat on the background (soft-surface §5b). */
+/** How to copy a backup off the device: guidance, so it sits flat on the background. */
 function UsbSteps({ native }: { native: boolean }) {
   const { t } = useTranslation('backup')
   const steps = native ? ['usb.android1', 'usb.android2', 'usb.android3'] : ['usb.web1', 'usb.web2', 'usb.web3']
