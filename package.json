@@ -22,7 +22,7 @@
     "offline-check": "node scripts/offline-check.mjs",
     "cap:sync": "cap sync android",
     "android:debug": "npm run build && cap sync android && cd android && ./gradlew assembleDebug",
-    "icons": "node scripts/make-icons.mjs",
+    "icons": "node scripts/make-icons.mjs --fallback",
     "check:android": "node scripts/check-android-resources.mjs",
     "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
     "check:i18n": "node scripts/check-i18n.mjs"

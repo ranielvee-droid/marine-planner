@@ -3,6 +3,7 @@
  * Sanity check of the Android project that can run without an Android SDK (CI "web" job, local).
  *   - every generated launcher / splash / notification resource exists (see scripts/make-icons.mjs)
  *   - every XML resource is well-formed
+ *   - the app stays light in system dark mode: no night resource folders and no DayNight parent theme
  *   - the manifest keeps the data-protection attributes the product relies on
  *   - the release (main) manifest never requests android.permission.INTERNET (100 % offline)
  *   - library-added extras stay removed: SCHEDULE_EXACT_ALARM (alerts are inexact) and the
@@ -63,6 +64,13 @@ export function xmlWellFormed(text) {
   const tail = stripped.slice(last)
   if (tail.includes('<') || tail.includes('>')) return false
   return stack.length === 0 && roots === 1
+}
+
+/** One light look (DESIGN.md): Android must find nothing to switch to in system dark mode. */
+export function lightOnlyProblems(resourceDirs, stylesXml) {
+  const problems = resourceDirs.filter((name) => /(^|-)night(-|$)/.test(name)).map((name) => `res/${name}: the app is always light, remove the night variant`)
+  if (/parent="[^"]*DayNight/.test(stylesXml)) problems.push('values/styles.xml: use a Theme.AppCompat.Light parent, not DayNight (the app is always light)')
+  return problems
 }
 
 /** Read the manifest attributes we insist on. */
@@ -216,6 +224,8 @@ export function run() {
   for (const f of walk(RES).filter((f) => extname(f) === '.xml')) {
     if (!xmlWellFormed(readFileSync(f, 'utf8'))) problems.push(`malformed XML: ${f.slice(ROOT.length + 1)}`)
   }
+  const stylesPath = join(RES, 'values', 'styles.xml')
+  problems.push(...lightOnlyProblems(readdirSync(RES), existsSync(stylesPath) ? readFileSync(stylesPath, 'utf8') : ''))
   const manifestPath = join(ROOT, 'android', 'app', 'src', 'main', 'AndroidManifest.xml')
   if (existsSync(manifestPath)) {
     const manifest = readFileSync(manifestPath, 'utf8')

@@ -3,25 +3,26 @@
  * Seafarer Assistant — icon, splash and notification-icon generator.
  *
  * One source of truth (the BRAND constants and the MARK geometry below) produces:
- *   assets/icon-only.svg|png          1024×1024  full-bleed navy + mark      (legacy launcher icon)
+ *   assets/icon-only.svg|png          1024×1024  full-bleed blue + mark      (legacy launcher icon)
  *   assets/icon-foreground.svg|png    1024×1024  mark on transparent         (adaptive icon foreground)
- *   assets/icon-background.svg|png    1024×1024  navy                        (adaptive icon background)
- *   assets/splash.svg|png             2732×2732  mark centred on navy
- *   assets/splash-dark.svg|png        2732×2732  same (the brand is dark in every theme)
+ *   assets/icon-background.svg|png    1024×1024  blue gradient               (adaptive icon background)
+ *   assets/splash.svg|png             2732×2732  mark centred on blue
  *   public/icon.svg                   favicon / web icon
  *   android/app/src/main/res/drawable/ic_stat_notify.xml   white 24 dp vector for notifications
  *   android/app/src/main/res/values/ic_launcher_background.xml
  * then runs `@capacitor/assets` to fill android/app/src/main/res (mipmaps + splash drawables).
  * If capacitor-assets cannot run (e.g. sharp has no native binary for the host), the same
- * files are generated here with Playwright instead (fallback path).
+ * files are generated here with Playwright instead (fallback path). The app has one light look, so any
+ * night variants the generator writes are removed again.
  *
  * Flags:
- *   --fallback   skip capacitor-assets and always use the Playwright generator
+ *   --fallback   skip capacitor-assets and always use the Playwright generator (`npm run icons` does: capacitor-assets
+ *                insets the adaptive background, which shows bare edges when a launcher moves the layers)
  *   --svg-only   write the SVG sources and vector drawables, render nothing
  *
  * Usage: npm run icons
  */
-import { mkdirSync, writeFileSync, readFileSync, existsSync, unlinkSync } from 'node:fs'
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync, unlinkSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
@@ -32,12 +33,13 @@ const RES = join(ROOT, 'android', 'app', 'src', 'main', 'res')
 const args = new Set(process.argv.slice(2))
 
 // ---------------------------------------------------------------------------
-// Brand (mirrors DESIGN.md; the design system may refine these later)
+// Brand: mirrors src/design/tokens.css (--color-accent and the hero gradient) and src/app/AppMark.tsx
 // ---------------------------------------------------------------------------
 export const BRAND = {
-  navy: '#0B1220',
-  teal: '#2BC4D6',
-  light: '#E8EEF7',
+  blue: '#1D5BF0',
+  blueTop: '#2A68F5',
+  blueDeep: '#1238B5',
+  white: '#FFFFFF',
 }
 
 // ---------------------------------------------------------------------------
@@ -51,22 +53,23 @@ const MARK = {
   ticks: 'M50 5 L50 13 M50 87 L50 95 M5 50 L13 50 M87 50 L95 50',
   needleNorth: 'M50 26 L57 50 L43 50 Z',
   needleSouth: 'M50 74 L57 50 L43 50 Z',
-  pivot: { r: 3.5 },
 }
 
 /** SVG fragment of the mark in its 100-unit space. `mono` = single colour (for notification icon). */
-function markGroup({ ring, ticks, needleNorth, needleSouth, pivot: _pivot, pivotFill }) {
+function markGroup({ ring, ticks, needleNorth, needleSouth, southOpacity = 1 }) {
   return [
     `<circle cx="50" cy="50" r="${MARK.ring.r}" fill="none" stroke="${ring}" stroke-width="${MARK.ring.stroke}"/>`,
     `<path d="${MARK.ticks}" stroke="${ticks}" stroke-width="${MARK.ring.stroke}" stroke-linecap="round" fill="none"/>`,
     `<path d="${MARK.needleNorth}" fill="${needleNorth}"/>`,
-    `<path d="${MARK.needleSouth}" fill="${needleSouth}"/>`,
-    `<circle cx="50" cy="50" r="${MARK.pivot.r}" fill="${pivotFill}"/>`,
+    `<path d="${MARK.needleSouth}" fill="${needleSouth}" fill-opacity="${southOpacity}"/>`,
   ].join('\n    ')
 }
 
-const brandMark = (pivotFill = BRAND.navy) =>
-  markGroup({ ring: BRAND.teal, ticks: BRAND.teal, needleNorth: BRAND.teal, needleSouth: BRAND.light, pivotFill })
+const brandMark = () => markGroup({ ring: BRAND.white, ticks: BRAND.white, needleNorth: BRAND.white, needleSouth: BRAND.white, southOpacity: 0.55 })
+
+/** The hero gradient of the app, top left to bottom right. */
+const GRADIENT_DEF = `<defs><linearGradient id="g" x1="0.15" y1="0" x2="0.75" y2="1"><stop offset="0" stop-color="${BRAND.blueTop}"/><stop offset="0.4" stop-color="${BRAND.blue}"/><stop offset="1" stop-color="${BRAND.blueDeep}"/></linearGradient></defs>`
+const GRADIENT = 'url(#g)'
 
 /**
  * Place the mark so that its 100-unit box covers `fraction` of a `size` canvas.
@@ -76,7 +79,7 @@ function svgDocument({ size, fraction, background, markSvg, rx = 0 }) {
   const box = size * fraction
   const offset = (size - box) / 2
   const scale = box / 100
-  const bg = background ? `<rect width="${size}" height="${size}" rx="${rx}" fill="${background}"/>` : ''
+  const bg = background ? `${background === GRADIENT ? GRADIENT_DEF : ''}<rect width="${size}" height="${size}" rx="${rx}" fill="${background}"/>` : ''
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
   ${bg}
   <g transform="translate(${offset} ${offset}) scale(${scale})">
@@ -91,22 +94,21 @@ function svgDocument({ size, fraction, background, markSvg, rx = 0 }) {
 // (capacitor-assets does this), so its full 1024 box is the visible 72 dp disc and the
 // mark stays inside the central two-thirds of it; the splash mark is ~190 dp on a phone.
 const SOURCES = {
-  'icon-only': { size: 1024, fraction: 0.8, background: BRAND.navy, transparent: false },
+  'icon-only': { size: 1024, fraction: 0.8, background: GRADIENT, transparent: false },
   'icon-foreground': { size: 1024, fraction: 0.74, background: null, transparent: true },
-  'icon-background': { size: 1024, fraction: 0, background: BRAND.navy, transparent: false, empty: true },
-  splash: { size: 2732, fraction: 0.3, background: BRAND.navy, transparent: false },
-  'splash-dark': { size: 2732, fraction: 0.3, background: BRAND.navy, transparent: false },
+  'icon-background': { size: 1024, fraction: 0, background: GRADIENT, transparent: false, empty: true },
+  splash: { size: 2732, fraction: 0.3, background: BRAND.blue, transparent: false },
 }
 
 function sourceSvg(name) {
   const s = SOURCES[name]
-  if (s.empty) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s.size} ${s.size}" width="${s.size}" height="${s.size}">\n  <rect width="${s.size}" height="${s.size}" fill="${s.background}"/>\n</svg>\n`
+  if (s.empty) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s.size} ${s.size}" width="${s.size}" height="${s.size}">\n  ${GRADIENT_DEF}<rect width="${s.size}" height="${s.size}" fill="${s.background}"/>\n</svg>\n`
   return svgDocument({ size: s.size, fraction: s.fraction, background: s.background, markSvg: brandMark() })
 }
 
 /** Favicon: 64 px rounded tile. */
 function faviconSvg() {
-  return svgDocument({ size: 64, fraction: 0.82, background: BRAND.navy, markSvg: brandMark(), rx: 14 })
+  return svgDocument({ size: 64, fraction: 0.82, background: GRADIENT, markSvg: brandMark(), rx: 19 })
     .replace('<svg ', '<svg role="img" aria-label="Seafarer Assistant" ')
 }
 
@@ -153,7 +155,7 @@ mkdirSync(join(RES, 'drawable'), { recursive: true })
 writeFileSync(join(RES, 'drawable', 'ic_stat_notify.xml'), notificationVectorXml())
 writeFileSync(
   join(RES, 'values', 'ic_launcher_background.xml'),
-  `<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated by scripts/make-icons.mjs -->\n<resources>\n    <color name="ic_launcher_background">${BRAND.navy}</color>\n</resources>\n`,
+  `<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated by scripts/make-icons.mjs -->\n<resources>\n    <color name="ic_launcher_background">${BRAND.blue}</color>\n</resources>\n`,
 )
 console.log('icons: wrote SVG sources, public/icon.svg, drawable/ic_stat_notify.xml')
 if (args.has('--svg-only')) process.exit(0)
@@ -169,7 +171,7 @@ const page = await context.newPage()
 /** Render an SVG document string to a PNG buffer at exactly width×height. */
 async function renderSvg(svg, width, height, transparent) {
   await page.setViewportSize({ width, height })
-  const bg = transparent ? 'transparent' : BRAND.navy
+  const bg = transparent ? 'transparent' : BRAND.blue
   await page.setContent(
     `<!doctype html><html><head><style>html,body{margin:0;padding:0;background:${bg};overflow:hidden}svg{display:block}</style></head><body>${svg}</body></html>`,
     { waitUntil: 'load' },
@@ -177,11 +179,11 @@ async function renderSvg(svg, width, height, transparent) {
   return page.screenshot({ type: 'png', omitBackground: transparent, clip: { x: 0, y: 0, width, height } })
 }
 
-/** The splash scaled to any rectangle: the mark stays centred and the navy fills (CENTER_CROP semantics). */
+/** The splash scaled to any rectangle: the mark stays centred and the blue fills (CENTER_CROP semantics). */
 function splashSvgFor(width, height) {
   const s = SOURCES.splash
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${s.size} ${s.size}" preserveAspectRatio="xMidYMid slice">
-  <rect width="${s.size}" height="${s.size}" fill="${BRAND.navy}"/>
+  <rect width="${s.size}" height="${s.size}" fill="${BRAND.blue}"/>
   ${sourceSvg('splash').replace(/^[\s\S]*?<g /, '<g ').replace(/<\/svg>\s*$/, '')}
 </svg>`
 }
@@ -210,8 +212,8 @@ function runCapacitorAssets() {
     bin,
     [
       'generate', '--android', '--assetPath', 'assets',
-      '--iconBackgroundColor', BRAND.navy, '--iconBackgroundColorDark', BRAND.navy,
-      '--splashBackgroundColor', BRAND.navy, '--splashBackgroundColorDark', BRAND.navy,
+      '--iconBackgroundColor', BRAND.blue, '--iconBackgroundColorDark', BRAND.blue,
+      '--splashBackgroundColor', BRAND.blue, '--splashBackgroundColorDark', BRAND.blue,
     ],
     { cwd: ROOT, stdio: 'inherit', env: { ...process.env, CI: '1' } },
   )
@@ -245,8 +247,8 @@ async function generateAndroidWithPlaywright() {
     const legacy = Math.round(48 * factor)
     const grid = Math.round(108 * factor)
     // Legacy launcher (API 24–25): rounded tile, and a circular variant.
-    writeFileSync(join(dir, 'ic_launcher.png'), await renderSvg(svgDocument({ size: legacy, fraction: 0.8, background: BRAND.navy, markSvg: brandMark(), rx: legacy * 0.2 }), legacy, legacy, true))
-    writeFileSync(join(dir, 'ic_launcher_round.png'), await renderSvg(svgDocument({ size: legacy, fraction: 0.8, background: BRAND.navy, markSvg: brandMark(), rx: legacy / 2 }), legacy, legacy, true))
+    writeFileSync(join(dir, 'ic_launcher.png'), await renderSvg(svgDocument({ size: legacy, fraction: 0.8, background: GRADIENT, markSvg: brandMark(), rx: legacy * 0.2 }), legacy, legacy, true))
+    writeFileSync(join(dir, 'ic_launcher_round.png'), await renderSvg(svgDocument({ size: legacy, fraction: 0.8, background: GRADIENT, markSvg: brandMark(), rx: legacy / 2 }), legacy, legacy, true))
     // Adaptive layers on the 108 dp grid: the mark sits inside the 66 dp safe disc (0.66 × 0.66 of the grid).
     writeFileSync(join(dir, 'ic_launcher_foreground.png'), await renderSvg(svgDocument({ size: grid, fraction: 0.74 * 0.66, background: null, markSvg: brandMark() }), grid, grid, true))
     writeFileSync(join(dir, 'ic_launcher_background.png'), await renderSvg(sourceSvg('icon-background').replace(/1024/g, String(grid)), grid, grid, false))
@@ -262,6 +264,9 @@ if (args.has('--fallback') || !runCapacitorAssets()) {
   if (!args.has('--fallback')) console.warn('icons: capacitor-assets failed; generating Android resources with Playwright instead')
   await generateAndroidWithPlaywright()
 }
+
+// One light look: Android must not pick a night variant of the splash in system dark mode.
+for (const dir of readdirSync(RES).filter((name) => /^drawable(-(land|port))?-night(-\w+)?$/.test(name))) rmSync(join(RES, dir), { recursive: true })
 
 // The Android template ships placeholder vector drawables under drawable/ and drawable-v24/
 // that are not referenced once the mipmap set exists; remove them so there is one icon source.

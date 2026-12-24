@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launch window background before the splash API takes over (older Android): black with the night-500 mark centred. -->
+<!-- Launch window background before the splash API takes over (older Android): blue with the white mark centred. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/launch_black" />
+    <item android:drawable="@color/splash_background" />
     <item
         android:width="288dp"
         android:height="288dp"

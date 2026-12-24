@@ -110,3 +110,12 @@ test('pluginSyncProblems catches a plugin missing from the Android project (the 
   assert.ok(plugins.includes('@capacitor/camera'))
   assert.ok(!plugins.includes('@capacitor/android') && !plugins.includes('@capacitor/core'))
 })
+
+import { lightOnlyProblems } from './check-android-resources.mjs'
+
+test('lightOnlyProblems rejects night resources and a DayNight parent theme', () => {
+  assert.deepEqual(lightOnlyProblems(['values', 'drawable', 'drawable-land-hdpi'], '<style name="A" parent="Theme.AppCompat.Light.NoActionBar">'), [])
+  assert.match(lightOnlyProblems(['values-night'], '')[0], /always light/)
+  assert.equal(lightOnlyProblems(['drawable-night', 'drawable-port-night-hdpi'], '').length, 2)
+  assert.match(lightOnlyProblems([], '<style name="A" parent="Theme.AppCompat.DayNight.NoActionBar">')[0], /DayNight/)
+})

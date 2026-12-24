@@ -1,12 +1,10 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 // Native colours, mirrored from src/design/tokens.css and android/app/src/main/res/values/colors.xml.
-// Launch surfaces (WebView before first paint, splash, initial status bar) are black: DESIGN.md
-// Night rule 2, and the one colour that never flashes on a dark-adapted bridge in any theme. After
-// boot the bars follow the painted theme (src/app/systemBars.ts).
-const LAUNCH_BLACK = '#000000'
-// Dark theme --color-accent (teal-300): the notification accent.
-const ACCENT = '#56D3D7'
+// The app has one light look: the splash is the accent blue with the white mark, and the WebView shows
+// the light ground until the first paint. After boot src/app/systemBars.ts keeps the bars on the ground.
+const GROUND = '#EDF2FB' // --color-bg
+const ACCENT = '#1D5BF0' // --color-accent: the splash and the notification accent
 
 // appId is the Android package name. Changing it after the first install on a
 // device means Android treats the app as a different app (data has to move by
@@ -15,11 +13,11 @@ const config: CapacitorConfig = {
   appId: 'com.seafarerassistant.app',
   appName: 'Seafarer Assistant',
   webDir: 'dist',
-  // WebView background before the first paint: never a white or navy flash on a red-lit bridge.
-  backgroundColor: LAUNCH_BLACK,
+  // WebView background before the first paint.
+  backgroundColor: GROUND,
   android: {
     allowMixedContent: false,
-    backgroundColor: LAUNCH_BLACK,
+    backgroundColor: GROUND,
     // Resizable so Android split-screen and Samsung DeX can re-layout the app.
     // (Manifest attributes are set in android/app/src/main/AndroidManifest.xml.)
   },
@@ -35,7 +33,7 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchAutoHide: true,
       launchShowDuration: 0,
-      backgroundColor: LAUNCH_BLACK,
+      backgroundColor: ACCENT,
       androidScaleType: 'CENTER_CROP',
       splashFullScreen: true,
       splashImmersive: false,
@@ -48,14 +46,14 @@ const config: CapacitorConfig = {
     SystemBars: {
       insetsHandling: 'css',
       initialViewportFitValueHint: 'cover',
-      // Light icons on the black launch bars; src/app/systemBars.ts adjusts this per theme.
-      style: 'DARK',
+      // Capacitor's LIGHT = dark icons on a light bar.
+      style: 'LIGHT',
     },
     StatusBar: {
       // Pre-Android-15 devices only (ignored on 15+ where the bars are always transparent).
       overlaysWebView: true,
-      style: 'DARK',
-      backgroundColor: LAUNCH_BLACK,
+      style: 'LIGHT',
+      backgroundColor: GROUND,
     },
     LocalNotifications: {
       smallIcon: 'ic_stat_notify',

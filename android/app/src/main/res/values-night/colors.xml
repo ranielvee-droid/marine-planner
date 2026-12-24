@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Same launch colours in system dark mode: black, whatever the system theme; the in-app theme is the user's choice. -->
-<resources>
-    <color name="window_background">@color/launch_black</color>
-    <color name="splash_background">@color/launch_black</color>
-    <color name="status_bar">@color/launch_black</color>
-    <color name="navigation_bar">@color/launch_black</color>
-</resources>

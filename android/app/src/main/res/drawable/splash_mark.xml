@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Launch mark: the app's compass mark (scripts/make-icons.mjs MARK geometry) in night-500 (#8E0000)
-  only, so the first frame is dim red on black in every theme (DESIGN.md Night rule 2).
+  Launch mark: the app's compass mark (scripts/make-icons.mjs MARK geometry) in white on the blue splash.
   288 dp is the Android 12+ splash icon frame without an icon background; the mark sits well
   inside its 192 dp safe circle.
 -->
@@ -13,20 +12,20 @@
     <group android:pivotX="50" android:pivotY="50" android:scaleX="0.5" android:scaleY="0.5">
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#FF8E0000"
+        android:strokeColor="#FFFFFFFF"
         android:strokeWidth="6"
         android:pathData="M20,50 a30,30 0 1,0 60,0 a30,30 0 1,0 -60,0" />
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#FF8E0000"
+        android:strokeColor="#FFFFFFFF"
         android:strokeWidth="6"
         android:strokeLineCap="round"
         android:pathData="M50 5L50 13M50 87L50 95M5 50L13 50M87 50L95 50" />
     <path
-        android:fillColor="#FF8E0000"
-        android:pathData="M50 26L57 50L43 50 Z M50 74L57 50L43 50 Z" />
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M50 26L57 50L43 50 Z" />
     <path
-        android:fillColor="#FF000000"
-        android:pathData="M46.5,50 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+        android:fillColor="#8CFFFFFF"
+        android:pathData="M50 74L57 50L43 50 Z" />
     </group>
 </vector>
