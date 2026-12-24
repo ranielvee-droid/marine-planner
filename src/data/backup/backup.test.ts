@@ -90,6 +90,7 @@ describe('createBackup', () => {
       'next_of_kin',
       'person',
       'person_profile',
+      'rest_day',
       'sea_service_entry',
       'ship',
       'ship_assignment',

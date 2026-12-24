@@ -25,3 +25,5 @@ export * from './homeLeavePlans'
 export * from './jobOrders'
 // Schema v6: the navigation log
 export * from './navLog'
+// Schema v7: the hours of rest record
+export * from './restDays'

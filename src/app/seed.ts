@@ -9,7 +9,7 @@
  * number 000123456789), 15 certificate records (every category and status; see `DEMO_CERTIFICATES`),
  * two manual sea-service entries, a home-leave plan and code-drawn "SAMPLE" scans. The duty calendar
  * (schema v5) gets 8 job orders over this week and next (`demoJobOrders`); the navigation log (schema v6)
- * gets 7 worked results (`demoNavLogEntries`).
+ * gets 7 worked results (`demoNavLogEntries`). The hours of rest are recorded to today (`demoRestWork`).
  * Idempotent: does nothing when a person already exists.
  */
 import { type AttachmentFileStore, getDefaultAttachmentStore } from '@/data/attachments/store'
@@ -26,6 +26,7 @@ import {
   homeLeavePlansRepo,
   jobOrdersRepo,
   navLogRepo,
+  restDaysRepo,
   nextOfKinRepo,
   personProfilesRepo,
   personsRepo,
@@ -146,6 +147,27 @@ async function seedJobOrders(tx: Executor, personId: string, assignmentId: strin
     const doneAt = doneAtDays === undefined ? undefined : `${addDaysYmd(today, doneAtDays) ?? today}T09:30:00.000Z`
     await jobOrdersRepo.create(tx, { ...job, personId, assignmentId, due: at(...due), start: start ? at(...start) : null, doneAt }, () => now)
   }
+}
+
+/**
+ * A fictional hours of rest record from the day after signing on to today: the 4-8 watch, some day work, two
+ * port days on 6-on 6-off, one day with too little rest and one day left out (15 days ago).
+ */
+export function demoRestWork(daysAgo: number): { work: { startMin: number; endMin: number }[]; comment?: string } | null {
+  const h = (...spans: [number, number][]) => spans.map(([a, b]) => ({ startMin: a * 60, endMin: b * 60 }))
+  if (daysAgo === 15) return null
+  if (daysAgo === 19 || daysAgo === 20) return { work: h([0, 6], [12, 18]), comment: 'Sample: cargo watch in port.' }
+  if (daysAgo === 9) return { work: h([4, 12], [13, 20]), comment: 'Sample: arrival stations and cargo survey.' }
+  if (daysAgo > 0 && daysAgo % 3 === 1) return { work: h([4, 8], [9, 11.5], [16, 20]) }
+  return { work: h([4, 8], [16, 20]) }
+}
+
+async function seedRestDays(tx: Executor, personId: string, assignmentId: string, today: string, now: () => string): Promise<void> {
+  const days = Array.from({ length: 45 }, (_, i) => 44 - i).flatMap((ago) => {
+    const sample = demoRestWork(ago)
+    return sample ? [{ personId, assignmentId, day: addDaysYmd(today, -ago) ?? today, offsetMinutes: 0, ...sample }] : []
+  })
+  await restDaysRepo.fill(tx, days, now)
 }
 
 /**
@@ -283,6 +305,7 @@ export async function seedDemo(db: Database, now: () => string = nowIso, deps: S
     if (meData) {
       await seedMe(tx, person.id, assignment.id, today, scans)
       await seedJobOrders(tx, person.id, assignment.id, today, now())
+      await seedRestDays(tx, person.id, assignment.id, today, now)
       for (const entry of navEntries) await navLogRepo.create(tx, { ...entry, personId: person.id, assignmentId: assignment.id }, now)
       // Demo only: a bridge height of eye so the tools open ready to use.
       await settingsRepo.patch(tx, 'navigation', { heightOfEyeM: 18 })

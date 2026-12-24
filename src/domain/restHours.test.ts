@@ -20,7 +20,7 @@ import {
   restBetween,
   stopWorkBy,
   sumWork,
-  type RestDayInput,
+  type RestRecord,
   type RestRule,
   type WorkBlock,
 } from './restHours'
@@ -32,11 +32,11 @@ const DAY = '2026-12-10'
 const plus = (n: number, from = DAY): string => addDaysYmd(from, n)!
 
 /** Days in a row from `first`, all at the same offset. */
-function run(list: (WorkBlock[] | null)[], first = DAY, offsetMinutes = 0): RestDayInput[] {
+function run(list: (WorkBlock[] | null)[], first = DAY, offsetMinutes = 0): RestRecord[] {
   return list.map((w, i) => ({ day: plus(i, first), offsetMinutes, work: w }))
 }
 /** `n` days with the same work, then `last`. */
-const after = (n: number, usual: WorkBlock[], ...last: WorkBlock[][]): RestDayInput[] => run([...Array.from({ length: n }, () => usual), ...last])
+const after = (n: number, usual: WorkBlock[], ...last: WorkBlock[][]): RestRecord[] => run([...Array.from({ length: n }, () => usual), ...last])
 const at = (day: string, hours: number, offset = 0): number => dayStart(day, offset)! + h(hours)
 const FAR = at('2027-06-01', 0)
 const states = (day: { checks: ReturnType<typeof checkSpan> | null }): Record<RestRule, string> =>
@@ -174,7 +174,7 @@ describe('time nobody recorded', () => {
 describe('the ship’s clock', () => {
   it('clocks back 1 h: the day has 25 h, and the extra hour is recorded', () => {
     const usual = presetBlocks('8-12')
-    const west: RestDayInput[] = [...run([usual, usual, usual], DAY, 480), ...run([usual, usual], plus(3), 420)]
+    const west: RestRecord[] = [...run([usual, usual, usual], DAY, 480), ...run([usual, usual], plus(3), 420)]
     const placed = placeDays(west)
     expect(placed.map((p) => (p.end - p.start) / 60)).toEqual([24, 24, 25, 24, 24])
     expect(checkDays(west, FAR)[2]).toMatchObject({ length: h(25), rest: h(17), work: h(8) })
@@ -182,17 +182,17 @@ describe('the ship’s clock', () => {
 
   it('clocks forward 1 h: the day has 23 h and the lost hour is not rest', () => {
     const usual = presetBlocks('4-8')
-    const east: RestDayInput[] = [...run([usual, usual, usual], DAY, 480), ...run([usual, usual], plus(3), 540)]
+    const east: RestRecord[] = [...run([usual, usual, usual], DAY, 480), ...run([usual, usual], plus(3), 540)]
     expect(checkDays(east, FAR)[2]).toMatchObject({ length: h(23), rest: h(15), work: h(8) })
   })
 
   it('the date line: a repeated date and a skipped date leave no gap', () => {
     const usual = presetBlocks('8-12')
-    const eastbound: RestDayInput[] = [...run([usual, usual], DAY, 720), ...run([usual, usual], plus(1), -720)]
+    const eastbound: RestRecord[] = [...run([usual, usual], DAY, 720), ...run([usual, usual], plus(1), -720)]
     const p = placeDays(eastbound)
     expect(p.map((d) => d.source.day)).toEqual([DAY, plus(1), plus(1), plus(2)])
     for (let i = 1; i < p.length; i++) expect(p[i]!.start).toBe(p[i - 1]!.end)
-    const westbound: RestDayInput[] = [...run([usual, usual], DAY, -720), ...run([usual, usual], plus(3), 720)]
+    const westbound: RestRecord[] = [...run([usual, usual], DAY, -720), ...run([usual, usual], plus(3), 720)]
     const q = placeDays(westbound)
     for (let i = 1; i < q.length; i++) expect(q[i]!.start).toBe(q[i - 1]!.end)
     expect(checkDays(westbound, FAR)[2]!.checks?.day.state).toBe('ok')

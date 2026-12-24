@@ -10,6 +10,7 @@ import {
   nextOfKinRepo,
   personProfilesRepo,
   personsRepo,
+  restDaysRepo,
   seaServiceEntriesRepo,
   settingsRepo,
   shipsRepo,
@@ -33,6 +34,7 @@ export const repos = {
   certificates: certificatesRepo,
   seaServiceEntries: seaServiceEntriesRepo,
   homeLeavePlans: homeLeavePlansRepo,
+  restDays: restDaysRepo,
 } as const
 
 export type Repos = typeof repos

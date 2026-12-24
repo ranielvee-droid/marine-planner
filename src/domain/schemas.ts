@@ -478,6 +478,30 @@ export const navLogInputSchema = z.object({
 export type NavLogInput = z.infer<typeof navLogInputSchema>
 
 // ---------------------------------------------------------------------------
+// rest_day (schema v7): the hours of rest record
+// ---------------------------------------------------------------------------
+
+/** Work in minutes from 00:00; a day on which the clocks go back is longer than 24 h. */
+export const restWorkSchema = z
+  .array(
+    z
+      .object({ startMin: z.number().int().min(0).max(1620), endMin: z.number().int().min(0).max(1620) })
+      .refine((b) => b.endMin > b.startMin, { message: 'Work must end after it starts' }),
+  )
+  .max(60)
+
+export const restDayInputSchema = z.object({
+  id: idSchema.optional(),
+  personId: idSchema,
+  assignmentId: idSchema.nullable().optional(),
+  day: ymdSchema,
+  offsetMinutes: z.number().int().min(-840).max(840),
+  work: restWorkSchema,
+  comment: optionalText(500),
+})
+export type RestDayInput = z.infer<typeof restDayInputSchema>
+
+// ---------------------------------------------------------------------------
 // rows as stored (backup data.json)
 // ---------------------------------------------------------------------------
 
@@ -689,6 +713,17 @@ export const navLogRowSchema = z.object({
   notes: textOrNull,
   ...timestampsRow,
 })
+export const restDayRowSchema = z.object({
+  id: idSchema,
+  person_id: idSchema,
+  assignment_id: textOrNull,
+  day: z.string(),
+  offset_min: z.number().int(),
+  work_json: z.string(),
+  comment: textOrNull,
+  confirmed_at: textOrNull,
+  ...timestampsRow,
+})
 export const homeLeavePlanRowSchema = z.object({
   id: idSchema,
   person_id: idSchema,
@@ -718,6 +753,7 @@ export const rowSchemas = {
   home_leave_plan: homeLeavePlanRowSchema,
   job_order: jobOrderRowSchema,
   nav_log: navLogRowSchema,
+  rest_day: restDayRowSchema,
   error_log: errorLogRowSchema,
   backup_log: backupLogRowSchema,
 } as const

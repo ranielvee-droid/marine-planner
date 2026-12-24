@@ -54,7 +54,7 @@ export type RestRule = (typeof REST_RULES)[number]
 /** Work in minutes from the start of the day; the rest of the day is rest. */
 export type WorkBlock = WatchBlock
 
-export interface RestDayInput {
+export interface RestRecord {
   day: Ymd
   offsetMinutes: number
   /** null: the stored record cannot be read, so the day counts as not recorded. */
@@ -120,7 +120,7 @@ export function dayStart(day: Ymd, offsetMinutes: number): number | null {
   return ms === null ? null : ms / 60_000 - offsetMinutes
 }
 
-export interface PlacedDay<T extends RestDayInput = RestDayInput> {
+export interface PlacedDay<T extends RestRecord = RestRecord> {
   source: T
   start: number
   end: number
@@ -130,7 +130,7 @@ export interface PlacedDay<T extends RestDayInput = RestDayInput> {
  * The recorded days in time order, each ending where the next one starts when the clocks changed between
  * them (23 or 25 h days). Two days that overlap for any other reason both keep their 24 h.
  */
-export function placeDays<T extends RestDayInput>(days: readonly T[]): PlacedDay<T>[] {
+export function placeDays<T extends RestRecord>(days: readonly T[]): PlacedDay<T>[] {
   const placed: PlacedDay<T>[] = []
   for (const source of days) {
     const start = dayStart(source.day, source.offsetMinutes)
@@ -146,7 +146,7 @@ export function placeDays<T extends RestDayInput>(days: readonly T[]): PlacedDay
 }
 
 export interface TimelineInput {
-  days: readonly RestDayInput[]
+  days: readonly RestRecord[]
   /** The time that matters, in absolute minutes; everything not recorded in it is unknown. */
   from: number
   to: number
@@ -501,7 +501,7 @@ export type StopWorkBy =
  * The latest time to stop work, for an officer who works from now without a rest: the first minute at which one
  * of the four rules would break. The plan is left out on purpose.
  */
-export function stopWorkBy(days: readonly RestDayInput[], now: number): StopWorkBy {
+export function stopWorkBy(days: readonly RestRecord[], now: number): StopWorkBy {
   const past = buildTimeline({ days, from: now - WEEK_MIN - 2 * DAY_MIN, to: now, now })
   const known = (since: number): boolean => !past.some((s) => s.state === 'unknown' && s.end > since)
   if (!known(now - DAY_MIN)) return { state: 'unknown' }
@@ -534,7 +534,7 @@ export function stopWorkBy(days: readonly RestDayInput[], now: number): StopWork
 // A month of the record
 // ---------------------------------------------------------------------------
 
-export interface CheckedDay<T extends RestDayInput = RestDayInput> {
+export interface CheckedDay<T extends RestRecord = RestRecord> {
   source: T
   start: number
   end: number
@@ -548,7 +548,7 @@ export interface CheckedDay<T extends RestDayInput = RestDayInput> {
 }
 
 /** Checks every recorded day given, with the days around them as context. */
-export function checkDays<T extends RestDayInput>(days: readonly T[], now: number, plan?: TimelineInput['plan']): CheckedDay<T>[] {
+export function checkDays<T extends RestRecord>(days: readonly T[], now: number, plan?: TimelineInput['plan']): CheckedDay<T>[] {
   const placed = placeDays(days)
   const first = placed[0]
   const last = placed[placed.length - 1]

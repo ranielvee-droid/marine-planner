@@ -643,3 +643,34 @@ export interface NavLogRow {
   created_at: string
   updated_at: string
 }
+
+// ---------------------------------------------------------------------------
+// rest_day (schema v7): the hours of rest record
+// ---------------------------------------------------------------------------
+
+/** One recorded ship's day: its work, in minutes from 00:00 at `offsetMinutes`; the rest of the day is rest. */
+export interface RestDay extends Timestamps {
+  id: string
+  personId: string
+  assignmentId: string | null
+  day: Ymd
+  offsetMinutes: number
+  /** null: the stored work cannot be read; the day counts as not recorded. */
+  work: WatchBlock[] | null
+  comment: string | null
+  /** When the officer confirmed the finished day; null while it is still a plan. */
+  confirmedAt: IsoDateTime | null
+}
+
+export interface RestDayRow {
+  id: string
+  person_id: string
+  assignment_id: string | null
+  day: string
+  offset_min: number
+  work_json: string
+  comment: string | null
+  confirmed_at: string | null
+  created_at: string
+  updated_at: string
+}
