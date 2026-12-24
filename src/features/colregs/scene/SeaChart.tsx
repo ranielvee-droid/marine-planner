@@ -10,6 +10,8 @@ import { useBoxSize } from './useBoxSize'
 const PLAN = planPath('cargo')
 /** Length of a drawn ship in px, far larger than to scale. */
 const SHIP_PX = 44
+/** Height kept free for the scale at the bottom, px. */
+const SCALE_STRIP = 26
 /** Distance of the course handle from the middle of the ship. */
 const HANDLE_PX = 66
 const COLOUR = { own: 'var(--color-accent)', other: 'var(--color-ship-other)' } as const
@@ -58,7 +60,9 @@ function path(track: readonly ShipState[], to: number, px: (s: { x: number; y: n
 export function SeaChart({ run, at, label, names, closest, scaleLabel, onMove, onTurn, onDrag, dragging = false, handles, blasts, rate = 1, className, children }: SeaChartProps) {
   const [box, size] = useBoxSize<HTMLDivElement>()
   const ready = size.width > 0
-  const fit = fitTracks([run.own, run.other], size.width, size.height)
+  // The strip along the bottom belongs to the scale.
+  const fit = fitTracks([run.own, run.other], size.width, size.height - SCALE_STRIP)
+  fit.y -= SCALE_STRIP / 2 / fit.scale
   const view = useGlidingView(fit, ready, dragging)
   return (
     <div ref={box} className={cn('relative overflow-hidden bg-chart-sea select-none', className)} role={onMove ? 'group' : undefined} aria-label={onMove ? label : undefined}>

@@ -17,12 +17,12 @@ export function GlowDefs({ id }: { id: string }) {
   )
 }
 
-/** One light around (0, 0): `r` is the radius of its bright core. `id` is that of the `GlowDefs` in the same drawing. */
-export function Glow({ id, colour, r }: { id: string; colour: LightColour; r: number }) {
+/** One light, around (0, 0) unless placed: `r` is the radius of its bright core. `id` is that of the `GlowDefs` in the same drawing. */
+export function Glow({ id, colour, r, x = 0, y = 0 }: { id: string; colour: LightColour; r: number; x?: number; y?: number }) {
   return (
     <>
-      <circle r={r * 5.5} fill={`url(#${id}-${colour})`} />
-      <circle r={r} fill={LIGHT_VAR[colour]} />
+      <circle cx={x} cy={y} r={r * 5.5} fill={`url(#${id}-${colour})`} />
+      <circle cx={x} cy={y} r={r} fill={LIGHT_VAR[colour]} />
     </>
   )
 }

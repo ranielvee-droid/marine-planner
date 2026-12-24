@@ -381,5 +381,350 @@
       "signal": "A fog signal that seems to come from forward of your beam, or a ship you cannot keep clear of ahead: slow down to the least speed that still steers, or stop, and go on with great care until the danger is over."
     },
     "disclaimer": "A teaching model with a contact that never changes speed. The scope reaches 6 NM, with a ring every 2 NM. A turn is not always the best answer: slowing down or stopping may be."
+  },
+  "sounds": {
+    "title": "Sound signals",
+    "stage": "The signal",
+    "length": "Length of the ship",
+    "whistle": {
+      "from200": "200 m or more",
+      "from75": "75 to 200 m",
+      "under75": "Under 75 m"
+    },
+    "lengthHint": "The longer the ship, the deeper her whistle.",
+    "group": {
+      "sight": "Ships in sight of one another",
+      "channel": "Narrow channels and bends",
+      "fog": "In fog, under way",
+      "anchor": "In fog, at anchor or aground"
+    },
+    "everyMinute": "Repeat it at least every minute.",
+    "everyTwo": "Repeat it at least every 2 minutes.",
+    "disclaimer": "Made by the app to teach the pattern, not recorded from a ship. A short blast lasts about 1 second, a prolonged blast 4 to 6 seconds."
+  },
+  "signal": {
+    "toStarboard": {
+      "name": "I am turning to starboard",
+      "sounds": "One short blast",
+      "note": "Given by a power-driven vessel under way as she turns, when another ship is in sight. A white all-round light may flash once with it."
+    },
+    "toPort": {
+      "name": "I am turning to port",
+      "sounds": "Two short blasts",
+      "note": "Given by a power-driven vessel under way as she turns, when another ship is in sight. The light flashes twice."
+    },
+    "astern": {
+      "name": "My engines are going astern",
+      "sounds": "Three short blasts",
+      "note": "It tells what the engines do. The ship may still be moving ahead."
+    },
+    "doubt": {
+      "name": "I do not understand you, or I doubt that you do enough",
+      "sounds": "At least five short, rapid blasts",
+      "note": "Any ship may have to give it, a sailing vessel too. The light gives at least five short, rapid flashes."
+    },
+    "overtakeStarboard": {
+      "name": "I want to pass you on your starboard side",
+      "sounds": "Two prolonged blasts, one short",
+      "note": "For a narrow channel, when the ship ahead has to make room before you can pass."
+    },
+    "overtakePort": {
+      "name": "I want to pass you on your port side",
+      "sounds": "Two prolonged blasts, two short",
+      "note": "For a narrow channel, when the ship ahead has to make room before you can pass."
+    },
+    "overtakeAgree": {
+      "name": "I agree, you may pass",
+      "sounds": "One prolonged, one short, one prolonged, one short",
+      "note": "The ship ahead gives it and makes room. If she doubts that it is safe, she gives five short blasts instead."
+    },
+    "bend": {
+      "name": "I am coming to a bend",
+      "sounds": "One prolonged blast",
+      "note": "For a bend or any place where something hides other ships. A ship that hears it from the other side answers with the same."
+    },
+    "making": {
+      "name": "Power-driven, making way",
+      "sounds": "One prolonged blast",
+      "note": "Under way and moving through the water."
+    },
+    "stopped": {
+      "name": "Power-driven, stopped",
+      "sounds": "Two prolonged blasts, about 2 seconds apart",
+      "note": "Under way but making no way through the water."
+    },
+    "hampered": {
+      "name": "Under way, and less able to keep clear",
+      "sounds": "One prolonged blast, two short",
+      "note": "For a vessel not under command, restricted in her ability to manoeuvre, constrained by her draught, sailing, fishing, or towing or pushing another."
+    },
+    "towed": {
+      "name": "The last vessel of a tow",
+      "sounds": "One prolonged blast, three short",
+      "note": "Only if she has a crew on board, and right after the signal of the tug where possible."
+    },
+    "pilotId": {
+      "name": "Pilot vessel on duty",
+      "sounds": "Four short blasts",
+      "note": "She may add it to her other fog signals to show who she is."
+    },
+    "anchorBell": {
+      "name": "At anchor, under 100 m long",
+      "sounds": "The bell, rung rapidly for about 5 seconds",
+      "note": "A vessel under 12 m may make some other efficient sound instead."
+    },
+    "anchorGong": {
+      "name": "At anchor, 100 m or longer",
+      "sounds": "The bell forward, then the gong aft, about 5 seconds each",
+      "note": "The two sounds from the two ends show how much room she takes."
+    },
+    "anchorWarning": {
+      "name": "At anchor, and you are coming close",
+      "sounds": "One short, one prolonged, one short",
+      "note": "A vessel at anchor may add it to warn a ship that approaches."
+    },
+    "agroundBell": {
+      "name": "Aground",
+      "sounds": "Three strokes on the bell, the bell rung rapidly, three strokes",
+      "note": "At 100 m or longer the gong follows from aft. She may add a whistle signal that fits."
+    }
+  },
+  "rules": {
+    "title": "The Rules",
+    "search": "Search the Rules",
+    "noneTitle": "No Rule found",
+    "noneBody": "Try a Rule number, or one word such as fog, tow or anchor.",
+    "rule": "Rule {{id}}",
+    "ruleRange": "Rules {{id}}",
+    "annex": "Annex {{id}}",
+    "heading": "{{rule}}: {{title}}",
+    "part": {
+      "A": "Part A: General",
+      "B1": "Part B: In any visibility",
+      "B2": "Part B: In sight of one another",
+      "B3": "Part B: In restricted visibility",
+      "C": "Part C: Lights and shapes",
+      "D": "Part D: Sound and light signals",
+      "E": "Part E: Exemptions",
+      "F": "Part F: Checking compliance",
+      "annex": "Annexes"
+    },
+    "picture": "Picture",
+    "keys": "Key points",
+    "tool": {
+      "lights": "See the lights and shapes",
+      "encounter": "Try it in the simulator",
+      "fog": "Try it on the radar",
+      "sounds": "Hear the signals"
+    },
+    "turnPage": "Other Rules",
+    "before": "Back to {{rule}}",
+    "after": "On to {{rule}}",
+    "disclaimer": "A summary in our own words for study. On board, the official text of the Rules decides."
+  },
+  "figure": {
+    "waters": {
+      "label": "A chart from the high seas into a river. The Rules hold everywhere; in the river local rules may be added.",
+      "sea": "High seas",
+      "rules": "The Rules apply",
+      "river": "River or harbour",
+      "local": "Local rules too"
+    },
+    "steps": {
+      "follow": "Follow the Rules",
+      "followNote": "Every one of them, and good seamanship as well.",
+      "allow": "Allow for every danger",
+      "allowNote": "Shallow water, a third ship, what each ship can do.",
+      "depart": "Depart only in immediate danger",
+      "departNote": "As far as you need to get out of it, and no further."
+    },
+    "fleet": {
+      "power": "Power-driven",
+      "sail": "Sailing",
+      "trawl": "Fishing",
+      "nuc": "Not under command",
+      "ram": "Restricted in her ability to manoeuvre",
+      "cbd": "Constrained by her draught"
+    },
+    "sections": {
+      "any": "Rules 4 to 10",
+      "anyNote": "In any visibility",
+      "sight": "Rules 11 to 18",
+      "sightNote": "The ships see each other",
+      "fog": "Rule 19",
+      "fogNote": "Fog or rain hides them"
+    },
+    "lookout": {
+      "label": "Three circles round a ship: hearing reaches least far, sight farther, radar and AIS farthest.",
+      "hearing": "Hearing",
+      "hearingHow": "Fog signals",
+      "sight": "Sight",
+      "sightHow": "Eyes, binoculars",
+      "radar": "Radar and AIS",
+      "radarHow": "Farthest of all"
+    },
+    "speed": {
+      "label": "Two ships in fog. At full speed the distance to stop is longer than the distance you can see. At low speed it is shorter.",
+      "sight": "You see this far",
+      "fast": "Full speed",
+      "fastNote": "too fast",
+      "slow": "Low speed",
+      "slowNote": "stops in time",
+      "stops": "Distance to stop"
+    },
+    "plots": {
+      "label": "Two radar plots of the same ship. After many small changes the track bends so slowly that it is hard to see. After one large change it turns at once.",
+      "small": "Many small changes",
+      "smallNote": "Hard to notice",
+      "large": "One large change",
+      "largeNote": "Seen at once"
+    },
+    "channel": {
+      "label": "A channel with a bend. Each ship keeps to her own starboard side, and one sounds a prolonged blast before the bend.",
+      "blast": "Prolonged blast",
+      "side": "Starboard side",
+      "both": "for both ships",
+      "blastNote": "before the bend"
+    },
+    "scheme": {
+      "label": "A traffic separation scheme from above: two lanes with a zone between them, one ship crossing on a heading at right angles, one joining at a small angle.",
+      "zone": "Separation zone",
+      "cross": "Cross",
+      "crossNote": "heading at right angles",
+      "join": "Join from the side",
+      "joinNote": "at a small angle"
+    },
+    "wind": {
+      "different": "Wind on different sides",
+      "differentNote": "The one with the wind on her port side keeps clear.",
+      "same": "Wind on the same side",
+      "sameNote": "The one to windward keeps clear.",
+      "unsure": "Not sure",
+      "unsureNote": "You have it on your port side and cannot tell hers: you keep clear.",
+      "legend": "The wind blows from the top. The blue one keeps clear."
+    },
+    "stern": {
+      "label": "A ship from above. Whoever comes up inside the sector of 135 degrees astern is overtaking.",
+      "sector": "Overtaking",
+      "angle": "22.5° abaft",
+      "beam": "Beam",
+      "ahead": "Crossing or head-on"
+    },
+    "ladder": {
+      "label": "Who keeps clear of whom, from the top down",
+      "hampered": "Not under command, or restricted",
+      "hamperedNote": "Everybody below keeps clear of them.",
+      "fish": "Fishing",
+      "fishNote": "Keeps clear of the step above, as far as she can.",
+      "sail": "Sailing",
+      "sailNote": "Keeps clear of the two steps above.",
+      "power": "Power-driven",
+      "powerNote": "Keeps clear of all above."
+    },
+    "fog": {
+      "pull": "Pull the contact round you to see how the answer changes."
+    },
+    "day": {
+      "label": "One day from midnight to midnight. Lights from sunset to sunrise, and by day in poor visibility. Shapes by day.",
+      "sunrise": "Sunrise",
+      "sunset": "Sunset",
+      "lights": "Lights",
+      "shapes": "Shapes",
+      "fog": "and in poor visibility"
+    },
+    "arcs": {
+      "label": "The arcs of the lights from above: masthead light 225 degrees, sidelights 112.5 degrees each, sternlight 135 degrees."
+    },
+    "ranges": {
+      "from50": "50 m or longer",
+      "from12": "12 m to under 50 m",
+      "under12": "Under 12 m",
+      "masthead": "Masthead light",
+      "side": "Sidelights",
+      "other": "Other lights",
+      "under20": "From 12 m to under 20 m the masthead light needs only 3 NM."
+    },
+    "vessel": {
+      "night": "At night.",
+      "day": "By day."
+    },
+    "seaplane": {
+      "label": "A seaplane on the water from above, with red and green at the wing tips and white lights ahead and astern.",
+      "wing": "At the wing tip",
+      "near": "As close to the Rules as she can"
+    },
+    "sounds": {
+      "play": "Play: {{name}}",
+      "stop": "Stop: {{name}}",
+      "short": "Short blast",
+      "shortNote": "About 1 second",
+      "prolonged": "Prolonged blast",
+      "prolongedNote": "4 to 6 seconds"
+    },
+    "equipment": {
+      "whistle": "Whistle",
+      "bell": "Bell",
+      "gong": "Gong",
+      "whistleFrom": "12 m",
+      "bellFrom": "20 m",
+      "gongFrom": "100 m or longer"
+    },
+    "searchlight": {
+      "label": "At night a ship points her searchlight at a rock, and not at the other ship.",
+      "danger": "The danger",
+      "you": "You",
+      "her": "Do not blind her"
+    },
+    "dates": {
+      "adopted": "October 1972",
+      "adoptedNote": "The Rules are adopted in London.",
+      "force": "15 July 1977",
+      "forceNote": "They come into force. Older ships get extra time for some details.",
+      "audit": "1 January 2016",
+      "auditNote": "Part F comes into force: the IMO audits the countries."
+    },
+    "positions": {
+      "label": "A ship from the side at night with the distances between her masthead lights: at least 4.5 metres in height, half her length apart.",
+      "higher": "4.5 m or more",
+      "hull": "6 m or more",
+      "apart": "half her length or more"
+    },
+    "pairs": {
+      "label": "Four pairs of lights in a line: white and white, white and red, red and red, yellow and yellow.",
+      "shooting": "Shooting",
+      "shootingNote": "the net",
+      "hauling": "Hauling",
+      "haulingNote": "the net",
+      "fast": "Net fast",
+      "fastNote": "on something",
+      "seiner": "Purse seiner",
+      "seinerNote": "flash in turn"
+    },
+    "pitch": {
+      "from200": "Heard at 2 NM",
+      "from75": "Heard at 1.5 NM",
+      "under75": "Heard at 1 NM, under 20 m at 0.5 NM",
+      "band": "{{from}} to {{to}} Hz"
+    },
+    "distress": {
+      "gun": "A gun or a bang about every minute",
+      "horn": "A fog signal that never stops",
+      "stars": "Rockets with red stars, one after another",
+      "sos": "SOS, by light, sound or any other way",
+      "mayday": "The word Mayday by radio",
+      "flags": "The code flags N over C",
+      "square": "A square flag with a ball above or below it",
+      "flames": "Flames on board, as from a burning barrel of oil",
+      "flare": "A red parachute flare or hand flare",
+      "smoke": "Orange smoke",
+      "arms": "Arms stretched out, raised and lowered slowly",
+      "dsc": "A distress alert by DSC",
+      "satellite": "A distress alert by satellite",
+      "epirb": "The signal of an EPIRB",
+      "sart": "Approved radio signals, such as a radar transponder",
+      "air": "To be found from the air",
+      "canvas": "Orange canvas with a black square and circle",
+      "dye": "Dye that colours the water"
+    }
   }
 }

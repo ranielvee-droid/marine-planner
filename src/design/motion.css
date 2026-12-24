@@ -179,3 +179,23 @@ html[data-motion="rich"] .motion-digit-down::before { top: 100%; }
 html[data-motion="rich"] .skeleton-pulse {
   animation: none;
 }
+
+/* Pictures of the COLREGs cards (DESIGN.md §9, content motion): a line draws itself once when the card
+   opens, the parts that belong to it follow. On every screen size; reduced motion shows the finished
+   picture. Lines carry pathLength="1". */
+@keyframes sa-line-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pic-draw {
+    stroke-dasharray: 1;
+    animation: sa-line-draw 520ms var(--ease-in-out) both;
+    animation-delay: var(--pic-delay, 0ms);
+  }
+  .pic-in {
+    animation: sa-fade-in 240ms var(--ease-out) both;
+    animation-delay: var(--pic-delay, 0ms);
+  }
+}

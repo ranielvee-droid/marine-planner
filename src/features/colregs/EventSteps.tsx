@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/design/cn'
 import { Figures } from '@/design/components'
 import type { Run } from '@/domain/colregs/encounter'
+import { EVEN_FIGURES } from '@/features/study/format'
 
 import { currentEvent, eventText } from './encounterWords'
 
@@ -36,7 +37,7 @@ export function EventSteps({ run, at, onSeek, fog = false }: EventStepsProps) {
             )}
           >
             <span className="numerals text-label text-text-muted">{t('unit.minutes', { count: Math.round(event.at) })}</span>
-            <span className={cn('text-body', event.at === current && 'font-strong')}>
+            <span className={cn('text-body', event.at === current && `font-strong ${EVEN_FIGURES}`)}>
               <Figures text={eventText(t, event, run, fog)} />
             </span>
           </button>

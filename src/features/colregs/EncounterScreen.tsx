@@ -4,9 +4,12 @@ import { useNavigate, useSearchParams } from 'react-router'
 
 import { haptics } from '@/data/platform/haptics'
 import { Button, Card, CardTitle, Figures, PageContainer, PillGroup, Slider, StatusChip, Toggle } from '@/design/components'
+import { cn } from '@/design/cn'
 import { ScrollText, TriangleAlert } from '@/design/icons'
 import { MEETINGS, type Meeting, POLICIES, PRESETS, type Policy, type PresetId, RANGE_LIMITS, bearingTo, collisionCourse, norm360, runEncounter, sampleAt, shipsOf, situation } from '@/domain/colregs/encounter'
 import { norm180, variantOf } from '@/domain/colregs/vessels'
+
+import { EVEN_FIGURES } from '@/features/study/format'
 
 import { approachText, eventSignal, isSteady, miles, momentText, verdictKey } from './encounterWords'
 import { EventSteps } from './EventSteps'
@@ -139,7 +142,7 @@ export default function EncounterScreen() {
               ].map((fact) => (
                 <div key={fact.id} className="flex flex-col-reverse justify-end">
                   <dt className="text-label text-text-muted">{t(`encounter.facts.${fact.id}`)}</dt>
-                  <dd className="m-0 text-body-lg font-strong text-text">
+                  <dd className={cn('m-0 text-body-lg font-strong text-text', EVEN_FIGURES)}>
                     <Figures text={`${fact.value}${fact.note ? ` ${fact.note}` : ''}`} />
                   </dd>
                 </div>

@@ -42,7 +42,7 @@ export default function FogScreen() {
     <PageContainer variant="dashboard" className="flex flex-col gap-4" data-testid="fog" data-sector={sector}>
       <PillGroup<Place | ''> label={t('fog.places')} options={(Object.keys(PLACES) as Place[]).map((id) => ({ value: id, label: t(`fog.place.${id}`) }))} value={place} onChange={(id) => (id ? go(PLACES[id]) : undefined)} layout="auto" testId="fog-places" />
       <div className="grid grid-cols-1 items-start gap-4 expanded:grid-cols-[minmax(0,1fr)_minmax(300px,38%)] expanded:gap-5">
-        <Card as="section" padding="none" className="min-w-0 overflow-hidden" aria-label={t('fog.scope')}>
+        <Card as="section" padding="none" className="min-w-0 overflow-hidden expanded:sticky expanded:top-0" aria-label={t('fog.scope')}>
           <div className="flex justify-center bg-night">
             <RadarScope
               run={run}

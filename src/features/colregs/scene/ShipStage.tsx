@@ -1,4 +1,4 @@
-import { memo, useId, useMemo } from 'react'
+import { type ReactNode, memo, useId, useMemo } from 'react'
 
 import { cn } from '@/design/cn'
 import { HULLS, type HullId, type VesselVariant, isLit } from '@/domain/colregs/vessels'
@@ -24,6 +24,8 @@ export interface ShipStageProps {
   /** What is seen, in words. */
   label: string
   className?: string
+  /** Drawn over everything, in metres of the drawing (see `toScreen`). */
+  children?: ReactNode
 }
 
 /** Posts for signals that hang clear of the masts of the model. */
@@ -118,7 +120,7 @@ const ShipSolid = memo(function ShipSolid({ hull, aspect, posts, dusk }: { hull:
  * A ship seen from any side, by day with her shapes or by night with the lights that can be seen from there. The
  * parent sets the size of the box; sky and sea fill it at any proportion.
  */
-export function ShipStage({ variant, aspect, lit, outline = true, label, className }: ShipStageProps) {
+export function ShipStage({ variant, aspect, lit, outline = true, label, className, children }: ShipStageProps) {
   const id = useId()
   const { hull, lights, shapes, way } = variant
   const length = lengthOf(hull)
@@ -190,6 +192,7 @@ export function ShipStage({ variant, aspect, lit, outline = true, label, classNa
           </g>
         )
       })}
+      {children}
     </svg>
   )
 }

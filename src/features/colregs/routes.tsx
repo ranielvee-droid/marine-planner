@@ -10,7 +10,12 @@ const EncounterScreen = lazy(() => import('./EncounterScreen'))
 const FogScreen = lazy(() => import('./FogScreen'))
 // eslint-disable-next-line react-refresh/only-export-components
 const LightsScreen = lazy(() => import('./LightsScreen'))
+// eslint-disable-next-line react-refresh/only-export-components
+const RulesScreen = lazy(() => import('./RulesScreen'))
+// eslint-disable-next-line react-refresh/only-export-components
+const SoundsScreen = lazy(() => import('./SoundsScreen'))
 
+const rules = { titleKey: 'colregs:rules.title', showBack: true } satisfies RouteHandle
 const lights = { titleKey: 'colregs:lights.title', showBack: true } satisfies RouteHandle
 
 export const routes: RouteObject[] = [
@@ -18,4 +23,7 @@ export const routes: RouteObject[] = [
   { path: '/study/colregs/fog', handle: { titleKey: 'colregs:fog.title', showBack: true } satisfies RouteHandle, Component: FogScreen },
   { path: '/study/colregs/lights', handle: lights, Component: LightsScreen },
   { path: '/study/colregs/lights/:vessel', handle: lights, Component: LightsScreen },
+  { path: '/study/colregs/rules', handle: rules, Component: RulesScreen },
+  { path: '/study/colregs/rules/:rule', handle: rules, Component: RulesScreen },
+  { path: '/study/colregs/sounds', handle: { titleKey: 'colregs:sounds.title', showBack: true } satisfies RouteHandle, Component: SoundsScreen },
 ]
