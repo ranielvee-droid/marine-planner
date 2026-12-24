@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { useSettings } from '@/app/providers'
-import { Button, Card, CardHeader, CardTitle, Figures, InlineNotice, Readout, Skeleton } from '@/design/components'
+import { Button, Card, CardHeader, CardTitle, Figures, InlineNotice, Readout, Skeleton, Tag } from '@/design/components'
 import { cn } from '@/design/cn'
-import { GraduationCap, RotateCcw } from '@/design/icons'
+import { GraduationCap, RotateCcw, Timer } from '@/design/icons'
 import { shipDateAt } from '@/domain/jobOrders'
 import { planToday } from '@/domain/study'
-import { STUDY_BASE } from '@/features/study/model'
+import { runningExam } from '@/domain/studyExam'
+import { useExamName } from '@/features/study/format'
+import { EXAM_RUN_PATH, STUDY_BASE } from '@/features/study/model'
 import { useStudyData } from '@/features/study/useStudyData'
 import { formatYmd } from '@/lib/dates'
 
@@ -18,6 +20,7 @@ import { useMinuteClock } from '../useClock'
 export const StudyCard = memo(function StudyCard({ className }: { className?: string }) {
   const { t, i18n } = useTranslation('study')
   const navigate = useNavigate()
+  const name = useExamName()
   const { settings } = useSettings()
   const today = shipDateAt(useMinuteClock(), settings.time.zoneOffsetMinutes)
   const { load, reload } = useStudyData(today)
@@ -47,6 +50,20 @@ export const StudyCard = memo(function StudyCard({ className }: { className?: st
         >
           {t('loadError')}
         </InlineNotice>
+      </Card>
+    )
+  }
+  const exam = runningExam(data.exams)
+  if (exam) {
+    return (
+      <Card as="section" interactive onClick={() => void navigate(EXAM_RUN_PATH)} aria-labelledby="home-study-title" data-testid="home-study" data-state="exam" className={className}>
+        <div className="flex flex-col items-start gap-3">
+          <div className="self-stretch">{header}</div>
+          <Tag icon={Timer} label={t('exam.entryContinue')} />
+          <p className="text-body text-text-muted">
+            <Figures text={t('exam.entryRunning', { name: name(exam), done: exam.items.filter((i) => i.picked !== null).length, total: exam.items.length })} />
+          </p>
+        </div>
       </Card>
     )
   }

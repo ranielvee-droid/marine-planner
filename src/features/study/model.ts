@@ -31,6 +31,12 @@ export const questionPath = (id: string, selection: Partial<Selection> = {}): st
 export const editPath = (id: string, selection: Partial<Selection> = {}): string => `${QUESTIONS_BASE}/${encodeURIComponent(id)}/edit${query(selection)}`
 export const newQuestionPath = (selection: Partial<Selection> = {}): string => `${QUESTIONS_BASE}/new${query(selection)}`
 export const SESSION_PATH = `${STUDY_BASE}/session`
+/** Mock exams: the way in with the results, the paper being answered, and one result. */
+export const EXAM_BASE = `${STUDY_BASE}/exam`
+export const EXAM_RUN_PATH = `${EXAM_BASE}/run`
+export const examPath = (id: string): string => `${EXAM_BASE}/${encodeURIComponent(id)}`
+/** Practice of the questions that an exam did not have right. */
+export const practiceExamPath = (id: string): string => `${SESSION_PATH}?practice=1&exam=${encodeURIComponent(id)}`
 export const practicePath = (selection: Partial<Selection> = {}): string => `${SESSION_PATH}${query(selection, { practice: '1' })}`
 
 /** The questions of a selection. Those taken out show only under their own filter. */

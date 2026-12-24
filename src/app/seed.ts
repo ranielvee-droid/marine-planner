@@ -34,10 +34,12 @@ import {
   settingsRepo,
   shipsRepo,
   watchSchedulesRepo,
+  studyExamRepo,
   studyRepo,
 } from '@/data/repositories'
 import type { CertificateInput, JobOrderInput } from '@/domain/schemas'
-import { type StudyQuestion, type StudyState, planToday, seededRandom, sessionToday } from '@/domain/study'
+import { type StudyCategory, type StudyQuestion, type StudyState, planToday, seededRandom, sessionToday } from '@/domain/study'
+import { type ExamKind, type StudyExam, composeExam, emptyItems, examMinutes, examPool, markExam } from '@/domain/studyExam'
 import { newId, nowIso } from '@/domain/ids'
 import type { CertificateScanKind } from '@/domain/types'
 import { addDaysYmd, addMonthsYmd, todayYmd } from '@/domain/ymd'
@@ -199,6 +201,13 @@ const DEMO_QUESTIONS = [
   { category: 'cargo', prompt: 'Sample: what is the tank top limit of hold 3?', answer: '20 t/m²', wrong: ['12 t/m²', '15 t/m²', '25 t/m²'], reference: 'Sample ship’s loading manual' },
 ] as const
 
+const DEMO_EXAMS: readonly { ago: number; kind: ExamKind; category: StudyCategory | null; sure: number; minutes: number }[] = [
+  { ago: 24, kind: 'short', category: null, sure: 0.55, minutes: 45 },
+  { ago: 15, kind: 'full', category: null, sure: 0.62, minutes: 81 },
+  { ago: 9, kind: 'subject', category: 'colregs', sure: 0.8, minutes: 22 },
+  { ago: 3, kind: 'full', category: null, sure: 0.76, minutes: 74 },
+]
+
 export async function seedStudy(tx: Executor, personId: string, today: string, bank: readonly StudyQuestion[], now: () => string): Promise<void> {
   const own: StudyQuestion[] = []
   for (const q of DEMO_QUESTIONS) own.push(await studyRepo.save(tx, personId, { ...q, wrong: [...q.wrong] }, now))
@@ -213,6 +222,24 @@ export async function seedStudy(tx: Executor, personId: string, today: string, b
       const { state } = await studyRepo.record(tx, personId, question, chance() < 0.78 ? 'right' : 'wrong', day, now)
       states.set(question.id, state)
     }
+  }
+  // Four mock exams, the scores rising.
+  const pool = examPool(questions, states)
+  const byId = new Map(questions.map((q) => [q.id, q]))
+  const exams: StudyExam[] = []
+  for (const { ago, kind, category, sure, minutes } of DEMO_EXAMS) {
+    const day = addDaysYmd(today, -ago) ?? today
+    const paper = composeExam(pool, kind, category, exams, ago)
+    const startedAt = Date.parse(`${day}T12:00:00.000Z`)
+    const items = emptyItems(paper).map((item, i) => {
+      const question = paper[i]!
+      const left = i >= paper.length - (sure < 0.6 ? 2 : 0)
+      return { ...item, picked: left ? null : chance() < sure ? question.answer : question.wrong[0]!, marked: chance() < 0.1 }
+    })
+    const exam = await studyExamRepo.start(tx, personId, { kind, category, seed: ago, passMark: 70, minutes: examMinutes(paper.length), day, startedAt, items }, now)
+    const marked = markExam(exam, byId, startedAt + minutes * 60_000)
+    await studyExamRepo.finish(tx, personId, marked, now)
+    exams.push(marked)
   }
 }
 

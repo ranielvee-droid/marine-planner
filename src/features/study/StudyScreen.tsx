@@ -15,6 +15,7 @@ import { useMinuteClock } from '@/features/home/useClock'
 import { formatYmd } from '@/lib/dates'
 
 import { AnswersChart } from './AnswersChart'
+import { ExamEntry } from './ExamEntry'
 import { CATEGORY_ICONS, MASTERY_FILL } from './format'
 import { SESSION_PATH, practicePath, questionsPath, selectQuestions } from './model'
 import { LegendItem, MasteryBar } from './parts'
@@ -55,6 +56,8 @@ function Overview({ data, today }: { data: StudyData; today: Ymd }) {
   return (
     <PageContainer variant="wide" className="items-start gap-4 medium:gap-5" data-testid="study">
       <TodayHero plan={plan} answeredToday={answers.some((a) => a.day === today)} language={i18n.language} onStart={go(SESSION_PATH)} onPractise={go(practicePath())} />
+
+      <ExamEntry exams={data.exams} className="col-span-full" />
 
       <Card as="section" aria-labelledby="study-subjects" padding="none" className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 pt-5 pb-2">

@@ -6,21 +6,25 @@ import type { DayShape, LightColour, StudyFigure } from '@/domain/study'
 
 import { MASTERY_FILL } from './format'
 
-export interface MasteryBarProps {
-  known: number
-  learning: number
-  fresh: number
+export interface BarPart {
+  id: string
+  count: number
+  fill: string
 }
 
-/** How much of a subject is known, still being learned, or not asked yet. The figures stand beside it in words. */
-export function MasteryBar(props: MasteryBarProps) {
-  const total = props.known + props.learning + props.fresh
-  if (total === 0) return null
+/** One whole split into its parts. The figures stand beside it in words. */
+export function PartsBar({ parts, ...rest }: { parts: readonly BarPart[]; 'data-testid'?: string }) {
+  if (parts.every((p) => p.count === 0)) return null
   return (
-    <span aria-hidden className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-pill" data-testid="study-mastery">
-      {(['known', 'learning', 'fresh'] as const).map((part) => (props[part] > 0 ? <span key={part} data-part={part} className={cn('min-w-1 rounded-[3px]', MASTERY_FILL[part])} style={{ flexGrow: props[part], flexBasis: 0 }} /> : null))}
+    <span aria-hidden className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-pill" {...rest}>
+      {parts.map((p) => (p.count > 0 ? <span key={p.id} data-part={p.id} className={cn('min-w-1 rounded-[3px]', p.fill)} style={{ flexGrow: p.count, flexBasis: 0 }} /> : null))}
     </span>
   )
+}
+
+/** How much of a subject is known, still being learned, or not asked yet. */
+export function MasteryBar(props: { known: number; learning: number; fresh: number }) {
+  return <PartsBar data-testid="study-mastery" parts={(['known', 'learning', 'fresh'] as const).map((id) => ({ id, count: props[id], fill: MASTERY_FILL[id] }))} />
 }
 
 /** One entry of a chart legend: a swatch and its name in text colour. */
@@ -33,9 +37,14 @@ export function LegendItem({ fill, label }: { fill: string; label: string }) {
   )
 }
 
-export function ResultChip({ right }: { right: boolean }) {
+export function ResultChip({ right, size = 'md' }: { right: boolean; size?: 'sm' | 'md' }) {
   const { t } = useTranslation('study')
-  return <StatusChip kind={right ? 'ok' : 'overdue'} label={t(right ? 'session.right' : 'session.wrong')} data-testid="study-result" data-state={right ? 'right' : 'wrong'} />
+  return <StatusChip kind={right ? 'ok' : 'overdue'} size={size} label={t(right ? 'session.right' : 'session.wrong')} data-testid="study-result" data-state={right ? 'right' : 'wrong'} />
+}
+
+export function PassedChip({ passed, size = 'md' }: { passed: boolean; size?: 'sm' | 'md' }) {
+  const { t } = useTranslation('study')
+  return <StatusChip kind={passed ? 'ok' : 'overdue'} size={size} label={t(passed ? 'exam.passed' : 'exam.notPassed')} data-testid="exam-passed" data-state={passed ? 'passed' : 'not-passed'} />
 }
 
 const LIGHT: Record<LightColour, string> = { red: 'fill-light-red', white: 'fill-light-white', green: 'fill-light-green', yellow: 'fill-light-yellow' }

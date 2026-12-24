@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
 
@@ -8,23 +8,21 @@ import { haptics } from '@/data/platform/haptics'
 import type { RecordedAnswer } from '@/data/repositories'
 import { Button, Card, EmptyState, Figures, PageContainer, ProgressBar, Tag, toast } from '@/design/components'
 import { cn } from '@/design/cn'
-import { Check, CircleCheck, ICON_SIZES, ICON_STROKE, RotateCcw, TriangleAlert } from '@/design/icons'
+import { CircleCheck, RotateCcw } from '@/design/icons'
 import { shipDateAt } from '@/domain/jobOrders'
 import { type StudyQuestion, type StudyResult, choicesOf, planToday, sessionPractice, sessionToday } from '@/domain/study'
 import { useMinuteClock } from '@/features/home/useClock'
 import { formatYmd } from '@/lib/dates'
 
+import { Choices } from './Choices'
+import { ACTION_BAR, CHOICES_TWO_COLUMNS, EVEN_FIGURES } from './format'
 import { STUDY_BASE, practicePath, selectQuestions, selectionFrom } from './model'
 import { QuestionFigure, ResultChip } from './parts'
 import { StudyFallback } from './StudyFallback'
 import { type StudyApi, type StudyData, useStudyData } from './useStudyData'
 
-// Tablets: the buttons stand right under the question, and the explanation opens below them. Phones: the buttons
-// stay at the bottom edge, for the thumb.
-const ROOMY_ACTIONS = '[@media(min-width:600px)_and_(min-height:500px)]:static [@media(min-width:600px)_and_(min-height:500px)]:order-1 [@media(min-width:600px)_and_(min-height:500px)]:mx-0 [@media(min-width:600px)_and_(min-height:500px)]:mt-0 [@media(min-width:600px)_and_(min-height:500px)]:border-t-0 [@media(min-width:600px)_and_(min-height:500px)]:px-0 [@media(min-width:600px)_and_(min-height:500px)]:py-1'
+/** Tablets: the explanation opens below the buttons. */
 const ROOMY_EXPLANATION = '[@media(min-width:600px)_and_(min-height:500px)]:order-2 [@media(min-width:600px)_and_(min-height:500px)]:mb-6'
-/** Numbers in bold text stay as bold as the words around them. */
-const EVEN_FIGURES = '[&_.numerals]:[font-weight:inherit]'
 
 /** A session (`/study/session`): today's questions, or practice of a chosen set (`?practice=1`). */
 export default function SessionScreen() {
@@ -36,6 +34,14 @@ export default function SessionScreen() {
   const [round, setRound] = useState(0)
   if (api.load.state !== 'ready' || !api.load.data.person) return <StudyFallback api={api} />
   return <Session key={`${params.toString()} ${round}`} api={api} data={api.load.data} params={params} today={today} newPerDay={settings.study.newPerDay} onAgain={() => setRound((n) => n + 1)} />
+}
+
+/** The questions to practise: a selection of the bank, or what an exam missed (`?exam=<id>`). */
+function practiceSet(data: StudyData, params: URLSearchParams): StudyQuestion[] {
+  const examId = params.get('exam')
+  if (examId === null) return selectQuestions(data.questions, data.states, selectionFrom(params))
+  const missed = new Set(data.exams.find((e) => e.id === examId)?.items.flatMap((i) => (i.right ? [] : [i.questionId])))
+  return data.questions.filter((q) => missed.has(q.id))
 }
 
 interface SessionProps {
@@ -65,7 +71,7 @@ function Session({ api, data, params, today, newPerDay, onAgain }: SessionProps)
   const practice = params.get('practice') === '1'
   const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31))
   // The set is fixed when the session starts: answers change what is due, not what is asked next.
-  const [queue] = useState(() => (practice ? sessionPractice(selectQuestions(data.questions, data.states, selectionFrom(params)), data.states, today, seed) : sessionToday(planToday(data.questions, data.states, today, newPerDay), seed)))
+  const [queue] = useState(() => (practice ? sessionPractice(practiceSet(data, params), data.states, today, seed) : sessionToday(planToday(data.questions, data.states, today, newPerDay), seed)))
   const [steps, setSteps] = useState<Step[]>(() => queue.map((question) => ({ question, retry: false })))
   const [at, setAt] = useState(0)
   const [picked, setPicked] = useState<string | null>(null)
@@ -172,11 +178,12 @@ function Session({ api, data, params, today, newPerDay, onAgain }: SessionProps)
             {card ? null : (
               <Choices
                 key={at}
-                question={question}
+                labelledBy="study-prompt"
                 choices={choicesOf(question, seed + at)}
                 picked={picked}
-                checked={outcome !== null}
+                answer={outcome ? question.answer : undefined}
                 onPick={setPicked}
+                className={question.figure ? undefined : CHOICES_TWO_COLUMNS}
               />
             )}
           </div>
@@ -206,7 +213,7 @@ function Session({ api, data, params, today, newPerDay, onAgain }: SessionProps)
       </div>
 
       {/* The buttons keep one place, so checking and going on is one spot. */}
-      <div className={cn('sticky bottom-0 z-10 -mx-4 mt-auto flex flex-row-reverse flex-wrap items-center justify-start gap-3 border-t border-divider bg-bg px-4 py-3 medium:-mx-6 medium:px-6', ROOMY_ACTIONS)} data-testid="study-actions">
+      <div className={ACTION_BAR} data-testid="study-actions">
         {outcome ? (
           <>
             {/* It stands where "Check answer" stood: the second tap of a double tap must not skip the explanation. */}
@@ -246,78 +253,6 @@ function Session({ api, data, params, today, newPerDay, onAgain }: SessionProps)
         )}
       </div>
     </PageContainer>
-  )
-}
-
-interface ChoicesProps {
-  question: StudyQuestion
-  choices: readonly string[]
-  picked: string | null
-  checked: boolean
-  onPick: (choice: string) => void
-}
-
-/** The choices as a radiogroup: one tab stop, arrow keys move and choose. After the check, icon and word mark them. */
-function Choices({ question, choices, picked, checked, onPick }: ChoicesProps) {
-  const { t } = useTranslation('study')
-  const refs = useRef<(HTMLButtonElement | null)[]>([])
-  const at = picked === null ? -1 : choices.indexOf(picked)
-  const onKeyDown = (event: KeyboardEvent): void => {
-    if (checked) return
-    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key]
-    if (!step) return
-    event.preventDefault()
-    const from = at >= 0 ? at : refs.current.findIndex((node) => node === document.activeElement)
-    const to = (from + step + choices.length) % choices.length
-    onPick(choices[to]!)
-    refs.current[to]?.focus()
-  }
-  return (
-    <div role="radiogroup" aria-labelledby="study-prompt" onKeyDown={onKeyDown} className={cn('flex flex-col gap-2', !question.figure && '[@media(min-width:600px)_and_(max-height:499px)]:grid [@media(min-width:600px)_and_(max-height:499px)]:grid-cols-2')} data-testid="study-choices">
-      {choices.map((choice, i) => {
-        const right = checked && choice === question.answer
-        const wrong = checked && choice === picked && !right
-        const chosen = !checked && choice === picked
-        return (
-          <button
-            key={choice}
-            ref={(node) => {
-              refs.current[i] = node
-            }}
-            type="button"
-            role="radio"
-            aria-checked={choice === picked}
-            aria-disabled={checked || undefined}
-            tabIndex={i === Math.max(0, at) ? 0 : -1}
-            data-press={checked ? undefined : 'sink'}
-            data-mark={right ? 'right' : wrong ? 'wrong' : undefined}
-            onClick={() => {
-              if (checked) return
-              if (choice !== picked) void haptics.selection()
-              onPick(choice)
-            }}
-            className={cn(
-              'flex min-h-14 items-center gap-3 rounded-inner border px-4 py-2 text-left text-body-lg transition-colors duration-(--duration-1) ease-out',
-              right ? 'border-status-ok-border bg-status-ok-bg text-text' : wrong ? 'border-status-overdue-border bg-status-overdue-bg text-text' : chosen ? 'border-accent bg-accent-muted font-strong text-accent-text' : 'border-outline bg-surface-raised text-text',
-              checked ? cn('cursor-default', !right && !wrong && 'text-text-muted') : 'cursor-pointer',
-              !checked && !chosen && 'hover:bg-state-hover active:bg-state-pressed',
-            )}
-          >
-            <span className={cn('min-w-0 flex-1', EVEN_FIGURES)}>
-              <Figures text={choice} />
-            </span>
-            {right || wrong ? (
-              <span className={cn('inline-flex shrink-0 items-center gap-1.5 text-label font-strong', right ? 'text-status-ok-fg' : 'text-status-overdue-fg')}>
-                {right ? <CircleCheck aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} /> : <TriangleAlert aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} />}
-                {t(right ? 'session.rightAnswer' : 'session.yourAnswer')}
-              </span>
-            ) : chosen ? (
-              <Check aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" />
-            ) : null}
-          </button>
-        )
-      })}
-    </div>
   )
 }
 

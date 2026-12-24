@@ -18,5 +18,18 @@
   },
   "form": {
     "cancel": "Kanselahin"
+  },
+  "exam": {
+    "start": "Simulan ang eksamen",
+    "continue": "Ituloy ang eksamen",
+    "timeLeft": "Natitirang oras",
+    "answered": "Nasagutan",
+    "open": "Hindi nasagutan",
+    "previous": "Bumalik",
+    "next": "Susunod",
+    "handIn": "Ipasa ang eksamen",
+    "cancel": "Kanselahin ang eksamen",
+    "passed": "Pasado",
+    "notPassed": "Hindi pasado"
   }
 }

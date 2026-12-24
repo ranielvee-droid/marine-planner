@@ -524,6 +524,11 @@ export const ownQuestionInputSchema = z
   .refine((q) => new Set([q.answer, ...q.wrong].map((c) => c.toLowerCase())).size === q.wrong.length + 1, { path: ['wrong'], message: 'choices must differ' })
 export type OwnQuestionInput = z.input<typeof ownQuestionInputSchema>
 
+/** The questions of a mock exam, as stored in `items_json`. */
+export const examItemsSchema = z
+  .array(z.object({ questionId: idSchema, category: z.enum(STUDY_CATEGORIES), picked: z.string().nullable(), marked: z.boolean(), right: z.boolean().nullable() }))
+  .max(200)
+
 // ---------------------------------------------------------------------------
 // rows as stored (backup data.json)
 // ---------------------------------------------------------------------------
@@ -772,6 +777,20 @@ export const studyProgressRowSchema = z.object({
   ...timestampsRow,
 })
 export const studyAnswerRowSchema = z.object({ id: idSchema, person_id: idSchema, question_id: idSchema, category: z.string(), day: z.string(), result: z.string(), ...timestampsRow })
+export const studyExamRowSchema = z.object({
+  id: idSchema,
+  person_id: idSchema,
+  kind: z.string(),
+  category: textOrNull,
+  seed: z.number().int(),
+  pass_mark: z.number().int(),
+  minutes: z.number().int(),
+  day: z.string(),
+  started_at: z.string(),
+  finished_at: textOrNull,
+  items_json: z.string(),
+  ...timestampsRow,
+})
 export const homeLeavePlanRowSchema = z.object({
   id: idSchema,
   person_id: idSchema,
@@ -805,6 +824,7 @@ export const rowSchemas = {
   study_question: studyQuestionRowSchema,
   study_progress: studyProgressRowSchema,
   study_answer: studyAnswerRowSchema,
+  study_exam: studyExamRowSchema,
   error_log: errorLogRowSchema,
   backup_log: backupLogRowSchema,
 } as const

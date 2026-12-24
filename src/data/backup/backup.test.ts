@@ -95,6 +95,7 @@ describe('createBackup', () => {
       'ship',
       'ship_assignment',
       'study_answer',
+      'study_exam',
       'study_progress',
       'study_question',
       'watch_schedule',

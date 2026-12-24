@@ -124,6 +124,11 @@ export {
   Container,
   CloudSun,
   RadioTower,
+  // Mock exam
+  Timer,
+  ClipboardCheck,
+  Bookmark,
+  BookmarkCheck,
 } from 'lucide-react'
 
 export type { LucideIcon, LucideProps } from 'lucide-react'

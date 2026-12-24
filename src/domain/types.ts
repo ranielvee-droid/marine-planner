@@ -702,6 +702,22 @@ export interface StudyAnswerRow {
   updated_at: string
 }
 
+export interface StudyExamRow {
+  id: string
+  person_id: string
+  kind: string
+  category: string | null
+  seed: number
+  pass_mark: number
+  minutes: number
+  day: string
+  started_at: string
+  finished_at: string | null
+  items_json: string
+  created_at: string
+  updated_at: string
+}
+
 export interface RestDayRow {
   id: string
   person_id: string

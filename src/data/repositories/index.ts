@@ -28,3 +28,4 @@ export * from './navLog'
 // Schema v7: the hours of rest record
 export * from './restDays'
 export * from './study'
+export * from './studyExam'

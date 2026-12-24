@@ -1,4 +1,3 @@
-import { useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/design/cn'
@@ -7,6 +6,7 @@ import { formatYmd } from '@/lib/dates'
 
 import { scaleTop } from './format'
 import { LegendItem } from './parts'
+import { usePlotPick } from './usePlotPick'
 
 /**
  * Answers per day: right at the bottom, wrong on top. Point at a day, tap it or use the arrow keys to read its
@@ -14,26 +14,12 @@ import { LegendItem } from './parts'
  */
 export function AnswersChart({ totals }: { totals: readonly DayTotal[] }) {
   const { t, i18n } = useTranslation('study')
-  const [picked, setPicked] = useState<number | null>(null)
+  const { picked, plotProps } = usePlotPick(totals.length)
   const sum = totals.reduce((a, d) => ({ right: a.right + d.right, wrong: a.wrong + d.wrong }), { right: 0, wrong: 0 })
   const top = scaleTop(Math.max(0, ...totals.map((d) => d.right + d.wrong)))
   const day = picked === null ? null : (totals[picked] ?? null)
   const shown = day ?? sum
   const date = (ymd: string): string => formatYmd(ymd, i18n.language)
-
-  const pick = (event: PointerEvent<HTMLDivElement>): void => {
-    const box = event.currentTarget.getBoundingClientRect()
-    if (box.width === 0) return
-    setPicked(Math.max(0, Math.min(totals.length - 1, Math.floor(((event.clientX - box.left) / box.width) * totals.length))))
-  }
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    const last = totals.length - 1
-    const step = { ArrowLeft: Math.max(0, (picked ?? last + 1) - 1), ArrowRight: Math.min(last, (picked ?? last - 1) + 1), Home: 0, End: last }[event.key]
-    if (event.key === 'Escape') setPicked(null)
-    if (step === undefined) return
-    event.preventDefault()
-    setPicked(step)
-  }
 
   return (
     <figure className="m-0 flex flex-col gap-3" data-testid="study-chart">
@@ -52,12 +38,8 @@ export function AnswersChart({ totals }: { totals: readonly DayTotal[] }) {
         <div className="min-w-0 flex-1">
           <div
             role="group"
-            tabIndex={0}
             aria-label={t('chart.label', { count: totals.length, right: sum.right, wrong: sum.wrong })}
-            onPointerDown={pick}
-            onPointerMove={(e) => (e.pointerType === 'mouse' ? pick(e) : undefined)}
-            onPointerLeave={(e) => (e.pointerType === 'mouse' ? setPicked(null) : undefined)}
-            onKeyDown={onKeyDown}
+            {...plotProps}
             className="flex h-32 cursor-pointer touch-pan-y border-t border-b border-t-divider border-b-edge"
             data-testid="study-chart-plot"
           >

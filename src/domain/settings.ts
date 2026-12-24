@@ -108,9 +108,13 @@ export const navigationSettingSchema = z.object({
   timeMode: z.enum(['utc', 'zone', 'lmt']),
 })
 
-/** Exam study (schema v8): how many questions never asked before come up in a day; 0 = repeats only. */
+/**
+ * Exam study (schema v8): how many questions never asked before come up in a day; 0 = repeats only. `examPass`: the
+ * per cent that passes a mock exam (settings stored before mock exams do not have it).
+ */
 export const studySettingSchema = z.object({
   newPerDay: z.number().int().min(0).max(100),
+  examPass: z.number().int().min(1).max(100).default(70),
 })
 
 export const settingSchemas = {
@@ -166,7 +170,7 @@ export const SETTINGS: Readonly<Settings> = {
     lastDr: null,
     timeMode: 'utc',
   },
-  study: { newPerDay: 10 },
+  study: { newPerDay: 10, examPass: 70 },
 }
 
 /** A fresh copy of the default value (safe to mutate). */
