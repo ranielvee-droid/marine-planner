@@ -15,8 +15,6 @@ export type IsoDateTime = string
 /** Calendar date as `YYYY-MM-DD`. */
 export type Ymd = string
 
-export const THEMES = ['day', 'dark', 'night', 'auto'] as const
-export type Theme = (typeof THEMES)[number]
 
 export const LANGUAGES = ['en', 'fil'] as const
 export type Language = (typeof LANGUAGES)[number]

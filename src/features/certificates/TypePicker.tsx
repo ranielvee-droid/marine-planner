@@ -63,7 +63,7 @@ export function TypePicker({ open, onClose, value, onChoose }: TypePickerProps) 
                       onClick={() => onChoose({ typeKey: preset.key, customType: null, category: preset.category })}
                       className={cn(
                         'flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-button px-3 py-2 text-left text-body transition-colors duration-(--duration-1) ease-out',
-                        selected ? 'bg-selection font-strong text-accent-text night:ring-2 night:ring-selection-edge night:ring-inset' : 'text-text hover:bg-state-hover active:bg-state-pressed',
+                        selected ? 'bg-selection font-strong text-accent-text' : 'text-text hover:bg-state-hover active:bg-state-pressed',
                       )}
                     >
                       <span className="min-w-0 flex-1">{t(`types.${preset.key}`)}</span>

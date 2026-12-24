@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ThemeControl, ToastViewport } from '@/design/components'
+import { ToastViewport } from '@/design/components'
 import { useWindowClass } from '@/lib/layout'
 
 import { ButtonsSection, IconButtonsSection, TypographySection } from './sections/TypeAndButtons'
@@ -53,7 +53,7 @@ const SECTION_KEYS: Record<(typeof SECTION_IDS)[number], string> = {
 
 /**
  * /dev/kit: every UI kit component in every state and size, grouped by section, with a sticky
- * theme switcher and a window-class readout. Used for screenshots and design reviews.
+ * window-class readout. Used for screenshots and design reviews.
  */
 export function KitGallery() {
   const { t } = useTranslation('dev')
@@ -72,7 +72,6 @@ export function KitGallery() {
                 {t(`kit.windowClass.${windowClass}`)} <span className="numerals text-text-muted">{t('kit.toolbar.width', { width })}</span>
               </span>
             </p>
-            <ThemeControl label={t('kit.toolbar.theme')} />
           </div>
         </div>
       </header>

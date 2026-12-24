@@ -34,7 +34,7 @@ body {
   --safe-left: env(safe-area-inset-left, 0px);
 }
 
-/* Selection, caret and scrollbar resolve to tokens in every theme (Night rule 2). */
+/* Selection, caret and scrollbar resolve to tokens. */
 ::selection {
   background-color: var(--color-selection);
   color: var(--color-text);
@@ -58,15 +58,6 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-border-strong);
-}
-
-/* Theme switches are an instant cut (DESIGN.md §9, Night rule 10): while the theme changes,
-   no element may cross-fade its colours (src/app/instantThemeSwitch.ts sets the attribute). */
-html[data-theme-switching],
-html[data-theme-switching] *,
-html[data-theme-switching] *::before,
-html[data-theme-switching] *::after {
-  transition: none !important;
 }
 
 /* Reduced motion: collapse every CSS animation and transition (Motion handles its own). */

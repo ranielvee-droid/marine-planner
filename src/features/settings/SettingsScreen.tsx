@@ -6,17 +6,16 @@ import { useSettings } from '@/app/providers'
 import { PanelLayout } from '@/app/shell/PanelLayout'
 import { usePanelCapacity } from '@/app/shell/panels'
 import { ListGroup, ListItem, PageContainer } from '@/design/components'
-import { useThemeStore } from '@/design/theme'
 
 import { DEFAULT_SECTION, SETTINGS_GROUPS, sectionFromPath, type InlineSectionId, type SettingsSection } from './sections'
 import { AboutSection } from './sections/AboutSection'
 import { AlertsSection } from './sections/AlertsSection'
-import { AppearanceSection } from './sections/AppearanceSection'
 import { ErrorLogSection } from './sections/ErrorLogSection'
 import { LanguageSection } from './sections/LanguageSection'
 import { SecuritySlot } from './sections/SecuritySlot'
 import { TimeSection } from './sections/TimeSection'
 import { UnitsSection } from './sections/UnitsSection'
+import { VibrationSection } from './sections/VibrationSection'
 import { zoneName } from './zoneOffset'
 
 export interface SettingsScreenProps {
@@ -28,7 +27,7 @@ export interface SettingsScreenProps {
 
 /**
  * `/settings` hub and `/settings/<section>`. One panel: the hub list, or one section full screen.
- * Two panels: the hub on the left, the chosen section on the right (Appearance when none is chosen).
+ * Two panels: the hub on the left, the chosen section on the right (Language when none is chosen).
  */
 export default function SettingsScreen({ section: sectionProp, delay = 0 }: SettingsScreenProps) {
   const { pathname } = useLocation()
@@ -61,12 +60,12 @@ export default function SettingsScreen({ section: sectionProp, delay = 0 }: Sett
 
 function renderSection(section: InlineSectionId, delay: number): ReactNode {
   switch (section) {
-    case 'appearance':
-      return <AppearanceSection delay={delay} />
     case 'language':
       return <LanguageSection delay={delay} />
     case 'units':
       return <UnitsSection delay={delay} />
+    case 'vibration':
+      return <VibrationSection delay={delay} />
     case 'time':
       return <TimeSection delay={delay} />
     case 'alerts':
@@ -116,13 +115,12 @@ export function SettingsHub({ selected, onOpen }: { selected?: InlineSectionId; 
 function useSummaries(): Record<SettingsSection['id'], ReactNode> {
   const { t } = useTranslation('settings')
   const { settings } = useSettings()
-  const theme = useThemeStore((s) => s.theme)
   const units = settings.units
   const time = settings.time
   const months = [...settings.alerts.monthsBefore].sort((a, b) => b - a)
   const unitText = [units.distance, units.depth, units.speed, units.temperature, units.pressure].map((u) => t(`units.values.${u}`)).join(', ')
   return {
-    appearance: t('sections.appearance.summary', { theme: t(`appearance.themes.${theme}`) }),
+    vibration: t(settings.haptics ? 'vibration.on' : 'vibration.off'),
     language: t(`language.${settings.language}`),
     units: unitText,
     time: time.display === 'utc' ? t('time.summaryUtc') : t('time.summaryZone', { offset: zoneName(time.zoneOffsetMinutes) }),

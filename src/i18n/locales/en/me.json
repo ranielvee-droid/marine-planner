@@ -100,7 +100,6 @@
   },
   "photo": {
     "alt": "Your profile photo",
-    "show": "Show image",
     "choose": "Choose photo",
     "change": "Change photo",
     "camera": "Take photo",

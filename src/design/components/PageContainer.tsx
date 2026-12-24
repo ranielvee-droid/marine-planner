@@ -12,7 +12,7 @@ export interface PageContainerProps extends HTMLAttributes<HTMLDivElement> {
    * - `reading`: prose (help, rule text, long notes); at most 68ch (`max-w-[68ch]`).
    * - `dashboard`: grids of cards and registers; full width.
    * - `wide`: full width AND the page grid: one column on phones, `columns` columns from 840 dp (expanded;
-   *   3 only from 1200 dp). Children are grid items; `col-span-full` spans a row. For tab roots and hubs.
+   *   3 only from 1400 dp). Children are grid items; `col-span-full` spans a row. For tab roots and hubs.
    * Tab roots and hubs use `dashboard` or `wide`, never `form` (polish review #1).
    */
   variant?: PageContainerVariant
@@ -51,7 +51,7 @@ export const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(func
 })
 
 export interface PageGridProps extends HTMLAttributes<HTMLDivElement> {
-  /** Most columns: 2 (default) from 840 dp, or 3 (2 from 840, 3 from 1200). */
+  /** Most columns: 2 (default) from 840 dp, or 3 (2 from 840, 3 from 1400). */
   columns?: PageGridColumns
   as?: 'div' | 'section' | 'ul'
 }

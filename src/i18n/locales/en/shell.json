@@ -27,8 +27,7 @@
     "exportLog": "Export error log",
     "exported": "Error log saved",
     "storageFallback": "Browser storage is limited here. Data is kept in a simpler local store on this device.",
-    "backupFailed": "Automatic backup failed. Open Backup to try again.",
-    "nightOn": "Night theme on. Lower screen brightness to protect night vision."
+    "backupFailed": "Automatic backup failed. Open Backup to try again."
   },
   "crash": {
     "title": "This screen stopped working",

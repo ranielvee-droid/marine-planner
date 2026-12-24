@@ -21,25 +21,6 @@
     "overdue": "Lampas na",
     "info": "Impormasyon"
   },
-  "theme": {
-    "day": "Araw",
-    "dark": "Madilim",
-    "nightRed": "Pulang gabi",
-    "night": "Pulang gabi",
-    "auto": "Awtomatiko",
-    "themeToggleLabel": "Lumipat sa temang {{next}}",
-    "groupLabel": "Tema",
-    "a11y": {
-      "day": "Temang araw",
-      "dark": "Temang madilim",
-      "night": "Temang pulang gabi"
-    },
-    "short": {
-      "day": "Araw",
-      "dark": "Madilim",
-      "night": "Gabi"
-    }
-  },
   "nav": {
     "home": "Home",
     "planner": "Planner",

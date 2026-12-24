@@ -1,4 +1,4 @@
-import { Fragment, memo, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, memo, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -11,7 +11,7 @@ import { formatTimeOfDay, jobsDueOn } from '@/domain/jobOrders'
 import type { Settings } from '@/domain/settings'
 import type { JobOrder, WatchSchedule } from '@/domain/types'
 import { JobHealthChip, JobStatusTag } from '@/features/planner/parts'
-import { formatYmd, todayYmd } from '@/lib/dates'
+import { todayYmd } from '@/lib/dates'
 import { WatchStrip } from '@/features/onboarding/WatchStrip'
 
 import { activeBlockIndex, displayOffset, formatMinute, minuteOfDay, minutesToNextWatch, readClock, sortBlocks, splitMinutes } from '../dashboard'
@@ -24,18 +24,14 @@ export interface TodayCardProps {
   /** Job orders in the Planner's scope; the ones due on today's ship date are listed. */
   jobs?: readonly JobOrder[]
   hasContract: boolean
-  language: string
   onSetWatch: () => void
-  /** Tablet grid: larger clocks. */
-  large?: boolean
-  /** Tablet grid: the 24-hour watch strip (with a now mark) along the bottom of the card. */
+  /** Tablets: the 24-hour watch strip (with a now mark) along the bottom of the card. */
   showStrip?: boolean
   className?: string
-  style?: CSSProperties
 }
 
 /**
- * A clock as a Readout (DESIGN.md §11): the time on the value line, the ledger, then what it is ("UTC",
+ * A clock as a Readout: the time large, then what it is ("UTC",
  * "Ship time") under it like an instrument's legend, never as an eyebrow above the figure. The ship-time
  * Pencil sits at the end of the label line (a 48 dp target pulled into the line, so it adds no height).
  */
@@ -91,10 +87,10 @@ export function Duration({ minutes, testId = 'home-next-watch-in' }: { minutes: 
 }
 
 /**
- * Date, UTC and ship time, and today's watch blocks with the current (or next) one tagged.
+ * UTC and ship time, and today's watch blocks with the current (or next) one tagged.
  * Owns the live clock: it re-renders on each minute boundary, the rest of Home does not.
  */
-export const TodayCard = memo(function TodayCard({ time, schedule, jobs, hasContract, language, onSetWatch, large, showStrip, className, style }: TodayCardProps) {
+export const TodayCard = memo(function TodayCard({ time, schedule, jobs, hasContract, onSetWatch, showStrip, className }: TodayCardProps) {
   const { t } = useTranslation('home')
   const now = useMinuteClock()
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -110,27 +106,25 @@ export const TodayCard = memo(function TodayCard({ time, schedule, jobs, hasCont
   const offsetText = displayOffset(offset)
 
   return (
-    <Card as="section" aria-labelledby="home-today-title" data-testid="home-today" style={style} className={cn('@container flex flex-col gap-4', className)}>
-      <CardHeader trailing={<Numeral value={formatYmd(shipDate, language)} aria-label={`${t('today.date')} ${formatYmd(shipDate, language)}`} />}>
+    <Card as="section" aria-labelledby="home-today-title" data-testid="home-today" className={cn('@container flex flex-col gap-4', className)}>
+      <CardHeader>
         <CardTitle id="home-today-title" as="h2">
           {t('today.title')}
         </CardTitle>
       </CardHeader>
 
       <div className="grid min-h-0 grid-cols-1 content-start gap-4 @min-[560px]:grid-cols-2 @min-[560px]:gap-6">
-        <div className="grid grid-cols-2 content-start gap-4">
-          <div className="min-w-0">
-            {/* The zone letter as the meta line, so both clocks have the same lines and their ledgers align. */}
-            <ClockReadout testId="home-clock-utc" label={t('today.utc')} value={utc.time} period={utc.period} meta={t('today.utcZone')} large={large} />
+        <div className="grid grid-cols-2 content-start gap-2.5">
+          <div className="min-w-0 rounded-inner bg-surface-inset p-3.5">
+            <ClockReadout testId="home-clock-utc" label={t('today.utc')} value={utc.time} period={utc.period} meta={t('today.utcZone')} />
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 rounded-inner bg-surface-inset p-3.5">
             <ClockReadout
               testId="home-clock-ship"
               label={t('today.shipTime')}
               value={ship.time}
               period={ship.period}
               meta={<span className="numerals">{offsetText}</span>}
-              large={large}
               action={
                 <IconButton
                   icon={Pencil}
@@ -256,7 +250,7 @@ function TodayJobs({ jobs, shipDate, now, offset }: { jobs: readonly JobOrder[];
                 to={`/planner/jobs/${encodeURIComponent(job.id)}`}
                 className="group/row -mx-2 flex min-h-12 items-center gap-3 rounded-button px-2 text-left transition-colors duration-(--duration-1) ease-out hover:bg-state-hover active:bg-state-pressed"
               >
-                <span className="w-14 shrink-0 self-start pt-2.5">
+                <span className="w-16 shrink-0 self-start pt-2.5 whitespace-nowrap">
                   {minutes === null ? <span className="text-label font-strong text-text-muted">{t('today.anyTime')}</span> : <Numeral value={formatTimeOfDay(minutes)} />}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col items-start gap-1 py-2 @min-[24rem]:flex-row @min-[24rem]:items-center @min-[24rem]:justify-between @min-[24rem]:gap-3">

@@ -18,14 +18,12 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   pressed?: boolean
 }
 
-// standard is flat (a text-like action). tonal, filled and outlined are keys, raised like Button's tonal,
-// primary and secondary (soft-surface.md §6); Night keeps its frames and fills.
-const KEY_RAISED = 'shadow-(--shadow-soft-raised-1) hover:shadow-(--shadow-soft-raised-2)'
+// Round buttons. standard is flat; outlined is the white circle of a header; tonal and filled follow Button.
 const VARIANTS: Record<IconButtonVariant, string> = {
   standard: 'border-2 border-transparent bg-transparent text-text hover:bg-state-hover active:bg-state-pressed',
-  tonal: `border border-edge bg-accent-muted text-accent-text ${KEY_RAISED} active:bg-accent-muted-pressed active:shadow-(--shadow-soft-pressed) night:border-2 night:border-transparent`,
-  filled: `border border-action-border bg-action-bg text-action-fg ${KEY_RAISED} active:bg-action-pressed active:shadow-(--shadow-soft-pressed-solid) night:border-2`,
-  outlined: `border border-edge bg-surface-raised text-text ${KEY_RAISED} active:bg-surface-inset active:shadow-(--shadow-soft-pressed) night:border-2 night:border-border-strong night:bg-transparent night:hover:bg-state-hover night:active:bg-state-pressed`,
+  tonal: 'border border-transparent bg-accent-muted text-accent-text hover:bg-accent-muted-pressed active:bg-accent-muted-pressed',
+  filled: 'border border-transparent bg-action-bg bg-(image:--gradient-accent) bg-origin-border text-action-fg shadow-(--shadow-accent) active:bg-(image:--gradient-accent-pressed) active:shadow-(--shadow-soft-pressed-solid)',
+  outlined: 'border border-transparent bg-surface-raised text-text shadow-(--shadow-soft-raised-1) hover:shadow-(--shadow-soft-raised-2) active:bg-state-pressed',
 }
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
@@ -45,12 +43,12 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       aria-pressed={pressed}
       disabled={disabled}
       className={cn(
-        'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-button',
+        'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full',
         transition,
         size === 'lg' ? 'size-14' : 'size-12',
         disabled
           ? // Disabled means flat: a standard (text-like) button keeps no surface at all, only the disabled
-            // glyph colour; keys keep the flat disabled fill, never a shadow (soft-surface.md §6).
+            // glyph colour; the others keep the flat disabled fill, never a shadow.
             variant === 'standard'
             ? 'cursor-not-allowed border-2 border-transparent bg-transparent text-disabled-fg'
             : cn(disabledLook, 'border-2')

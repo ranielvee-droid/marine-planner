@@ -309,7 +309,7 @@ function JobRow({
         className={cn(
           'group/row flex min-h-16 w-full cursor-pointer items-start gap-3 px-4 py-3 text-left transition-colors duration-(--duration-1) ease-out',
           'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring',
-          selected ? 'bg-selection night:ring-2 night:ring-inset night:ring-selection-edge' : 'hover:bg-state-hover active:bg-state-pressed',
+          selected ? 'bg-selection' : 'hover:bg-state-hover active:bg-state-pressed',
         )}
       >
         {context === 'day' ? <TimeCell minutes={entry.minutes} muted={done} /> : null}

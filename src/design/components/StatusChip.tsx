@@ -31,7 +31,6 @@ const ICON: Record<NonNullable<StatusChipProps['size']>, number> = { sm: 16, md:
 
 /**
  * The status placard: icon + word + fill tier, always together (never colour alone).
- * Night encodes tiers by pattern: overdue solid, due 2 dp frame, OK hairline, info block.
  */
 export const StatusChip = forwardRef<HTMLSpanElement, StatusChipProps>(function StatusChip(
   { kind, label, icon, size = 'md', tone = 'tint', className, ...rest },

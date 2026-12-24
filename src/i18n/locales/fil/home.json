@@ -7,15 +7,8 @@
     "onWatch": "Naka-watch",
     "nextWatch": "Susunod na watch"
   },
-  "overdue": {
-    "title": "Lampas na"
-  },
-  "expiring": {
-    "title": "Malapit nang mag-expire"
-  },
   "contract": {
     "title": "Kontrata",
-    "signOn": "Sign-on",
     "open": "Detalye ng barko"
   },
   "backup": {
@@ -26,7 +19,14 @@
     "reminderLater": "Paalalahanan ako mamaya"
   },
   "items": {
-    "noneTitle": "Wala pang sinusubaybayan",
     "addFirst": "Idagdag ang unang dokumento"
+  },
+  "tiles": {
+    "overdue": "Lampas na"
+  },
+  "greeting": {
+    "morning": "Magandang umaga",
+    "afternoon": "Magandang hapon",
+    "evening": "Magandang gabi"
   }
 }

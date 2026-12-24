@@ -14,9 +14,9 @@ export type ButtonSize = 'md' | 'lg'
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /**
-   * primary = the solid teal key (one per view), secondary = a raised neutral key, tonal = a raised teal-tint
-   * key ("Add …"), ghost = a flat text action, danger = the solid red key of a delete confirm, danger-ghost =
-   * the flat Delete entry point (red text + Trash2; Night action-fg).
+   * primary = the blue gradient pill (one per view), secondary = a white pill, tonal = a pale blue pill
+   * ("Add …"), ghost = a flat text action, danger = the red pill of a delete confirm, danger-ghost = the flat
+   * Delete entry point (red text + Trash2).
    */
   variant?: ButtonVariant
   /** md 48 dp; lg 56 dp (the screen's primary action at the bottom on phone). */
@@ -40,36 +40,23 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   success?: boolean
 }
 
-// Soft surface (DESIGN.md Elevation; docs/design/soft-surface.md §6): a raised key is pressable, so
-// primary, secondary, tonal and danger are raised keys with a 1 dp edge or a solid fill (the boundary holds
-// when glare removes the shadow); ghost and danger-ghost are flat text actions. Pressed is raised -> inset,
-// an instant cut, plus scale 0.97 on tablets (motion.css, `data-variant`). Primary is the only large solid
-// teal fill on a view (one per view).
-// Night rule 7: the accent survives as shape. Primary = 2 dp action-border (#FF0000) frame on the
-// action-bg (#1A0000) fill (the tokens already resolve to that in Night); secondary steps down to a
-// 1 dp border-strong hairline with no fill, so the two never read as the same object in the dark.
-// Every soft shadow is transparent in Night. Heights are min-heights on the border box, so the frame
-// keeps the 48 / 56 dp target.
-const RAISED = 'shadow-(--shadow-soft-raised-1) hover:shadow-(--shadow-soft-raised-2)'
+// Pills (48 dp high, radius 24). Primary is the only large blue fill among the buttons of a view; pressed
+// darkens at once, plus scale 0.97 on tablets (motion.css, `data-variant`).
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: `border border-action-border bg-action-bg text-action-fg ${RAISED} active:bg-action-pressed active:shadow-(--shadow-soft-pressed-solid) night:border-2`,
-  secondary: `border border-edge bg-surface-raised text-text ${RAISED} active:bg-surface-inset active:shadow-(--shadow-soft-pressed) night:border-border-strong night:bg-transparent night:hover:bg-state-hover night:active:bg-state-pressed`,
-  tonal: `border border-edge bg-accent-muted text-accent-text ${RAISED} active:bg-accent-muted-pressed active:shadow-(--shadow-soft-pressed) night:border-transparent`,
+  primary: 'border border-transparent bg-action-bg bg-(image:--gradient-accent) bg-origin-border text-action-fg shadow-(--shadow-accent) active:bg-(image:--gradient-accent-pressed) active:shadow-(--shadow-soft-pressed-solid)',
+  secondary: 'border border-outline bg-surface-raised text-text hover:bg-state-hover active:bg-state-pressed',
+  tonal: 'border border-transparent bg-accent-muted text-accent-text hover:bg-accent-muted-pressed active:bg-accent-muted-pressed',
   ghost: 'border border-transparent bg-transparent text-accent-text hover:bg-state-hover active:bg-state-pressed',
-  // The confirm step of a delete (that dialog's one primary): a solid red key with its bezel. Night rule 7:
-  // large bright fills are reserved for the overdue placard, so in Night it renders like the filled action
-  // (a red frame on #1A0000); Trash2 and its verb identify it.
-  danger: `border border-status-overdue-border bg-status-overdue-solid text-status-overdue-on-solid ${RAISED} active:shadow-(--shadow-soft-pressed-solid) night:border-2 night:border-action-border night:bg-action-bg night:text-action-fg night:active:bg-action-pressed`,
-  // The entry point to a delete (it opens the confirm, which carries the filled danger button): a flat text
-  // button in the overdue text colour. Night: red carries no meaning, so it takes action-fg like any
-  // action and is told apart by Trash2 and its verb ("Delete record").
-  'danger-ghost': 'border border-transparent bg-transparent text-status-overdue-fg hover:bg-state-hover active:bg-state-pressed night:text-action-fg',
+  // The confirm step of a delete (that dialog's one primary).
+  danger: 'border border-transparent bg-status-overdue-solid bg-(image:--gradient-danger) bg-origin-border text-status-overdue-on-solid active:brightness-90',
+  // The entry point to a delete (it opens the confirm): a flat text button told apart by Trash2 and its verb.
+  'danger-ghost': 'border border-transparent bg-transparent text-status-overdue-fg hover:bg-state-hover active:bg-state-pressed',
 }
 
 /** Min height, not a fixed height: a long label (or 1.3x font scale) wraps instead of truncating (DESIGN.md §8). */
 const SIZES: Record<ButtonSize, string> = {
   md: 'min-h-12 py-2 text-body',
-  lg: 'min-h-14 py-2 text-body-lg',
+  lg: 'min-h-14 rounded-[28px] py-2 text-body-lg',
 }
 
 const PADDING: Record<ButtonSize, string> = { md: 'px-5', lg: 'px-6' }

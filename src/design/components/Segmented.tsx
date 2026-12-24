@@ -29,24 +29,18 @@ export interface SegmentedProps<V extends string = string> {
   disabled?: boolean
   className?: string
   /**
-   * Both are an inset track (`surface-inset` + inset shadow) with the selected segment as a raised key
-   * (`surface-raised` + 1 dp `edge` + raised-1, `accent-text`). `default` (a choice in a form): the track has
-   * the 1 dp control `edge` and the selected text segment leads with a Check. `track` (the theme control in
-   * the app bar and rail): a hairline track; segments keep their own glyph. Night keeps its flat look.
+   * `default` (a choice in a form): the selected text segment leads with a Check. `track` (a view switch in a
+   * bar): segments keep their own glyph. Both are a white pill with the chosen segment in the blue gradient.
    */
   appearance?: 'default' | 'track'
-  /**
-   * Rich tier (tablets): the Check draws when a segment is chosen (default true). The theme control
-   * passes false: the theme switch is frequent UI and an instant cut, never animated (craft rules A7).
-   */
+  /** Rich tier (tablets): the Check draws when a segment is chosen (default true). */
   animate?: boolean
 }
 
 /**
  * Radio-group semantics: one tab stop (roving tabindex on the checked segment); arrow keys move and
- * select, Home/End jump. Selected = a raised key in the inset track + accent-text + strong weight + a
- * leading Check on text segments (Night rule 7: selection is never a fill alone; Night adds a 2 dp inner
- * edge). Icon-only segments keep their glyph; the raised key carries the state there. The `track`
+ * select, Home/End jump. Selected = the blue pill with a white label and, on text segments, a leading Check
+ * (selection is never a fill alone). Icon-only segments keep their glyph. The `track`
  * appearance and the list fallback are described on their props.
  */
 export function Segmented<V extends string>({
@@ -157,22 +151,18 @@ export function Segmented<V extends string>({
         'relative',
         list
           ? // Radio list: the same frame and padding as the row, so every option reads as one of a set
-            // (Night included) and the measured width is the same in both layouts.
+            // and the measured width is the same in both layouts.
             cn(
-              'flex w-full flex-col rounded-segmented border p-0.5',
-              disabled ? 'border-border' : 'border-edge night:border-2 night:border-border-strong',
+              'flex w-full flex-col rounded-[24px] border p-1',
+              disabled ? 'border-border' : 'border-border bg-surface',
             )
           : cn(
-              // An inset track (soft-surface.md §6): the selected segment is the one raised key in it.
+              // A white pill; the chosen segment is the one blue pill in it.
               'gap-0.5 rounded-segmented border p-0.5',
               fullWidth ? 'flex w-full' : 'inline-flex w-fit max-w-full',
               disabled
                 ? 'border-border bg-disabled-bg'
-                : cn(
-                    'bg-surface-inset shadow-(--shadow-soft-inset)',
-                    // Shell track (app bar, rail): a hairline; a choice control: the 1 dp control edge.
-                    track ? 'border-border night:bg-bg-sunken' : 'border-edge night:border-2 night:border-border-strong night:bg-surface',
-                  ),
+                : 'border-border bg-surface',
             ),
         className,
       )}
@@ -186,7 +176,7 @@ export function Segmented<V extends string>({
         if (list) {
           // ListItem anatomy: 56 dp row, optional leading icon 24, body-lg title, trailing Check when
           // selected, 1 dp divider between rows. Selected per the grammar (selection fill, strong
-          // accent-text title, Check, Night selection-edge).
+          // accent-text title, Check).
           const Leading = option.icon
           return (
             <button
@@ -199,12 +189,12 @@ export function Segmented<V extends string>({
               disabled={disabled}
               onClick={() => select(option.value)}
               className={cn(
-                'relative flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-button px-3 py-2 text-left transition-colors duration-(--duration-1) ease-out',
+                'relative flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-[20px] px-3 py-2 text-left transition-colors duration-(--duration-1) ease-out',
                 index > 0 && 'mt-px before:absolute before:inset-x-3 before:-top-px before:h-px before:bg-divider',
                 disabled
                   ? 'cursor-not-allowed text-disabled-fg'
                   : checked
-                    ? 'bg-selection text-accent-text night:ring-2 night:ring-selection-edge night:ring-inset'
+                    ? 'bg-selection text-accent-text'
                     : 'text-text hover:bg-state-hover active:bg-state-pressed',
               )}
             >
@@ -215,7 +205,7 @@ export function Segmented<V extends string>({
           )
         }
         // Selected text segments lead with Check (it replaces the option glyph so the width holds);
-        // icon-only segments, and the track look, keep their glyph (the raised thumb carries the state).
+        // icon-only segments, and the track look, keep their glyph (the blue pill carries the state).
         const Icon = checked && !iconOnly && !track && !disabled ? Check : option.icon
         return (
           <button
@@ -239,17 +229,11 @@ export function Segmented<V extends string>({
               disabled
                 ? 'cursor-not-allowed border-transparent text-disabled-fg'
                 : checked
-                  ? // The selected segment: a raised key in the inset track (lit face + 1 dp edge + raised-1),
-                    // accent-text glyph and label. Night keeps its look: the default control an accent-muted
-                    // fill with a 2 dp accent edge, the shell track a 2 dp selection-edge.
-                    cn(
-                      'border-edge bg-surface-raised text-accent-text shadow-(--shadow-soft-raised-1) night:border-transparent night:ring-2 night:ring-inset',
-                      track ? 'night:ring-selection-edge' : 'night:bg-accent-muted night:ring-accent',
-                    )
+                  ? 'surface-accent border-transparent bg-origin-border shadow-(--shadow-soft-raised-1)'
                   : 'border-transparent text-text-muted hover:bg-state-hover active:bg-state-pressed',
             )}
           >
-            {/* Rich tier: the Check draws when a text segment is chosen (not on the theme control). */}
+            {/* Rich tier: the Check draws when a text segment is chosen. */}
             {Icon ? <SwapIcon icon={Icon} still={!animate} aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className="shrink-0" /> : null}
             {iconOnly ? null : <span className="min-w-0 break-words">{option.label}</span>}
           </button>

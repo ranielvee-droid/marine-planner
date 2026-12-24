@@ -428,7 +428,7 @@ function PhotoControls({ personId, photoId }: { personId: string; photoId: strin
 
   return (
     <div className="mt-4 flex flex-wrap items-center gap-4" data-testid="me-photo-controls">
-      <Avatar attachmentId={photoId} photo={photo} size={96} revealInNight />
+      <Avatar attachmentId={photoId} photo={photo} size={96} />
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" leadingIcon={ImageIcon} loading={busy} onClick={() => input.current?.click()} data-testid="me-photo-choose">
           {hasPhoto ? t('photo.change') : t('photo.choose')}

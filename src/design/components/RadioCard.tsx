@@ -29,10 +29,10 @@ export const RadioCard = forwardRef<HTMLButtonElement, RadioCardProps>(function 
       className={cn(
         // A raised key with a 1 dp control `edge` (soft-surface.md §6); chosen, it stays pressed in: an inset
         // well with a 1 dp `accent` edge. Night keeps its 2 dp frames and the selection fill + edge.
-        'flex min-h-16 cursor-pointer items-center gap-3 rounded-card border px-4 py-2 text-left transition-colors duration-(--duration-1) ease-out night:border-2',
+        'flex min-h-16 cursor-pointer items-center gap-3 rounded-inner border px-4 py-2 text-left transition-colors duration-(--duration-1) ease-out',
         checked
-          ? 'border-accent bg-surface-inset shadow-(--shadow-soft-pressed) night:bg-selection night:ring-2 night:ring-selection-edge night:ring-inset'
-          : 'border-edge bg-surface-raised shadow-(--shadow-soft-raised-1) hover:shadow-(--shadow-soft-raised-2) active:bg-surface-inset active:shadow-(--shadow-soft-pressed) night:border-border-strong night:bg-surface night:hover:bg-state-hover night:active:bg-state-pressed',
+          ? 'border-accent bg-accent-muted'
+          : 'border-outline bg-surface-raised hover:bg-state-hover active:bg-state-pressed',
         className,
       )}
       {...rest}

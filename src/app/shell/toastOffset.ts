@@ -1,10 +1,11 @@
-/** Snackbar offset above the phone bottom bar: 64 dp bar content + 16 dp gap (the viewport adds the inset). */
-export const TOAST_OFFSET_ABOVE_NAV = '80px'
+/** Snackbar offset above the phone bottom bar: 68 dp bar + 26 dp centre button + 8 dp gap (the viewport adds the inset). */
+export const TOAST_OFFSET_ABOVE_NAV = '102px'
 export const TOAST_OFFSET_DEFAULT = '16px'
-/** With the phone Quick add FAB on screen: 64 bar + 16 gap + 56 FAB + 16 gap ("16 above the bottom bar or FAB"). */
-export const TOAST_OFFSET_ABOVE_FAB = '152px'
+/** With the phone Quick add button on screen: 68 bar + 32 gap + 56 button + 12 gap. */
+export const TOAST_OFFSET_ABOVE_FAB = '168px'
 
-export function toastOffsetFor(inShell: boolean, compact: boolean, fab: boolean): string {
-  if (!inShell || !compact) return TOAST_OFFSET_DEFAULT
+/** `bar`: the phone bottom bar is on screen (a root tab, not a sub-screen). */
+export function toastOffsetFor(bar: boolean, fab: boolean): string {
+  if (!bar) return TOAST_OFFSET_DEFAULT
   return fab ? TOAST_OFFSET_ABOVE_FAB : TOAST_OFFSET_ABOVE_NAV
 }

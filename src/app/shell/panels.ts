@@ -3,16 +3,18 @@ import { PANEL_FIT, type WindowClass, useMinWidth, useWindowClass } from '@/lib/
 export type PanelId = 'list' | 'detail' | 'tool'
 
 /**
- * Panel widths (DESIGN.md §8, width rule). The list panel scales with the window, clamp(320, 28vw, 440):
- * 320 at the 800 dp two-panel threshold (80 rail + 320 list leaves a 400 dp detail), about 360 at 1280,
- * 440 from 1572 (the 12" landscape tablet), so two-line rows breathe on large screens and the list never
- * runs a whole tablet width while the detail starves. The detail takes the rest; the tool panel is 400.
+ * Panel widths with two panels: the list scales with the window, clamp(320, 28vw, 440), so two-line rows
+ * breathe on large screens; the detail takes the rest. With three (from 1280 dp) the list and the tool give
+ * up a little so the detail keeps at least 380.
  */
 export const PANEL_WIDTH_CLASS: Readonly<Record<PanelId, string>> = {
   list: 'w-[clamp(320px,28vw,440px)] shrink-0',
   detail: 'min-w-0 flex-1',
-  tool: 'w-100 shrink-0',
+  tool: 'w-[clamp(340px,27vw,420px)] shrink-0',
 }
+
+/** The list beside both other panels. */
+export const LIST_OF_THREE_CLASS = 'w-[clamp(300px,24vw,400px)] shrink-0'
 
 /** How many panels fit side by side. */
 export type PanelCapacity = 1 | 2 | 3
@@ -20,23 +22,24 @@ export type PanelCapacity = 1 | 2 | 3
 const ORDER: readonly PanelId[] = ['list', 'detail', 'tool']
 
 /**
- * Panel capacity (DESIGN.md §8 fit rule, never a list or detail under 360 dp):
- * - compact, and medium under 800 (80 + 360 + 360 does not fit): one panel;
- * - medium from 800, and expanded: list + detail (a tool opens as a side sheet, owned by the screen);
- * - large (>= 1200 = 80 + 360 + 360 + 400): list + detail + tool.
+ * Panel capacity (never a list under 300 dp or a detail under 370):
+ * - compact, and medium under 800: one panel;
+ * - from 800: list + detail (a tool opens as a side sheet, owned by the screen);
+ * - from 1280: list + detail + tool.
  */
-export function panelCapacity(windowClass: WindowClass, twoFit: boolean): PanelCapacity {
+export function panelCapacity(windowClass: WindowClass, twoFit: boolean, threeFit: boolean): PanelCapacity {
   if (windowClass === 'compact') return 1
-  if (windowClass === 'large') return 3
+  if (threeFit) return 3
   if (windowClass === 'medium' && !twoFit) return 1
   return 2
 }
 
-/** The current panel capacity, from the window class and the 800 dp two-panel fit. */
+/** The current panel capacity, from the window class and the two fit widths. */
 export function usePanelCapacity(): PanelCapacity {
   const windowClass = useWindowClass()
   const twoFit = useMinWidth(PANEL_FIT.two)
-  return panelCapacity(windowClass, twoFit)
+  const threeFit = useMinWidth(PANEL_FIT.three)
+  return panelCapacity(windowClass, twoFit, threeFit)
 }
 
 /**

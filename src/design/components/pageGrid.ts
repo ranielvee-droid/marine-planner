@@ -1,6 +1,6 @@
 import { cn } from '../cn'
 
-/** Most columns of the `wide` grid (and `PageGrid`): 2 or 3 from 840 dp; 3 needs 1200 dp. */
+/** Most columns of the `wide` grid (and `PageGrid`): 2 or 3 from 840 dp; 3 needs 1400 dp (the full sidebar takes 244). */
 export type PageGridColumns = 2 | 3
 
 /**
@@ -10,7 +10,7 @@ export type PageGridColumns = 2 | 3
 const GRID_BASE = 'grid grid-cols-1 content-start items-start gap-4 medium:gap-6 [grid-auto-rows:min-content]'
 const GRID_COLUMNS: Record<PageGridColumns, string> = {
   2: 'expanded:grid-cols-2',
-  3: 'expanded:grid-cols-2 wide:grid-cols-3',
+  3: 'expanded:grid-cols-2 min-[1400px]:grid-cols-3',
 }
 
 /** The class list of the page grid, for a grid inside a `dashboard` container or a panel. */

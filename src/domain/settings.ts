@@ -10,10 +10,9 @@ import { cloneJson, tryParseJson } from './json'
 import { formatZodIssues, isoDateTimeSchema } from './schemas'
 
 export { formatZodIssues } from './schemas'
-import { LANGUAGES, THEMES } from './types'
+import { LANGUAGES } from './types'
 import { reportWarning } from '@/data/platform/errorReporting'
 
-export const themeSchema = z.enum(THEMES)
 export const languageSchema = z.enum(LANGUAGES)
 
 export const unitsSchema = z.object({
@@ -110,7 +109,6 @@ export const navigationSettingSchema = z.object({
 })
 
 export const settingSchemas = {
-  theme: themeSchema,
   language: languageSchema,
   units: unitsSchema,
   time: timeSettingSchema,
@@ -140,7 +138,6 @@ export function isSettingKey(key: unknown): key is SettingKey {
 
 /** Defaults for a fresh install. `device.id` is empty until `settingsRepo.ensureDevice` runs. */
 export const SETTINGS: Readonly<Settings> = {
-  theme: 'auto',
   language: 'en',
   units: { distance: 'nm', depth: 'm', speed: 'kn', temperature: 'C', pressure: 'hPa' },
   time: { display: 'utc', zoneOffsetMinutes: 0, use24h: true },

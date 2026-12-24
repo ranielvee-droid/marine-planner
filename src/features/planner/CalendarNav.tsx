@@ -154,7 +154,7 @@ export function CalendarNav({ shape, view, selected, today, marks, onSelect, onP
                       shape === 'week' ? 'min-h-18' : 'min-h-14',
                       isToday ? 'border-accent' : 'border-transparent',
                       isSelected
-                        ? 'bg-selection text-accent-text night:ring-2 night:ring-inset night:ring-selection-edge'
+                        ? 'bg-selection text-accent-text'
                         : inRange
                           ? 'bg-accent-muted text-text hover:bg-accent-muted-pressed'
                           : 'text-text hover:bg-state-hover active:bg-state-pressed',

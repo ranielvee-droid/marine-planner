@@ -22,8 +22,8 @@
     },
     "chosen": "Chosen date",
     "typeLabel": "Or type a date",
-    "typeHint": "Day first: 13/06/2027, 13\u00a0Jun\u00a02027 or 2027-06-13.",
-    "typeError": "Can't read that date. Type day, month and year, for example 13\u00a0Jun\u00a02027.",
+    "typeHint": "Day first: 13/06/2027, 13 Jun 2027 or 2027-06-13.",
+    "typeError": "Can't read that date. Type day, month and year, for example 13 Jun 2027.",
     "tooEarly": "Choose {{min}} or later.",
     "tooLate": "Choose {{max}} or earlier.",
     "noDate": "No date chosen"
@@ -44,14 +44,14 @@
     "copied": "{{label}} copied",
     "copyFailed": "Couldn't copy. Show the value and select it instead.",
     "notSet": "Not set",
-    "autoHide": "Hides again after 30\u00a0s"
+    "autoHide": "Hides again after 30 s"
   },
   "viewer": {
     "close": "Close viewer",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "fit": "Fit to screen",
-    "zoomLevel": "{{percent}}\u00a0%",
+    "zoomLevel": "{{percent}} %",
     "previous": "Previous page",
     "next": "Next page",
     "position": "{{index}} of {{total}}",
@@ -59,9 +59,7 @@
     "loadError": "Can't show this scan. The file may be damaged.",
     "pdfCard": "PDF document",
     "pdfNoPreview": "No page preview for this PDF.",
-    "keys": "Drag or pinch to zoom. Arrow keys change page.",
-    "nightTrueColours": "Switch to Dark theme to see true colours.",
-    "switchToDark": "Switch to Dark"
+    "keys": "Drag or pinch to zoom. Arrow keys change page."
   },
   "scan": {
     "slots": {
@@ -91,8 +89,6 @@
     "busyNamed": "Adding the {{slot}} scan",
     "retry": "Try again",
     "failed": "Couldn't add the scan.",
-    "showImage": "Show image",
-    "nightHidden": "Hidden in Night theme",
-    "percent": "{{percent}}\u00a0%"
+    "percent": "{{percent}} %"
   }
 }

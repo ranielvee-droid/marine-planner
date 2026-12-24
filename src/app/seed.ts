@@ -39,7 +39,6 @@ import { newId, nowIso } from '@/domain/ids'
 import type { CertificateScanKind } from '@/domain/types'
 import { addDaysYmd, addMonthsYmd, todayYmd } from '@/domain/ymd'
 import { encodeAvatarPng, encodePlaceholderPng } from '@/lib/placeholderImage'
-import { readInitialTheme } from '@/design/theme'
 import { hasPin, setPin } from '@/data/security'
 
 export const DEMO_PERSON = { fullName: 'Sample Officer', rank: 'Third Officer' } as const
@@ -289,9 +288,6 @@ export async function seedDemo(db: Database, now: () => string = nowIso, deps: S
       await settingsRepo.patch(tx, 'navigation', { heightOfEyeM: 18 })
     }
     await settingsRepo.patch(tx, 'onboarding', { completedAt: now() })
-    // Keep the theme the page was opened with (screenshot runs set the localStorage mirror).
-    const mirror = readInitialTheme()
-    if (mirror !== 'auto') await settingsRepo.set(tx, 'theme', mirror)
   })
   return { seeded: true }
 }

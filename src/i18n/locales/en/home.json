@@ -43,27 +43,8 @@
     "openPlanner": "Open the planner",
     "anyTime": "Any time"
   },
-  "overdue": {
-    "title": "Overdue",
-    "emptyChip": "OK",
-    "emptyBody": "Nothing has expired and nothing is overdue.",
-    "noneBody": "Expired documents show here once you add them.",
-    "countLabel_one": "Item needs action now",
-    "countLabel_other": "Items need action now",
-    "more": "{{count}} more"
-  },
-  "expiring": {
-    "title": "Expiring soon",
-    "emptyChip": "OK",
-    "emptyBody": "No documents expire in the next {{months}} months.",
-    "noneBody": "Documents that expire soon show here once you add them.",
-    "countLabel_one": "Item needs action soon",
-    "countLabel_other": "Items need action soon",
-    "more": "{{count}} more"
-  },
   "items": {
     "error": "These items could not be read. They are still saved.",
-    "noneTitle": "Nothing tracked yet",
     "addFirst": "Add your first document",
     "expired": "Expired {{count}} d ago",
     "expiresToday": "Expires today",
@@ -73,28 +54,23 @@
     "dueIn": "Due in {{count}} d"
   },
   "contract": {
-    "title": "Contract",
-    "rank": "Rank",
-    "signOn": "Signed on",
-    "plannedSignOff": "Planned sign-off",
     "progress": "Contract progress",
-    "progressValue": "{{percent}} %",
-    "statusOk": "On contract",
     "statusDue": "Sign-off in {{count}} d",
     "statusToday": "Sign-off today",
     "statusOverdue": "Past sign-off {{count}} d",
-    "statusUnknown": "No sign-off date",
     "noSignOff": "Add a sign-on date and contract length on the Ship tab to start the countdown.",
     "notSet": "Not set",
     "open": "Ship details",
     "emptyTitle": "No current contract",
     "emptyBody": "Add your ship and sign-on date, and the countdown to sign-off shows here.",
     "emptyAction": "Add your ship",
-    "dayOf": "Day <n>{{day}}</n> of <n>{{total}}</n> (sign-on day counted)",
     "beforeSignOn": "Contract starts on the sign-on date.",
-    "daysLeft": "d left",
-    "daysOver": "d past sign-off",
-    "countdown": "Countdown to planned sign-off"
+    "dayOfPlain": "Day {{day}} of {{total}}, sign-on day counted",
+    "heroLeft_one": "day to sign-off",
+    "heroLeft_other": "days to sign-off",
+    "heroOver_one": "day past sign-off",
+    "heroOver_other": "days past sign-off",
+    "title": "Contract"
   },
   "backup": {
     "title": "Backup",
@@ -120,5 +96,24 @@
   },
   "strip": {
     "label": "Ship's clock and watch"
+  },
+  "greeting": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "withRank": "{{greeting}}, {{rank}}"
+  },
+  "tiles": {
+    "label": "At a glance",
+    "overdue": "Overdue",
+    "soon": "Due soon",
+    "jobs": "Jobs today"
+  },
+  "attention": {
+    "title": "Needs action",
+    "ok": "OK",
+    "emptyBody": "Nothing is overdue, and no documents expire in the next {{months}} months.",
+    "noneBody": "Add your documents, and the ones that expire soon show here.",
+    "more": "{{count}} more"
   }
 }

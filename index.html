@@ -1,51 +1,27 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="light" />
     <!--
       Content Security Policy: nothing leaves the device and nothing foreign runs. Everything is
       served from the app's own origin; blob:/data: only for backups made and read on the device.
-      script-src allows the one inline theme script below by its sha256 (recompute it if that
-      script changes; the e2e tests' zero-console-errors check fails on a mismatch) and
-      'wasm-unsafe-eval' for the sql.js database engine. Inline styles are React style props.
+      script-src allows no inline script, only 'wasm-unsafe-eval' for the sql.js database engine.
+      Inline styles are React style props.
     -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self' blob: data:; img-src 'self' data: blob:; font-src 'self'; script-src 'self' 'sha256-7vOV4v4MSHZzUzf5HHBdDglVO8ZdM6SgbCoZwFSRMwk=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; connect-src 'self' blob: data:; img-src 'self' data: blob:; font-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
-    <!-- Overwritten at runtime from the --color-bg token of the painted theme (src/design/theme.ts). -->
-    <meta name="theme-color" content="#12263D" />
+    <!-- = --color-bg in src/design/tokens.css (one light look). -->
+    <meta name="theme-color" content="#EDF2FB" />
     <meta name="description" content="Offline assistant for a ship's Third Officer." />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <title>Seafarer Assistant</title>
-    <script>
-      // Night rule 10: paint the stored theme before the first frame. localStorage 'sa.theme'
-      // holds the bare name (day | dark | night | auto); auto follows the system between Day
-      // and Dark only, never Night.
-      (function () {
-        var theme = 'dark'
-        try {
-          var stored = (localStorage.getItem('sa.theme') || '').replace(/^"|"$/g, '')
-          if (stored === 'day' || stored === 'dark' || stored === 'night') theme = stored
-          else theme = !window.matchMedia || window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'day'
-        } catch (e) {}
-        var root = document.documentElement
-        root.setAttribute('data-theme', theme)
-        root.style.colorScheme = theme === 'day' ? 'light' : 'dark'
-        // theme-color = the theme's --color-bg (DESIGN.md tokens), so a Night launch never shows a
-        // navy browser/status bar before tokens.css loads; applyTheme() re-reads the token later.
-        // data-theme is the only switch the soft-surface tokens need: every soft shadow, inset and
-        // edge token is scoped to it in tokens.css, so the first frame already has the right panel.
-        var bg = { day: '#E6EDF4', dark: '#12263D', night: '#000000' }[theme]
-        var meta = document.querySelector('meta[name="theme-color"]')
-        if (meta && bg) meta.setAttribute('content', bg)
-      })()
-    </script>
   </head>
   <body>
     <div id="root"></div>

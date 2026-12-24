@@ -531,7 +531,7 @@ const DateColumn = forwardRef<HTMLDivElement, DateColumnProps>(function DateColu
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onWheel={onWheel}
-        className="flex h-14 cursor-ns-resize touch-none items-center justify-center rounded-button border-2 border-accent bg-selection text-body-lg font-strong text-text select-none night:border-border-strong"
+        className="flex h-14 cursor-ns-resize touch-none items-center justify-center rounded-button border-2 border-accent bg-selection text-body-lg font-strong text-text select-none"
       >
         <span className={cn(numeric && 'numerals')}>{display(value)}</span>
       </div>

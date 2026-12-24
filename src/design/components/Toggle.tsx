@@ -80,25 +80,24 @@ export function SwitchTrack({ checked, disabled = false }: { checked: boolean; d
       aria-hidden
       data-checked={checked || undefined}
       className={cn(
-        'relative inline-flex h-8 w-13 shrink-0 items-center rounded-pill border transition-colors duration-(--duration-1) night:border-2',
+        'relative inline-flex h-8 w-13 shrink-0 items-center rounded-pill border transition-colors duration-(--duration-1)',
         disabled
           ? 'border-border bg-disabled-bg'
           : checked
-            ? 'border-accent bg-accent-muted shadow-(--shadow-soft-inset)'
-            : 'border-edge bg-surface-inset shadow-(--shadow-soft-inset) night:border-border-strong night:bg-bg-sunken',
+            ? 'border-accent bg-accent'
+            : 'border-edge bg-surface-inset',
       )}
     >
       <span
         className={cn(
-          // Day/Dark: inner width 50 (52 - 2 x 1): the 20 dp knob sits 5 in, on = 20 dp further right, 5 from the
-          // far edge. Night: inner 48 (2 dp frame), 4 in.
-          'absolute top-1/2 left-[5px] inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-pill transition-[translate,background-color] duration-(--duration-1) ease-out night:left-1',
+          // Inner width 50 (52 - 2 x 1): the 24 dp knob sits 3 in, on = 20 dp further right, 3 from the far edge.
+          'absolute top-1/2 left-[3px] inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-pill transition-[translate,background-color] duration-(--duration-1) ease-out',
           checked ? 'translate-x-5' : 'translate-x-0',
           disabled
             ? 'bg-disabled-fg text-disabled-bg'
             : checked
-              ? 'bg-accent text-on-accent shadow-(--shadow-soft-raised-1)'
-              : 'border border-edge bg-surface-raised shadow-(--shadow-soft-raised-1) night:border-0 night:bg-border-strong',
+              ? 'bg-surface text-accent'
+              : 'bg-edge',
         )}
       >
         {checked ? <Check data-testid="toggle-on-glyph" size={14} strokeWidth={3} /> : null}

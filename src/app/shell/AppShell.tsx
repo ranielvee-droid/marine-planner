@@ -4,14 +4,14 @@ import { Outlet, useLocation, useNavigate } from 'react-router'
 
 import { haptics } from '@/data/platform/haptics'
 import { cn } from '@/design/cn'
-import { IconButton, ThemeControl } from '@/design/components'
+import { IconButton } from '@/design/components'
 import { Settings } from '@/design/icons'
-import { useWindowClass } from '@/lib/layout'
+import { SIDEBAR_FULL, useMinHeight, useMinWidth, useWindowClass } from '@/lib/layout'
 
 import { BottomNav } from './BottomNav'
-import { NavRail } from './NavRail'
 import { QuickAddButton } from './QuickAddButton'
 import { RouteFallback } from './RouteFallback'
+import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
 import { PageTitleProvider } from './pageTitle'
 import { usePanelCapacity } from './panels'
@@ -21,8 +21,9 @@ import { readHistoryIndex } from './backLogic'
 
 /**
  * The adaptive shell (DESIGN.md §8):
- * - compact (< 600): app bar (theme switcher + settings) + content + bottom navigation;
- * - medium and wider: navigation rail (theme switcher + settings in its footer) + app bar + content.
+ * - compact (< 600): app bar + content + the bottom bar. A sub-screen (one with Back) leaves the bottom bar
+ *   out, so its form or result has the whole height;
+ * - medium and wider: the sidebar (narrow under 960 dp or on a short window) + app bar + content.
  * Screens that want two or three panels use <PanelLayout/> inside the content area.
  * The content area is the scroll container; the bars never scroll. It clips sideways overflow so
  * one over-wide child cannot pan the whole page. The shell root is positioned and `overflow: clip`, so
@@ -35,6 +36,8 @@ export function AppShell() {
   const { t } = useTranslation()
   const windowClass = useWindowClass()
   const compact = windowClass === 'compact'
+  const roomForFull = useMinWidth(SIDEBAR_FULL.width)
+  const tallForFull = useMinHeight(SIDEBAR_FULL.height)
   const handle = useRouteHandle()
   const keyboardOpen = useSoftKeyboardOpen()
   const navigate = useNavigate()
@@ -80,26 +83,21 @@ export function AppShell() {
 
   const routeTitle = handle.titleKey ? t(handle.titleKey) : t('app.name')
   // On a Settings route the app bar leaves the gear out: the screen is already there (and on phone
-  // Back is present). "Current" is marked only by the rail, which keeps aria-current.
-  const barControls = (
-    <>
-      <ThemeControl />
-      {settingsActive ? null : (
-        <IconButton
-          icon={Settings}
-          label={t('shell:nav.settings')}
-          size="lg"
-          onClick={() => {
-            void haptics.selection()
-            void navigate('/settings')
-          }}
-        />
-      )}
-    </>
+  // Back is present). "Current" is marked only by the sidebar, which keeps aria-current.
+  // Compact: the app bar holds Settings. Wider: the sidebar's foot does, except on short windows (< 600 tall).
+  const settingsButton = settingsActive ? null : (
+    <IconButton
+      icon={Settings}
+      label={t('shell:nav.settings')}
+      variant="outlined"
+      onClick={() => {
+        void haptics.selection()
+        void navigate('/settings')
+      }}
+    />
   )
-  // Compact: the app bar holds the theme switcher and Settings. Wider: the rail footer does, except
-  // on short windows (< 600 tall) where the footer is hidden and the app bar takes them back.
-  const trailing = compact ? barControls : <div className="hidden items-center gap-2 [@media(max-height:599px)]:flex">{barControls}</div>
+  const showBack = resolveShowBack(handle.showBack, { compact, singlePanel })
+  const trailing = compact ? (showBack ? null : settingsButton) : settingsButton ? <div className="hidden [@media(max-height:599px)]:block">{settingsButton}</div> : null
 
   // A single-pane detail screen may own the large title (usePageTitle): its record name replaces the
   // section name in the app bar, so the bar and the content never stack two large titles.
@@ -115,17 +113,17 @@ export function AppShell() {
             event.preventDefault()
             mainRef.current?.focus()
           }}
-          className="fixed top-[calc(env(safe-area-inset-top)+8px)] left-[calc(env(safe-area-inset-left)+8px)] z-50 inline-flex min-h-12 items-center rounded-button border-2 border-border-strong bg-surface-overlay px-4 text-label font-strong text-text shadow-(--shadow-soft-overlay) not-focus:sr-only"
+          className="fixed top-[calc(env(safe-area-inset-top)+8px)] left-[calc(env(safe-area-inset-left)+8px)] z-50 inline-flex min-h-12 items-center rounded-button bg-surface-overlay px-4 text-label font-strong text-text shadow-(--shadow-soft-overlay) not-focus:sr-only"
         >
           {t('shell:skipToContent')}
         </a>
-        {compact ? null : <NavRail top={handle.fab ? <QuickAddButton placement="rail" /> : null} />}
+        {compact ? null : <Sidebar narrow={!(roomForFull && tallForFull)} top={handle.fab ? <QuickAddButton placement="rail" /> : null} />}
         <div className="flex min-w-0 flex-1 flex-col">
           {handle.hideTopBar ? null : (
             <TopBar
               title={title}
               titleRef={titleRef}
-              onBack={resolveShowBack(handle.showBack, { compact, singlePanel }) ? onBack : undefined}
+              onBack={showBack ? onBack : undefined}
               trailing={trailing}
               scrolled={scrolled}
               size={compact ? 'compact' : 'regular'}
@@ -136,13 +134,13 @@ export function AppShell() {
             id="main"
             tabIndex={-1}
             onScroll={onScroll}
-            className={cn('min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain scroll-pb-24 outline-none', compact ? 'px-safe' : 'pr-safe')}
+            className={cn('min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain scroll-pb-28 outline-none', compact ? 'px-safe' : 'pr-safe', compact && showBack && 'pb-safe')}
           >
             <Suspense fallback={<RouteFallback />}>
               <Outlet />
             </Suspense>
           </main>
-          {compact && !keyboardOpen ? <BottomNav /> : null}
+          {compact && !showBack && !keyboardOpen ? <BottomNav /> : null}
         </div>
         {compact && handle.fab && !keyboardOpen ? <QuickAddButton placement="fab" /> : null}
       </div>

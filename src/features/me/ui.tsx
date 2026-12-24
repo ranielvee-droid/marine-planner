@@ -47,7 +47,7 @@ export function CallLink({ phone, label, className, 'data-testid': testId }: { p
       aria-label={label}
       data-testid={testId}
       className={cn(
-        'inline-flex min-h-12 max-w-full items-center gap-2 rounded-button border-2 border-border-strong px-4 py-2 font-strong text-text transition-colors duration-(--duration-1) ease-out hover:bg-state-hover active:bg-state-pressed night:border',
+        'inline-flex min-h-12 max-w-full items-center gap-2 rounded-button border-2 border-border-strong px-4 py-2 font-strong text-text transition-colors duration-(--duration-1) ease-out hover:bg-state-hover active:bg-state-pressed',
         className,
       )}
     >

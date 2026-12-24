@@ -25,7 +25,7 @@ const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const
 // key presses (craft rule A6): the pad is frequent, fast input. Night: the `border-strong` frame and the
 // `state-pressed` fill. Disabled keys are flat.
 const KEY =
-  'inline-flex h-14 min-w-14 cursor-pointer items-center justify-center rounded-key border border-edge bg-surface-raised text-text shadow-(--shadow-soft-raised-1) select-none hover:bg-state-hover active:bg-surface-inset active:shadow-(--shadow-soft-pressed) night:border-border-strong night:active:bg-state-pressed disabled:cursor-not-allowed disabled:border-border disabled:bg-disabled-bg disabled:text-disabled-fg disabled:shadow-none'
+  'inline-flex h-14 min-w-14 cursor-pointer items-center justify-center rounded-key bg-surface-raised text-text shadow-(--shadow-soft-raised-1) select-none hover:bg-state-hover active:bg-accent-muted disabled:cursor-not-allowed disabled:border-border disabled:bg-disabled-bg disabled:text-disabled-fg disabled:shadow-none'
 
 /** PIN pad: 3 columns, 56 dp keys, gap 8; 1-9, then biometric slot, 0, backspace. selectionChanged haptic on press. */
 export function PinKeypad({ onDigit, onBackspace, biometric, backspaceLabel, label, disabled = false, className }: PinKeypadProps) {

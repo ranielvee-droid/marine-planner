@@ -37,7 +37,7 @@ export function StepsList({ current, furthest, openUpTo = furthest, names, onSel
               className={cn(
                 'numerals inline-flex size-8 shrink-0 items-center justify-center rounded-pill border-2 text-label',
                 active ? 'border-accent bg-accent-muted text-accent-text' : done
-                    ? 'border-accent bg-accent text-on-accent night:border night:border-border-strong night:bg-transparent night:text-text-muted'
+                    ? 'border-accent bg-accent text-on-accent'
                     : 'border-border-strong bg-surface text-text',
               )}
             >
@@ -54,7 +54,7 @@ export function StepsList({ current, furthest, openUpTo = furthest, names, onSel
                   {label}
                 </button>
               ) : (
-                <div className={cn(rowClass, active && 'bg-selection night:ring-2 night:ring-selection-edge night:ring-inset')}>
+                <div className={cn(rowClass, active && 'bg-selection')}>
                   {mark}
                   {label}
                 </div>

@@ -110,7 +110,7 @@ export function BodyPicker({ astro, label, value, onChange, groups = ['sunMoon',
                           onClick={() => choose(o.id)}
                           className={cn(
                             'flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-button px-3 py-2 text-left transition-colors duration-(--duration-1)',
-                            isSelected ? 'bg-selection text-accent-text night:ring-2 night:ring-selection-edge night:ring-inset' : 'text-text hover:bg-state-hover active:bg-state-pressed',
+                            isSelected ? 'bg-selection text-accent-text' : 'text-text hover:bg-state-hover active:bg-state-pressed',
                           )}
                         >
                           {g === 'stars' ? (

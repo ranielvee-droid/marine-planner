@@ -4,10 +4,8 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '../cn'
-import { ChevronLeft, ChevronRight, FileText, ICON_SIZES, ICON_STROKE, ImageOff, Maximize2, Moon, X, ZoomIn, ZoomOut } from '../icons'
+import { ChevronLeft, ChevronRight, FileText, ICON_SIZES, ICON_STROKE, ImageOff, Maximize2, X, ZoomIn, ZoomOut } from '../icons'
 import { fade, useMotionVariants } from '../motion'
-import { useThemeStore } from '../theme'
-import { Button } from './Button'
 import { IconButton } from './IconButton'
 import { useModalBehavior } from './useModalBehavior'
 
@@ -65,10 +63,7 @@ function clampScale(scale: number): number {
 
 /**
  * Full-screen scan viewer. Pinch, drag and double-tap with pointer events; zoom buttons, + / - / 0 and
- * arrow keys for DeX; swipe or arrow keys between pages. In Night the image always renders through the
- * red-only `.night-media` colour matrix (G = B = 0): the red law has no exception, so there is no true-colour
- * switch. A one-line note offers "Switch to Dark" instead, which changes the app theme (one tap, persisted
- * like any theme choice). Modal contract: role=dialog, focus trap, Escape and Back close, focus returns.
+ * arrow keys for DeX; swipe or arrow keys between pages. Modal contract: role=dialog, focus trap, Escape and Back close, focus returns.
  */
 export function ImageViewer(props: ImageViewerProps) {
   const variants = useMotionVariants(fade)
@@ -97,8 +92,6 @@ function ViewerBody({ onClose, title, pages, initialIndex = 0, onIndexChange, ac
   const { t } = useTranslation('kit')
   const id = useId()
   const stageRef = useRef<HTMLDivElement>(null)
-  const night = useThemeStore((state) => state.resolved) === 'night'
-  const setTheme = useThemeStore((state) => state.setTheme)
   const [index, setIndex] = useState(() => Math.min(Math.max(0, initialIndex), Math.max(0, pages.length - 1)))
   const [view, setView] = useState<View>(FIT)
   const [gesturing, setGesturing] = useState(false)
@@ -120,7 +113,6 @@ function ViewerBody({ onClose, title, pages, initialIndex = 0, onIndexChange, ac
 
   const page = pages[index]
   const total = pages.length
-  const filtered = night
 
   const stageSize = (): { width: number; height: number } => {
     const rect = stageRef.current?.getBoundingClientRect()
@@ -316,14 +308,6 @@ function ViewerBody({ onClose, title, pages, initialIndex = 0, onIndexChange, ac
         </div>
         {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
       </header>
-      {night && showImage ? (
-        <div data-testid="viewer-night-note" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border bg-surface py-1 pr-2 pl-4">
-          <p className="m-0 min-w-0 text-label text-text-muted">{t('viewer.nightTrueColours')}</p>
-          <Button variant="ghost" leadingIcon={Moon} onClick={() => setTheme('dark')}>
-            {t('viewer.switchToDark')}
-          </Button>
-        </div>
-      ) : null}
       <div
         ref={stageRef}
         data-testid="viewer-stage"
@@ -341,13 +325,13 @@ function ViewerBody({ onClose, title, pages, initialIndex = 0, onIndexChange, ac
             className={cn('absolute inset-0 flex items-center justify-center', !gesturing && 'transition-transform duration-(--duration-2) ease-out')}
             style={{ transform: `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.scale})` }}
           >
-            <span className={cn('block', filtered && 'night-media isolate')} data-filtered={filtered}>
+            <span className="block">
               <img
                 src={page.src}
                 alt={page.alt}
                 draggable={false}
                 onError={() => setBroken((state) => ({ ...state, [page.id]: true }))}
-                className={cn('block max-h-[80dvh] max-w-[100vw] object-contain', filtered && 'bg-bg')}
+                className="block max-h-[80dvh] max-w-[100vw] object-contain"
                 style={imageStyle}
               />
             </span>

@@ -49,7 +49,7 @@ export const Tag = forwardRef<HTMLSpanElement, TagProps>(function Tag({ label, i
         // Flat (soft-surface.md §6): no fill, no shadow, a 1 dp `border-strong` hairline so the tag holds its
         // shape on every surface; the word reads on whatever it sits on (text-muted >= 7.87 Day, 9.10 Dark).
         // Night: the quieter `border` hairline (a lit frame would compete with the status placards).
-        'inline-flex shrink-0 items-center rounded-chip border border-border-strong bg-transparent font-strong text-text-muted night:border-border',
+        'inline-flex shrink-0 items-center rounded-chip border border-outline bg-transparent font-strong text-text-muted',
         SIZE[size],
         className,
       )}

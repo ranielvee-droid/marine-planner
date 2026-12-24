@@ -5,7 +5,7 @@
  *   b. openDatabase({ backend }) migrate inside; on web a failing jeep-sqlite open retries with sql.js
  *      setErrorSink(db) + installGlobalErrorHandlers()
  *   (dev seed: only when the URL carries ?seed=demo; see seed.ts)
- *   c. settings -> initI18n(language) -> theme (setting wins over the localStorage mirror, except `auto`)
+ *   c. settings -> initI18n(language)
  *   d. security: read the persisted PIN attempt guard (failures + cool-down survive a restart), then
  *      lock the scopes the settings protect when a PIN exists
  *   e. start route: no person -> /onboarding
@@ -13,7 +13,7 @@
  *      scheduler (and with it the whole backup module: zip, crypto, restore) is loaded with a
  *      dynamic import() after the first paint, so it never weighs on the entry chunk.
  *      A tapped expiry notification opens its certificate (through the navigation bridge; the
- *      Me lock still applies on that route). Theme persistence lives in SettingsProvider.
+ *      Me lock still applies on that route).
  *
  * Every dependency is injectable so the sequence and its decisions are unit-testable.
  */
@@ -36,7 +36,6 @@ import {
 } from '@/data/security'
 import { nowIso } from '@/domain/ids'
 import type { Settings } from '@/domain/settings'
-import { type ThemePreference, isThemePreference, readInitialTheme, useThemeStore } from '@/design/theme'
 import { toast } from '@/design/components/toastStore'
 import { hydrateLockGuard } from '@/features/lock/guard'
 import { i18n, initI18n } from '@/i18n'
@@ -79,16 +78,6 @@ export function decideStartRoute(hasPerson: boolean): StartRoute {
 /** Scopes to lock at boot: none without a PIN (nothing could unlock them), else what the settings protect. */
 export function scopesToLockAtBoot(pinExists: boolean, security: AutoLockSecuritySettings): LockScope[] {
   return pinExists ? computeScopesToLock(security) : []
-}
-
-/**
- * The stored setting wins over the localStorage mirror (architecture §3c), except when the setting
- * is still `auto` and the mirror holds an explicit theme: then the mirror was set before the
- * setting existed (first run, screenshot runs) and is adopted, so the first frame never changes.
- */
-export function resolveBootTheme(setting: ThemePreference, mirror: ThemePreference): ThemePreference {
-  if (setting !== 'auto') return setting
-  return isThemePreference(mirror) ? mirror : 'auto'
 }
 
 /** On the web, a jeep-sqlite open that fails is retried once with the sql.js fallback. */
@@ -384,8 +373,6 @@ export interface BootDeps {
   getAllSettings: (db: Database) => Promise<Settings>
   hasPerson: (db: Database) => Promise<boolean>
   initI18n: (language: string) => Promise<unknown>
-  applyTheme: (theme: ThemePreference) => void
-  readMirrorTheme: () => ThemePreference
   hasPin: () => Promise<boolean>
   /** Reads the persisted PIN attempt count / cool-down into the shared guard (never throws). */
   hydrateAttempts: () => Promise<void>
@@ -438,8 +425,6 @@ export const defaultBootDeps: BootDeps = {
   getAllSettings,
   hasPerson: async (db) => (await getFirstPerson(db)) !== null,
   initI18n,
-  applyTheme: (theme) => useThemeStore.getState().setTheme(theme),
-  readMirrorTheme: readInitialTheme,
   hasPin,
   hydrateAttempts: hydrateLockGuard,
   lockAll: (scopes) => lockStore.getState().lockAll(scopes),
@@ -456,9 +441,6 @@ export const defaultBootDeps: BootDeps = {
 export async function boot(overrides: Partial<BootDeps> = {}): Promise<BootResult> {
   const deps: BootDeps = { ...defaultBootDeps, ...overrides }
   const bootErrors: BootIssue[] = []
-
-  // Read the mirror first: applying the stored setting below overwrites it.
-  const mirror = deps.readMirrorTheme()
 
   // a + b: platform and database.
   const platformResult = await deps.initPlatform()
@@ -488,7 +470,7 @@ export async function boot(overrides: Partial<BootDeps> = {}): Promise<BootResul
     }
   }
 
-  // c: settings, language, theme.
+  // c: settings, language.
   const settings = await deps.getAllSettings(db)
   try {
     await deps.initI18n(settings.language)
@@ -496,7 +478,6 @@ export async function boot(overrides: Partial<BootDeps> = {}): Promise<BootResul
     reportError(err, { source: 'boot.i18n' })
     bootErrors.push({ code: 'i18n', error: err })
   }
-  deps.applyTheme(resolveBootTheme(settings.theme, mirror))
 
   // d: security. The attempt guard is read before any lock screen can render.
   await deps.hydrateAttempts()

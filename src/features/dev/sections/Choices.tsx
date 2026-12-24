@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Checkbox, PillGroup, RadioCardGroup, Segmented, SelectField, ThemeControl, Toggle } from '@/design/components'
-import { Sun, Moon, MoonStar } from '@/design/icons'
+import { Checkbox, PillGroup, RadioCardGroup, Segmented, SelectField, Toggle } from '@/design/components'
+import { Calendar, CalendarDays, LayoutGrid } from '@/design/icons'
 
 import { GallerySection, Specimen } from '../Specimen'
 
@@ -22,7 +22,7 @@ export function ChoicesSection() {
   const [lights, setLights] = useState(true)
   const [epirb, setEpirb] = useState(false)
   const [sart, setSart] = useState(true)
-  const [iconTheme, setIconTheme] = useState<'day' | 'dark' | 'night'>('dark')
+  const [iconView, setIconView] = useState<'day' | 'week' | 'month'>('week')
   const [pillType, setPillType] = useState<ShipType>('tanker')
   const [pillTypes, setPillTypes] = useState<ShipType[]>(['bulk', 'gas'])
   const [cardWatch, setCardWatch] = useState<Watch>('w0408')
@@ -73,15 +73,15 @@ export function ChoicesSection() {
       <Specimen label={`${t('kit.states.withLabels')} / ${t('kit.states.iconOnly')} / ${t('kit.states.disabled')}`} stretch>
         <Segmented label={t('kit.fields.watch')} options={watchOptions} value={watch} onChange={setWatch} />
         <Segmented
-          label={t('kit.toolbar.theme')}
+          label={t('kit.fields.view')}
           iconOnly
           options={[
-            { value: 'day', label: t('common:theme.day'), icon: Sun },
-            { value: 'dark', label: t('common:theme.dark'), icon: Moon },
-            { value: 'night', label: t('common:theme.night'), icon: MoonStar },
+            { value: 'day', label: t('kit.options.view.day'), icon: CalendarDays },
+            { value: 'week', label: t('kit.options.view.week'), icon: LayoutGrid },
+            { value: 'month', label: t('kit.options.view.month'), icon: Calendar },
           ]}
-          value={iconTheme}
-          onChange={setIconTheme}
+          value={iconView}
+          onChange={setIconView}
         />
         <Segmented
           label={t('kit.fields.units')}
@@ -110,13 +110,6 @@ export function ChoicesSection() {
           value={cardWatch}
           onChange={setCardWatch}
         />
-      </Specimen>
-      {/* The one theme control (bar and rail placements); the deprecated ThemeToggleButton is not shown. */}
-      <Specimen label={t('kit.states.themeBar')}>
-        <ThemeControl label={t('kit.toolbar.theme')} />
-      </Specimen>
-      <Specimen label={t('kit.states.themeRail')}>
-        <ThemeControl placement="rail" label={t('kit.toolbar.theme')} />
       </Specimen>
     </GallerySection>
   )

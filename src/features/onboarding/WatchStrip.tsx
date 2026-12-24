@@ -29,21 +29,21 @@ export function WatchStrip({
   const summary = ranges.length === 0 ? t('watch.stripEmpty') : ranges.length === 2 ? t('watch.rangeAnd', { first: ranges[0], second: ranges[1] }) : ranges.join(', ')
   return (
     <figure className={cn('m-0 flex flex-col gap-2', className)} data-testid="watch-strip">
-      <div role="img" aria-label={`${t('watch.stripLabel')}: ${summary}`} className="relative h-12 overflow-hidden rounded-field border-2 border-border-strong bg-bg-sunken">
+      <div role="img" aria-label={`${t('watch.stripLabel')}: ${summary}`} className="relative h-11 overflow-hidden rounded-pill bg-progress-track">
         {TICK_HOURS.slice(1, -1).map((hour) => (
-          <span key={hour} aria-hidden className="absolute inset-y-0 w-px bg-divider" style={{ left: pct(hour * 60) }} />
+          <span key={hour} aria-hidden className="absolute inset-y-3.5 w-px bg-outline" style={{ left: pct(hour * 60) }} />
         ))}
         {blocks.map((block, index) => (
           <span
             key={index}
             data-testid="watch-block"
             aria-hidden
-            className="absolute inset-y-1 flex items-center justify-center overflow-hidden rounded-skeleton border-2 border-accent bg-accent-muted"
+            className="surface-accent absolute inset-y-1 rounded-pill"
             style={{ left: pct(block.startMin), width: pct(block.endMin - block.startMin) }}
           />
         ))}
         {nowMinute !== undefined ? (
-          <span data-testid="watch-strip-now" aria-hidden className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-text" style={{ left: pct(nowMinute) }} />
+          <span data-testid="watch-strip-now" aria-hidden className="absolute inset-y-0 w-1.5 -translate-x-1/2 border-x-2 border-surface bg-text" style={{ left: pct(nowMinute) }} />
         ) : null}
       </div>
       <div aria-hidden className="relative h-5">

@@ -11,11 +11,10 @@ export type CardVariant = 'raised' | 'flat'
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   /**
-   * Soft surface (docs/design/soft-surface.md §5): `raised` (default) is the lit face + raised-1 shadow + a 1 dp
-   * hairline, for content that earns a surface: a group of related, actionable things (a settings block, a
-   * Readout with its working, a dashboard tile that opens something). `flat` is content on the panel: no
-   * fill, no shadow, a hairline frame at most (a page intro, a short summary, a single note). When unsure,
-   * use `flat` or no Card at all. A list of records is one `ListGroup`, never a card per row.
+   * `raised` (default): a white rounded card with a soft shadow, for a group of related, actionable things (a
+   * settings block, a Readout with its working, a tile that opens something). `flat`: content on the ground,
+   * a hairline frame and no fill. When unsure, use `flat` or no Card at all. A list of records is one
+   * `ListGroup`, never a card per row; the one blue card of a screen is `HeroCard`.
    */
   variant?: CardVariant
   /** Legacy depth: 0 = `flat`, 1 = raised-1 (default), 2 = raised-2 (a lifted item). Prefer `variant`. */
@@ -29,30 +28,26 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   interactive?: boolean
   /** Selected (tablet list-detail). */
   selected?: boolean
-  /** Padding: 16 on phone, 20 from medium (default), or none for edge-to-edge lists. */
+  /** Padding: 18 on phone, 24 from medium (default), or none for edge-to-edge lists. */
   padding?: 'default' | 'none'
   /** Semantic element; `section` or `article` when the card is a landmark of content. */
   as?: 'div' | 'section' | 'article' | 'li'
 }
 
-// The hairline stays on raised cards too: it keeps the card visible when glare washes the shadow out.
 const ELEVATION: Record<CardElevation, string> = {
   0: 'border border-border',
-  1: 'border border-border shadow-(--shadow-soft-raised-1)',
-  2: 'border border-border shadow-(--shadow-soft-raised-2)',
+  1: 'shadow-(--shadow-soft-raised-1)',
+  2: 'shadow-(--shadow-soft-raised-2)',
 }
 
-// Flat content sits on the panel (no lit face); Night keeps its surface step.
-const FILL: Record<CardElevation, string> = { 0: 'bg-transparent night:bg-surface', 1: 'bg-surface', 2: 'bg-surface-raised' }
+// Flat content sits on the ground.
+const FILL: Record<CardElevation, string> = { 0: 'bg-transparent', 1: 'bg-surface', 2: 'bg-surface-raised' }
 
 /**
- * Interactive card (the open grammar): DeX hover deepens the shadow (raised-2) and nudges the chevron
- * (motion.css); press cuts raised -> inset (`surface-inset` + pressed shadow, no transition on the shadow)
- * and scales to 0.97 on tablets; the chevron takes `text-muted` on the pressed fill (`text-faint` misses
- * 4.5:1 there). Night: the `state-pressed` fill and a `border-strong` hover edge, no shadow.
+ * Interactive card (the open grammar): DeX hover deepens the shadow and nudges the chevron (motion.css);
+ * press takes the `state-pressed` fill and scales to 0.97 on tablets; the chevron takes `text-muted` there.
  */
-const INTERACTIVE =
-  'hover:shadow-(--shadow-soft-raised-2) active:bg-surface-inset active:shadow-(--shadow-soft-pressed) night:hover:border-border-strong night:hover:bg-state-hover night:active:bg-state-pressed'
+const INTERACTIVE = 'hover:shadow-(--shadow-soft-raised-2) active:bg-state-pressed'
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
   { variant, elevation: elevationProp, interactive = false, selected = false, padding = 'default', as = 'div', className, children, onClick, onKeyDown, ...rest },
@@ -89,8 +84,8 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
           className={cn(
             'relative rounded-card text-text',
             ELEVATION[elevation],
-            padding === 'default' && 'p-4 medium:p-5',
-            selected ? 'bg-selection night:ring-2 night:ring-inset night:ring-selection-edge' : FILL[elevation],
+            padding === 'default' && 'p-4.5 medium:p-6',
+            selected ? 'bg-selection' : FILL[elevation],
             interactive && cn('group/card flex cursor-pointer items-start gap-3 text-left', transition, !selected && INTERACTIVE),
             className,
           )}

@@ -25,25 +25,6 @@
     "overdue": "Overdue",
     "info": "Info"
   },
-  "theme": {
-    "day": "Day",
-    "dark": "Dark",
-    "nightRed": "Night red",
-    "night": "Night red",
-    "auto": "Auto",
-    "themeToggleLabel": "Switch to {{next}} theme",
-    "groupLabel": "Theme",
-    "a11y": {
-      "day": "Day theme",
-      "dark": "Dark theme",
-      "night": "Night red theme"
-    },
-    "short": {
-      "day": "Day",
-      "dark": "Dark",
-      "night": "Night"
-    }
-  },
   "nav": {
     "home": "Home",
     "planner": "Planner",

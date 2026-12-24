@@ -5,7 +5,7 @@ import { AppMark } from '@/app/AppMark'
 import { useSettings } from '@/app/providers'
 import { haptics } from '@/data/platform/haptics'
 import { authenticateBiometric, hasPin, type LockScope, lockStore } from '@/data/security'
-import { IconButton, ThemeControl } from '@/design/components'
+import { IconButton } from '@/design/components'
 import { Fingerprint } from '@/design/icons'
 
 import { biometricErrorKey, showBiometricButton, useBiometricAvailability } from './biometric'
@@ -21,8 +21,8 @@ export interface LockScreenProps {
 }
 
 /**
- * The PIN / fingerprint lock. `app`: full screen over everything (LockGate), with the app mark and
- * the theme control (Night red must stay one tap away on a dark bridge). `me`: an inline panel in
+ * The PIN / fingerprint lock. `app`: full screen over everything (LockGate), with the app
+ * mark. `me`: an inline panel in
  * the Me tab's content area (MeGate). Unlocking clears the scope in the lock store, then calls
  * `onUnlocked`.
  */
@@ -118,13 +118,6 @@ export function LockScreen({ scope, onUnlocked }: LockScreenProps) {
       submitting={entry.phase === 'checking'}
       disabled={cooling}
       biometric={biometricKey}
-      aside={
-        scope === 'app' ? (
-          <div className="hidden landscape:[@media(max-height:640px)]:block">
-            <ThemeControl />
-          </div>
-        ) : null
-      }
     />
   )
 
@@ -138,9 +131,6 @@ export function LockScreen({ scope, onUnlocked }: LockScreenProps) {
 
   return (
     <div data-testid="lock-screen" data-lock-scope="app" className="flex min-h-full flex-col px-4 py-3 medium:px-6">
-      <div className="flex min-h-14 items-center justify-end landscape:[@media(max-height:640px)]:hidden">
-        <ThemeControl />
-      </div>
       <div className="flex flex-1 items-center justify-center py-4 landscape:[@media(max-height:640px)]:py-1">{panel}</div>
     </div>
   )

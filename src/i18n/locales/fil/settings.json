@@ -7,9 +7,6 @@
     "app": "App"
   },
   "sections": {
-    "appearance": {
-      "title": "Itsura"
-    },
     "language": {
       "title": "Wika"
     },
@@ -37,9 +34,6 @@
     "about": {
       "title": "Tungkol sa app"
     }
-  },
-  "appearance": {
-    "theme": "Tema"
   },
   "language": {
     "label": "Wika ng app",

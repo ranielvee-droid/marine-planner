@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '../cn'
 import { fade, morphIn, scaleIn, sheetUp, useMotionVariants } from '../motion'
 import { useRichMotion } from '../motionTier'
+import { Dome } from './Dome'
 import { IconButton } from './IconButton'
 import { X } from '../icons'
 import { useModalBehavior } from './useModalBehavior'
@@ -116,16 +117,19 @@ export function Modal({
             animate="animate"
             exit="exit"
             className={cn(
-              // Overlays float above the panel: surface-overlay + the overlay shadow (its key falls straight
-              // down). Night: no shadow, a 1 dp border-strong edge.
-              'relative flex max-h-[90dvh] w-full flex-col bg-surface-overlay text-text shadow-(--shadow-soft-overlay) outline-none night:border night:border-border-strong',
+              'relative flex max-h-[90dvh] w-full flex-col bg-surface-overlay text-text shadow-(--shadow-soft-overlay) outline-none',
               layout === 'bottom'
-                ? 'rounded-t-sheet border-t border-border pb-safe'
-                : 'max-w-140 rounded-sheet border border-border',
+                ? 'rounded-t-sheet pb-safe'
+                : 'max-w-140 rounded-sheet',
               className,
             )}
           >
-            {layout === 'bottom' ? <div aria-hidden className="mx-auto mt-3 h-1 w-8 shrink-0 rounded-pill bg-border-strong" /> : null}
+            {layout === 'bottom' ? (
+              <>
+                <Dome className="text-surface-overlay" />
+                <div aria-hidden className="absolute -top-2 left-1/2 h-1.5 w-9 -translate-x-1/2 rounded-pill bg-outline" />
+              </>
+            ) : null}
             <div className="flex items-start gap-2 px-6 pt-5">
               <div className="min-w-0 flex-1 py-2">
                 {/* Programmatic focus target on open (tabIndex -1: not a tab stop, no ring). */}

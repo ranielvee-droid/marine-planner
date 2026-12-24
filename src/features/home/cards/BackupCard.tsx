@@ -1,4 +1,4 @@
-import { memo, type CSSProperties } from 'react'
+import { memo } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 
@@ -24,7 +24,6 @@ export interface BackupCardProps {
   onReminderDone: () => void
   onReminderLater: () => void
   className?: string
-  style?: CSSProperties
 }
 
 /** Last backup, its age as a status, "Back up now", and the USB-C copy reminder when it is due. */
@@ -39,7 +38,6 @@ export const BackupCard = memo(function BackupCard({
   onReminderDone,
   onReminderLater,
   className,
-  style,
 }: BackupCardProps) {
   const { t } = useTranslation('home')
   const reminderVariants = useMotionVariants(rise)
@@ -50,7 +48,7 @@ export const BackupCard = memo(function BackupCard({
   const offset = time.display === 'zone' ? time.zoneOffsetMinutes : 0
 
   return (
-    <Card as="section" aria-labelledby="home-backup-title" data-testid="home-backup" style={style} className={cn('flex flex-col gap-3', className)}>
+    <Card as="section" aria-labelledby="home-backup-title" data-testid="home-backup" className={cn('flex flex-col gap-3', className)}>
       <CardHeader
         trailing={
           last.state === 'ready' ? (

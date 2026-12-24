@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 
 import { appVersion, platform, type AppVersionInfo } from '@/data/platform/capacitor'
 import { KeyValue, ListGroup, ListItem, Skeleton } from '@/design/components'
-import { CloudOff, ICON_SIZES, ICON_STROKE, Palette, ShieldCheck } from '@/design/icons'
+import { CloudOff, ICON_SIZES, ICON_STROKE, ShieldCheck, SwatchBook } from '@/design/icons'
 
 import { LICENCES } from '../licences'
 import { SectionFrame } from '../SectionFrame'
@@ -110,7 +110,7 @@ export function AboutSection({ showGallery = import.meta.env.DEV, getVersion = a
       </section>
       {showGallery ? (
         <ListGroup label={t('about.gallery')}>
-          <ListItem leadingIcon={Palette} title={t('about.gallery')} supporting={t('about.galleryHint')} chevron onSelect={() => void navigate('/dev/kit')} data-testid="about-gallery" />
+          <ListItem leadingIcon={SwatchBook} title={t('about.gallery')} supporting={t('about.galleryHint')} chevron onSelect={() => void navigate('/dev/kit')} data-testid="about-gallery" />
         </ListGroup>
       ) : null}
     </SectionFrame>

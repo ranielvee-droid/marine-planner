@@ -19,9 +19,6 @@ export {
   CircleAlert,
   CircleDashed,
   // Theme
-  Sun,
-  Moon,
-  MoonStar,
   // Shell and actions
   ClipboardList,
   Hourglass,
@@ -86,7 +83,8 @@ export {
   Smartphone,
   Tablet,
   Monitor,
-  Palette,
+  Vibrate,
+  SwatchBook,
   CircleHelp,
   Telescope,
   LogOut,

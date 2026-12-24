@@ -29,11 +29,11 @@ export interface InlineNoticeProps extends Omit<HTMLAttributes<HTMLDivElement>, 
  * never become a lit block (Dark) or compete with the Night status tiers.
  */
 const KIND: Record<NoticeKind, { glyph: LucideIcon; frame: string; icon: string }> = {
-  info: { glyph: Info, frame: 'bg-transparent border-border-strong', icon: 'text-status-info-fg' },
-  caution: { glyph: CircleAlert, frame: 'bg-transparent border-border-strong', icon: 'text-text' },
-  success: { glyph: CircleCheck, frame: 'bg-status-ok-bg border-status-ok-border', icon: 'text-status-ok-fg' },
-  warning: { glyph: CircleAlert, frame: 'bg-status-due-bg border-status-due-border', icon: 'text-status-due-fg' },
-  error: { glyph: TriangleAlert, frame: 'bg-status-overdue-bg border-status-overdue-border', icon: 'text-status-overdue-fg' },
+  info: { glyph: Info, frame: 'bg-accent-muted border-transparent', icon: 'text-accent' },
+  caution: { glyph: CircleAlert, frame: 'bg-surface border-outline', icon: 'text-text' },
+  success: { glyph: CircleCheck, frame: 'bg-status-ok-bg border-transparent', icon: 'text-status-ok-fg' },
+  warning: { glyph: CircleAlert, frame: 'bg-status-due-bg border-transparent', icon: 'text-status-due-fg' },
+  error: { glyph: TriangleAlert, frame: 'bg-status-overdue-bg border-transparent', icon: 'text-status-overdue-fg' },
 }
 
 /**
@@ -46,7 +46,7 @@ export function InlineNotice({ kind = 'info', title, children, action, compact =
     <div
       role={kind === 'error' ? 'alert' : 'status'}
       data-notice={kind}
-      className={cn('flex items-start rounded-card border text-text', compact ? 'gap-2 px-3 py-2' : 'gap-3 px-4 py-3', frame, className)}
+      className={cn('flex items-start rounded-inner border text-text', compact ? 'gap-2 px-3 py-2' : 'gap-3 px-4 py-3', frame, className)}
       {...rest}
     >
       <Icon aria-hidden size={compact ? ICON_SIZES.sm : ICON_SIZES.md} strokeWidth={ICON_STROKE} className={cn('shrink-0', !compact && 'mt-0.5', icon)} />

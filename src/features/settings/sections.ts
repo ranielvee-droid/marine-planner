@@ -1,10 +1,10 @@
 /** The Settings hub: which sections exist, in which group, and where each one opens. */
-import { Bug, HardDrive, Info, Languages, Lock, Palette, Ruler, Bell, Globe, Ship, type LucideIcon } from '@/design/icons'
+import { Bug, HardDrive, Info, Languages, Lock, Ruler, Bell, Globe, Vibrate, Ship, type LucideIcon } from '@/design/icons'
 
-export type SettingsSectionId = 'appearance' | 'language' | 'units' | 'time' | 'alerts' | 'security' | 'backup' | 'ship' | 'errors' | 'about'
+export type SettingsSectionId = 'language' | 'units' | 'time' | 'vibration' | 'alerts' | 'security' | 'backup' | 'ship' | 'errors' | 'about'
 
 /** Sections shown inside the Settings screen (the others are links to another area). */
-export const INLINE_SECTIONS = ['appearance', 'language', 'units', 'time', 'alerts', 'security', 'errors', 'about'] as const
+export const INLINE_SECTIONS = ['language', 'units', 'time', 'vibration', 'alerts', 'security', 'errors', 'about'] as const
 export type InlineSectionId = (typeof INLINE_SECTIONS)[number]
 
 export interface SettingsSection {
@@ -24,7 +24,7 @@ export interface SettingsGroup {
 const inline = (id: InlineSectionId, icon: LucideIcon): SettingsSection => ({ id, icon, path: `/settings/${id}`, external: false })
 
 export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
-  { id: 'display', sections: [inline('appearance', Palette), inline('language', Languages), inline('units', Ruler), inline('time', Globe)] },
+  { id: 'display', sections: [inline('language', Languages), inline('units', Ruler), inline('time', Globe), inline('vibration', Vibrate)] },
   { id: 'safety', sections: [inline('alerts', Bell), inline('security', Lock)] },
   {
     id: 'data',
@@ -42,7 +42,7 @@ export function isInlineSection(id: string | undefined): id is InlineSectionId {
 }
 
 /** Section shown in the detail panel when the URL names none (two-panel layouts). */
-export const DEFAULT_SECTION: InlineSectionId = 'appearance'
+export const DEFAULT_SECTION: InlineSectionId = 'language'
 
 /** `/settings/units` -> `units`; anything else (the hub, unknown names) -> undefined. */
 export function sectionFromPath(pathname: string): InlineSectionId | undefined {

@@ -323,8 +323,6 @@
     "previewChoose": "Choose a document to see its scans.",
     "fullScreen": "Full screen",
     "pages": "Scan pages",
-    "showImage": "Show image",
-    "nightHidden": "Hidden in Night theme",
     "kb": "{{value}} KB",
     "mb": "{{value}} MB",
     "previewEmptyNew": "Add a scan of the document to type its details while you look at it.",

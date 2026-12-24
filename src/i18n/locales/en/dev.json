@@ -5,7 +5,6 @@
     "sampleData": "Sample data",
     "toolbar": {
       "label": "Gallery controls",
-      "theme": "Theme",
       "window": "Window class",
       "width": "{{width}} dp"
     },
@@ -93,9 +92,7 @@
       "dialogs": "Dialogs and sheets",
       "numerals": "Numerals",
       "particulars": "Particulars",
-      "numberFields": "Number fields with units",
-      "themeBar": "Theme control, app bar",
-      "themeRail": "Theme control, navigation rail"
+      "numberFields": "Number fields with units"
     },
     "variants": {
       "primary": "Primary",
@@ -219,7 +216,8 @@
       "watch": "Watch",
       "units": "Distance unit",
       "disabledHint": "Set by the ship profile.",
-      "shipTypePlaceholder": "Choose a ship type"
+      "shipTypePlaceholder": "Choose a ship type",
+      "view": "Calendar view"
     },
     "options": {
       "ranks": {
@@ -246,6 +244,11 @@
       },
       "rankDescriptions": {
         "thirdOfficer": "OOW, LSA/FFA and safety equipment"
+      },
+      "view": {
+        "day": "Day",
+        "week": "Week",
+        "month": "Month"
       }
     },
     "choices": {

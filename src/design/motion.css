@@ -7,12 +7,11 @@
    - Durations are the tokens only (--duration-1/2/3 = 120/180/240 ms, exits at two-thirds); nothing
      runs over 300 ms. Enter and exit ease out (--ease-out); things that move use --ease-in-out.
    - Transform and opacity only, with two owner-sanctioned exceptions on small glyphs: the check draw
-     (stroke-dashoffset, no transform equivalent) and the 2 px icon-swap blur (craft rules A14; never
-     in Night).
+     (stroke-dashoffset, no transform equivalent) and the 2 px icon-swap blur (craft rules A14).
    - Frequent UI never animates here (craft rules A6/A7): key presses, the PIN keypad, tabs, row
-     selection, the theme switch. Nothing animates on scroll.
-   - No colour is set here: glyphs keep currentColor and surfaces their tokens, so Night stays red-only
-     and nothing adds light (no glow, no flash, no shimmer).
+     selection. Nothing animates on scroll.
+   - No colour is set here: glyphs keep currentColor and surfaces their tokens (no glow, no flash, no
+     shimmer).
    - Each class is added by a kit component only after a state change, never on a screen's first
      render ("screens open instantly"). If the tier flips mid-animation the rule stops matching and the
      element simply shows its final state. */
@@ -93,9 +92,6 @@ html[data-motion="rich"] .motion-digit-down::before { top: 100%; }
   html[data-motion="rich"] .motion-swap {
     animation: sa-swap-in var(--duration-1) var(--ease-out) both;
   }
-  html[data-motion="rich"][data-theme="night"] .motion-swap {
-    animation-name: sa-fade-in;
-  }
 
   /* 2 Number roll: each changed digit rolls in, up when the value grows, down when it falls. */
   html[data-motion="rich"] .motion-digit-up {
@@ -143,7 +139,7 @@ html[data-motion="rich"] .motion-digit-down::before { top: 100%; }
   }
 
   /* Press (craft rules A1, F1): buttons, pressable cards, filter pills and radio cards scale to 0.97
-     while pressed; the soft shadow cuts from raised to inset at the same instant. box-shadow never
+     while pressed. box-shadow never
      transitions (soft-surface.md §7, A20): only the colours and the transform ease, so the press reads
      within one frame. Not the PIN keypad or any key (A6): its keys carry neither data-variant nor
      data-press. The FAB lifts instead (A18, data-press="lift"). */
@@ -165,14 +161,9 @@ html[data-motion="rich"] .motion-digit-down::before { top: 100%; }
 }
 
 /* 9 / 19 DeX mouse only (craft rules A8, A12): hover the parent, move the child. An interactive card
-   changes only its shadow (Day and Dark: raised-1 -> raised-2, set by Card itself, so it holds in every
-   tier) or, in Night, its border (border-strong, never a glow); its chevron, and the arrow of an
-   "Open …" link, nudge 2 px. The press never rises: it sinks (0.97 + inset). */
+   changes only its shadow (raised-1 -> raised-2, set by Card itself, so it holds in every tier); its chevron, and the arrow of an
+   "Open …" link, nudge 2 px. The press never rises: it sinks (0.97). */
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  html[data-motion="rich"][data-theme="night"] [data-interactive]:not([data-selected]):hover {
-    border-color: var(--color-border-strong);
-  }
-
   html[data-motion="rich"] .lucide-chevron-right,
   html[data-motion="rich"] .lucide-arrow-right {
     transition: transform var(--duration-1) var(--ease-out);

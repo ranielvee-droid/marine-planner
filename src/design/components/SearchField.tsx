@@ -154,12 +154,12 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
         className={cn(
           // An inset well like every field (styles.ts fieldBoxClass): surface-inset + inset shadow + 1 dp edge;
           // focus draws the 2 dp accent frame without moving the content. Night keeps its 2 dp frame.
-          'flex h-14 min-h-14 w-full items-center gap-2 rounded-field border pl-4 transition-colors duration-(--duration-1) ease-out night:border-2',
+          'flex h-14 min-h-14 w-full items-center gap-2 rounded-field border pl-4 transition-colors duration-(--duration-1) ease-out',
           rich && 'relative',
           hasText ? 'pr-1' : 'pr-4',
           disabled
             ? 'border-border bg-disabled-bg text-disabled-fg'
-            : 'border-edge bg-surface-inset text-text shadow-(--shadow-soft-inset) focus-within:border-accent focus-within:shadow-[inset_0_0_0_1px_var(--color-accent)] night:border-border-strong night:focus-within:border-accent night:focus-within:shadow-none',
+            : 'border-edge bg-surface-inset text-text focus-within:border-accent focus-within:shadow-[inset_0_0_0_1px_var(--color-accent)]',
           'has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus-ring',
         )}
       >

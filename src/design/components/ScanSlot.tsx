@@ -2,9 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '../cn'
-import { Camera, EllipsisVertical, Eye, FileText, ICON_SIZES, ICON_STROKE, Image as ImageIcon, ImageOff, Plus, RotateCw, Trash2, TriangleAlert } from '../icons'
+import { Camera, EllipsisVertical, Eye, FileText, ICON_SIZES, ICON_STROKE, ImageOff, Plus, RotateCw, Trash2, TriangleAlert } from '../icons'
 import { inSentence } from '../mask'
-import { useThemeStore } from '../theme'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { IconButton } from './IconButton'
@@ -47,15 +46,12 @@ const SLOT_ICON = { front: Camera, back: Camera, pdf: FileText } as const
 /**
  * One scan tile (front, back or PDF) for the certificate form. Empty: one "Add front scan" target. Filled:
  * a thumbnail, "View" and a More menu (Replace / Remove; Remove asks first). Busy: a progress bar.
- * Error: the reason, Retry. In Night the thumbnail stays hidden behind "Show image" (Night rule 3) and
- * is then drawn through the red-only filter.
+ * Error: the reason, Retry.
  */
 export function ScanSlot({ slot, state, label, thumbnailSrc, thumbnailAlt, fileName, meta, progress, error, onAdd, onView, onReplace, onRemove, onRetry, disabled = false, className }: ScanSlotProps) {
   const { t } = useTranslation('kit')
-  const night = useThemeStore((s) => s.resolved) === 'night'
   const [menuOpen, setMenuOpen] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
-  const [shownAtNight, setShownAtNight] = useState(false)
   const [thumbBroken, setThumbBroken] = useState(false)
   const title = label ?? t(`scan.slots.${slot}`)
   const noun = label ? inSentence(label) : t(`scan.slotNouns.${slot}`)
@@ -78,7 +74,7 @@ export function ScanSlot({ slot, state, label, thumbnailSrc, thumbnailAlt, fileN
           // border-strong (the only dashed thing in the app). Flat when disabled.
           disabled
             ? 'cursor-not-allowed border-border bg-disabled-bg text-disabled-fg'
-            : 'border-border-strong bg-surface-inset text-text shadow-(--shadow-soft-inset) hover:bg-state-hover active:bg-state-pressed',
+            : 'border-border-strong bg-surface-inset text-text hover:bg-state-hover active:bg-state-pressed',
           className,
         )}
       >
@@ -134,7 +130,6 @@ export function ScanSlot({ slot, state, label, thumbnailSrc, thumbnailAlt, fileN
   }
 
   // Filled.
-  const nightGate = night && !shownAtNight
   const preview = thumbnailSrc && !thumbBroken
   return (
     <div data-state="filled" className={cn(frame, 'border-border', className)}>
@@ -142,22 +137,10 @@ export function ScanSlot({ slot, state, label, thumbnailSrc, thumbnailAlt, fileN
         {hasMenu ? <IconButton icon={EllipsisVertical} label={t('scan.more', { slot: noun })} onClick={() => setMenuOpen(true)} disabled={disabled} className="-mr-2" /> : null}
       </SlotHeader>
       <div className="flex min-h-32 flex-1 items-center justify-center bg-surface-inset">
-        {preview && nightGate ? (
-          <button
-            type="button"
-            onClick={() => setShownAtNight(true)}
-            className="flex min-h-12 cursor-pointer flex-col items-center gap-1 rounded-button px-4 py-2 text-text hover:bg-state-hover active:bg-state-pressed"
-          >
-            <span className="inline-flex items-center gap-2 text-body font-strong">
-              <ImageIcon aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} />
-              {t('scan.showImage')}
-            </span>
-            <span className="text-label text-text-muted">{t('scan.nightHidden')}</span>
-          </button>
-        ) : preview ? (
+        {preview ? (
           // A reserved 4:3 box (craft rule B4): the slot never changes height while the thumbnail loads.
-          <span className={cn('block aspect-[4/3] h-40 max-w-full', night && 'night-media isolate')} data-filtered={night}>
-            <img src={thumbnailSrc} alt={thumbnailAlt ?? title} draggable={false} onError={() => setThumbBroken(true)} className={cn('block size-full object-contain', night && 'bg-bg')} />
+          <span className="block aspect-[4/3] h-40 max-w-full">
+            <img src={thumbnailSrc} alt={thumbnailAlt ?? title} draggable={false} onError={() => setThumbBroken(true)} className="block size-full object-contain" />
           </span>
         ) : (
           <span className="flex flex-col items-center gap-1 p-4 text-center">

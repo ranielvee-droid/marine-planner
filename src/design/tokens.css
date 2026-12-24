@@ -1,17 +1,13 @@
-/* src/design/tokens.css: Seafarer Assistant design tokens.
-   Transcribed from DESIGN.md "CSS implementation" (edit both together). This is the ONLY file in
-   src/ allowed to contain literal colours (hex, rgb, oklch).
+/* src/design/tokens.css: Seafarer Assistant design tokens ("Blue deck", DESIGN.md).
+   One look: light and blue, no other themes (owner decision, 24 Dec 2026). This is the ONLY file in src/
+   allowed to contain literal colours (hex, rgb, oklch). Every text pair below is >= 4.5:1 and every control
+   edge >= 3:1 on the surfaces it is used on; src/design/__tests__/tokens.test.ts recomputes them.
 
    Load order (main.tsx):  import '@/design/fonts.css'; import '@/design/tokens.css'; import '@/app/app.css'
    This file brings Tailwind in, so other stylesheets must NOT `@import "tailwindcss"` again; a
    stylesheet that needs the tokens for @apply uses `@reference "../design/tokens.css";`. */
 
 @import "tailwindcss";
-
-
-@custom-variant day (&:where([data-theme="day"], [data-theme="day"] *));
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-@custom-variant night (&:where([data-theme="night"], [data-theme="night"] *));
 
 @theme static {
   /* Remove Tailwind's default palettes and scales: only the tokens below exist. */
@@ -23,106 +19,123 @@
   --ease-*: initial;
   --breakpoint-*: initial;
 
-  /* Semantic colours. Defaults = Dark (the default identity); every theme block below redefines all of them. */
-  --color-bg: #12263D; /* soft panel (was navy-900) */
-  --color-bg-sunken: #0E2137; /* = surface-inset */
-  --color-surface: #162B44; /* lit raised face */
-  --color-surface-raised: #162B44; /* lit raised face */
-  --color-surface-inset: #0E2137; /* inset well */
-  --color-surface-overlay: #1B314B; /* overlay face */
-  --color-surface-inverse: #EAF1F8; /* slate-100 */
-  --color-border: #2D415A; /* navy-700 */
-  --color-border-strong: #95A0AB; /* slate-400 */
-  --color-edge: #7A8AA3; /* 1 dp control edge */
-  --color-divider: #2D415A; /* navy-700 */
-  --color-text: #F7FAFE; /* slate-50 */
-  --color-text-muted: #C6CFD8; /* slate-300 */
-  --color-text-faint: #95A0AB; /* slate-400 */
-  --color-text-inverse: #010F24; /* navy-950 */
-  --color-numeral-fg: #FFFFFF; /* white */
-  --color-accent: #73CFD2; /* C16 muted */
-  --color-accent-pressed: #66C2C5; /* C16 muted */
-  --color-on-accent: #00191B; /* C9 tinted */
-  --color-accent-muted: #113435; /* C16 muted */
-  --color-accent-muted-pressed: #153C3E; /* C16 muted */
-  --color-accent-text: #7FD9DC; /* C16 muted */
-  --color-action-bg: #73CFD2; /* C16 muted */
-  --color-action-fg: #00191B; /* C9 tinted */
-  --color-action-border: #73CFD2; /* C16 muted */
-  --color-action-pressed: #66C2C5; /* C16 muted */
-  --color-inverse-action: #005355; /* teal-800 */
-  --color-focus-ring: #73CFD2; /* C16 muted */
-  --color-selection: #113435; /* C16 muted */
-  --color-selection-edge: transparent;
-  --color-state-hover: #1F344C; /* soft composite */
-  --color-state-pressed: #283C53; /* soft composite (text-muted 7.15) */
-  --color-scrim: rgb(2 8 20 / 0.64);
-  --color-status-ok-fg: #83D495; /* C16 muted */
-  --color-status-ok-bg: #122D19; /* C16 muted */
-  --color-status-ok-border: #83D495; /* C16 muted */
-  --color-status-ok-solid: #1B6533; /* C16 muted */
-  --color-status-ok-on-solid: #EDFBEF; /* C9 tinted */
-  --color-status-due-fg: #F4B75E; /* C16 muted */
-  --color-status-due-bg: #33230D; /* C16 muted */
-  --color-status-due-border: #F4B75E; /* C16 muted */
-  --color-status-due-solid: #E6A232; /* C16 muted */
-  --color-status-due-on-solid: #1F1000; /* C9 tinted */
-  --color-status-overdue-fg: #F59189; /* C16 muted */
-  --color-status-overdue-bg: #391512; /* C16 muted */
-  --color-status-overdue-border: #F59189; /* C16 muted */
-  --color-status-overdue-solid: #9F2024; /* C16 muted */
-  --color-status-overdue-on-solid: #FFF2EF; /* C9 tinted */
-  --color-status-info-fg: #DAE3F1; /* C16 muted */
-  --color-status-info-bg: #364A6C; /* C16 muted */
-  --color-status-info-border: #DAE3F1; /* C16 muted */
-  --color-status-info-solid: #3F4C5F; /* C16 muted */
-  --color-status-info-on-solid: #EEF8FF; /* C9 tinted */
-  --color-disabled-fg: #77818C; /* slate-500 */
-  --color-disabled-bg: #182B42; /* navy-800 */
-  /* Kit additions (not yet in DESIGN.md's table): meter track and fill. Night dims the fill to night-400 so a
-     progress bar never outshines the overdue placard (Night rule 5); 3.10:1 against its #1A0000 track. */
-  --color-progress-track: #2D415A; /* navy-700 */
-  --color-progress-fill: #73CFD2; /* C16 muted */
+  /* Surfaces: white cards on a pale blue ground. */
+  --color-bg: #EDF2FB; /* the ground */
+  --color-bg-sunken: #E3EAF7; /* image stages, wells on the ground */
+  --color-surface: #FFFFFF; /* cards, rows, bars */
+  --color-surface-raised: #FFFFFF; /* buttons, sheets' inner cards */
+  --color-surface-inset: #F3F6FD; /* fields and readout wells on white */
+  --color-surface-overlay: #FFFFFF; /* sheets, dialogs, menus */
+  --color-surface-inverse: #0C1C42; /* snackbar */
+  --color-border: #DAE3F3; /* hairline (decorative) */
+  --color-outline: #B4C3E0; /* outlined buttons with a text label */
+  --color-border-strong: #5A6B8E; /* 5.35 on white */
+  --color-edge: #7B8BAB; /* 1 dp edge of a field or box (3.43 on white, 3.05 on bg) */
+  --color-divider: #E5EBF7;
+  --color-text: #0A1633; /* 17.9 on white */
+  --color-text-muted: #44526F; /* 7.8 on white */
+  --color-text-faint: #5A6885; /* 5.6 on white */
+  --color-text-inverse: #F5F8FF;
+  --color-numeral-fg: #0A1633;
 
-  /* Type */
-  --font-ui: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-  --font-numeral: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
+  /* The one accent: blue. */
+  --color-accent: #1D5BF0; /* 5.5 on white */
+  --color-accent-pressed: #1447C8;
+  --color-on-accent: #FFFFFF;
+  --color-accent-muted: #E3ECFF; /* tonal fills */
+  --color-accent-muted-pressed: #CFDEFF;
+  --color-accent-text: #1147CC; /* 7.5 on white, 6.3 on accent-muted */
+  --color-action-bg: #1D5BF0;
+  --color-action-fg: #FFFFFF;
+  --color-action-border: #1D5BF0;
+  --color-action-pressed: #1447C8;
+  --color-inverse-action: #A9C6FF; /* the snackbar action */
+  --color-focus-ring: #0B3FCB;
+  --color-selection: #E3ECFF;
+  --color-selection-edge: transparent;
+  --color-state-hover: #F1F5FE;
+  --color-state-pressed: #E3EBFA;
+  --color-scrim: rgb(8 20 54 / 0.52);
+
+  /* On the blue gradients (hero card, screen headers, tiles): white, and white at reduced strength. */
+  --color-on-hero: #FFFFFF;
+  --color-on-hero-muted: #E9F0FF; /* 4.5 or more on every hero stop */
+  --color-on-amber: #3A1C00; /* 7:1 or more on the amber tile */
+  --color-hero-track: rgb(255 255 255 / 0.28);
+  --color-hero-chip: rgb(8 28 96 / 0.28); /* a darker glass plate behind small controls on the hero */
+  --color-hero-line: rgb(255 255 255 / 0.18); /* the drawn compass and sea lines */
+
+  /* Status meaning only (always with an icon and a word). */
+  --color-status-ok-fg: #0A6B3C;
+  --color-status-ok-bg: #E2F6EA;
+  --color-status-ok-border: #0A6B3C;
+  --color-status-ok-solid: #0B7A45;
+  --color-status-ok-on-solid: #FFFFFF;
+  --color-status-due-fg: #8F4700;
+  --color-status-due-bg: #FFF0DC;
+  --color-status-due-border: #8F4700;
+  --color-status-due-solid: #B85407;
+  --color-status-due-on-solid: #FFFFFF;
+  --color-status-overdue-fg: #B3172B;
+  --color-status-overdue-bg: #FFE9EB;
+  --color-status-overdue-border: #B3172B;
+  --color-status-overdue-solid: #C4203A;
+  --color-status-overdue-on-solid: #FFFFFF;
+  --color-status-info-fg: #3B4B70;
+  --color-status-info-bg: #E8EDF8;
+  --color-status-info-border: #3B4B70;
+  --color-status-info-solid: #3B4B70;
+  --color-status-info-on-solid: #FFFFFF;
+  --color-disabled-fg: #6B7893;
+  --color-disabled-bg: #E9EEF7;
+  --color-progress-track: #DCE6F9;
+  --color-progress-fill: #1D5BF0;
+
+  /* Type: one family in two optical sizes (Red Hat Display for titles and large figures, Red Hat Text for
+     everything else), both with tabular figures. Atkinson stays as the fallback for the few signs Red Hat
+     has not got (square root, sigma, delta). */
+  --font-ui: "Red Hat Text Variable", "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-display: "Red Hat Display Variable", "Red Hat Text Variable", "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-numeral: "Red Hat Text Variable", "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --default-font-family: var(--font-ui);
   --default-mono-font-family: var(--font-numeral);
 
   --font-weight-body: 400;
   --font-weight-strong: 600;
   --font-weight-figure: 500;
-  --font-weight-figure-display: 700;
+  --font-weight-title: 700;
+  --font-weight-figure-display: 800;
 
-  --text-caption: 0.75rem;     --text-caption--line-height: 1rem;      --text-caption--letter-spacing: 0.02em;
-  --text-label: 0.875rem;      --text-label--line-height: 1.25rem;     --text-label--letter-spacing: 0.01em;
+  --text-caption: 0.75rem;     --text-caption--line-height: 1rem;      --text-caption--letter-spacing: 0.005em;
+  --text-label: 0.875rem;      --text-label--line-height: 1.25rem;
   --text-body: 1rem;           --text-body--line-height: 1.5rem;
-  --text-body-lg: 1.125rem;    --text-body-lg--line-height: 1.625rem;
-  --text-title: 1.3125rem;     --text-title--line-height: 1.5625rem;     --text-title--letter-spacing: -0.005em;
-  --text-headline: 1.5rem;     --text-headline--line-height: 1.75rem;     --text-headline--letter-spacing: -0.01em;
-  --text-display: 1.75rem;     --text-display--line-height: 2rem;   --text-display--letter-spacing: -0.01em;
-  --text-numeral-m: 1.5rem;    --text-numeral-m--line-height: 1.75rem;
-  --text-numeral-l: 2.25rem;   --text-numeral-l--line-height: 2.5rem;
-  --text-numeral-xl: 3.5rem;   --text-numeral-xl--line-height: 3.875rem;
+  --text-body-lg: 1.0625rem;   --text-body-lg--line-height: 1.5rem;
+  --text-title: 1.25rem;       --text-title--line-height: 1.625rem;    --text-title--letter-spacing: -0.01em;
+  --text-headline: 1.5rem;     --text-headline--line-height: 1.8125rem; --text-headline--letter-spacing: -0.015em;
+  --text-display: 1.875rem;    --text-display--line-height: 2.25rem;   --text-display--letter-spacing: -0.02em;
+  --text-numeral-m: 1.5rem;    --text-numeral-m--line-height: 1.75rem; --text-numeral-m--letter-spacing: -0.01em;
+  --text-numeral-l: 2.25rem;   --text-numeral-l--line-height: 2.5rem;  --text-numeral-l--letter-spacing: -0.02em;
+  --text-numeral-xl: 3.5rem;   --text-numeral-xl--line-height: 3.75rem; --text-numeral-xl--letter-spacing: -0.03em;
 
   /* Space: 4 dp base. p-4 = 16px; --space-N always equals Tailwind step N. */
   --spacing: 4px;
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px; --space-5: 20px;
   --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-16: 64px;
 
-  /* Shape */
-  --radius-checkbox: 4px;
-  --radius-skeleton: 4px;
-  --radius-chip: 8px;
-  --radius-field: 8px;
-  --radius-snackbar: 8px;
-  --radius-card: 12px;
-  --radius-button: 12px;
-  --radius-key: 12px;
-  --radius-segmented: 12px;
-  --radius-fab: 16px;
-  --radius-sheet: 20px;
+  /* Shape: very round. A 48 dp button with radius 24 is a full pill; taller blocks stay a soft rectangle. */
+  --radius-checkbox: 7px;
+  --radius-skeleton: 10px;
+  --radius-chip: 9999px;
+  --radius-field: 18px;
+  --radius-snackbar: 20px;
+  --radius-tile: 16px; /* icon tiles */
+  --radius-card: 28px;
+  --radius-inner: 20px; /* wells and blocks inside a card */
+  --radius-button: 24px;
+  --radius-key: 20px;
+  --radius-segmented: 27px;
+  --radius-fab: 9999px;
+  --radius-sheet: 32px;
   --radius-pill: 9999px;
 
   /* Motion */
@@ -138,257 +151,43 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* things that move on screen (craft rules A10) */
 
   /* Window size classes (dp = CSS px in the WebView) -> variants medium:, expanded:, wide: */
-  --breakpoint-medium: 37.5rem;   /* 600 */
-  --breakpoint-expanded: 52.5rem; /* 840 */
-  --breakpoint-wide: 75rem;       /* 1200 = 80 + 360 + 360 + 400, three panels fit */
+  --breakpoint-medium: 37.5rem;   /* 600: icon sidebar */
+  --breakpoint-expanded: 52.5rem; /* 840: full sidebar */
+  --breakpoint-wide: 75rem;       /* 1200 */
 }
 
-/* Shadows are theme-dependent, so they live outside @theme: use shadow-(--shadow-soft-raised-1) or box-shadow: var(--shadow-soft-raised-1). */
-
-/* No data-theme yet (first paint before main.tsx runs): the Dark identity, matching @theme static. */
 :root {
-  color-scheme: dark;
-  --scroll-clear-top: 80px;    /* sticky header 64 + 16 (craft rule B6) */
-  --scroll-clear-bottom: 96px; /* sticky footer / FAB 56 + 16 + 24 */
-  --shadow-soft-raised-1: 3px 4px 10px rgb(2 9 20 / 0.45), 0 1px 2px rgb(2 9 20 / 0.55);
-  --shadow-soft-raised-2: 5px 8px 20px rgb(2 9 20 / 0.55), 0 2px 4px rgb(2 9 20 / 0.45);
-  --shadow-soft-inset: inset 2px 3px 5px rgb(2 9 20 / 0.55), inset 0 1px 1px rgb(2 9 20 / 0.40);
-  --shadow-soft-pressed: inset 3px 4px 7px rgb(2 9 20 / 0.65), inset 0 1px 2px rgb(2 9 20 / 0.45);
-  --shadow-soft-pressed-solid: inset 2px 3px 5px rgb(2 9 20 / 0.45), inset 0 1px 1px rgb(2 9 20 / 0.40);
-  --shadow-soft-overlay: 0 16px 36px rgb(2 9 20 / 0.60), 0 2px 6px rgb(2 9 20 / 0.40);
-  /* Retired names, aliased for one release (soft-surface.md §4a); delete when unused. */
-  --shadow-1: var(--shadow-soft-raised-1);
-  --shadow-2: var(--shadow-soft-raised-2);
-  --shadow-3: var(--shadow-soft-overlay);
-}
-
-[data-theme="day"] {
   color-scheme: light;
-  --color-bg: #E6EDF4; /* soft panel (was slate-100) */
-  --color-bg-sunken: #E6EDF4; /* = bg (inset shows the panel) */
-  --color-surface: #F1F5F9; /* lit raised face */
-  --color-surface-raised: #F1F5F9; /* lit raised face */
-  --color-surface-inset: #E6EDF4; /* inset well = bg: the panel shows through the cut */
-  --color-surface-overlay: #F4F7FA; /* overlay face */
-  --color-surface-inverse: #07192F; /* navy-900 */
-  --color-border: #CDD6E1; /* hairline */
-  --color-border-strong: #606A74; /* slate-600 */
-  --color-edge: #606A74; /* 1 dp control edge (4.67 on bg, 5.03 on surface) */
-  --color-divider: #D1DAE5; /* slate-200 */
-  --color-text: #030F1D; /* slate-950 */
-  --color-text-muted: #3F4852; /* slate-700 */
-  --color-text-faint: #606A74; /* slate-600 */
-  --color-text-inverse: #EDF8FF; /* C9 tinted */
-  --color-numeral-fg: #030F1D; /* slate-950 */
-  --color-accent: #0C6164; /* teal-700 */
-  --color-accent-pressed: #005355; /* teal-800 */
-  --color-on-accent: #E7FCFC; /* C9 tinted */
-  --color-accent-muted: #D5FCFD; /* teal-50 */
-  --color-accent-muted-pressed: #B0F7F9; /* teal-100 */
-  --color-accent-text: #005355; /* teal-800 */
-  --color-action-bg: #035C5F; /* darkened so the tinted label clears 7:1 */
-  --color-action-fg: #E7FCFC; /* C9 tinted (7.31) */
-  --color-action-border: #035C5F; /* = action-bg */
-  --color-action-pressed: #005355; /* teal-800 */
-  --color-inverse-action: #56D3D7; /* teal-300 */
-  --color-focus-ring: #0C6164; /* teal-700 */
-  --color-selection: #B0F7F9; /* teal-100 */
-  --color-selection-edge: transparent;
-  --color-state-hover: #E4E9EE; /* soft composite */
-  --color-state-pressed: #DCE2E8; /* soft composite (text-muted 7.12) */
-  --color-scrim: rgb(10 19 36 / 0.48);
-  --color-status-ok-fg: #035A27; /* green-800 */
-  --color-status-ok-bg: #DBFCE0; /* green-50 */
-  --color-status-ok-border: #035A27; /* green-800 */
-  --color-status-ok-solid: #006128; /* darkened for the tinted word (7.17) */
-  --color-status-ok-on-solid: #EDFBEF; /* C9 tinted */
-  --color-status-due-fg: #614006; /* amber-800 */
-  --color-status-due-bg: #FEEDD7; /* amber-50 */
-  --color-status-due-border: #614006; /* amber-800 */
-  --color-status-due-solid: #EBA002; /* amber-400 */
-  --color-status-due-on-solid: #1F1000; /* C9 tinted */
-  --color-status-overdue-fg: #8E0816; /* red-800 */
-  --color-status-overdue-bg: #FFEBE9; /* red-50 */
-  --color-status-overdue-border: #8E0816; /* red-800 */
-  --color-status-overdue-solid: #A50C1C; /* red-700 */
-  --color-status-overdue-on-solid: #FFF2EF; /* C9 tinted */
-  --color-status-info-fg: #3E4C61; /* steel-700 */
-  --color-status-info-bg: #E7ECF4; /* steel-50 */
-  --color-status-info-border: #3E4C61; /* steel-700 */
-  --color-status-info-solid: #3E4C61; /* steel-700 */
-  --color-status-info-on-solid: #EEF8FF; /* C9 tinted */
-  --color-disabled-fg: #606A74; /* slate-600 */
-  --color-disabled-bg: #D1DAE5; /* slate-200 */
-  --color-progress-track: #D1DAE5; /* slate-200 */
-  --color-progress-fill: #0C6164; /* teal-700 */
-  --font-weight-body: 400; /* craft rule C3: body text is regular weight */
-  --font-weight-strong: 700;
-  --font-weight-figure: 600;
-  --font-weight-figure-display: 700;
-  --shadow-soft-raised-1: 3px 4px 10px rgb(48 68 100 / 0.16), 0 1px 2px rgb(48 68 100 / 0.20);
-  --shadow-soft-raised-2: 5px 8px 20px rgb(48 68 100 / 0.20), 0 2px 4px rgb(48 68 100 / 0.16);
-  --shadow-soft-inset: inset 2px 3px 5px rgb(48 68 100 / 0.20), inset 0 1px 1px rgb(48 68 100 / 0.12);
-  --shadow-soft-pressed: inset 3px 4px 7px rgb(48 68 100 / 0.26), inset 0 1px 2px rgb(48 68 100 / 0.18);
-  --shadow-soft-pressed-solid: inset 2px 3px 5px rgb(3 15 29 / 0.32), inset 0 1px 1px rgb(3 15 29 / 0.30);
-  --shadow-soft-overlay: 0 16px 36px rgb(3 15 29 / 0.22), 0 2px 6px rgb(3 15 29 / 0.12);
-  /* Retired names, aliased for one release (soft-surface.md §4a); delete when unused. */
-  --shadow-1: var(--shadow-soft-raised-1);
-  --shadow-2: var(--shadow-soft-raised-2);
-  --shadow-3: var(--shadow-soft-overlay);
-}
+  --scroll-clear-top: 80px;    /* sticky header 64 + 16 (craft rule B6) */
+  --scroll-clear-bottom: 112px; /* bottom bar, sticky footer or FAB */
 
-[data-theme="dark"] {
-  color-scheme: dark;
-  --color-bg: #12263D; /* soft panel (was navy-900) */
-  --color-bg-sunken: #0E2137; /* = surface-inset */
-  --color-surface: #162B44; /* lit raised face */
-  --color-surface-raised: #162B44; /* lit raised face */
-  --color-surface-inset: #0E2137; /* inset well */
-  --color-surface-overlay: #1B314B; /* overlay face */
-  --color-surface-inverse: #EAF1F8; /* slate-100 */
-  --color-border: #2D415A; /* navy-700 */
-  --color-border-strong: #95A0AB; /* slate-400 */
-  --color-edge: #7A8AA3; /* 1 dp control edge (3.43 to 4.64) */
-  --color-divider: #2D415A; /* navy-700 */
-  --color-text: #F7FAFE; /* slate-50 */
-  --color-text-muted: #C6CFD8; /* slate-300 */
-  --color-text-faint: #95A0AB; /* slate-400 */
-  --color-text-inverse: #010F24; /* navy-950 */
-  --color-numeral-fg: #FFFFFF; /* white */
-  --color-accent: #73CFD2; /* C16 muted */
-  --color-accent-pressed: #66C2C5; /* C16 muted */
-  --color-on-accent: #00191B; /* C9 tinted */
-  --color-accent-muted: #113435; /* C16 muted */
-  --color-accent-muted-pressed: #153C3E; /* C16 muted */
-  --color-accent-text: #7FD9DC; /* C16 muted */
-  --color-action-bg: #73CFD2; /* C16 muted */
-  --color-action-fg: #00191B; /* C9 tinted */
-  --color-action-border: #73CFD2; /* C16 muted */
-  --color-action-pressed: #66C2C5; /* C16 muted */
-  --color-inverse-action: #005355; /* teal-800 */
-  --color-focus-ring: #73CFD2; /* C16 muted */
-  --color-selection: #113435; /* C16 muted */
-  --color-selection-edge: transparent;
-  --color-state-hover: #1F344C; /* soft composite */
-  --color-state-pressed: #283C53; /* soft composite (text-muted 7.15) */
-  --color-scrim: rgb(2 8 20 / 0.64);
-  --color-status-ok-fg: #83D495; /* C16 muted */
-  --color-status-ok-bg: #122D19; /* C16 muted */
-  --color-status-ok-border: #83D495; /* C16 muted */
-  --color-status-ok-solid: #1B6533; /* C16 muted */
-  --color-status-ok-on-solid: #EDFBEF; /* C9 tinted */
-  --color-status-due-fg: #F4B75E; /* C16 muted */
-  --color-status-due-bg: #33230D; /* C16 muted */
-  --color-status-due-border: #F4B75E; /* C16 muted */
-  --color-status-due-solid: #E6A232; /* C16 muted */
-  --color-status-due-on-solid: #1F1000; /* C9 tinted */
-  --color-status-overdue-fg: #F59189; /* C16 muted */
-  --color-status-overdue-bg: #391512; /* C16 muted */
-  --color-status-overdue-border: #F59189; /* C16 muted */
-  --color-status-overdue-solid: #9F2024; /* C16 muted */
-  --color-status-overdue-on-solid: #FFF2EF; /* C9 tinted */
-  --color-status-info-fg: #DAE3F1; /* C16 muted */
-  --color-status-info-bg: #364A6C; /* C16 muted */
-  --color-status-info-border: #DAE3F1; /* C16 muted */
-  --color-status-info-solid: #3F4C5F; /* C16 muted */
-  --color-status-info-on-solid: #EEF8FF; /* C9 tinted */
-  --color-disabled-fg: #77818C; /* slate-500 */
-  --color-disabled-bg: #182B42; /* navy-800 */
-  --color-progress-track: #2D415A; /* navy-700 */
-  --color-progress-fill: #73CFD2; /* C16 muted */
-  --font-weight-body: 400;
-  --font-weight-strong: 600;
-  --font-weight-figure: 500;
-  --font-weight-figure-display: 700;
-  --shadow-soft-raised-1: 3px 4px 10px rgb(2 9 20 / 0.45), 0 1px 2px rgb(2 9 20 / 0.55);
-  --shadow-soft-raised-2: 5px 8px 20px rgb(2 9 20 / 0.55), 0 2px 4px rgb(2 9 20 / 0.45);
-  --shadow-soft-inset: inset 2px 3px 5px rgb(2 9 20 / 0.55), inset 0 1px 1px rgb(2 9 20 / 0.40);
-  --shadow-soft-pressed: inset 3px 4px 7px rgb(2 9 20 / 0.65), inset 0 1px 2px rgb(2 9 20 / 0.45);
-  --shadow-soft-pressed-solid: inset 2px 3px 5px rgb(2 9 20 / 0.45), inset 0 1px 1px rgb(2 9 20 / 0.40);
-  --shadow-soft-overlay: 0 16px 36px rgb(2 9 20 / 0.60), 0 2px 6px rgb(2 9 20 / 0.40);
-  /* Retired names, aliased for one release (soft-surface.md §4a); delete when unused. */
-  --shadow-1: var(--shadow-soft-raised-1);
-  --shadow-2: var(--shadow-soft-raised-2);
-  --shadow-3: var(--shadow-soft-overlay);
-}
+  /* Gradients. White 14 px text clears 4.5:1 at the lightest stop of hero, accent and every stat tile;
+     icon tiles carry a white 24 px glyph only (3:1 or more). */
+  --gradient-hero: linear-gradient(152deg, #2A68F5 0%, #1D5BF0 38%, #1238B5 100%);
+  --gradient-accent: linear-gradient(180deg, #2A68F5 0%, #1A52E0 100%);
+  --gradient-accent-pressed: linear-gradient(180deg, #1A52E0 0%, #1447C8 100%);
+  --gradient-danger: linear-gradient(180deg, #D42A3C 0%, #B91C31 100%);
+  --gradient-tile-azure: linear-gradient(155deg, #3E97FF 0%, #1463E6 100%);
+  --gradient-tile-indigo: linear-gradient(155deg, #7280FF 0%, #3F48DA 100%);
+  --gradient-tile-teal: linear-gradient(155deg, #17A9BC 0%, #0A7C93 100%);
+  --gradient-tile-navy: linear-gradient(155deg, #4C6DBA 0%, #1E3A8A 100%);
+  --gradient-stat-blue: linear-gradient(160deg, #2A68F5 0%, #1546CF 100%);
+  --gradient-stat-indigo: linear-gradient(160deg, #5A60F0 0%, #3B3EC9 100%);
+  --gradient-stat-teal: linear-gradient(160deg, #0A7C93 0%, #075F78 100%);
+  --gradient-stat-ok: linear-gradient(160deg, #0A8048 0%, #066036 100%);
+  --gradient-stat-due: linear-gradient(160deg, #FFC24A 0%, #FF9A1F 100%); /* with on-amber ink */
+  --gradient-stat-overdue: linear-gradient(160deg, #E11D48 0%, #B80F35 100%);
 
-[data-theme="night"] {
-  color-scheme: dark;
-  --color-bg: #000000; /* black */
-  --color-bg-sunken: #000000; /* black */
-  --color-surface: #0A0000; /* night-900 */
-  --color-surface-raised: #120000; /* night-850 */
-  --color-surface-inset: #0A0000; /* night-900 = surface: today's field fill */
-  --color-surface-overlay: #120000; /* night-850 */
-  --color-surface-inverse: #1A0000; /* night-800 */
-  --color-border: #5C0000; /* night-600 */
-  --color-border-strong: #C00000; /* night-400 */
-  --color-edge: #C00000; /* night-400 = border-strong: Night controls keep their 2 dp frames */
-  --color-divider: #5C0000; /* night-600 */
-  --color-text: #F40000; /* night-150 */
-  --color-text-muted: #F00000; /* night-200 */
-  --color-text-faint: #D00000; /* night-300 */
-  --color-text-inverse: #FF0000; /* night-100 */
-  --color-numeral-fg: #FF0000; /* night-100 */
-  --color-accent: #FF0000; /* night-100 */
-  --color-accent-pressed: #F00000; /* night-200 */
-  --color-on-accent: #000000; /* black */
-  --color-accent-muted: #1A0000; /* night-800 */
-  --color-accent-muted-pressed: #330000; /* night-700 */
-  --color-accent-text: #FF0000; /* night-100 */
-  --color-action-bg: #1A0000; /* night-800 */
-  --color-action-fg: #FF0000; /* night-100 */
-  --color-action-border: #FF0000; /* night-100 */
-  --color-action-pressed: #330000; /* night-700 */
-  --color-inverse-action: #FF0000; /* night-100 */
-  --color-focus-ring: #FF0000; /* night-100 */
-  --color-selection: #1A0000; /* night-800 */
-  --color-selection-edge: #FF0000; /* night-100 */
-  --color-state-hover: #120000; /* night-850 */
-  --color-state-pressed: #1A0000; /* night-800 */
-  --color-scrim: rgb(0 0 0 / 0.72);
-  --color-status-ok-fg: #F00000; /* night-200 */
-  --color-status-ok-bg: #0A0000; /* night-900 */
-  --color-status-ok-border: #C00000; /* night-400 */
-  --color-status-ok-solid: #1A0000; /* night-800 */
-  --color-status-ok-on-solid: #FF0000; /* night-100 */
-  --color-status-due-fg: #FF0000; /* night-100 */
-  --color-status-due-bg: #1A0000; /* night-800 */
-  --color-status-due-border: #F00000; /* night-200 */
-  --color-status-due-solid: #330000; /* night-700 */
-  --color-status-due-on-solid: #FF0000; /* night-100 */
-  --color-status-overdue-fg: #FF0000; /* night-100 */
-  --color-status-overdue-bg: #1A0000; /* night-800 */
-  --color-status-overdue-border: #FF0000; /* night-100 */
-  --color-status-overdue-solid: #FF0000; /* night-100 */
-  --color-status-overdue-on-solid: #000000; /* black */
-  --color-status-info-fg: #FF0000; /* night-100 */
-  --color-status-info-bg: #330000; /* night-700 */
-  --color-status-info-border: #330000; /* night-700 */
-  --color-status-info-solid: #330000; /* night-700 */
-  --color-status-info-on-solid: #FF0000; /* night-100 */
-  --color-disabled-fg: #8E0000; /* night-500 */
-  --color-disabled-bg: #0A0000; /* night-900 */
-  --color-progress-track: #1A0000; /* night-800 */
-  --color-progress-fill: #C00000; /* night-400 */
-  /* Night hierarchy comes from weight: the red text band is only 4.5 to 5.25:1, so body and supporting
-     text drop to 400 while titles, labels and chip words stay 700 (DESIGN.md Typography, weight per theme). */
-  --font-weight-body: 400;
-  --font-weight-strong: 700;
-  --font-weight-figure: 600;
-  --font-weight-figure-display: 700;
-  /* Night has no light model: every soft shadow is the transparent "no shadow" that still composes with
-     Tailwind rings (a bare `none` voids the whole box-shadow list). */
-  --shadow-soft-raised-1: 0 0 #0000;
-  --shadow-soft-raised-2: 0 0 #0000;
+  /* Depth: soft blue shadows straight down. Cards float a little, sheets a lot; fields and tracks are flat. */
+  --shadow-soft-raised-1: 0 1px 2px rgb(22 52 118 / 0.05), 0 8px 22px -6px rgb(22 52 118 / 0.10);
+  --shadow-soft-raised-2: 0 2px 4px rgb(22 52 118 / 0.06), 0 16px 34px -8px rgb(22 52 118 / 0.18);
   --shadow-soft-inset: 0 0 #0000;
   --shadow-soft-pressed: 0 0 #0000;
   --shadow-soft-pressed-solid: 0 0 #0000;
-  --shadow-soft-overlay: 0 0 #0000;
-  /* Retired names, aliased for one release (soft-surface.md §4a); delete when unused. */
-  --shadow-1: var(--shadow-soft-raised-1);
-  --shadow-2: var(--shadow-soft-raised-2);
-  --shadow-3: var(--shadow-soft-overlay);
+  --shadow-soft-overlay: 0 4px 12px rgb(10 28 80 / 0.10), 0 28px 60px -10px rgb(10 28 80 / 0.34);
+  --shadow-accent: 0 10px 22px -6px rgb(29 91 240 / 0.45);
+  --shadow-hero: 0 18px 36px -14px rgb(18 56 181 / 0.55);
+  --shadow-bar: 0 -6px 24px rgb(22 52 118 / 0.10);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -398,13 +197,16 @@
   }
 }
 
+/* Titles are one step heavier than strong text (unlayered on purpose: it wins over the weight utility). */
+:is(h1, h2, h3, h4).font-strong { font-weight: var(--font-weight-title); }
+
 @layer base {
   html {
     background-color: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-ui);
     font-weight: var(--font-weight-body);
-    font-variant-numeric: tabular-nums slashed-zero lining-nums;
+    font-variant-numeric: tabular-nums lining-nums;
     accent-color: var(--color-accent);
     caret-color: var(--color-accent);
     scrollbar-color: var(--color-border-strong) transparent;
@@ -431,13 +233,34 @@
    Additions for the UI kit (not colours; everything below resolves to the tokens above).
    --------------------------------------------------------------------------------------------- */
 
-/* Figures: bearings, times, positions, counts. Mono face, tabular, slashed zero, never italic. */
+/* Figures: bearings, times, positions, counts. Tabular figures so columns line up, never italic. */
 @utility numerals {
   font-family: var(--font-numeral);
   font-weight: var(--font-weight-figure);
   font-style: normal;
-  font-variant-numeric: tabular-nums slashed-zero lining-nums;
-  font-feature-settings: "tnum", "zero", "lnum";
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum", "lnum";
+}
+
+/* Large figures (numeral-l, numeral-xl) use the display cut. */
+@utility numerals-display {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-figure-display);
+  font-style: normal;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum", "lnum";
+}
+
+/* Blue gradient surfaces: the hero card, a screen header, the active nav item. */
+@utility surface-hero {
+  background-color: var(--color-accent-pressed);
+  background-image: var(--gradient-hero);
+  color: var(--color-on-hero);
+}
+@utility surface-accent {
+  background-color: var(--color-accent);
+  background-image: var(--gradient-accent);
+  color: var(--color-on-accent);
 }
 
 /* Touch target floor: 48 x 48 dp. Neighbours keep >= 8 dp apart (gap-2). */
@@ -468,18 +291,6 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border-width: 0;
-}
-
-/* Night rule 3: photos and scans in Night render through the red-only colour matrix #sa-night-red
-   (NightRedFilter, mounted once by the shell's RootLayout): R = 0.55 x luminance, G = B = 0 exactly,
-   anti-aliased edges included. No backing fill and no blend mode, so transparent corners stay the
-   (red-only) background. */
-@utility night-media {
-  & > img,
-  & > canvas,
-  & > video {
-    filter: url(#sa-night-red);
-  }
 }
 
 /* Skeleton pulse: opacity 1 -> 0.6 over 1.2 s; static under reduced motion. */
@@ -537,5 +348,5 @@
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  h1, h2, h3, h4 { text-wrap: balance; }
+  h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; }
 }

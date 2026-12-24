@@ -3,9 +3,8 @@ import { useTranslation } from 'react-i18next'
 
 import { Button, Dialog, IconButton, PageContainer, Spinner } from '@/design/components'
 import { cn } from '@/design/cn'
-import { FileText, ICON_SIZES, ICON_STROKE, Image as ImageIcon, Maximize2, Plus, RotateCw, ScanLine, Trash2, TriangleAlert } from '@/design/icons'
+import { FileText, ICON_SIZES, ICON_STROKE, Maximize2, Plus, RotateCw, ScanLine, Trash2, TriangleAlert } from '@/design/icons'
 import { inSentence } from '@/design/mask'
-import { useThemeStore } from '@/design/theme'
 import { CERTIFICATE_SCAN_KINDS, type CertificateScanKind } from '@/domain/types'
 
 import { formatSize } from './model'
@@ -48,7 +47,6 @@ function Preview({ label, shareLabel, api, readOnly, creating }: { label: string
   const { kind, choose } = useShownKind(api)
   const viewer = useScanViewer(label, shareLabel, api)
   const capture = useScanCapture(api)
-  const [nightShown, setNightShown] = useState(false)
   const [confirmRemove, setConfirmRemove] = useState<CertificateScanKind | null>(null)
   const filled = CERTIFICATE_SCAN_KINDS.filter((k) => api.scans[k].attachment)
   const tiles = readOnly ? filled : CERTIFICATE_SCAN_KINDS
@@ -65,13 +63,13 @@ function Preview({ label, shareLabel, api, readOnly, creating }: { label: string
       {tiles.length > 0 ? (
         <div role="group" aria-label={t('scans.pages')} className="grid grid-cols-3 gap-2" data-testid="cert-preview-pages">
           {tiles.map((k) => (
-            <PageTile key={k} scan={api.scans[k]} loading={api.loading} selected={k === kind} nightShown={nightShown} label={label} onChoose={() => choose(k)} onAdd={() => capture.start(k)} />
+            <PageTile key={k} scan={api.scans[k]} loading={api.loading} selected={k === kind} label={label} onChoose={() => choose(k)} onAdd={() => capture.start(k)} />
           ))}
         </div>
       ) : null}
       {kind ? (
         <>
-          <LargeImage scan={api.scans[kind]} label={label} side={side} nightShown={nightShown} onShowAtNight={() => setNightShown(true)} onOpen={() => viewer.open(kind)} tall />
+          <LargeImage scan={api.scans[kind]} label={label} side={side} onOpen={() => viewer.open(kind)} tall />
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Button variant="secondary" leadingIcon={Maximize2} onClick={() => viewer.open(kind)} data-testid="cert-preview-full">
               {t('scans.fullScreen')}
@@ -151,14 +149,13 @@ export function PinnedScanPreview({ label, shareLabel, api }: { label: string; s
   const { t } = useTranslation('certificates')
   const { kind, choose } = useShownKind(api)
   const viewer = useScanViewer(label, shareLabel, api)
-  const [nightShown, setNightShown] = useState(false)
   const filled = CERTIFICATE_SCAN_KINDS.filter((k) => api.scans[k].attachment)
   if (filled.length === 0 || !kind) return null
   const side = t(`scans.${kind}`)
   return (
     <div className="sticky top-0 z-10 border-b border-divider bg-bg" data-testid="cert-pinned-preview">
       <PageContainer padY={false} className="flex gap-3 py-3">
-        <LargeImage scan={api.scans[kind]} label={label} side={side} nightShown={nightShown} onShowAtNight={() => setNightShown(true)} onOpen={() => viewer.open(kind)} />
+        <LargeImage scan={api.scans[kind]} label={label} side={side} onOpen={() => viewer.open(kind)} />
         <div className="flex w-24 shrink-0 flex-col gap-2">
           {filled.length > 1 ? (
             <div role="group" aria-label={t('scans.pages')} className="flex flex-col gap-1">
@@ -200,7 +197,6 @@ function PageTile({
   scan,
   loading,
   selected,
-  nightShown,
   label,
   onChoose,
   onAdd,
@@ -208,13 +204,11 @@ function PageTile({
   scan: ScanState
   loading: boolean
   selected: boolean
-  nightShown: boolean
   label: string
   onChoose: () => void
   onAdd: () => void
 }) {
   const { t } = useTranslation('certificates')
-  const night = useThemeStore((s) => s.resolved) === 'night'
   const side = t(`scans.${scan.kind}`)
   const busy = loading || scan.busy
   const base = 'flex min-h-14 min-w-0 items-center gap-2 rounded-card px-2 py-1.5 text-left text-label font-strong transition-colors duration-(--duration-1) ease-out'
@@ -235,7 +229,6 @@ function PageTile({
       </button>
     )
   }
-  const showThumb = scan.url && (!night || nightShown)
   return (
     <button
       type="button"
@@ -251,12 +244,10 @@ function PageTile({
       <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-bg-sunken text-text-muted">
         {busy ? (
           <Spinner size="sm" label={t('kit:scan.busy')} showLabel={false} />
-        ) : showThumb ? (
-          <span className={cn('block size-full', night && 'night-media isolate')}>
+        ) : scan.url ? (
+          <span className="block size-full">
             <img src={scan.url ?? undefined} alt="" draggable={false} className="block size-full object-cover" />
           </span>
-        ) : scan.url ? (
-          <ImageIcon aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} />
         ) : (
           <FileText aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} />
         )}
@@ -272,50 +263,31 @@ function LargeImage({
   scan,
   label,
   side,
-  nightShown,
-  onShowAtNight,
   onOpen,
   tall = false,
 }: {
   scan: ScanState | null
   label: string
   side: string
-  nightShown: boolean
-  onShowAtNight: () => void
   onOpen: () => void
   tall?: boolean
 }) {
   const { t } = useTranslation('certificates')
-  const night = useThemeStore((s) => s.resolved) === 'night'
   return (
     <div
       className={cn('flex min-w-0 flex-1 items-center justify-center overflow-hidden rounded-card border border-border bg-bg-sunken', tall ? 'min-h-64' : 'h-44')}
       data-testid="cert-preview-image"
     >
       {scan?.url ? (
-        night && !nightShown ? (
-          <button
-            type="button"
-            onClick={onShowAtNight}
-            className="flex min-h-12 cursor-pointer flex-col items-center gap-1 rounded-button px-4 py-2 text-text hover:bg-state-hover active:bg-state-pressed"
-          >
-            <span className="inline-flex items-center gap-2 text-body font-strong">
-              <ImageIcon aria-hidden size={ICON_SIZES.md} strokeWidth={ICON_STROKE} />
-              {t('scans.showImage')}
-            </span>
-            <span className="text-label text-text-muted">{t('scans.nightHidden')}</span>
-          </button>
-        ) : (
           // Pointer shortcut to the viewer; keyboard and screen readers use the one "Full screen" button.
-          <button type="button" tabIndex={-1} aria-hidden onClick={onOpen} className={cn('block size-full cursor-zoom-in', night && 'night-media isolate')}>
+          <button type="button" tabIndex={-1} aria-hidden onClick={onOpen} className="block size-full cursor-zoom-in">
             <img
               src={scan.url}
               alt={t('scans.alt', { label, side })}
               draggable={false}
-              className={cn('block size-full object-contain', tall ? 'max-h-[60vh]' : 'h-full', night && 'bg-bg')}
+              className={cn('block size-full object-contain', tall ? 'max-h-[60vh]' : 'h-full')}
             />
           </button>
-        )
       ) : scan?.attachment ? (
         <span className="flex flex-col items-center gap-2 p-4 text-center">
           <FileText aria-hidden size={ICON_SIZES.xl} strokeWidth={ICON_STROKE} className="text-text-faint" />

@@ -4,7 +4,7 @@ import { cn } from '@/design/cn'
 import { DURATIONS_MS, EASINGS_CSS } from '@/design/motion'
 import { getMotionTier } from '@/design/motionTier'
 
-import { focusDetailHeading, PANEL_WIDTH_CLASS, type PanelCapacity, type PanelId, usePanelCapacity, visiblePanels } from './panels'
+import { focusDetailHeading, LIST_OF_THREE_CLASS, PANEL_WIDTH_CLASS, type PanelCapacity, type PanelId, usePanelCapacity, visiblePanels } from './panels'
 
 export type { PanelId }
 
@@ -124,7 +124,7 @@ export function PanelLayout({ list, detail, tool, compactPanel, stackOnCompact, 
           // overflow-x: clip — one over-wide child must not scroll the panel sideways.
           className={cn(
             'h-full min-h-0 overflow-x-clip overflow-y-auto overscroll-contain',
-            ids.length === 1 ? 'min-w-0 flex-1' : PANEL_WIDTH_CLASS[id],
+            ids.length === 1 ? 'min-w-0 flex-1' : ids.length === 3 && id === 'list' ? LIST_OF_THREE_CLASS : PANEL_WIDTH_CLASS[id],
             index > 0 && 'border-l border-divider',
           )}
         >

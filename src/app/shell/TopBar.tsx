@@ -11,17 +11,14 @@ export interface TopBarProps {
   onBack?: () => void
   /** The title heading: AppShell moves focus here on a new path. */
   titleRef?: Ref<HTMLHeadingElement>
-  /** Trailing actions (theme switcher, settings). */
+  /** Trailing action (Settings). */
   trailing?: ReactNode
-  /** Content scrolls under the bar: a 1 dp divider appears (the bar stays flat on `bg`, no shadow). */
+  /** Content scrolls under the bar: a 1 dp divider appears. */
   scrolled?: boolean
-  /** Phone title (title 21) vs tablet title (headline 24). */
   size?: 'compact' | 'regular'
   /**
-   * Two-row bar (DESIGN.md Top app bar): a 64 dp control row (Back, spacer, trailing) over a 48 dp
-   * title row in `headline`, so a sub-screen title gets the full width and never crowds the controls.
-   * Default: on for compact bars with Back; root tabs keep one row, unless a title word cannot fit beside
-   * the controls (large font scale, a long translation), when the bar drops to two rows by itself.
+   * Two rows: the round buttons over the title at full width. One row by default; a title with a word that
+   * cannot fit beside the buttons (large font scale, a long translation) drops to two rows by itself.
    */
   twoRow?: boolean
 }
@@ -30,10 +27,9 @@ export interface TopBarProps {
 const TITLE_WRAP = 'text-balance [overflow-wrap:normal] hyphens-none'
 
 /**
- * App bar: 64 dp + top inset (two-row: 64 + 48). Flat on `bg`; a 1 dp `divider` once content scrolls
- * under it. Edges: the compact control row is inset 4 so the 56 dp icon buttons put
- * their glyphs on the 16 dp content gutter; a one-row title starts on that gutter (16 compact, 24
- * from medium), matching PageContainer.
+ * App bar: 72 dp + top inset, on the ground. Root tabs: a large title on the content gutter (16 compact, 24
+ * from medium, matching PageContainer) and round white buttons at the end. Phone sub-screens: a white round
+ * Back, the title centred, and an equal space at the end. A divider shows once content scrolls under it.
  */
 export function TopBar({ title, titleRef, onBack, trailing, scrolled = false, size = 'compact', twoRow }: TopBarProps) {
   const { t } = useTranslation()
@@ -43,7 +39,7 @@ export function TopBar({ title, titleRef, onBack, trailing, scrolled = false, si
   // The title (and header width) at which a one-row title overflowed, i.e. a word wider than its slot.
   // The bar stays two-row for that title until the header gets wider than that.
   const [overflow, setOverflow] = useState<{ title: string; width: number } | null>(null)
-  const preferStacked = twoRow ?? (compact && Boolean(onBack))
+  const preferStacked = twoRow ?? false
   const overflowing = overflow !== null && overflow.title === titleText
   const stacked = preferStacked || overflowing
 
@@ -66,7 +62,7 @@ export function TopBar({ title, titleRef, onBack, trailing, scrolled = false, si
     observer.observe(header)
     return () => observer.disconnect()
   }, [preferStacked, overflowing, overflow, titleText])
-  const back = onBack ? <IconButton icon={ArrowLeft} label={t('shell:nav.back')} size="lg" onClick={onBack} /> : null
+  const back = onBack ? <IconButton icon={ArrowLeft} label={t('shell:nav.back')} variant="outlined" onClick={onBack} /> : null
   const trailingNode = trailing ? (
     <div data-testid="top-bar-trailing" className="flex shrink-0 items-center gap-2">
       {trailing}
@@ -77,7 +73,7 @@ export function TopBar({ title, titleRef, onBack, trailing, scrolled = false, si
       ref={titleRef}
       // Programmatic focus target only (not in the tab order); it shows no ring.
       tabIndex={-1}
-      className={cn('min-w-0 font-strong text-text outline-none', TITLE_WRAP, className)}
+      className={cn('min-w-0 font-figure-display text-text outline-none', TITLE_WRAP, className)}
     >
       {title}
     </h1>
@@ -89,24 +85,23 @@ export function TopBar({ title, titleRef, onBack, trailing, scrolled = false, si
       data-rows={stacked ? 2 : 1}
       className={cn(
         'z-30 shrink-0 border-b pt-safe px-safe transition-colors duration-(--duration-1) ease-out',
-        // Flat on the panel (soft-surface.md §5b): once content scrolls under it, a 1 dp divider, no shadow.
         scrolled ? 'border-divider bg-bg' : 'border-transparent bg-bg',
       )}
     >
       {stacked ? (
         <>
-          <div className={cn('flex min-h-16 items-center gap-2', compact ? 'px-1' : 'px-3')}>
+          <div className={cn('flex min-h-18 items-center gap-2', compact ? 'px-4' : 'px-6')}>
             {back}
             <div className="min-w-0 flex-1" />
             {trailingNode}
           </div>
-          {heading(cn('min-h-12 pt-2 pb-2 text-headline', compact ? 'px-4' : 'px-6'))}
+          {heading(cn('min-h-12 pt-1 pb-2 text-headline', compact ? 'px-4' : 'px-6'))}
         </>
       ) : (
-        <div className={cn('flex min-h-16 items-center gap-2', compact ? 'px-1' : 'px-3')}>
+        <div className={cn('flex min-h-18 items-center gap-3', compact ? 'px-4' : 'px-6')}>
           {back}
-          {heading(cn('flex-1 py-2', compact ? 'text-title' : 'text-headline', !onBack && 'pl-3'))}
-          {trailingNode}
+          {heading(cn('flex-1 py-2', compact && onBack ? 'text-center text-title' : 'text-display'))}
+          {trailingNode ?? (compact && onBack ? <span aria-hidden className="size-12 shrink-0" /> : null)}
         </div>
       )}
     </header>

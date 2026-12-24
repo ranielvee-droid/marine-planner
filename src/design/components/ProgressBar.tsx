@@ -12,30 +12,27 @@ export interface ProgressBarProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** Accessible name ("Backup progress"). */
   label: string
   /**
-   * The label beside the bar ("68 %", "17 of 25", "Writing file…"); always shown. A string gets the mono
-   * rule automatically: only its figures take the numeral face, the words stay in the UI face. A node is
+   * The label beside the bar ("68 %", "17 of 25", "Writing file…"); always shown. In a string the
+   * figures are tabular. A node is
    * rendered as given (wrap figures in `<Figures>` or a `numerals` span); then pass `ariaValueText`.
    */
   valueText: ReactNode
   /** Spoken value (aria-valuetext). Defaults to `valueText` when that is a string. */
   ariaValueText?: string
-  /** Status meters use the status solid (Day and Dark); Night always uses the dimmed progress fill. */
+  /** Status meters use the status solid. */
   tone?: 'accent' | Exclude<StatusTone, 'neutral' | 'info'>
 }
 
-// Night rule 5: the overdue placard is the brightest area on screen, so in Night every meter uses
-// progress-fill (night-400), one tier below it, whatever its tone. The value text carries the meaning.
 const FILL: Record<NonNullable<ProgressBarProps['tone']>, string> = {
-  accent: 'bg-progress-fill',
-  ok: 'bg-status-ok-solid night:bg-progress-fill',
-  due: 'bg-status-due-solid night:bg-progress-fill',
-  overdue: 'bg-status-overdue-solid night:bg-progress-fill',
+  accent: 'bg-progress-fill bg-(image:--gradient-accent)',
+  ok: 'bg-status-ok-solid',
+  due: 'bg-status-due-solid',
+  overdue: 'bg-status-overdue-solid',
 }
 
 /**
- * Custom progress bar (native <progress> is banned): 8 dp progress-track, progress-fill, value text whose
- * figures are mono (the words are not).
- * The fill is full width and scaled on X from the left (compositor-only), not a width transition.
+ * Custom progress bar (native <progress> is banned): a 10 dp rounded track, a blue fill with a
+ * round end, and the value in words beside it. The fill slides on X (compositor-only), so its end stays round.
  */
 export function ProgressBar({ value, max = 100, label, valueText, ariaValueText, tone = 'accent', className, ...rest }: ProgressBarProps) {
   const determinate = typeof value === 'number'
@@ -54,13 +51,13 @@ export function ProgressBar({ value, max = 100, label, valueText, ariaValueText,
         aria-valuemax={determinate ? max : undefined}
         aria-valuenow={determinate ? value : undefined}
         aria-valuetext={ariaValueText ?? (typeof valueText === 'string' ? valueText : undefined)}
-        className="relative h-2 min-w-0 flex-1 overflow-hidden rounded-pill bg-progress-track"
+        className="relative h-2.5 min-w-0 flex-1 overflow-hidden rounded-pill bg-progress-track"
       >
         {determinate ? (
           <div
             data-testid="progress-fill"
-            className={cn('h-full w-full origin-left transition-transform duration-(--duration-3) ease-out', FILL[tone])}
-            style={{ transform: `scaleX(${pct / 100})` }}
+            className={cn('h-full w-full rounded-pill transition-transform duration-(--duration-3) ease-out', FILL[tone])}
+            style={{ transform: `translateX(${pct - 100}%)` }}
           />
         ) : (
           <div className={cn('progress-indeterminate absolute inset-y-0 left-0 w-2/5 rounded-pill', FILL[tone])} />

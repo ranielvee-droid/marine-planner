@@ -294,7 +294,7 @@ function CertificateRow({ entry, selected, onSelect, today, chipInline }: { entr
         className={cn(
           // relative: the visually hidden number text is positioned inside the row, never against the page.
           'relative flex min-h-18 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors duration-(--duration-1) ease-out',
-          selected ? 'bg-selection night:ring-2 night:ring-inset night:ring-selection-edge' : 'hover:bg-state-hover active:bg-state-pressed',
+          selected ? 'bg-selection' : 'hover:bg-state-hover active:bg-state-pressed',
         )}
       >
         <div className="@container/row min-w-0 flex-1">

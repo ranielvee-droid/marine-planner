@@ -16,15 +16,21 @@ export function getWindowClass(widthPx: number): WindowClass {
 }
 
 /**
- * Panel fit (DESIGN.md §8): two panels need rail 80 + list 360 + detail 360 = 800 dp; the tool panel
- * needs another 400 (= `BREAKPOINTS.large`). Below 800 a medium window shows one panel (list, then a
- * Back-navigable detail), so no list or detail is ever squeezed under 360 dp.
+ * The full sidebar (244 dp with its margin) needs this much window: from 960 it leaves the content the same
+ * 712 dp that the narrow one (88 dp) leaves at 800. Shorter windows (phone landscape) keep the narrow one.
  */
-export const PANEL_FIT = { two: 800, three: BREAKPOINTS.large } as const
+export const SIDEBAR_FULL = { width: 960, height: 600 } as const
+
+/**
+ * Panel fit: two panels need the narrow sidebar 88 + list 320 + detail 392 = 800 dp; three need the full
+ * sidebar 244 + list 308 + detail 380 + tool 348 = 1280 dp. Below 800 a medium window shows one panel (list,
+ * then a Back-navigable detail), so no list is squeezed under 300 dp and no detail under 370.
+ */
+export const PANEL_FIT = { two: 800, three: 1280 } as const
 
 /**
  * Upper bound of side-by-side panels per class (the shell's PanelLayout applies the stricter
- * `PANEL_FIT` widths: medium shows two only from 800, the tool panel only from 1200).
+ * `PANEL_FIT` widths: medium shows two only from 800, the tool panel only from 1280).
  */
 export function panelsFor(windowClass: WindowClass): 1 | 2 | 3 {
   switch (windowClass) {
@@ -99,6 +105,22 @@ function subscribeQuery(query: string): (onChange: () => void) => () => void {
 }
 
 const minWidthSubscribers = new Map<number, (onChange: () => void) => () => void>()
+const minHeightSubscribers = new Map<number, (onChange: () => void) => () => void>()
+
+/** True while the window is at least `px` CSS px tall (matchMedia, resize fallback). SSR: false. */
+export function useMinHeight(px: number): boolean {
+  let subscribeFn = minHeightSubscribers.get(px)
+  if (!subscribeFn) {
+    subscribeFn = subscribeQuery(`(min-height: ${px}px)`)
+    minHeightSubscribers.set(px, subscribeFn)
+  }
+  const read = (): boolean => {
+    if (typeof window === 'undefined') return false
+    if (hasMatchMedia()) return window.matchMedia(`(min-height: ${px}px)`).matches
+    return window.innerHeight >= px
+  }
+  return useSyncExternalStore(subscribeFn, read, () => false)
+}
 
 /** True while the window is at least `px` CSS px wide (matchMedia, resize fallback). SSR: false. */
 export function useMinWidth(px: number): boolean {

@@ -59,17 +59,16 @@ export function Readout({
       <div
         data-instrument-well={instrumentWell || undefined}
         className={cn(
-          'flex min-h-24 min-w-0 flex-col justify-end',
+          'flex min-w-0 flex-col justify-end',
           instrumentWell &&
-            'rounded-[10px] border border-border bg-surface-inset px-4 py-3 shadow-(--shadow-soft-inset) night:rounded-none night:border-0 night:bg-transparent night:p-0',
+            'rounded-inner bg-surface-inset px-4 py-3.5',
         )}
       >
         <Numeral value={value} unit={unit} qualifier={qualifier} size={size} maxChars={maxChars} />
-        <div aria-hidden className="my-2 h-px w-full bg-divider" />
         {label || status ? (
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             {label ? (
-              <span id={labelId} className="min-w-0 text-body font-strong text-text">
+              <span id={labelId} className="min-w-0 text-body font-strong text-text-muted">
                 {label}
               </span>
             ) : (
@@ -78,7 +77,7 @@ export function Readout({
             {status ? <span className="flex shrink-0 items-center gap-2">{status}</span> : null}
           </div>
         ) : null}
-        {meta ? <div className="mt-1 text-label text-text-muted">{meta}</div> : null}
+        {meta ? <div className="mt-0.5 text-label text-text-muted">{meta}</div> : null}
       </div>
       {children ? <div className="mt-2">{children}</div> : null}
     </Tag>

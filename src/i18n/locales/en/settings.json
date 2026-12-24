@@ -8,10 +8,6 @@
     "app": "App"
   },
   "sections": {
-    "appearance": {
-      "title": "Appearance",
-      "summary": "{{theme}} theme"
-    },
     "language": {
       "title": "Language"
     },
@@ -43,30 +39,10 @@
     "about": {
       "title": "About",
       "summary": "Version, privacy, licences"
-    }
-  },
-  "appearance": {
-    "theme": "Theme",
-    "themeDescription": "Day is for sunlight, Dark for the cabin and Night red for the bridge at night.",
-    "themes": {
-      "day": "Day",
-      "dark": "Dark",
-      "night": "Night red",
-      "auto": "Auto"
     },
-    "autoNote": "Follows the phone between Day and Dark. It never switches to Night red by itself.",
-    "preview": "Preview",
-    "previewTitle": "Gyro error",
-    "previewOk": "OK",
-    "previewDue": "Due",
-    "previewOverdue": "Overdue",
-    "previewHidden": "Day and Dark previews are hidden in Night red so they do not light up the screen.",
-    "nightTitle": "About Night red",
-    "nightBody": "Night red is for the bridge at night. Everything is drawn in red on black, so your eyes stay adapted to the dark. Status keeps its icon and word; the brightest item on screen is always an overdue mark, then figures, then text. Lower the screen brightness as well.",
-    "haptics": "Vibration feedback",
-    "hapticsDescription": "A short tick when you switch, save or confirm. Android only.",
-    "previewValue": "1.2°",
-    "previewValueNote": "HIGH"
+    "vibration": {
+      "title": "Vibration"
+    }
   },
   "language": {
     "intro": "The app's words change at once. Your records stay exactly as you typed them.",
@@ -177,5 +153,11 @@
       "web": "Web browser"
     }
   },
-  "saveError": "Not saved. Try again."
+  "saveError": "Not saved. Try again.",
+  "vibration": {
+    "title": "Vibration feedback",
+    "description": "A short tick when you switch, save or confirm. Android only.",
+    "on": "On",
+    "off": "Off"
+  }
 }

@@ -130,7 +130,7 @@ export function ToastViewport({ className }: ToastViewportProps) {
           <div
             aria-hidden
             data-testid="toast-stack-edge"
-            className="motion-reveal absolute inset-x-3 top-0 h-full -translate-y-1.5 rounded-snackbar bg-surface-inverse night:border night:border-border-strong"
+            className="motion-reveal absolute inset-x-3 top-0 h-full -translate-y-1.5 rounded-snackbar bg-surface-inverse"
           />
         ) : null}
         <div role="status" aria-live="polite" aria-atomic="true">

@@ -39,12 +39,12 @@ export const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(functio
     <button ref={ref} type={type} data-press="sink" className={cn('group/pill flex min-h-12 cursor-pointer items-center', className)} {...rest}>
       <span
         className={cn(
-          'inline-flex min-h-10 items-center gap-1.5 rounded-pill border px-4 text-label font-strong transition-colors duration-(--duration-1) ease-out night:border-2',
+          'inline-flex min-h-10 items-center gap-1.5 rounded-pill border px-4 text-label font-strong transition-colors duration-(--duration-1) ease-out',
           selected
             ? // Chosen = pressed in and held there: an inset well with a 1 dp accent edge, accent-text and a Check.
-              'border-accent bg-surface-inset text-accent-text shadow-(--shadow-soft-pressed) night:bg-accent-muted group-active/pill:bg-state-pressed'
+              'surface-accent border-transparent bg-origin-border group-active/pill:bg-(image:--gradient-accent-pressed)'
             : // At rest a raised key; press cuts it to the inset well.
-              'border-edge bg-surface-raised text-text shadow-(--shadow-soft-raised-1) group-hover/pill:bg-state-hover group-active/pill:bg-surface-inset group-active/pill:shadow-(--shadow-soft-pressed) night:border-border-strong night:bg-surface night:group-active/pill:bg-state-pressed',
+              'border-outline bg-surface-raised text-text group-hover/pill:bg-state-hover group-active/pill:bg-state-pressed',
         )}
       >
         {Glyph ? <Glyph aria-hidden size={ICON_SIZES.sm} strokeWidth={ICON_STROKE} className={glyphMotion ? cn('shrink-0', glyphMotion) : 'shrink-0'} /> : null}
