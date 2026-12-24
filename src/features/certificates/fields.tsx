@@ -61,9 +61,9 @@ export function AutosaveNotes({ label, initial, save, source, delay, maxLength =
         onBlur={() => void flush()}
         aria-invalid={parsed.ok ? undefined : true}
         className={cn(
-          'min-h-28 w-full resize-y rounded-field border-2 bg-surface px-4 py-3 text-body text-text outline-none transition-colors duration-(--duration-1) ease-out placeholder:text-text-muted',
+          'min-h-28 w-full resize-y rounded-field border bg-surface-inset px-4 py-3 text-body text-text outline-none transition-colors duration-(--duration-1) ease-out placeholder:text-text-muted',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
-          parsed.ok ? 'border-border-strong focus:border-accent' : 'border-status-overdue-border',
+          parsed.ok ? 'border-edge focus:border-accent focus:shadow-[inset_0_0_0_1px_var(--color-accent)]' : 'border-status-overdue-border shadow-[inset_0_0_0_1px_var(--color-status-overdue-border)]',
         )}
       />
     </FieldFrame>

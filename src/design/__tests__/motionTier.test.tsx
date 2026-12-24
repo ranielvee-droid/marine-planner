@@ -21,11 +21,10 @@ import {
   Segmented,
   SuccessCheck,
   TextSwap,
-  ThemeSwitcher,
   ToastViewport,
   useToastStore,
 } from '../components'
-import { Moon, Sun } from '../icons'
+import { Star, Sun } from '../icons'
 import { useDelayedFlag, useSuccessFlash } from '../motionHooks'
 import { getMotionTier, installMotionTier, motionTierFor, MOTION_ATTR, readMotionTier, refreshMotionTier, type MotionTier } from '../motionTier'
 import { setupI18n } from './setup'
@@ -200,13 +199,13 @@ describe('phones keep today’s behaviour (base tier)', () => {
     const { container, rerender } = render(
       <>
         <FilterPill label="Expired" selected={false} count={2} />
-        <Segmented label="Units" value="a" onChange={() => {}} options={[{ value: 'a', label: 'A', icon: Sun }, { value: 'b', label: 'B', icon: Moon }]} />
+        <Segmented label="Units" value="a" onChange={() => {}} options={[{ value: 'a', label: 'A', icon: Sun }, { value: 'b', label: 'B', icon: Star }]} />
       </>,
     )
     rerender(
       <>
         <FilterPill label="Expired" selected count={3} />
-        <Segmented label="Units" value="b" onChange={() => {}} options={[{ value: 'a', label: 'A', icon: Sun }, { value: 'b', label: 'B', icon: Moon }]} />
+        <Segmented label="Units" value="b" onChange={() => {}} options={[{ value: 'a', label: 'A', icon: Sun }, { value: 'b', label: 'B', icon: Star }]} />
       </>,
     )
     expect(container.querySelector('[class*="motion-"]')).toBeNull()
@@ -330,13 +329,6 @@ describe('tablets get the micro-interactions (rich tier)', () => {
     tier('tablet')
     const { container } = render(<TextSwap text="Saving…" reserve={['Saved']} />)
     expect(container.querySelector('.motion-text-in')).toBeNull()
-  })
-
-  it('the theme control never animates (frequent UI, instant cut)', () => {
-    tier('tablet')
-    const { container } = render(<ThemeSwitcher />)
-    fireEvent.click(screen.getByRole('radio', { name: /night/i }))
-    expect(container.querySelector('[class*="motion-"]')).toBeNull()
   })
 
   it('SuccessCheck draws in the status-ok token', () => {

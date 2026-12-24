@@ -263,13 +263,13 @@ describe('restore adversarial', () => {
   it('keeps this device’s device and security settings; drops the backup’s when none exist locally', async () => {
     await setSetting(db, 'device', { id: 'other-phone', name: 'Old phone', role: 'main' })
     await setSetting(db, 'security', { appLock: true, meLock: true, biometric: true, autoLockMinutes: 1, dbEncrypted: true })
-    await setSetting(db, 'theme', 'night')
+    await setSetting(db, 'language', 'fil')
     const { bytes } = await backup()
 
     await db.run('DELETE FROM app_setting')
     await setSetting(db, 'device', { id: 'this-phone', name: 'New phone', role: 'main' })
     await restoreBackup(db, bytes)
-    expect(await getSetting(db, 'theme')).toBe('night')
+    expect(await getSetting(db, 'language')).toBe('fil')
     expect((await getSetting(db, 'device')).id).toBe('this-phone')
     // No PIN or encrypted database here: the old phone's security flags must not arrive.
     expect(await getSetting(db, 'security')).toMatchObject({ appLock: false, dbEncrypted: false })

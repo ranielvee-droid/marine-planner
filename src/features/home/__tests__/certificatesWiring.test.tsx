@@ -1,10 +1,11 @@
-import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { SqlJsDatabase } from '@/data/db/sqljs'
 import { createCertificate } from '@/data/repositories'
 import { lockStore, resetLockStore } from '@/data/security'
 import { addDaysYmd, todayYmd } from '@/domain/ymd'
+import home from '@/i18n/locales/en/home.json'
 import { makeTestDb, renderWithProviders, seedPerson } from '@/test/utils'
 
 import DashboardRoute from '../DashboardRoute'
@@ -61,37 +62,32 @@ describe('Home with the certificate register wired in', () => {
     const overdueItem = await screen.findByTestId('home-overdue-item')
     expect(within(overdueItem).getByText('Expired 12 d ago')).toBeInTheDocument()
     expect(within(screen.getByTestId('home-expiring-item')).getByText('Expires in 20 d')).toBeInTheDocument()
-    // No dot joiners anywhere on the tiles (craft rule D2).
-    expect(screen.getByTestId('home-overdue').textContent).not.toContain('·')
-    // The figure is the count; the tile title names the state, so there is no tile-level placard repeating it.
-    const overdue = screen.getByTestId('home-overdue')
-    // The count is a Readout: the figure, then its label under the ledger line.
-    const count = within(overdue).getByTestId('home-overdue-count')
-    expect(count).toHaveAttribute('data-readout')
-    expect(count).toHaveTextContent('1')
-    expect(count).toHaveAccessibleName('Item needs action now')
-    expect(within(overdue).queryByText('Overdue', { selector: '[data-status] span' })).toBeNull()
-    expect(within(overdue).queryByText(/\d+ overdue/i)).toBeNull()
-    const expiring = screen.getByTestId('home-expiring')
-    expect(within(expiring).queryByText('Expiring soon', { selector: '[data-status] span' })).toBeNull()
-    expect(expiring.textContent).not.toMatch(/\bdue\b/i)
+    // No dot joiners anywhere (craft rule D2).
+    expect(screen.getByTestId('home-attention').textContent).not.toContain('·')
+    // The tiles carry the counts, in the status colours only while they count something.
+    const overdue = screen.getByTestId('home-overdue-count')
+    expect(overdue).toHaveAccessibleName('Overdue 1')
+    expect(overdue).toHaveAttribute('data-tone', 'overdue')
+    const soon = screen.getByTestId('home-expiring-count')
+    expect(soon).toHaveAccessibleName('Due soon 1')
+    expect(soon).toHaveAttribute('data-tone', 'due')
+    expect(screen.getByTestId('home-jobs-count')).toHaveAttribute('data-tone', 'plain')
+    // A tile leads to the list: its title takes the focus.
+    fireEvent.click(overdue)
+    expect(screen.getByRole('heading', { name: 'Needs action' })).toHaveFocus()
   })
 
-  it('says "Nothing tracked yet" (not a green OK) while nothing is tracked, and links to add a document only', async () => {
+  it('says nothing is tracked yet (not a green OK) while nothing is, and links to add a document only', async () => {
     await seedPerson(db)
     await renderWithProviders(<DashboardRoute />, { db })
-    expect(await screen.findByTestId('home-overdue-none')).toHaveTextContent('Nothing tracked yet')
-    expect(screen.getByTestId('home-overdue-none')).toHaveAttribute('data-status', 'info')
-    expect(screen.getByTestId('home-expiring-none')).toHaveTextContent('Nothing tracked yet')
-    expect(screen.queryByTestId('home-overdue-ok')).toBeNull()
-    expect(screen.queryByTestId('home-expiring-ok')).toBeNull()
-    // One link, on the first tile only.
+    expect(await screen.findByTestId('home-attention-none')).toHaveTextContent(home.attention.noneBody)
+    expect(screen.queryByTestId('home-attention-ok')).toBeNull()
+    expect(screen.getByTestId('home-overdue-count')).toHaveAttribute('data-tone', 'plain')
     const links = screen.getAllByRole('link', { name: 'Add your first document' })
     expect(links).toHaveLength(1)
     expect(links[0]).toHaveAttribute('href', '/me/certificates/new')
     expect(screen.queryByRole('link', { name: /equipment/i })).toBeNull()
     expect(screen.queryByTestId('home-add-equipment')).toBeNull()
-    expect(screen.getByTestId('home-overdue')).toHaveTextContent('Expired documents show here once you add them.')
   })
 
   it('shows OK once documents exist and none is expired or expiring', async () => {
@@ -104,9 +100,10 @@ describe('Home with the certificate register wired in', () => {
       expiryDate: addDaysYmd(today, 400) ?? today,
     })
     await renderWithProviders(<DashboardRoute />, { db })
-    expect(await screen.findByTestId('home-overdue-ok')).toHaveTextContent('OK')
-    expect(screen.getByTestId('home-expiring-ok')).toHaveTextContent('OK')
-    expect(screen.queryByTestId('home-overdue-none')).toBeNull()
+    expect(await screen.findByTestId('home-attention-ok')).toHaveAttribute('data-status', 'ok')
+    expect(screen.queryByTestId('home-attention-none')).toBeNull()
+    expect(screen.getByTestId('home-overdue-count')).toHaveTextContent('Overdue 0')
+    expect(screen.getByTestId('home-overdue-count')).toHaveAttribute('data-tone', 'plain')
   })
 
   it('hides a custom label while Me is locked and shows it again once Me is unlocked', async () => {

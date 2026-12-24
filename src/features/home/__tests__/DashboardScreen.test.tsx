@@ -32,7 +32,7 @@ afterEach(async () => {
 const today = todayYmd(new Date(), 'utc')
 
 describe('DashboardScreen', () => {
-  it('shows the cards in the owner order with calm empty states', async () => {
+  it('shows the contract, the figures, today, what needs action and the backup, with calm empty states', async () => {
     await seedPerson(db)
     await renderWithProviders(<DashboardScreen />, { db })
     await screen.findByTestId('home-today')
@@ -41,13 +41,14 @@ describe('DashboardScreen', () => {
     expect(utc).toHaveAttribute('data-readout')
     expect(utc).toHaveAccessibleName('UTC')
     const order = Array.from(document.querySelectorAll('section[data-testid^="home-"][aria-labelledby]')).map((el) => el.getAttribute('data-testid'))
-    expect(order).toEqual(['home-today', 'home-contract', 'home-overdue', 'home-expiring', 'home-backup', 'home-later'])
-    // Zero is one OK placard and one line, never a big "0".
-    expect(await screen.findByTestId('home-overdue-ok')).toHaveTextContent('OK')
-    expect(screen.getByTestId('home-expiring-ok')).toHaveTextContent('OK')
-    expect(screen.queryByTestId('home-overdue-count')).toBeNull()
-    expect(screen.getByText('Nothing has expired and nothing is overdue.')).toBeInTheDocument()
-    expect(screen.getByText('No documents expire in the next 3 months.')).toBeInTheDocument()
+    expect(order).toEqual(['home-contract', 'home-today', 'home-attention', 'home-backup', 'home-later'])
+    // The three figures sit between the contract and today; a zero is a white tile, not a colour.
+    const tiles = screen.getByTestId('home-tiles')
+    expect(screen.getByTestId('home-contract').compareDocumentPosition(tiles) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(tiles.compareDocumentPosition(screen.getByTestId('home-today')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await waitFor(() => expect(screen.getByTestId('home-overdue-count')).toHaveTextContent('0'))
+    for (const id of ['home-overdue-count', 'home-expiring-count', 'home-jobs-count']) expect(screen.getByTestId(id)).toHaveAttribute('data-tone', 'plain')
+    expect(screen.getByTestId('home-attention-ok')).toBeInTheDocument()
     // "Coming in an app update" is a note about the future: flat, not a raised card.
     expect(screen.getByTestId('home-later')).toHaveAttribute('data-surface', 'flat')
     expect(within(screen.getByTestId('home-later')).getByText('Rest hours')).toBeInTheDocument()
@@ -65,24 +66,22 @@ describe('DashboardScreen', () => {
     const watches = screen.getByTestId('home-watches')
     expect(within(watches).getByText('On watch')).toBeInTheDocument()
     // Sign-on day counted, the same rule as Me > Sea service: 10 days ago is day 11.
-    expect(screen.getByTestId('home-contract-day')).toHaveTextContent('Day 11 of 30 (sign-on day counted)')
+    expect(screen.getByTestId('home-contract-day')).toHaveTextContent('Day 11 of 30, sign-on day counted')
   })
 
-  it('shows "On contract" as a neutral Tag, not a green OK placard, and the whole card opens Ship', async () => {
+  it('the blue contract card shows the ship, the days left and the day, and the whole card opens Ship', async () => {
     await seedAssignment(db, { signOnDate: addDaysYmd(today, -45)!, contractMonths: null, plannedSignOffDate: addDaysYmd(today, 137)! })
     const { router } = await renderWithProviders(<DashboardScreen />, { db })
-    const badge = await screen.findByTestId('home-contract-on')
-    expect(badge).toHaveTextContent('On contract')
-    expect(badge.getAttribute('data-status')).toBeNull()
-    expect(badge).toHaveAttribute('data-tag')
-    expect(screen.getByTestId('home-contract-day')).toHaveTextContent('Day 46 of 182')
-    // Open grammar: no footer link repeating the title; the card itself is the one target.
+    expect(await screen.findByTestId('home-contract-days')).toHaveTextContent('137')
     const card = screen.getByTestId('home-contract')
-    expect(within(card).queryByRole('button', { name: 'Ship details' })).toBeNull()
+    expect(card).toHaveAttribute('data-surface', 'hero')
+    // Well inside the contract there is no status placard: nothing is due.
+    expect(card.querySelector('[data-status]')).toBeNull()
+    expect(screen.getByTestId('home-contract-day')).toHaveTextContent('Day 46 of 182')
+    expect(within(card).getByRole('progressbar')).toHaveAttribute('aria-valuetext', expect.stringContaining('Day 46 of 182'))
+    // Open grammar: the card itself is the one target.
+    expect(within(card).queryByRole('button')).toBeNull()
     expect(card).toHaveAttribute('role', 'button')
-    // The progress label sets only its figures in mono.
-    const value = within(card).getByTestId('progress-value')
-    expect(value.querySelector('.numerals')?.textContent).toMatch(/^\d+$/)
     fireEvent.click(card)
     await waitFor(() => expect(router.state.location.pathname).toBe('/ship'))
   })

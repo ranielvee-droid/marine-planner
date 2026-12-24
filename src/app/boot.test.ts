@@ -12,7 +12,6 @@ import {
   decideStartRoute,
   initialRedirect,
   isSeedRequested,
-  resolveBootTheme,
   scopesToLockAtBoot,
   shouldRetryWithSqlJs,
 } from './boot'
@@ -30,12 +29,6 @@ describe('boot decisions', () => {
     expect(scopesToLockAtBoot(true, { appLock: true, meLock: false })).toEqual(['app'])
     expect(scopesToLockAtBoot(true, { appLock: true, meLock: true })).toEqual(['app', 'me'])
     expect(scopesToLockAtBoot(true, { appLock: false, meLock: false })).toEqual([])
-  })
-
-  it('lets the stored theme win, but adopts an explicit mirror over an `auto` setting', () => {
-    expect(resolveBootTheme('night', 'day')).toBe('night')
-    expect(resolveBootTheme('auto', 'night')).toBe('night')
-    expect(resolveBootTheme('auto', 'auto')).toBe('auto')
   })
 
   it('retries with sql.js only on the web after a jeep-sqlite attempt', () => {
@@ -77,8 +70,6 @@ describe('boot()', () => {
       initPlatform: async () => ({ platform: 'web', backend: 'auto' }),
       openDatabase: async () => db,
       initI18n: async () => undefined,
-      applyTheme: vi.fn(),
-      readMirrorTheme: () => 'auto',
       hasPin: async () => false,
       lockAll: vi.fn(),
       setErrorSink: vi.fn(),
@@ -117,13 +108,10 @@ describe('boot()', () => {
     expect(openDatabase).toHaveBeenCalledTimes(1)
   })
 
-  it('applies the stored theme and locks the protected scopes when a PIN exists', async () => {
-    await setSetting(db, 'theme', 'night')
+  it('locks the protected scopes when a PIN exists', async () => {
     await setSetting(db, 'security', { ...(await getAllSettings(db)).security, appLock: true, meLock: true })
-    const applyTheme = vi.fn()
     const lockAll = vi.fn()
-    await boot(deps({ applyTheme, lockAll, hasPin: async () => true, readMirrorTheme: () => 'day' }))
-    expect(applyTheme).toHaveBeenCalledWith('night')
+    await boot(deps({ lockAll, hasPin: async () => true }))
     expect(lockAll).toHaveBeenCalledWith(['app', 'me'])
   })
 

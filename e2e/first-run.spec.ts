@@ -3,15 +3,9 @@ import { readFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
 
-/** The shell's three-way theme switch (app bar or rail, whichever is on screen): one tap to any theme. */
-function themeRadio(page: Page, theme: 'day' | 'dark' | 'night') {
-  const name = { day: /^Day( theme)?$/, dark: /^Dark( theme)?$/, night: /^Night red( theme)?$/ }[theme]
-  return page.getByRole('radiogroup', { name: 'Theme' }).filter({ visible: true }).first().getByRole('radio', { name })
-}
-
 /**
  * Whole first run against the production build (`vite preview`): onboarding with sample data,
- * theme toggles, the app lock with a PIN (wrong PIN, then the right one), a manual backup that
+ * the one light look, the app lock with a PIN (wrong PIN, then the right one), a manual backup that
  * is downloaded and opened, and no request that leaves localhost at any point.
  * All data is fictional.
  */
@@ -46,7 +40,7 @@ async function typePin(scope: Locator, pin: string): Promise<void> {
   await scope.getByTestId('pin-submit').click()
 }
 
-test('first run: onboarding, themes, PIN lock, backup download', async ({ page }) => {
+test('first run: onboarding, light look, PIN lock, backup download', async ({ page }) => {
   test.setTimeout(180_000)
   const w = await watch(page)
   const next = page.getByTestId('onboarding-next')
@@ -101,15 +95,9 @@ test('first run: onboarding, themes, PIN lock, backup download', async ({ page }
   await expect(page.getByTestId('app-shell')).toBeVisible()
   await expect(page.getByTestId('home-contract-days')).toBeVisible()
 
-  // 3. Themes: the three-way switch reaches each theme in one tap, then back to where it started.
-  const html = page.locator('html')
-  const start = ((await html.getAttribute('data-theme')) ?? 'day') as 'day' | 'dark' | 'night'
-  for (const theme of ['day', 'dark', 'night'] as const) {
-    await themeRadio(page, theme).click()
-    await expect(html).toHaveAttribute('data-theme', theme)
-  }
-  await themeRadio(page, start).click()
-  await expect(html).toHaveAttribute('data-theme', start)
+  // 3. One light look: no theme to choose anywhere on Home.
+  await expect(page.getByRole('radiogroup', { name: 'Theme' })).toHaveCount(0)
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /./)
 
   // Ship tab shows what onboarding wrote.
   await page.getByRole('link', { name: 'Ship', exact: true }).first().click()

@@ -17,7 +17,7 @@ import {
   readClock,
   stepOffset,
 } from '../dashboard'
-import { chooseLayout } from '../layout'
+import { attentionRows, chooseLayout } from '../layout'
 import { msToNextMinute } from '../useClock'
 import { combineProviders, emptyItemsProvider, type DashboardItemsProvider } from '../statusProvider'
 
@@ -133,11 +133,18 @@ describe('watches', () => {
 })
 
 describe('layout', () => {
-  it('stacks on phones, uses a two-column grid on tablets and three columns on wide landscape', () => {
-    expect(chooseLayout('compact', 412, 785)).toEqual({ layout: 'stack' })
-    expect(chooseLayout('expanded', 835, 347)).toEqual({ layout: 'grid2' })
-    expect(chooseLayout('large', 1152, 1908)).toEqual({ layout: 'grid2' })
-    expect(chooseLayout('large', 1893, 1167)).toEqual({ layout: 'grid3' })
+  it('is one column on phones and portrait tablets, two from 880 dp of content', () => {
+    expect(chooseLayout('compact', 412)).toBe('stack')
+    expect(chooseLayout('medium', 712)).toBe('stack')
+    expect(chooseLayout('expanded', 827)).toBe('stack')
+    expect(chooseLayout('large', 1036)).toBe('split')
+    expect(chooseLayout('large', 1729)).toBe('split')
+  })
+
+  it('lists 4 action rows on a phone and 6 on a tablet', () => {
+    expect(attentionRows('compact')).toBe(4)
+    expect(attentionRows('medium')).toBe(6)
+    expect(attentionRows('large')).toBe(6)
   })
 })
 

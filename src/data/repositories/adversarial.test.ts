@@ -200,7 +200,7 @@ describe('tampered stored rows', () => {
     const all = await getAllSettings(db)
     expect(all.units.distance).toBe('km')
     expect(({} as Record<string, unknown>).polluted).toBeUndefined()
-    expect(Object.keys(all).sort()).toEqual(['alerts', 'backup', 'certificates', 'device', 'haptics', 'language', 'navigation', 'onboarding', 'planner', 'seaService', 'security', 'theme', 'time', 'units'])
+    expect(Object.keys(all).sort()).toEqual(['alerts', 'backup', 'certificates', 'device', 'haptics', 'language', 'navigation', 'onboarding', 'planner', 'seaService', 'security', 'time', 'units'])
   })
 
   it('settings: a stored null or array falls back to the default', async () => {

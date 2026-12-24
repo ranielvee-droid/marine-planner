@@ -52,6 +52,6 @@ describe('drafts', () => {
   it('does not disturb typed settings', async () => {
     await saveDraft(db, 'onboarding', { step: 1 })
     const settings = await getAllSettings(db)
-    expect(settings.theme).toBe('auto')
+    expect(settings.language).toBe('en')
   })
 })

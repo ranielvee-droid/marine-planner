@@ -83,14 +83,14 @@ test('switch views, add a job order with a due time, start it, mark it done, and
   await expect(detail).toHaveAttribute('data-status', 'done')
   await expect(detail.getByTestId('planner-reopen')).toBeVisible()
 
-  // Home: today's duties list it (done, struck through), and the demo's overdue job order is in the Overdue tile.
+  // Home: today's duties list it (done, struck through), and the demo's overdue job order is under Needs action.
   await page.getByRole('link', { name: 'Home' }).first().click()
   const today = page.getByTestId('home-jobs-list')
   await expect(today).toBeVisible()
   const row = today.getByTestId('home-job').filter({ hasText: TITLE })
   await expect(row).toHaveCount(1)
   await expect(row).toHaveAttribute('data-health', 'done')
-  const overdue = page.getByTestId('home-overdue').getByTestId('home-overdue-item').filter({ hasText: 'Check the pilot ladder and its securing points' })
+  const overdue = page.getByTestId('home-attention').getByTestId('home-overdue-item').filter({ hasText: 'Check the pilot ladder and its securing points' })
   await expect(overdue).toHaveAttribute('data-source', 'jobOrder')
   await expect(overdue).toContainText(/Overdue \d+ (min|h|d)/)
 

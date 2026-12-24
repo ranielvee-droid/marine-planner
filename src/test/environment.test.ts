@@ -13,7 +13,7 @@ describe('test environment', () => {
     expect(globalThis.indexedDB).toBeDefined()
   })
 
-  it('provides matchMedia for window-class and theme queries', () => {
+  it('provides matchMedia for window-class queries', () => {
     expect(window.matchMedia('(min-width: 600px)')).toHaveProperty('matches')
   })
 })

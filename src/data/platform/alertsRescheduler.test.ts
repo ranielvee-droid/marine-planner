@@ -16,7 +16,7 @@ describe('requestAlertsReschedule', () => {
   it('knows which settings drive the alerts', () => {
     expect([...ALERT_SETTING_KEYS].sort()).toEqual(['alerts', 'certificates', 'time'])
     expect(isAlertSettingKey('time')).toBe(true)
-    expect(isAlertSettingKey('theme')).toBe(false)
+    expect(isAlertSettingKey('language')).toBe(false)
     expect(isAlertSettingKey('shipAlerts')).toBe(false)
   })
 

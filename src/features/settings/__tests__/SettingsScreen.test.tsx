@@ -5,7 +5,6 @@ import type { SqlJsDatabase } from '@/data/db/sqljs'
 import { isHapticsEnabled } from '@/data/platform/haptics'
 import { addErrorLog, countErrorLog, getSetting } from '@/data/repositories'
 import { useToastStore } from '@/design/components'
-import { useThemeStore } from '@/design/theme'
 import { changeLanguage, i18n } from '@/i18n'
 import { makeTestDb, renderWithProviders } from '@/test/utils'
 
@@ -18,7 +17,6 @@ let db: SqlJsDatabase
 beforeEach(async () => {
   db = await makeTestDb()
   useToastStore.setState({ toasts: [] })
-  useThemeStore.getState().setTheme('dark')
 })
 afterEach(async () => {
   cleanup()
@@ -34,9 +32,11 @@ describe('Settings hub', () => {
   it('lists every section with its current value and opens one', async () => {
     const { router } = await open('/settings')
     const hub = screen.getByTestId('settings-hub')
-    for (const id of ['appearance', 'language', 'units', 'time', 'alerts', 'security', 'backup', 'ship', 'errors', 'about']) {
+    for (const id of ['language', 'units', 'time', 'vibration', 'alerts', 'security', 'backup', 'ship', 'errors', 'about']) {
       expect(within(hub).getByTestId(`settings-row-${id}`)).toBeInTheDocument()
     }
+    // One light look: there is no theme to choose (owner decision 24 Dec 2026).
+    expect(within(hub).queryByText(/theme|appearance|night/i)).toBeNull()
     expect(within(hub).getByTestId('settings-row-time')).toHaveTextContent('Times shown in UTC')
     fireEvent.click(within(hub).getByText('Units'))
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings/units'))
@@ -49,7 +49,7 @@ describe('Settings hub', () => {
   })
 })
 
-describe('Settings layout (soft surface and craft rules)', () => {
+describe('Settings layout (craft rules)', () => {
   it('joins the units summary with commas, never a dot joiner', async () => {
     await open('/settings')
     const units = screen.getByTestId('settings-row-units')
@@ -57,25 +57,10 @@ describe('Settings layout (soft surface and craft rules)', () => {
     expect(units.textContent).not.toContain('·')
   })
 
-  it('puts each settings block in one raised container and its guidance flat outside it', async () => {
-    await open('/settings/appearance')
-    const block = screen.getByTestId('appearance-theme')
-    const surface = block.querySelector('[data-surface="raised"]')
-    expect(surface).not.toBeNull()
-    // Theme choice and Auto share the block.
-    expect(within(surface as HTMLElement).getByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument()
-    expect(within(surface as HTMLElement).getByRole('switch', { name: /Auto/ })).toBeInTheDocument()
-    // The Night red note is not inside any raised surface.
-    const note = screen.getByText('About Night red')
-    expect(note.closest('[data-surface="raised"]')).toBeNull()
-  })
-
-  it('draws each theme preview on a face in its own theme (raised in Day and Dark, flat by token in Night)', async () => {
-    await open('/settings/appearance')
-    for (const name of ['day', 'dark', 'night']) {
-      const swatch = screen.getByTestId(`swatch-${name}`)
-      expect(swatch.querySelector(`[data-theme="${name}"] [data-swatch-face]`)).not.toBeNull()
-    }
+  it('puts each settings block in one white container', async () => {
+    await open('/settings/vibration')
+    const block = screen.getByTestId('vibration-group')
+    expect(within(block).getByRole('switch', { name: /Vibration feedback/ }).closest('[data-surface="raised"]')).not.toBeNull()
   })
 
   it('shows the time preview as separate facts, never joined with a dot', async () => {
@@ -86,24 +71,9 @@ describe('Settings layout (soft surface and craft rules)', () => {
   })
 })
 
-describe('Appearance', () => {
-  it('applies the theme at once and saves it, including Auto', async () => {
-    await open('/settings/appearance')
-    fireEvent.click(screen.getByRole('radio', { name: 'Night red' }))
-    expect(document.documentElement.dataset.theme).toBe('night')
-    await waitFor(async () => expect(await getSetting(db, 'theme')).toBe('night'))
-    // In Night red only the Night preview is drawn.
-    expect(screen.queryByTestId('swatch-day')).toBeNull()
-    expect(screen.getByTestId('swatch-night')).toBeInTheDocument()
-    // Auto (follow the phone) is its own switch; turning it off keeps the resolved look.
-    fireEvent.click(screen.getByRole('switch', { name: /Auto/ }))
-    await waitFor(async () => expect(await getSetting(db, 'theme')).toBe('auto'))
-    // The switch is the state: no "Saved" chip repeats it (only a failed save is shown).
-    expect(screen.queryByText('Saved')).toBeNull()
-  })
-
+describe('Vibration', () => {
   it('stores the vibration choice in settings and applies it', async () => {
-    await open('/settings/appearance')
+    await open('/settings/vibration')
     fireEvent.click(screen.getByRole('switch', { name: /Vibration feedback/ }))
     await waitFor(async () => expect(await getSetting(db, 'haptics')).toBe(false))
     expect(isHapticsEnabled()).toBe(false)

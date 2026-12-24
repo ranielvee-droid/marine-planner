@@ -16,7 +16,8 @@ export interface ToggleProps {
 }
 
 /**
- * Switch row: the whole >= 56 dp row is the target (role=switch). Space and Enter toggle.
+ * Switch row: the whole >= 56 dp row is the target (role=switch). Space and Enter toggle. The row reaches
+ * 12 dp past its column on both sides, so its label lines up with the fields around it.
  */
 export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle({ checked, onChange, label, description, disabled = false, className, id }, ref) {
   const autoId = useId()
@@ -45,7 +46,7 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle({ 
       onClick={flip}
       onKeyDown={onKeyDown}
       className={cn(
-        'flex min-h-14 w-full items-center gap-4 rounded-button px-3 py-2 transition-colors duration-(--duration-1) ease-out select-none',
+        '-mx-3 flex min-h-14 w-[calc(100%+var(--spacing)*6)] items-center gap-4 rounded-button px-3 py-2 transition-colors duration-(--duration-1) ease-out select-none',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:bg-state-hover active:bg-state-pressed',
         className,
       )}

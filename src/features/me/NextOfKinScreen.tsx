@@ -153,8 +153,8 @@ function KinCard({ kin, showPrimary, onEdit, onDelete }: { kin: NextOfKin; showP
         <p className="text-body text-text-muted">{t('nextOfKin.noPhone')}</p>
       )}
       {/* Delete on the far side from Edit (craft rule C5). */}
-      <div className="-mx-2 flex flex-wrap items-center justify-between gap-2">
-        <Button variant="danger-ghost" onClick={onDelete} aria-label={t('delete.named', { name })}>
+      <div className="flex flex-wrap-reverse items-center justify-between gap-2">
+        <Button variant="danger-ghost" className="-ml-4" onClick={onDelete} aria-label={t('delete.named', { name })}>
           {t('nextOfKin.delete')}
         </Button>
         <Button variant="secondary" leadingIcon={Pencil} onClick={onEdit} aria-label={t('edit.named', { name })} data-testid="me-kin-edit">

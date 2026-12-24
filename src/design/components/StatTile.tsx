@@ -45,9 +45,9 @@ export function StatTile({ icon: Icon, label, value, unit, note, tone = 'blue', 
   const body = (
     <>
       <Icon aria-hidden size={ICON_SIZES.lg} strokeWidth={ICON_STROKE} className={cn('shrink-0', plain && 'text-accent')} />
-      <span className={cn('mt-2 block text-label font-strong', plain && 'text-text-muted')}>{label}</span>
+      <span className={cn('mt-2 block text-label font-strong', plain && 'text-text-muted')}>{label}</span>{' '}
       <span className="mt-auto flex flex-wrap items-baseline gap-x-1.5 pt-2">
-        <span className="numerals-display text-numeral-l">{value}</span>
+        <span className="numerals-display text-numeral-l">{value}</span>{' '}
         {unit ? <span className={cn('text-label font-strong', plain && 'text-text-muted')}>{unit}</span> : null}
       </span>
       {note ? <span className={cn('mt-0.5 block min-w-0 text-label', plain && 'text-text-muted')}>{note}</span> : null}

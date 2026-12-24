@@ -26,7 +26,6 @@ const REQUIRED_EN_KEYS = [
     (k) => `actions.${k}`,
   ),
   ...['ok', 'dueSoon', 'overdue', 'info'].map((k) => `status.${k}`),
-  ...['day', 'dark', 'nightRed', 'themeToggleLabel'].map((k) => `theme.${k}`),
   ...['home', 'planner', 'navigation', 'ship', 'me'].map((k) => `nav.${k}`),
   'offline.badge',
   'disclaimer.crossCheck',
@@ -108,8 +107,8 @@ describe('initI18n', () => {
 
   it('interpolates without escaping', async () => {
     await changeLanguage('en')
-    expect(i18n.t('theme.themeToggleLabel', { next: 'Dark' })).toBe('Switch to Dark theme')
-    expect(i18n.t('theme.themeToggleLabel', { next: '<Night red>' })).toBe('Switch to <Night red> theme')
+    expect(i18n.t('me:delete.named', { name: 'Example Bank' })).toBe('Delete Example Bank')
+    expect(i18n.t('me:delete.named', { name: '<A & B>' })).toBe('Delete <A & B>')
   })
 
   it('returns strings, never null, for missing keys', async () => {

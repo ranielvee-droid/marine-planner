@@ -1,6 +1,6 @@
 /**
- * Soft surface (docs/design/soft-surface.md) and the craft-rule kit fixes (docs/design/craft-rules.md):
- * raised = pressable, inset = input or track, flat = content; the finish-review kit fixes #1, #3, #4, #5.
+ * The blue kit (DESIGN.md) and the craft-rule kit fixes (docs/design/craft-rules.md): blue pills for what
+ * you press, white cards that float a little, flat pale fields; the hero card and its parts.
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
@@ -13,7 +13,10 @@ import {
   FactList,
   FilterPill,
   Figures,
+  HeroCard,
+  HeroProgress,
   IconButton,
+  IconTile,
   InlineNotice,
   KeyValue,
   ListGroup,
@@ -25,18 +28,17 @@ import {
   ScanSlot,
   SearchField,
   SectionHeader,
+  StatTile,
   SwitchTrack,
   Tag,
   TAG_ICONS,
   TextField,
-  ThemeControl,
   keepTogether,
   useFieldValidation,
 } from '../components'
 import { fieldBoxClass } from '../components/styles'
 import { formatYmdDisplay } from '../dates'
 import { Plus } from '../icons'
-import { useThemeStore } from '../theme'
 import { setupI18n } from './setup'
 
 
@@ -51,33 +53,33 @@ afterEach(() => {
 const NBSP = '\u00A0'
 const classOf = (element: Element | null | undefined): string => element?.getAttribute('class') ?? ''
 
-describe('raised keys (Button)', () => {
-  it('primary is the solid teal key: a 1 dp action edge, raised-1, pressed-solid on press, 2 dp frame in Night', () => {
+describe('Button', () => {
+  it('primary is the one blue gradient pill with a soft blue shadow; press darkens it', () => {
     render(<Button>Save</Button>)
     const button = screen.getByRole('button', { name: 'Save' })
-    expect(button).toHaveClass('bg-action-bg', 'border', 'border-action-border', 'shadow-(--shadow-soft-raised-1)', 'hover:shadow-(--shadow-soft-raised-2)')
-    expect(button).toHaveClass('active:bg-action-pressed', 'active:shadow-(--shadow-soft-pressed-solid)', 'night:border-2')
-    expect(button).not.toHaveClass('border-2')
-    // C2, C13: at least px-5, wider at the sides than top and bottom.
-    expect(button).toHaveClass('px-5', 'py-2')
+    expect(button).toHaveClass('bg-action-bg', 'bg-(image:--gradient-accent)', 'text-action-fg', 'shadow-(--shadow-accent)', 'rounded-button')
+    expect(button).toHaveClass('active:bg-(image:--gradient-accent-pressed)')
+    // C2, C13: at least px-5, wider at the sides than top and bottom; 48 dp high.
+    expect(button).toHaveClass('px-5', 'py-2', 'min-h-12')
   })
 
-  it('secondary and tonal are raised soft keys with the 1 dp edge; press cuts to the inset well', () => {
+  it('secondary is a white pill, tonal a pale blue one, on-hero a white pill for blue surfaces', () => {
     render(
       <>
         <Button variant="secondary">Export</Button>
         <Button variant="tonal" leadingIcon={Plus}>
           Add document
         </Button>
+        <Button variant="on-hero">Edit contract</Button>
       </>,
     )
-    const secondary = screen.getByRole('button', { name: 'Export' })
-    expect(secondary).toHaveClass('bg-surface-raised', 'border-edge', 'shadow-(--shadow-soft-raised-1)', 'active:bg-surface-inset', 'active:shadow-(--shadow-soft-pressed)')
-    const tonal = screen.getByRole('button', { name: 'Add document' })
-    expect(tonal).toHaveClass('bg-accent-muted', 'border-edge', 'shadow-(--shadow-soft-raised-1)', 'active:shadow-(--shadow-soft-pressed)', 'night:border-transparent')
+    expect(screen.getByRole('button', { name: 'Export' })).toHaveClass('bg-surface-raised', 'border-outline', 'text-text', 'active:bg-state-pressed')
+    expect(screen.getByRole('button', { name: 'Add document' })).toHaveClass('bg-accent-muted', 'text-accent-text', 'active:bg-accent-muted-pressed')
+    expect(screen.getByRole('button', { name: 'Edit contract' })).toHaveClass('bg-surface', 'text-accent-text')
+    for (const name of ['Export', 'Add document', 'Edit contract']) expect(classOf(screen.getByRole('button', { name }))).not.toMatch(/gradient/)
   })
 
-  it('ghost, danger-ghost and disabled buttons are flat (no soft shadow)', () => {
+  it('ghost, danger-ghost and disabled buttons are flat', () => {
     render(
       <>
         <Button variant="ghost">View working</Button>
@@ -86,26 +88,29 @@ describe('raised keys (Button)', () => {
       </>,
     )
     for (const name of ['View working', 'Delete record', 'Save']) {
-      expect(classOf(screen.getByRole('button', { name }))).not.toMatch(/shadow-\(--shadow-soft/)
+      expect(classOf(screen.getByRole('button', { name }))).not.toMatch(/shadow-\(--shadow-(soft-raised|accent)/)
     }
   })
 
-  it('icon buttons: standard is flat, filled and tonal are raised keys', () => {
+  it('icon buttons are round: standard flat, outlined the white header circle, filled blue, tonal pale', () => {
     render(
       <>
         <IconButton icon={Plus} label="Standard" />
         <IconButton icon={Plus} label="Filled" variant="filled" />
         <IconButton icon={Plus} label="Tonal" variant="tonal" />
+        <IconButton icon={Plus} label="Header" variant="outlined" />
       </>,
     )
     expect(classOf(screen.getByRole('button', { name: 'Standard' }))).not.toMatch(/shadow/)
-    expect(screen.getByRole('button', { name: 'Filled' })).toHaveClass('shadow-(--shadow-soft-raised-1)', 'active:shadow-(--shadow-soft-pressed-solid)')
-    expect(screen.getByRole('button', { name: 'Tonal' })).toHaveClass('shadow-(--shadow-soft-raised-1)')
+    expect(screen.getByRole('button', { name: 'Filled' })).toHaveClass('bg-(image:--gradient-accent)', 'shadow-(--shadow-accent)')
+    expect(screen.getByRole('button', { name: 'Tonal' })).toHaveClass('bg-accent-muted', 'text-accent-text')
+    expect(screen.getByRole('button', { name: 'Header' })).toHaveClass('bg-surface-raised', 'shadow-(--shadow-soft-raised-1)')
+    for (const button of screen.getAllByRole('button')) expect(button).toHaveClass('rounded-full', 'size-12')
   })
 })
 
 describe('Card and ListGroup', () => {
-  it('a card is raised by default; variant="flat" (or elevation 0) is content on the panel: no fill, no shadow', () => {
+  it('a card is white and floats a little; variant="flat" (or elevation 0) is content on the ground: no fill, no shadow', () => {
     render(
       <>
         <Card data-testid="raised">A</Card>
@@ -117,24 +122,24 @@ describe('Card and ListGroup', () => {
         </Card>
       </>,
     )
-    expect(screen.getByTestId('raised')).toHaveClass('bg-surface', 'border-border', 'shadow-(--shadow-soft-raised-1)')
+    expect(screen.getByTestId('raised')).toHaveClass('bg-surface', 'rounded-card', 'shadow-(--shadow-soft-raised-1)')
     expect(screen.getByTestId('raised')).toHaveAttribute('data-surface', 'raised')
     for (const id of ['flat', 'legacy']) {
       const card = screen.getByTestId(id)
       expect(card).toHaveAttribute('data-surface', 'flat')
-      expect(card).toHaveClass('bg-transparent', 'border', 'night:bg-surface')
+      expect(card).toHaveClass('bg-transparent', 'border', 'border-border')
       expect(classOf(card)).not.toMatch(/shadow/)
     }
   })
 
-  it('an interactive card deepens its shadow on DeX hover and sinks on press', () => {
+  it('an interactive card deepens its shadow on DeX hover and tints on press', () => {
     render(<Card interactive>Open</Card>)
     const card = screen.getByRole('button', { name: /Open/ })
-    expect(card).toHaveClass('hover:shadow-(--shadow-soft-raised-2)', 'active:bg-surface-inset', 'active:shadow-(--shadow-soft-pressed)')
+    expect(card).toHaveClass('hover:shadow-(--shadow-soft-raised-2)', 'active:bg-state-pressed')
     expect(card).toHaveAttribute('data-interactive')
   })
 
-  it('a list is one raised container with hairline dividers; rows carry no shadow', () => {
+  it('a list is one white container with hairline dividers; rows carry no shadow', () => {
     render(
       <ListGroup label="Documents">
         <ListItem title="Passport" chevron onSelect={() => undefined} />
@@ -142,7 +147,7 @@ describe('Card and ListGroup', () => {
       </ListGroup>,
     )
     const list = screen.getByRole('list', { name: 'Documents' })
-    expect(list).toHaveClass('rounded-card', 'border', 'bg-surface', 'shadow-(--shadow-soft-raised-1)')
+    expect(list).toHaveClass('rounded-card', 'bg-surface', 'shadow-(--shadow-soft-raised-1)')
     const row = screen.getByRole('button', { name: 'Passport' })
     expect(classOf(row)).not.toMatch(/shadow/)
     expect(row).toHaveClass('active:bg-state-pressed')
@@ -152,39 +157,38 @@ describe('Card and ListGroup', () => {
   })
 })
 
-describe('inset wells', () => {
-  it('fields, search and the date field are inset with a 1 dp edge; focus and error draw 2 dp without moving', () => {
+describe('fields and switches', () => {
+  it('fields are pale and flat with a 1 dp edge; focus and error draw 2 dp without moving', () => {
     const rest = fieldBoxClass({})
     expect(rest).toMatch(/(^| )border( |$)/)
     expect(rest).toContain('border-edge')
     expect(rest).toContain('bg-surface-inset')
-    expect(rest).toContain('shadow-(--shadow-soft-inset)')
+    expect(rest).toContain('rounded-field')
     expect(rest).toContain('focus-within:shadow-[inset_0_0_0_1px_var(--color-accent)]')
-    expect(rest).toContain('night:border-2')
     expect(fieldBoxClass({ error: true })).toContain('shadow-[inset_0_0_0_1px_var(--color-status-overdue-border)]')
     // Disabled is flat.
     expect(fieldBoxClass({ disabled: true })).not.toMatch(/shadow-\(--shadow-soft/)
     render(<SearchField label="Search documents" value="" onChange={() => undefined} />)
     const box = screen.getByRole('searchbox').parentElement
-    expect(classOf(box)).toContain('bg-surface-inset')
+    expect(classOf(box)).toContain('bg-surface')
     expect(classOf(box)).toContain('border-edge')
   })
 
-  it('the switch: an inset track and a raised knob; checked is a pale teal track with a solid teal knob', () => {
+  it('the switch: pale with an edge when off; a solid blue track with a white knob and a Check when on', () => {
     const { container, rerender } = render(<SwitchTrack checked={false} />)
     const track = container.firstElementChild as HTMLElement
-    expect(track).toHaveClass('bg-surface-inset', 'border-edge', 'shadow-(--shadow-soft-inset)')
-    expect(track.firstElementChild).toHaveClass('bg-surface-raised', 'shadow-(--shadow-soft-raised-1)', 'night:bg-border-strong')
+    expect(track).toHaveClass('bg-surface-inset', 'border-edge')
+    expect(track.firstElementChild).toHaveClass('bg-edge', 'translate-x-0')
     rerender(<SwitchTrack checked />)
-    expect(track).toHaveClass('bg-accent-muted', 'border-accent')
-    expect(track).not.toHaveClass('bg-accent')
-    expect(track.firstElementChild).toHaveClass('bg-accent', 'text-on-accent')
+    expect(track).toHaveClass('bg-accent', 'border-accent')
+    expect(track.firstElementChild).toHaveClass('bg-surface', 'text-accent', 'translate-x-5')
+    expect(screen.getByTestId('toggle-on-glyph')).toBeInTheDocument()
   })
 
-  it('an empty scan slot is an inset well with the dashed frame; a thumbnail sits in a reserved 4:3 box', () => {
+  it('an empty scan slot is a pale well with the dashed frame; a thumbnail sits in a reserved 4:3 box', () => {
     const { rerender } = render(<ScanSlot slot="front" state="empty" onAdd={() => undefined} />)
     const empty = screen.getByRole('button', { name: /Add front scan/ })
-    expect(empty).toHaveClass('bg-surface-inset', 'shadow-(--shadow-soft-inset)', 'border-dashed')
+    expect(empty).toHaveClass('bg-surface-inset', 'border-dashed')
     rerender(<ScanSlot slot="front" state="filled" thumbnailSrc="data:image/png;base64,AA==" onAdd={() => undefined} />)
     const img = screen.getByRole('img')
     expect(img.parentElement).toHaveClass('aspect-[4/3]', 'h-40')
@@ -193,44 +197,66 @@ describe('inset wells', () => {
 })
 
 describe('pills and choices', () => {
-  it('a filter pill is raised at rest and stays pressed in (inset, accent edge, Check) when selected', () => {
+  it('a filter pill is white; chosen it turns pale blue with an accent edge and a Check', () => {
     const { rerender } = render(<FilterPill label="Expired" selected={false} />)
     const pill = () => screen.getByRole('button', { name: 'Expired' }).firstElementChild as HTMLElement
     expect(screen.getByRole('button', { name: 'Expired' })).toHaveAttribute('data-press', 'sink')
-    expect(pill()).toHaveClass('bg-surface-raised', 'border-edge', 'shadow-(--shadow-soft-raised-1)')
+    expect(pill()).toHaveClass('bg-surface-raised', 'border-outline')
     rerender(<FilterPill label="Expired" selected />)
-    expect(pill()).toHaveClass('bg-surface-inset', 'border-accent', 'shadow-(--shadow-soft-pressed)', 'text-accent-text', 'night:bg-accent-muted')
+    expect(pill()).toHaveClass('bg-accent-muted', 'border-accent', 'text-accent-text')
     expect(pill().querySelector('.lucide-check')).not.toBeNull()
   })
 
-  it('a radio card is a raised key; chosen it is pressed in with an accent edge', () => {
+  it('a radio card is white with an outline; chosen it turns pale blue with an accent edge', () => {
     const { rerender } = render(<RadioCard title="Weekly" checked={false} />)
-    expect(screen.getByRole('radio')).toHaveClass('bg-surface-raised', 'shadow-(--shadow-soft-raised-1)', 'border-edge')
+    expect(screen.getByRole('radio')).toHaveClass('bg-surface-raised', 'border-outline')
     rerender(<RadioCard title="Weekly" checked />)
-    expect(screen.getByRole('radio')).toHaveClass('bg-surface-inset', 'border-accent', 'shadow-(--shadow-soft-pressed)', 'night:bg-selection')
+    expect(screen.getByRole('radio')).toHaveClass('bg-accent-muted', 'border-accent')
   })
 
   it('tags are flat: a hairline, no fill, no shadow', () => {
     render(<Tag icon={TAG_ICONS.current} label="Current" />)
     const tag = screen.getByText('Current').parentElement
-    expect(tag).toHaveClass('border-border-strong', 'bg-transparent')
+    expect(tag).toHaveClass('border-outline', 'bg-transparent')
     expect(classOf(tag)).not.toMatch(/shadow/)
   })
 })
 
-describe('ThemeControl (polish review #3: one theme control everywhere)', () => {
-  it('is the inset track with the chosen theme as the raised key, in the bar and the rail', () => {
-    useThemeStore.getState().setTheme('day')
-    const { unmount } = render(<ThemeControl />)
-    const group = screen.getByRole('radiogroup', { name: 'Theme' })
-    expect(group).toHaveAttribute('data-appearance', 'track')
-    expect(group).toHaveClass('bg-surface-inset', 'shadow-(--shadow-soft-inset)')
-    expect(within(group).getByRole('radio', { checked: true })).toHaveClass('bg-surface-raised', 'shadow-(--shadow-soft-raised-1)')
-    unmount()
-    render(<ThemeControl placement="rail" />)
-    const rail = screen.getByRole('radiogroup', { name: 'Theme' })
-    expect(rail).toHaveAttribute('aria-orientation', 'vertical')
-    expect(rail).toHaveClass('bg-surface-inset', 'shadow-(--shadow-soft-inset)')
+describe('the blue card and its parts', () => {
+  it('HeroCard turns the text tokens white inside; its drawing is decorative', () => {
+    render(
+      <HeroCard data-testid="hero">
+        <p>MV Example</p>
+      </HeroCard>,
+    )
+    const hero = screen.getByTestId('hero')
+    expect(hero.className).toMatch(/surface-hero/)
+    for (const svg of hero.querySelectorAll('svg')) expect(svg.closest('[aria-hidden]')).not.toBeNull()
+  })
+
+  it('HeroProgress is a progressbar with a name, a value and words', () => {
+    render(<HeroProgress label="Contract progress" value={46} max={181} valueText="Day 46 of 181" />)
+    const bar = screen.getByRole('progressbar', { name: 'Contract progress' })
+    expect(bar).toHaveAttribute('aria-valuenow', '46')
+    expect(bar).toHaveAttribute('aria-valuemax', '181')
+    expect(bar).toHaveAttribute('aria-valuetext', 'Day 46 of 181')
+  })
+
+  it('StatTile is a named button with a figure; due soon carries dark ink on amber', () => {
+    render(
+      <>
+        <StatTile icon={Plus} tone="due" label="Due soon" value={2} onSelect={() => undefined} data-testid="due" />
+        <StatTile icon={Plus} tone="overdue" label="Overdue" value={0} onSelect={() => undefined} data-testid="overdue" />
+      </>,
+    )
+    expect(screen.getByRole('button', { name: /Due soon/ })).toHaveTextContent('2')
+    expect(screen.getByTestId('due').className).toMatch(/text-on-amber/)
+    expect(screen.getByTestId('overdue').className).toMatch(/text-on-hero/)
+  })
+
+  it('IconTile is decorative', () => {
+    const { container } = render(<IconTile icon={Plus} tone="azure" />)
+    expect(container.firstElementChild).toHaveAttribute('aria-hidden')
   })
 })
 
@@ -244,10 +270,10 @@ describe('layout and text (finish review #1, #4, #5)', () => {
     )
     const wide = screen.getByTestId('wide')
     expect(wide).toHaveAttribute('data-page-container', 'wide')
-    expect(wide).toHaveClass('grid', 'grid-cols-1', 'expanded:grid-cols-2', 'wide:grid-cols-3', 'items-start')
+    expect(wide).toHaveClass('grid', 'grid-cols-1', 'expanded:grid-cols-2', 'min-[1400px]:grid-cols-3', 'items-start')
     expect(wide).not.toHaveClass('max-w-4xl')
     expect(screen.getByTestId('grid')).toHaveClass('grid', 'expanded:grid-cols-2')
-    expect(screen.getByTestId('grid')).not.toHaveClass('wide:grid-cols-3')
+    expect(screen.getByTestId('grid')).not.toHaveClass('min-[1400px]:grid-cols-3')
   })
 
   it('SectionHeader: the description runs full width under the title row on phones (not beside the action)', () => {
@@ -308,7 +334,9 @@ describe('Readout', () => {
     expect(value.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     rerender(<Readout value="42" unit="d" label="Contract days left" instrumentWell />)
     const well = screen.getByRole('group').querySelector('[data-instrument-well]')
-    expect(well).toHaveClass('bg-surface-inset', 'shadow-(--shadow-soft-inset)', 'rounded-[10px]', 'px-4', 'py-3', 'night:bg-transparent')
+    expect(well).toHaveClass('bg-surface-inset', 'rounded-inner', 'px-4')
+    rerender(<Readout value="42" unit="d" label="Contract days left" instrumentWell="hero" />)
+    expect(screen.getByRole('group').querySelector('[data-instrument-well]')).toHaveClass('surface-hero')
   })
 })
 

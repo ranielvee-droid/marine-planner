@@ -59,7 +59,7 @@
 
   /* On the blue gradients (hero card, screen headers, tiles): white, and white at reduced strength. */
   --color-on-hero: #FFFFFF;
-  --color-on-hero-muted: #E9F0FF; /* 4.5 or more on every hero stop */
+  --color-on-hero-muted: #EEF4FF; /* 4.5 or more on every hero stop */
   --color-on-amber: #3A1C00; /* 7:1 or more on the amber tile */
   --color-hero-track: rgb(255 255 255 / 0.28);
   --color-hero-chip: rgb(8 28 96 / 0.28); /* a darker glass plate behind small controls on the hero */
@@ -151,8 +151,8 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* things that move on screen (craft rules A10) */
 
   /* Window size classes (dp = CSS px in the WebView) -> variants medium:, expanded:, wide: */
-  --breakpoint-medium: 37.5rem;   /* 600: icon sidebar */
-  --breakpoint-expanded: 52.5rem; /* 840: full sidebar */
+  --breakpoint-medium: 37.5rem;   /* 600: narrow sidebar */
+  --breakpoint-expanded: 52.5rem; /* 840 (the full sidebar needs 960, src/lib/layout.ts) */
   --breakpoint-wide: 75rem;       /* 1200 */
 }
 
@@ -163,7 +163,7 @@
 
   /* Gradients. White 14 px text clears 4.5:1 at the lightest stop of hero, accent and every stat tile;
      icon tiles carry a white 24 px glyph only (3:1 or more). */
-  --gradient-hero: linear-gradient(152deg, #2A68F5 0%, #1D5BF0 38%, #1238B5 100%);
+  --gradient-hero: linear-gradient(152deg, #2563F2 0%, #1D5BF0 38%, #1238B5 100%);
   --gradient-accent: linear-gradient(180deg, #2A68F5 0%, #1A52E0 100%);
   --gradient-accent-pressed: linear-gradient(180deg, #1A52E0 0%, #1447C8 100%);
   --gradient-danger: linear-gradient(180deg, #D42A3C 0%, #B91C31 100%);

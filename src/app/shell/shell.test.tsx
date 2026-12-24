@@ -2,9 +2,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { resetLockStore, useLockStore } from '@/data/security'
-import { useThemeStore } from '@/design/theme'
 import type * as LayoutModule from '@/lib/layout'
-import type { WindowClass } from '@/lib/layout'
+import { PANEL_FIT, type WindowClass } from '@/lib/layout'
 import { renderWithProviders } from '@/test/utils'
 
 import { AppShell } from './AppShell'
@@ -42,18 +41,20 @@ describe('AppShell', () => {
     windowClass = 'compact'
   })
 
-  it('shows the bottom navigation and no rail on compact windows', async () => {
+  it('shows the bottom bar and no sidebar on compact windows', async () => {
     const { db } = await renderWithProviders(<AppShell />)
-    expect(screen.getByTestId('bottom-nav')).toBeInTheDocument()
-    expect(screen.queryByTestId('nav-rail')).toBeNull()
+    const bar = screen.getByTestId('bottom-nav')
+    expect(within(bar).getAllByRole('link').map((link) => link.textContent)).toEqual(['Home', 'Planner', 'Navigation', 'Ship', 'Me'])
+    expect(screen.queryByTestId('sidebar')).toBeNull()
     expect(screen.getAllByRole('link')).toHaveLength(6) // skip link + five tabs
     await db.close()
   })
 
-  it.each<WindowClass>(['medium', 'expanded', 'large'])('shows the navigation rail and no bottom bar on %s windows', async (cls) => {
+  it.each<WindowClass>(['medium', 'expanded', 'large'])('shows the sidebar and no bottom bar on %s windows', async (cls) => {
     windowClass = cls
     const { db } = await renderWithProviders(<AppShell />)
-    expect(screen.getByTestId('nav-rail')).toBeInTheDocument()
+    const sidebar = screen.getByTestId('sidebar')
+    expect(within(sidebar).getAllByRole('link').map((link) => link.textContent)).toEqual(['Home', 'Planner', 'Navigation', 'Ship', 'Me', 'Settings'])
     expect(screen.queryByTestId('bottom-nav')).toBeNull()
     await db.close()
   })
@@ -65,32 +66,36 @@ describe('AppShell', () => {
     await db.close()
   })
 
-  it('reaches every theme with one tap on the app-bar radiogroup (compact: icon-only, named)', async () => {
-    useThemeStore.getState().setTheme('day')
-    const { db } = await renderWithProviders(<AppShell />)
-    expect(screen.getByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('radio', { name: 'Night red theme' }))
-    expect(document.documentElement.dataset.theme).toBe('night')
-    expect(screen.getByRole('radio', { name: 'Night red theme' })).toHaveAttribute('aria-checked', 'true')
-    // Leaving Night goes straight to the chosen theme, never through Day.
-    fireEvent.click(screen.getByRole('radio', { name: 'Dark theme' }))
-    expect(document.documentElement.dataset.theme).toBe('dark')
-    fireEvent.click(screen.getByRole('radio', { name: 'Day theme' }))
-    expect(document.documentElement.dataset.theme).toBe('day')
+  it('the raised centre button is Navigation: 60 dp, and it carries aria-current like the others', async () => {
+    const { db } = await renderWithProviders(<AppShell />, { route: '/navigation' })
+    const centre = within(screen.getByTestId('bottom-nav')).getByRole('link', { name: 'Navigation' })
+    expect(centre).toHaveAttribute('aria-current', 'page')
+    expect(centre.querySelector('.size-15')).toHaveClass('rounded-full', 'surface-accent', '-top-5')
+    expect(centre.closest('li')).toBe(screen.getByTestId('bottom-nav').querySelectorAll('li')[2])
     await db.close()
   })
 
-  it('puts a labelled vertical theme switcher in the rail footer', async () => {
+  it('has one light look: no theme control anywhere in the shell', async () => {
+    for (const cls of ['compact', 'large'] as const) {
+      windowClass = cls
+      const { db } = await renderWithProviders(<AppShell />)
+      expect(screen.queryByRole('radiogroup', { name: /theme/i })).toBeNull()
+      expect(document.documentElement).not.toHaveAttribute('data-theme')
+      cleanup()
+      await db.close()
+    }
+  })
+
+  it('arrow keys move between the sidebar items', async () => {
     windowClass = 'expanded'
-    useThemeStore.getState().setTheme('dark')
     const { db } = await renderWithProviders(<AppShell />)
-    const footer = screen.getByTestId('rail-footer')
-    // The visible label is the short "Night" (no wrap in the 80 dp rail); the name stays "Night red".
-    const night = within(footer).getByRole('radio', { name: 'Night red' })
-    expect(night).toHaveTextContent(/^Night$/)
-    expect(within(footer).getByRole('radiogroup', { name: 'Theme' })).toHaveAttribute('data-appearance', 'track')
-    fireEvent.click(night)
-    expect(document.documentElement.dataset.theme).toBe('night')
+    const links = within(screen.getByTestId('sidebar')).getAllByRole('link')
+    act(() => links[0]?.focus())
+    fireEvent.keyDown(links[0] as HTMLElement, { key: 'ArrowDown' })
+    expect(links[1]).toHaveFocus()
+    fireEvent.keyDown(links[1] as HTMLElement, { key: 'ArrowUp' })
+    fireEvent.keyDown(links[0] as HTMLElement, { key: 'ArrowUp' })
+    expect(links.at(-1)).toHaveFocus()
     await db.close()
   })
 
@@ -106,16 +111,15 @@ describe('AppShell', () => {
     await other.db.close()
   })
 
-  it('keeps aria-current on the rail Settings link only', async () => {
+  it('keeps aria-current on the sidebar Settings link only', async () => {
     windowClass = 'expanded'
     const { db } = await renderWithProviders(<AppShell />, { route: '/settings/units' })
-    expect(within(screen.getByTestId('rail-footer')).getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
+    expect(within(screen.getByTestId('sidebar-footer')).getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
     await db.close()
   })
 
-  it('uses the lighter track theme control in the app bar and no offline pill', async () => {
+  it('shows no offline pill (the app is always offline)', async () => {
     const { db } = await renderWithProviders(<AppShell />)
-    expect(within(screen.getByTestId('top-bar')).getByRole('radiogroup', { name: 'Theme' })).toHaveAttribute('data-appearance', 'track')
     expect(screen.queryByTestId('offline-badge')).toBeNull()
     await db.close()
   })
@@ -131,30 +135,37 @@ describe('AppShell', () => {
 })
 
 describe('TopBar', () => {
-  it('compact with Back: two rows (controls, then the headline title on its own row), never split mid-word', () => {
-    render(<TopBar title="Appearance and display" onBack={() => undefined} trailing={<button>T</button>} size="compact" />)
-    const bar = screen.getByTestId('top-bar')
-    expect(bar).toHaveAttribute('data-rows', '2')
-    const title = screen.getByRole('heading', { name: 'Appearance and display' })
-    expect(title).toHaveClass('text-headline', 'text-balance', 'hyphens-none', '[overflow-wrap:normal]', 'px-4', 'pb-2')
+  it('compact with Back: one row, the title centred between Back and an equal space, never split mid-word', () => {
+    render(<TopBar title="Backup and restore" onBack={() => undefined} size="compact" />)
+    expect(screen.getByTestId('top-bar')).toHaveAttribute('data-rows', '1')
+    const title = screen.getByRole('heading', { name: 'Backup and restore' })
+    expect(title).toHaveClass('text-title', 'text-center', 'text-balance', 'hyphens-none', '[overflow-wrap:normal]')
     expect(title.className).not.toMatch(/break-words/)
-    // Row 1 holds Back and the trailing controls; the title is not in it.
+    expect(title.nextElementSibling).toHaveClass('size-12')
+  })
+
+  it('two rows on request: the buttons, then the headline title at full width', () => {
+    render(<TopBar title="Backup and restore" onBack={() => undefined} trailing={<button>T</button>} size="compact" twoRow />)
+    expect(screen.getByTestId('top-bar')).toHaveAttribute('data-rows', '2')
+    const title = screen.getByRole('heading', { name: 'Backup and restore' })
+    expect(title).toHaveClass('text-headline', 'px-4')
     const row1 = screen.getByRole('button', { name: 'Back' }).parentElement as HTMLElement
-    expect(row1).toHaveClass('min-h-16', 'px-1')
     expect(row1.contains(title)).toBe(false)
     expect(within(row1).getByRole('button', { name: 'T' })).toBeInTheDocument()
   })
 
-  it('root tabs (no Back) keep one row with the title on the 16 dp gutter', () => {
+  it('root tabs (no Back) show a large title on the 16 dp gutter', () => {
     render(<TopBar title="Home" size="compact" />)
     expect(screen.getByTestId('top-bar')).toHaveAttribute('data-rows', '1')
-    expect(screen.getByRole('heading', { name: 'Home' })).toHaveClass('text-title', 'pl-3')
+    const title = screen.getByRole('heading', { name: 'Home' })
+    expect(title).toHaveClass('text-display')
+    expect(title.parentElement).toHaveClass('px-4')
   })
 
-  it('regular (tablet) bars stay one row with a headline title', () => {
+  it('regular (tablet) bars stay one row with a large title', () => {
     render(<TopBar title="Settings" onBack={() => undefined} size="regular" />)
     expect(screen.getByTestId('top-bar')).toHaveAttribute('data-rows', '1')
-    expect(screen.getByRole('heading', { name: 'Settings' })).toHaveClass('text-headline')
+    expect(screen.getByRole('heading', { name: 'Settings' })).toHaveClass('text-display')
   })
 })
 
@@ -186,6 +197,16 @@ describe('AppShell and the soft keyboard', () => {
   })
 })
 
+describe('AppShell on phone sub-screens', () => {
+  it('leaves the bottom bar out where Back is shown, so the form has the whole height', async () => {
+    windowClass = 'compact'
+    const { db } = await renderWithProviders(<AppShell />, { route: '/settings/units', routes: [{ path: '/settings/units', element: <AppShell />, handle: { showBack: true } }] })
+    expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument()
+    expect(screen.queryByTestId('bottom-nav')).toBeNull()
+    await db.close()
+  })
+})
+
 describe('route handles and nav items', () => {
   it('merges handles with the deepest route winning per field', () => {
     expect(mergeHandles([{ titleKey: 'a', showBack: false }, undefined, { titleKey: 'b', fab: true }])).toEqual({ titleKey: 'b', showBack: false, fab: true })
@@ -212,12 +233,14 @@ describe('route handles and nav items', () => {
 describe('PanelLayout', () => {
   const all = { list: true, detail: true, tool: true }
 
-  it('fits two panels only from 800 dp (rail 80 + 2 x 360), three from large', () => {
-    expect(panelCapacity('compact', false)).toBe(1)
-    expect(panelCapacity('medium', false)).toBe(1)
-    expect(panelCapacity('medium', true)).toBe(2)
-    expect(panelCapacity('expanded', true)).toBe(2)
-    expect(panelCapacity('large', true)).toBe(3)
+  it('fits two panels only from 800 dp, three from 1400 dp', () => {
+    expect(PANEL_FIT).toEqual({ two: 800, three: 1400 })
+    expect(panelCapacity('compact', false, false)).toBe(1)
+    expect(panelCapacity('medium', false, false)).toBe(1)
+    expect(panelCapacity('medium', true, false)).toBe(2)
+    expect(panelCapacity('expanded', true, false)).toBe(2)
+    expect(panelCapacity('large', true, false)).toBe(2)
+    expect(panelCapacity('large', true, true)).toBe(3)
   })
 
   it('picks the panels for a capacity', () => {

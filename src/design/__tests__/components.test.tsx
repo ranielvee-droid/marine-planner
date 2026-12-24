@@ -19,7 +19,6 @@ import {
   StatusChip,
   StatusDot,
   TextField,
-  ThemeToggleButton,
   ToastViewport,
   Toggle,
   closeTopOverlay,
@@ -29,7 +28,6 @@ import {
 } from '../components'
 import { cn } from '../cn'
 import { Search } from '../icons'
-import { useThemeStore } from '../theme'
 import { setupI18n } from './setup'
 
 beforeAll(async () => {
@@ -376,15 +374,6 @@ describe('fields', () => {
 })
 
 describe('other components', () => {
-  it('ThemeToggleButton names the next theme and cycles on click', () => {
-    useThemeStore.getState().setTheme('day')
-    render(<ThemeToggleButton />)
-    const button = screen.getByRole('button', { name: 'Switch to Dark theme' })
-    fireEvent.click(button)
-    expect(document.documentElement.dataset.theme).toBe('dark')
-    expect(screen.getByRole('button', { name: 'Switch to Night red theme' })).toBeInTheDocument()
-  })
-
   it('AutosaveIndicator shows words for each state and a retry on error', () => {
     const onRetry = vi.fn()
     const { rerender } = render(<AutosaveIndicator status="saving" />)

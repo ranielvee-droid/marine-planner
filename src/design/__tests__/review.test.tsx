@@ -14,7 +14,6 @@ import { KitGallery } from '@/features/dev/KitGallery'
 
 import { Button, Dialog, Segmented, SelectField, Sheet, StatusChip, ToastViewport, Toggle, useOverlayStore, useToastStore, TOAST_DURATION_MS } from '../components'
 import { focusableIn } from '../components/focus'
-import { useThemeStore } from '../theme'
 import { setupI18n } from './setup'
 
 beforeAll(async () => {
@@ -35,13 +34,11 @@ function flatKeys(tree: Record<string, unknown>, prefix = ''): string[] {
 }
 
 describe('Button (review)', () => {
-  it('a destructive button is not a large bright slab in Night (Night rule 7): it renders as the action frame', () => {
+  it('a destructive button is the solid red pill, with no ring and no coloured glow', () => {
     render(<Button variant="danger">Delete ship</Button>)
     const button = screen.getByRole('button', { name: 'Delete ship' })
-    expect(button).toHaveClass('night:bg-action-bg', 'night:text-action-fg', 'night:border-action-border', 'night:border-2')
-    // Day and Dark: a solid red key with its bezel drawn as a border, never a ring (a ring is a third
-    // shadow layer on a soft element: soft-surface.md §4a).
-    expect(button).toHaveClass('bg-status-overdue-solid', 'border', 'border-status-overdue-border', 'shadow-(--shadow-soft-raised-1)', 'active:shadow-(--shadow-soft-pressed-solid)')
+    expect(button).toHaveClass('bg-status-overdue-solid', 'bg-(image:--gradient-danger)', 'text-status-overdue-on-solid')
+    expect(button.className).not.toMatch(/shadow-/)
     expect(button.className).not.toMatch(/(^| )ring-/)
   })
 
@@ -92,7 +89,7 @@ describe('Segmented (review)', () => {
 })
 
 describe('Toggle (review)', () => {
-  it('shows a glyph in the thumb when on, so on/off is not told by brightness alone in Night', () => {
+  it('shows a glyph in the thumb when on, so on/off is not told by colour alone', () => {
     const { rerender } = render(<Toggle checked={false} onChange={() => undefined} label="App lock" />)
     expect(screen.queryByTestId('toggle-on-glyph')).toBeNull()
     rerender(<Toggle checked onChange={() => undefined} label="App lock" />)
@@ -274,7 +271,6 @@ describe('/dev/kit gallery (review)', () => {
   })
 
   it('renders every section with no missing i18n keys and no unnamed controls', () => {
-    useThemeStore.getState().setTheme('dark')
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     render(<KitGallery />)
     expect(errors).not.toHaveBeenCalled()

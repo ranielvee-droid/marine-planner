@@ -1,9 +1,9 @@
 /**
  * Professional-look polish (docs/phase-2/polish-plan.md, batch A): PageContainer, Tag vocabulary, Button
  * danger-ghost, SectionHeader action, interactive Card, notices, the mono rule, Segmented's radio-list
- * fallback, SettingRow, the track theme control, KeyValue width and AutosaveIndicator's first-change rule.
+ * fallback, SettingRow, the segmented pill, KeyValue width and AutosaveIndicator's first-change rule.
  */
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -27,11 +27,9 @@ import {
   StatusChip,
   Tag,
   TAG_ICONS,
-  ThemeSwitcher,
 } from '../components'
 import { layoutFor } from '../components/segmentedLayout'
 import { Anchor, Bell } from '../icons'
-import { useThemeStore } from '../theme'
 import { setupI18n } from './setup'
 
 beforeAll(async () => {
@@ -40,7 +38,6 @@ beforeAll(async () => {
 
 afterEach(() => {
   cleanup()
-  useThemeStore.getState().setTheme('dark')
 })
 
 describe('PageContainer (width rule)', () => {
@@ -83,11 +80,11 @@ describe('Tag vocabulary', () => {
 })
 
 describe('Button danger-ghost', () => {
-  it('is red text with Trash2 by default, transparent, and Night takes action-fg', () => {
+  it('is red text with Trash2 by default, on no fill', () => {
     render(<Button variant="danger-ghost">Delete record</Button>)
     const button = screen.getByRole('button', { name: 'Delete record' })
     expect(button).toHaveAttribute('data-variant', 'danger-ghost')
-    expect(button).toHaveClass('text-status-overdue-fg', 'bg-transparent', 'night:text-action-fg')
+    expect(button).toHaveClass('text-status-overdue-fg', 'bg-transparent')
     expect(button.querySelector('svg')?.getAttribute('class')).toMatch(/lucide-trash/)
   })
 })
@@ -115,8 +112,7 @@ describe('Card interactive', () => {
     expect(card.querySelector('[data-card-chevron="header"]')).not.toBeNull()
     // The card-level fallback is hidden by CSS when the header carries the chevron.
     expect(card.querySelector('[data-card-chevron="fallback"]')?.getAttribute('class')).toMatch(/group-has-\[\[data-card-chevron=header\]\]\/card:hidden/)
-    // Soft surface: press cuts raised -> inset (no shadow transition); Night keeps the state-pressed fill.
-    expect(card).toHaveClass('shadow-(--shadow-soft-raised-1)', 'active:bg-surface-inset', 'active:shadow-(--shadow-soft-pressed)', 'night:active:bg-state-pressed')
+    expect(card).toHaveClass('bg-surface', 'shadow-(--shadow-soft-raised-1)', 'active:bg-state-pressed')
     expect(card.querySelector('[data-card-chevron="header"]')?.getAttribute('class')).toMatch(/group-active\/card:text-text-muted/)
     fireEvent.keyDown(card, { key: 'Enter' })
     expect(onClick).toHaveBeenCalledTimes(1)
@@ -192,27 +188,27 @@ describe('Segmented radio-list fallback', () => {
     expect(layoutFor(4, 0, 0)).toBe('row')
   })
 
-  it('the track appearance keeps the option glyph on the selected segment', () => {
-    render(<ThemeSwitcher appearance="track" />)
-    const group = screen.getByRole('radiogroup', { name: 'Theme' })
-    expect(group).toHaveAttribute('data-appearance', 'track')
-    // An inset track; the chosen theme is the one raised key in it (Night: the selection edge).
-    expect(group).toHaveClass('border', 'border-border', 'bg-surface-inset', 'shadow-(--shadow-soft-inset)', 'night:bg-bg-sunken')
-    const checked = within(group).getByRole('radio', { checked: true })
-    expect(checked).toHaveClass('bg-surface-raised', 'border-edge', 'shadow-(--shadow-soft-raised-1)', 'text-accent-text', 'night:ring-selection-edge')
-    expect(checked.className).not.toMatch(/(^| )ring-/)
-    expect(checked.querySelector('svg')?.getAttribute('class')).toMatch(/lucide-moon/)
+  const options = [
+    { value: 'a', label: 'A', icon: Bell },
+    { value: 'b', label: 'B', icon: Anchor },
+  ]
+
+  it('a white pill with a hairline; the chosen segment is the one blue pill, with a Check', () => {
+    render(<Segmented options={options} value="a" onChange={() => undefined} label="Pick" />)
+    expect(screen.getByRole('radiogroup')).toHaveClass('rounded-segmented', 'border', 'border-border', 'bg-surface')
+    const chosen = screen.getByRole('radio', { name: 'A' })
+    expect(chosen).toHaveClass('surface-accent')
+    expect(chosen.querySelector('svg')?.getAttribute('class')).toMatch(/lucide-check/)
+    const other = screen.getByRole('radio', { name: 'B' })
+    expect(other).toHaveClass('text-text-muted')
+    expect(other).not.toHaveClass('surface-accent')
+    expect(other.className).not.toMatch(/shadow/)
   })
 
-  it('default appearance: an inset track with a 1 dp edge; the selected segment is a raised key (Night: the accent frame)', () => {
-    const options = [
-      { value: 'a', label: 'A' },
-      { value: 'b', label: 'B' },
-    ]
-    render(<Segmented options={options} value="a" onChange={() => undefined} label="Pick" />)
-    expect(screen.getByRole('radiogroup')).toHaveClass('border', 'border-edge', 'bg-surface-inset', 'shadow-(--shadow-soft-inset)', 'night:border-2')
-    expect(screen.getByRole('radio', { name: 'A' })).toHaveClass('bg-surface-raised', 'shadow-(--shadow-soft-raised-1)', 'night:bg-accent-muted', 'night:ring-accent')
-    expect(screen.getByRole('radio', { name: 'B' }).className).not.toMatch(/shadow/)
+  it('the track appearance keeps the option glyph on the selected segment', () => {
+    render(<Segmented options={options} value="a" onChange={() => undefined} label="Pick" appearance="track" />)
+    expect(screen.getByRole('radiogroup')).toHaveAttribute('data-appearance', 'track')
+    expect(screen.getByRole('radio', { checked: true }).querySelector('svg')?.getAttribute('class')).toMatch(/lucide-bell/)
   })
 })
 
@@ -268,12 +264,11 @@ describe('AutosaveIndicator first change', () => {
   })
 })
 
-describe('Night text hierarchy', () => {
-  it('Night body weight is 400 and titles stay 700', () => {
+describe('Text weights', () => {
+  it('body 400, strong 600, titles 700, large figures 800', () => {
     const css = readFileSync(resolve(__dirname, '../tokens.css'), 'utf8')
-    const night = css.slice(css.indexOf('[data-theme="night"] {'))
-    const block = night.slice(0, night.indexOf('}'))
-    expect(block).toMatch(/--font-weight-body: 400;/)
-    expect(block).toMatch(/--font-weight-strong: 700;/)
+    for (const [name, weight] of [['body', 400], ['strong', 600], ['title', 700], ['figure-display', 800]] as const) {
+      expect(css).toMatch(new RegExp(`--font-weight-${name}: ${weight};`))
+    }
   })
 })

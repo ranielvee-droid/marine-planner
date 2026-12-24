@@ -65,7 +65,7 @@ describe('settings repair', () => {
   it('treats an enormous or deeply nested stored value as invalid without throwing', () => {
     const deep = '['.repeat(5000) + ']'.repeat(5000)
     expect(() => parseSetting('alerts', deep)).not.toThrow()
-    expect(parseSetting('theme', JSON.stringify('x'.repeat(100_000)))).toBe('auto')
+    expect(parseSetting('language', JSON.stringify('x'.repeat(100_000)))).toBe('en')
   })
 
   it('refuses date-times that only look ISO', () => {

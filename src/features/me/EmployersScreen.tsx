@@ -114,8 +114,8 @@ export default function EmployersScreen() {
                       </div>
                     ) : null}
                     {/* Delete on the far side from Edit (craft rule C5). */}
-                    <div className="-mx-2 flex flex-wrap items-center justify-between gap-2">
-                      <Button variant="danger-ghost" onClick={() => setDeleting(current)} aria-label={t('delete.named', { name })}>
+                    <div className="flex flex-wrap-reverse items-center justify-between gap-2">
+                      <Button variant="danger-ghost" className="-ml-4" onClick={() => setDeleting(current)} aria-label={t('delete.named', { name })}>
                         {t('employers.delete')}
                       </Button>
                       <Button

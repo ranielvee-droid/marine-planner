@@ -1,25 +1,23 @@
 /**
- * Adversarial tests from the shell review: theme cut, first-paint script, auto-lock with settings
- * changed after boot, scheduler after onboarding, Back under the lock, initial URL in hash mode,
- * toast offsets, contrast of the shell's own text pairs, i18n completeness, crash heading level.
+ * Adversarial tests from the shell review: auto-lock with settings changed after boot, scheduler after
+ * onboarding, Back under the lock, initial URL in hash mode, toast offsets, i18n completeness, crash
+ * heading level. (Contrast and the one light look: src/design/__tests__/tokens.test.ts.)
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { cleanup, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { getAllSettings, patchSetting } from '@/data/repositories'
 import { resetLockStore } from '@/data/security'
-import { useThemeStore } from '@/design/theme'
 import { initI18n } from '@/i18n'
 import { makeTestDb, renderWithProviders } from '@/test/utils'
 
 import { createAppStateHandler } from './boot'
 import { RouteErrorScreen } from './ErrorBoundary'
 import { prepareInitialUrl } from './initialUrl'
-import { installInstantThemeSwitch, THEME_SWITCHING_ATTR } from './instantThemeSwitch'
 import { decideBack } from './shell/backLogic'
 import { TOAST_OFFSET_ABOVE_FAB, TOAST_OFFSET_ABOVE_NAV, TOAST_OFFSET_DEFAULT, toastOffsetFor } from './shell/toastOffset'
 import { isKeyboardOpen, opensSoftKeyboard } from './shell/useSoftKeyboardOpen'
@@ -30,113 +28,6 @@ const read = (path: string): string => readFileSync(resolve(ROOT, path), 'utf8')
 afterEach(() => {
   cleanup()
   resetLockStore()
-})
-
-// ---------------------------------------------------------------------------------------------
-// Theme switch is an instant cut (DESIGN.md §9, Night rule 10)
-// ---------------------------------------------------------------------------------------------
-
-describe('instant theme switch', () => {
-  it('marks <html> BEFORE the theme is painted and clears the mark two frames later', () => {
-    const root = document.documentElement
-    const frames: Array<() => void> = []
-    const seen: boolean[] = []
-    const original = useThemeStore.getState().setTheme
-    const spy = vi.fn((theme: Parameters<typeof original>[0]) => {
-      seen.push(root.hasAttribute(THEME_SWITCHING_ATTR))
-      original(theme)
-    })
-    useThemeStore.setState({ setTheme: spy })
-    const restore = installInstantThemeSwitch({ root, nextFrame: (cb) => frames.push(cb) })
-    try {
-      useThemeStore.getState().setTheme('night')
-      expect(spy).toHaveBeenCalledWith('night')
-      expect(seen).toEqual([true])
-      expect(root.dataset.theme).toBe('night')
-      expect(root.hasAttribute(THEME_SWITCHING_ATTR)).toBe(true)
-      frames.shift()?.()
-      expect(root.hasAttribute(THEME_SWITCHING_ATTR)).toBe(true)
-      frames.shift()?.()
-      expect(root.hasAttribute(THEME_SWITCHING_ATTR)).toBe(false)
-    } finally {
-      restore()
-      useThemeStore.setState({ setTheme: original })
-    }
-  })
-
-  it('covers the one-tap cycle too, and installing twice does not wrap twice', () => {
-    const root = document.documentElement
-    const frames: Array<() => void> = []
-    const original = useThemeStore.getState().setTheme
-    const restoreA = installInstantThemeSwitch({ root, nextFrame: (cb) => frames.push(cb) })
-    const wrapped = useThemeStore.getState().setTheme
-    const restoreB = installInstantThemeSwitch({ root, nextFrame: (cb) => frames.push(cb) })
-    expect(useThemeStore.getState().setTheme).toBe(wrapped)
-    useThemeStore.getState().setTheme('day')
-    useThemeStore.getState().cycle()
-    expect(root.dataset.theme).toBe('dark')
-    expect(root.hasAttribute(THEME_SWITCHING_ATTR)).toBe(true)
-    // Only the newest switch clears the mark.
-    frames.splice(0).forEach((cb) => cb())
-    frames.splice(0).forEach((cb) => cb())
-    expect(root.hasAttribute(THEME_SWITCHING_ATTR)).toBe(false)
-    restoreB()
-    restoreA()
-    expect(useThemeStore.getState().setTheme).toBe(original)
-  })
-
-  it('app.css turns every transition off while the mark is set', () => {
-    const css = read('src/app/app.css')
-    expect(css).toMatch(/html\[data-theme-switching\] \*[\s\S]*?transition:\s*none !important/)
-  })
-})
-
-// ---------------------------------------------------------------------------------------------
-// index.html first-paint script (Night rule 10 + theme-color)
-// ---------------------------------------------------------------------------------------------
-
-function tokenBg(theme: string): string {
-  const css = read('src/design/tokens.css')
-  const start = css.indexOf(`\n[data-theme="${theme}"] {`)
-  const block = css.slice(start, css.indexOf('}', start))
-  const match = /--color-bg:\s*(#[0-9A-Fa-f]{6})/.exec(block)
-  if (!match?.[1]) throw new Error(`no bg for ${theme}`)
-  return match[1].toUpperCase()
-}
-
-function runFirstPaintScript(): void {
-  const html = read('index.html')
-  const script = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1]
-  if (!script) throw new Error('inline script missing')
-  new Function(script)()
-}
-
-describe('index.html first-paint script', () => {
-  beforeEach(() => {
-    let meta = document.head.querySelector('meta[name="theme-color"]')
-    if (!meta) {
-      meta = document.createElement('meta')
-      meta.setAttribute('name', 'theme-color')
-      document.head.appendChild(meta)
-    }
-    meta.setAttribute('content', 'unset')
-  })
-  afterEach(() => localStorage.removeItem('sa.theme'))
-
-  it.each(['day', 'dark', 'night'])('paints %s and sets theme-color to that theme’s bg token', (theme) => {
-    localStorage.setItem('sa.theme', theme)
-    runFirstPaintScript()
-    expect(document.documentElement.dataset.theme).toBe(theme)
-    expect(document.head.querySelector('meta[name="theme-color"]')?.getAttribute('content')?.toUpperCase()).toBe(tokenBg(theme))
-  })
-
-  it('never resolves `auto` (or junk) to night', () => {
-    for (const stored of ['auto', 'NIGHT', 'night ', 'garbage']) {
-      localStorage.setItem('sa.theme', stored)
-      runFirstPaintScript()
-      expect(document.documentElement.dataset.theme).not.toBe('night')
-    }
-  })
 })
 
 // ---------------------------------------------------------------------------------------------
@@ -191,10 +82,11 @@ describe('Back while the app is locked', () => {
 
 describe('toast offset', () => {
   it('clears the bottom bar on phones, the FAB when shown, and is 16 elsewhere', () => {
-    expect(toastOffsetFor(true, true, false)).toBe(TOAST_OFFSET_ABOVE_NAV)
-    expect(toastOffsetFor(true, true, true)).toBe(TOAST_OFFSET_ABOVE_FAB)
-    expect(toastOffsetFor(true, false, true)).toBe(TOAST_OFFSET_DEFAULT)
-    expect(toastOffsetFor(false, true, false)).toBe(TOAST_OFFSET_DEFAULT)
+    expect(toastOffsetFor(true, false)).toBe(TOAST_OFFSET_ABOVE_NAV)
+    expect(toastOffsetFor(true, true)).toBe(TOAST_OFFSET_ABOVE_FAB)
+    // Tablets, and phone sub-screens (no bottom bar there).
+    expect(toastOffsetFor(false, true)).toBe(TOAST_OFFSET_DEFAULT)
+    expect(toastOffsetFor(false, false)).toBe(TOAST_OFFSET_DEFAULT)
   })
 })
 
@@ -252,68 +144,6 @@ describe('prepareInitialUrl', () => {
 })
 
 // ---------------------------------------------------------------------------------------------
-// Contrast of the shell's own text pairs, computed from tokens.css
-// ---------------------------------------------------------------------------------------------
-
-function themeTokens(theme: string): Record<string, string> {
-  const css = read('src/design/tokens.css')
-  const start = css.indexOf(`\n[data-theme="${theme}"] {`)
-  const block = css.slice(start, css.indexOf('}', start))
-  return Object.fromEntries([...block.matchAll(/--color-([\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2]]))
-}
-
-function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const v = parseInt(hex.slice(i, i + 2), 16) / 255
-    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
-  }) as [number, number, number]
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
-  return (hi + 0.05) / (lo + 0.05)
-}
-
-describe('shell text contrast (tokens.css)', () => {
-  // [foreground, background, where]
-  const PAIRS: Array<[string, string, string]> = [
-    ['text', 'bg', 'app bar title'],
-    ['text-muted', 'bg', 'offline badge, empty-state body'],
-    ['text-muted', 'bg', 'bottom-nav and rail labels (flat bars on the panel)'],
-    ['accent-text', 'bg', 'selected bottom-nav and rail label'],
-    ['text-muted', 'surface-inset', 'unselected theme-control word in its inset track'],
-    ['accent-text', 'surface-raised', 'selected theme-control word on its raised key'],
-    ['accent-text', 'accent-muted', 'selected nav icon in its pill'],
-    ['text', 'surface', 'list rows'],
-    ['text-muted', 'surface', 'list supporting text'],
-  ]
-
-  it.each(['day', 'dark', 'night'])('%s: every shell text pair clears 4.5:1 (Day: 7:1)', (theme) => {
-    const tokens = themeTokens(theme)
-    const floor = theme === 'day' ? 7 : 4.5
-    for (const [fg, bg, where] of PAIRS) {
-      const ratio = contrast(tokens[fg] ?? '', tokens[bg] ?? '')
-      expect(ratio, `${theme} ${fg} on ${bg} (${where})`).toBeGreaterThanOrEqual(floor)
-    }
-  })
-
-  it('the soft panel lets Day rail labels use text-muted: the rail is flat on bg, no longer bg-sunken', () => {
-    const day = themeTokens('day')
-    expect(contrast(day['text-muted'] ?? '', day.bg ?? '')).toBeGreaterThanOrEqual(7)
-    expect(read('src/app/shell/NavRail.tsx')).toMatch(/border-divider bg-bg /)
-    expect(read('src/app/shell/NavRail.tsx')).not.toContain('day:text-text')
-  })
-
-  it('night tokens used by the shell are red-only', () => {
-    const night = themeTokens('night')
-    for (const key of ['bg', 'bg-sunken', 'surface', 'text', 'text-muted', 'accent-text', 'accent-muted', 'border', 'divider', 'focus-ring']) {
-      expect(night[key], key).toMatch(/^#[0-9A-F]{2}0000$/i)
-    }
-  })
-})
-
-// ---------------------------------------------------------------------------------------------
 // i18n: the shell's keys exist; fil has nothing en lacks
 // ---------------------------------------------------------------------------------------------
 
@@ -340,7 +170,7 @@ describe('i18n completeness', () => {
       'src/app/router.tsx',
       'src/app/shell/AppShell.tsx',
       'src/app/shell/BottomNav.tsx',
-      'src/app/shell/NavRail.tsx',
+      'src/app/shell/Sidebar.tsx',
       'src/app/shell/TopBar.tsx',
       'src/app/shell/OfflineBadge.tsx',
       'src/app/shell/QuickAddButton.tsx',

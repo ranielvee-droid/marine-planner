@@ -38,13 +38,13 @@ describe('errorReporting privacy', () => {
       password: 'hunter2',
       nested: { encryptionSecret: 's3cr3t', salt: 'abc', keep: 'visible' },
       list: [{ token: 't0k3n' }],
-      key: 'theme', // a settings key name, not a secret
+      key: 'language', // a settings key name, not a secret
     })
     await flushErrorReports()
     const [entry] = await listErrorLog(db, 1)
     const stored = JSON.stringify(entry)
     for (const secret of ['1234', 'hunter2', 's3cr3t', 't0k3n', '"abc"']) expect(stored).not.toContain(secret)
-    expect(entry?.context).toMatchObject({ pin: REDACTED, password: REDACTED, nested: { keep: 'visible' }, key: 'theme' })
+    expect(entry?.context).toMatchObject({ pin: REDACTED, password: REDACTED, nested: { keep: 'visible' }, key: 'language' })
     const printed = consoleError.mock.calls.flat().map(String).join(' ')
     expect(printed).not.toContain('hunter2')
   })

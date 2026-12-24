@@ -129,7 +129,7 @@ describe('LockScreen: PIN entry', () => {
     expect(await screen.findByText('Something went wrong. Try again.')).toBeInTheDocument()
   })
 
-  it('renders the Me variant inline with its own heading and keeps the theme control off it', async () => {
+  it('renders the Me variant inline with its own heading', async () => {
     useLockStore.getState().lock('me')
     const { onUnlocked } = await show('me')
     expect(screen.getByRole('heading', { level: 2, name: 'Me section is locked' })).toBeInTheDocument()
@@ -138,13 +138,6 @@ describe('LockScreen: PIN entry', () => {
     fireEvent.click(screen.getByTestId('pin-submit'))
     await waitFor(() => expect(onUnlocked).toHaveBeenCalled())
     expect(useLockStore.getState().locked.me).toBe(false)
-  })
-
-  it('keeps the theme control on the full-screen app lock', async () => {
-    await show('app')
-    // The one theme control (ThemeControl): icon-only segments on phones, named "Night red theme".
-    expect(screen.getAllByRole('radio', { name: /^Night red/ }).length).toBeGreaterThan(0)
-    expect(screen.getAllByRole('radiogroup', { name: 'Theme' }).length).toBeGreaterThan(0)
   })
 })
 
@@ -163,7 +156,7 @@ describe('LockScreen: cool-down', () => {
     }
     const timer = await screen.findByRole('timer')
     expect(timer).toHaveTextContent('5s')
-    expect(timer.querySelector('.numerals')).not.toBeNull()
+    expect(timer.querySelector('[class*="numerals"]')).not.toBeNull()
     expect(screen.getByRole('button', { name: '1' })).toBeDisabled()
 
     clock += 2_100

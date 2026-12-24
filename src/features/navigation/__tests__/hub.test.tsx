@@ -50,11 +50,11 @@ describe('Navigation hub', () => {
     await db.close()
   })
 
-  it('tablet: the groups sit in the page grid (three across from 1200 dp)', async () => {
+  it('tablet: the groups sit in the page grid (three across from 1400 dp)', async () => {
     tabletWindow()
     const { db } = await renderWithProviders(<NavigationScreen />, { route: '/navigation' })
     const page = await screen.findByTestId('nav-landing')
-    expect(page.className).toMatch(/wide:grid-cols-3/)
+    expect(page.className).toMatch(/min-\[1400px\]:grid-cols-3/)
     expect(page.querySelectorAll('[data-testid^="nav-group-"]')).toHaveLength(3)
     await db.close()
   })

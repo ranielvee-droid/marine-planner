@@ -23,7 +23,7 @@ async function seed(): Promise<void> {
   await seedShip(db, { name: 'MV Bravo', imo: '9176187' })
   const assignment = await seedAssignment(db, { personId: person.id, shipId: ship.id })
   await upsertWatchSchedule(db, { assignmentId: assignment.id, pattern: '8-12' })
-  await setSetting(db, 'theme', 'night')
+  await setSetting(db, 'language', 'fil')
   await setSetting(db, 'device', { id: 'device-a', name: 'Test tablet', role: 'main' })
   await addAttachment(db, { id: 'att1', ownerTable: 'person', ownerId: person.id, kind: 'photo', fileName: 'p.jpg', mime: 'image/jpeg', sizeBytes: 3 })
   await addErrorLog(db, { level: 'error', message: 'local only' })
@@ -210,11 +210,11 @@ describe('restoreBackup', () => {
     const { bytes } = await backup()
     await db.run('DELETE FROM person')
     await seedShip(db, { name: 'MV Extra' })
-    await setSetting(db, 'theme', 'day')
+    await setSetting(db, 'language', 'en')
     const manifest = await restoreBackup(db, bytes)
     expect(manifest.counts.person).toBe(1)
     expect(await dumpTables(db)).toEqual(before)
-    expect(await getSetting(db, 'theme')).toBe('night')
+    expect(await getSetting(db, 'language')).toBe('fil')
     expect(await db.getUserVersion()).toBe(LATEST_SCHEMA_VERSION)
   })
 
@@ -414,15 +414,17 @@ describe('restoring a backup made by the Phase 3 build (schema v3) into schema v
     expect(keys).not.toContain('shipAlerts')
     expect(keys).not.toContain('checklists')
     expect(keys.filter((k) => k.startsWith('draft.checklist.'))).toEqual([])
-    expect(await getSetting(db, 'theme')).toBe('night')
+    expect(await getSetting(db, 'language')).toBe('fil')
   })
 
-  it('reads the old ship settings safely if they are still stored', async () => {
+  it('reads the old ship and theme settings safely if they are still stored', async () => {
+    await db.run("INSERT INTO app_setting (key, value_json, updated_at) VALUES ('theme', '\"night\"', ?)", [T])
     await db.run("INSERT INTO app_setting (key, value_json, updated_at) VALUES ('shipAlerts', '{\"equipment\":false}', ?)", [T])
     const settings = await getAllSettings(db)
     expect(settings).not.toHaveProperty('shipAlerts')
     expect(settings).not.toHaveProperty('checklists')
-    expect(settings.theme).toBe('night')
+    expect(settings).not.toHaveProperty('theme')
+    expect(settings.language).toBe('fil')
   })
 })
 

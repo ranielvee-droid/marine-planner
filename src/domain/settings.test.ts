@@ -5,7 +5,7 @@ import { SETTINGS, SETTING_KEYS, defaultSetting, isSettingKey, parseSetting, rep
 
 describe('settings defaults', () => {
   it('has a schema and a valid default for every §4.4 key', () => {
-    expect([...SETTING_KEYS].sort()).toEqual(['alerts', 'backup', 'certificates', 'device', 'haptics', 'language', 'navigation', 'onboarding', 'planner', 'seaService', 'security', 'theme', 'time', 'units'])
+    expect([...SETTING_KEYS].sort()).toEqual(['alerts', 'backup', 'certificates', 'device', 'haptics', 'language', 'navigation', 'onboarding', 'planner', 'seaService', 'security', 'time', 'units'])
     for (const key of SETTING_KEYS) {
       expect(settingSchemas[key].safeParse(SETTINGS[key]).success, key).toBe(true)
     }
@@ -34,7 +34,9 @@ describe('settings defaults', () => {
   })
 
   it('isSettingKey guards against unknown keys', () => {
-    expect(isSettingKey('theme')).toBe(true)
+    expect(isSettingKey('language')).toBe(true)
+    // Themes were removed on 24 Dec 2026 (one light look): a stored row is unknown now.
+    expect(isSettingKey('theme')).toBe(false)
     expect(isSettingKey('toString')).toBe(false)
     expect(isSettingKey(42)).toBe(false)
   })
@@ -47,7 +49,7 @@ describe('parseSetting', () => {
   })
 
   it('returns stored values when valid', () => {
-    expect(parseSetting('theme', '"night"')).toBe('night')
+    expect(parseSetting('language', '"fil"')).toBe('fil')
     expect(parseSetting('time', JSON.stringify({ display: 'zone', zoneOffsetMinutes: 480, use24h: false }))).toEqual({
       display: 'zone',
       zoneOffsetMinutes: 480,
@@ -57,11 +59,11 @@ describe('parseSetting', () => {
   })
 
   it('falls back to the default for missing or broken JSON and logs a warning', () => {
-    expect(parseSetting('theme', null)).toBe(SETTINGS.theme)
-    expect(parseSetting('theme', undefined)).toBe(SETTINGS.theme)
+    expect(parseSetting('language', null)).toBe(SETTINGS.language)
+    expect(parseSetting('language', undefined)).toBe(SETTINGS.language)
     expect(queuedReportCount()).toBe(0)
-    expect(parseSetting('theme', '{not json')).toBe(SETTINGS.theme)
-    expect(parseSetting('theme', '"sepia"')).toBe(SETTINGS.theme)
+    expect(parseSetting('language', '{not json')).toBe(SETTINGS.language)
+    expect(parseSetting('language', '"klingon"')).toBe(SETTINGS.language)
     expect(queuedReportCount()).toBe(2)
   })
 

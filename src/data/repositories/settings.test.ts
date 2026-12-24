@@ -21,18 +21,18 @@ describe('settingsRepo', () => {
   it('returns defaults for every key on an empty database', async () => {
     const all = await getAllSettings(db)
     expect(all).toEqual(SETTINGS)
-    expect(await getSetting(db, 'theme')).toBe(SETTINGS.theme)
+    expect(await getSetting(db, 'language')).toBe(SETTINGS.language)
   })
 
   it('stores and reads back typed values', async () => {
-    expect(await setSetting(db, 'theme', 'night')).toBe('night')
+    expect(await setSetting(db, 'language', 'fil')).toBe('fil')
     await setSetting(db, 'alerts', { monthsBefore: [12, 1], onDay: false })
-    expect(await getSetting(db, 'theme')).toBe('night')
+    expect(await getSetting(db, 'language')).toBe('fil')
     expect(await getSetting(db, 'alerts')).toEqual({ monthsBefore: [12, 1], onDay: false })
     const all = await getAllSettings(db)
-    expect(all.theme).toBe('night')
+    expect(all.language).toBe('fil')
     expect(all.units).toEqual(SETTINGS.units)
-    expect(await db.query('SELECT key FROM app_setting ORDER BY key')).toEqual([{ key: 'alerts' }, { key: 'theme' }])
+    expect(await db.query('SELECT key FROM app_setting ORDER BY key')).toEqual([{ key: 'alerts' }, { key: 'language' }])
   })
 
   it('rejects invalid writes and leaves the stored value untouched', async () => {
@@ -43,20 +43,23 @@ describe('settingsRepo', () => {
   })
 
   it('repairs corrupted stored data on read', async () => {
-    await db.run("INSERT INTO app_setting (key, value_json, updated_at) VALUES ('theme', '{{{', 't')")
+    await db.run("INSERT INTO app_setting (key, value_json, updated_at) VALUES ('language', '{{{', 't')")
     await db.run("INSERT INTO app_setting (key, value_json, updated_at) VALUES ('backup', ?, 't')", [JSON.stringify({ autoDaily: false, keep: 'many' })])
     await db.run("INSERT INTO app_setting (key, value_json, updated_at) VALUES ('unknown_key', '1', 't')")
+    // A theme stored before the app had one light look is ignored, not an error.
+    await db.run("INSERT INTO app_setting (key, value_json, updated_at) VALUES ('theme', '\"night\"', 't')")
     const all = await getAllSettings(db)
-    expect(all.theme).toBe(SETTINGS.theme)
+    expect(all.language).toBe(SETTINGS.language)
     expect(all.backup).toEqual({ autoDaily: false, keep: 7, reminderDays: 7 })
     expect('unknown_key' in all).toBe(false)
+    expect('theme' in all).toBe(false)
   })
 
   it('setMany is atomic: an invalid value stops every write', async () => {
-    await expect(setManySettings(db, { theme: 'dark', language: 'xx' as never })).rejects.toBeInstanceOf(ValidationError)
+    await expect(setManySettings(db, { haptics: false, language: 'xx' as never })).rejects.toBeInstanceOf(ValidationError)
     expect(await db.query('SELECT COUNT(*) AS c FROM app_setting')).toEqual([{ c: 0 }])
-    await setManySettings(db, { theme: 'dark', language: 'fil', bogus: 1 } as never)
-    expect(await getSetting(db, 'theme')).toBe('dark')
+    await setManySettings(db, { haptics: false, language: 'fil', bogus: 1 } as never)
+    expect(await getSetting(db, 'haptics')).toBe(false)
     expect(await getSetting(db, 'language')).toBe('fil')
     expect(await db.query('SELECT COUNT(*) AS c FROM app_setting')).toEqual([{ c: 2 }])
   })
@@ -71,9 +74,9 @@ describe('settingsRepo', () => {
   })
 
   it('resetSetting removes the row so the default applies again', async () => {
-    await setSetting(db, 'theme', 'night')
-    expect(await resetSetting(db, 'theme')).toBe(SETTINGS.theme)
-    expect(await getSetting(db, 'theme')).toBe(SETTINGS.theme)
+    await setSetting(db, 'language', 'fil')
+    expect(await resetSetting(db, 'language')).toBe(SETTINGS.language)
+    expect(await getSetting(db, 'language')).toBe(SETTINGS.language)
   })
 
   it('ensureDeviceSetting assigns a stable id once', async () => {

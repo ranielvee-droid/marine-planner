@@ -1,5 +1,5 @@
 <svg role="img" aria-label="Seafarer Assistant" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <defs><linearGradient id="g" x1="0.15" y1="0" x2="0.75" y2="1"><stop offset="0" stop-color="#2A68F5"/><stop offset="0.4" stop-color="#1D5BF0"/><stop offset="1" stop-color="#1238B5"/></linearGradient></defs><rect width="64" height="64" rx="19" fill="url(#g)"/>
+  <defs><linearGradient id="g" x1="0.15" y1="0" x2="0.75" y2="1"><stop offset="0" stop-color="#2563F2"/><stop offset="0.4" stop-color="#1D5BF0"/><stop offset="1" stop-color="#1238B5"/></linearGradient></defs><rect width="64" height="64" rx="19" fill="url(#g)"/>
   <g transform="translate(5.760000000000002 5.760000000000002) scale(0.5247999999999999)">
     <circle cx="50" cy="50" r="30" fill="none" stroke="#FFFFFF" stroke-width="6"/>
     <path d="M50 5 L50 13 M50 87 L50 95 M5 50 L13 50 M87 50 L95 50" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" fill="none"/>

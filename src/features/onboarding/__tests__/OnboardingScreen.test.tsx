@@ -46,9 +46,11 @@ describe('OnboardingScreen', () => {
   it('opens on the welcome step and moves on with Get started', async () => {
     const { router } = await open()
     expect(await screen.findByRole('heading', { level: 2, name: 'Welcome to Seafarer Assistant' })).toBeInTheDocument()
-    expect(screen.getByRole('list', { name: 'Setup steps' })).toBeInTheDocument()
+    // Phone: the welcome is one blue page; the step dots start with the first question.
+    expect(screen.queryByRole('list', { name: 'Setup steps' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /Get started/ }))
     expect(await screen.findByRole('heading', { level: 2, name: 'About you' })).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Setup steps' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/onboarding/profile')
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
     expect(await screen.findByRole('heading', { level: 2, name: 'Welcome to Seafarer Assistant' })).toBeInTheDocument()

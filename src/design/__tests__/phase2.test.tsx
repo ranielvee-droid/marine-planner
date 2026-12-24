@@ -25,7 +25,6 @@ import {
   type ViewerPage,
 } from '../components'
 import { RotateCw } from '../icons'
-import { useThemeStore } from '../theme'
 import { setupI18n } from './setup'
 
 beforeAll(async () => {
@@ -36,7 +35,6 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   useToastStore.getState().clear()
-  useThemeStore.getState().setTheme('dark')
   document.body.style.overflow = ''
 })
 
@@ -547,24 +545,10 @@ describe('ImageViewer', () => {
     expect(screen.getByRole('img', { name: 'Passport, back' })).toBeInTheDocument()
   })
 
-  it('Night: the image always renders through the red-only filter; no true-colour switch, a "Switch to Dark" action instead', () => {
-    useThemeStore.getState().setTheme('night')
+  it('always shows true colours: no filter around the image', () => {
     render(<ImageViewer open onClose={() => undefined} title="Passport" pages={PAGES} />)
-    const wrapper = screen.getByRole('img', { name: 'Passport, front' }).parentElement as HTMLElement
-    expect(wrapper).toHaveClass('night-media')
-    expect(screen.queryByRole('button', { name: 'Show true colours' })).toBeNull()
-    expect(screen.getByTestId('viewer-night-note')).toHaveTextContent('Switch to Dark theme to see true colours.')
-    fireEvent.click(screen.getByRole('button', { name: 'Switch to Dark' }))
-    expect(useThemeStore.getState().resolved).toBe('dark')
     expect(screen.getByRole('img', { name: 'Passport, front' }).parentElement).not.toHaveClass('night-media')
     expect(screen.queryByTestId('viewer-night-note')).toBeNull()
-  })
-
-  it('Day and Dark: true colours, no filter and no switch', () => {
-    useThemeStore.getState().setTheme('day')
-    render(<ImageViewer open onClose={() => undefined} title="Passport" pages={PAGES} />)
-    expect(screen.getByRole('img', { name: 'Passport, front' }).parentElement).not.toHaveClass('night-media')
-    expect(screen.queryByRole('button', { name: 'Switch to Dark' })).toBeNull()
   })
 
   it('a PDF without a page image shows a file card with the caller action and no zoom', () => {
@@ -651,14 +635,6 @@ describe('ScanSlot', () => {
     expect(onRetry).toHaveBeenCalledTimes(1)
   })
 
-  it('Night: the thumbnail stays behind "Show image", then renders red-only', () => {
-    useThemeStore.getState().setTheme('night')
-    render(<ScanSlot slot="front" state="filled" thumbnailSrc="front.png" thumbnailAlt="Passport, front" onAdd={() => undefined} />)
-    expect(screen.queryByRole('img', { name: 'Passport, front' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /Show image/ }))
-    expect(screen.getByRole('img', { name: 'Passport, front' }).parentElement).toHaveClass('night-media')
-  })
-
   it('a PDF without a thumbnail shows its file name', () => {
     render(<ScanSlot slot="pdf" state="filled" fileName="medical.pdf" meta="340 KB" onAdd={() => undefined} />)
     expect(screen.getByText('medical.pdf')).toBeInTheDocument()
@@ -719,9 +695,9 @@ describe('Tag and certificate status', () => {
     )
     const tag = screen.getByText('Submitted to agency').parentElement as HTMLElement
     expect(tag).not.toHaveAttribute('data-status')
-    // Tag spec (soft surface): flat, a 1 dp border-strong hairline (never dashed, Night: border), no fill,
+    // Tag spec: flat, a 1 dp outline hairline (never dashed), no fill,
     // no shadow, muted word, 16 px icon.
-    expect(tag).toHaveClass('border', 'border-border-strong', 'bg-transparent', 'night:border-border', 'text-text-muted')
+    expect(tag).toHaveClass('border', 'border-outline', 'bg-transparent', 'text-text-muted')
     expect(tag.className).not.toMatch(/shadow/)
     expect(tag).not.toHaveClass('border-dashed')
     expect(tag.querySelector('svg')).toHaveAttribute('width', '16')

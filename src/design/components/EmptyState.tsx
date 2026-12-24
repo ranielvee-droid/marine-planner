@@ -1,7 +1,8 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 
 import { cn } from '../cn'
-import { ICON_SIZES, ICON_STROKE, type LucideIcon } from '../icons'
+import type { LucideIcon } from '../icons'
+import { IconTile } from './IconTile'
 
 export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   icon: LucideIcon
@@ -14,12 +15,12 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
   headingLevel?: 2 | 3 | 4
 }
 
-/** Empty panel: icon 32 text-faint, title, one sentence, one action. Centred, no illustration. */
-export function EmptyState({ icon: Icon, title, body, action, headingLevel = 2, className, ...rest }: EmptyStateProps) {
+/** Empty panel: a pale icon tile, title, one sentence, one action. Left aligned, no illustration. */
+export function EmptyState({ icon, title, body, action, headingLevel = 2, className, ...rest }: EmptyStateProps) {
   const Heading = `h${headingLevel}` as const
   return (
     <div className={cn('flex max-w-[60ch] flex-col items-start gap-2 px-4 py-10 text-left', className)} {...rest}>
-      <Icon aria-hidden size={ICON_SIZES.xl} strokeWidth={ICON_STROKE} className="text-text-faint" />
+      <IconTile icon={icon} size="lg" />
       <Heading className="mt-2 text-title font-strong text-text">{title}</Heading>
       <p className="text-body text-text-muted">{body}</p>
       {action ? <div className="mt-4">{action}</div> : null}

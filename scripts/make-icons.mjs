@@ -37,7 +37,7 @@ const args = new Set(process.argv.slice(2))
 // ---------------------------------------------------------------------------
 export const BRAND = {
   blue: '#1D5BF0',
-  blueTop: '#2A68F5',
+  blueTop: '#2563F2',
   blueDeep: '#1238B5',
   white: '#FFFFFF',
 }

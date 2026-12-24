@@ -135,9 +135,9 @@
       "state": "Hub; on tablets Appearance shows beside it"
     },
     {
-      "path": "/settings/appearance?seed=demo",
-      "name": "settings-appearance",
-      "waitFor": "[data-testid='theme-swatches']",
+      "path": "/settings/vibration?seed=demo",
+      "name": "settings-vibration",
+      "waitFor": "[data-testid='vibration-toggle']",
       "seed": "demo"
     },
     {
