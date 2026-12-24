@@ -127,7 +127,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-variant={variant}
       onClick={handleClick}
       className={cn(
-        'relative inline-flex max-w-full min-w-22 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-button text-center font-strong select-none',
+        'relative inline-flex max-w-full min-w-22 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-button font-strong select-none',
+        flush ? 'text-left' : 'text-center',
         transition,
         SIZES[size],
         loading && !Leading ? LOADING_NO_ICON_PADDING[size] : PADDING[size],

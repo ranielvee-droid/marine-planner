@@ -254,8 +254,8 @@ function TargetCard({ totals, onEdit }: { totals: SeaServiceTotals; onEdit: () =
         tone={target.reached ? 'ok' : 'accent'}
         valueText={t('target.progressValue', { counted: target.countedDays, total: Math.round(target.targetDays) })}
       />
-      <div className="mt-auto -mx-2">
-        <Button variant="ghost" leadingIcon={Pencil} onClick={onEdit} data-testid="me-target-edit">
+      <div className="mt-auto">
+        <Button variant="ghost" flush leadingIcon={Pencil} onClick={onEdit} data-testid="me-target-edit">
           {t('target.edit')}
         </Button>
       </div>
