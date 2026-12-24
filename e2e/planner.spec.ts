@@ -84,6 +84,8 @@ test('switch views, add a job order with a due time, start it, mark it done, and
   await expect(detail.getByTestId('planner-reopen')).toBeVisible()
 
   // Home: today's duties list it (done, struck through), and the demo's overdue job order is under Needs action.
+  // A phone shows the bottom bar on the five main screens only, so it goes back to the calendar first.
+  if ((page.viewportSize()?.width ?? 0) < 600) await page.getByTestId('top-bar').getByRole('button', { name: 'Back' }).click()
   await page.getByRole('link', { name: 'Home' }).first().click()
   const today = page.getByTestId('home-jobs-list')
   await expect(today).toBeVisible()

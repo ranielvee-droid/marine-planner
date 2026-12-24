@@ -10,6 +10,7 @@ import { reportError } from '@/data/platform/errorReporting'
 import { haptics } from '@/data/platform/haptics'
 import { Button, Card, CardHeader, CardTitle, Figures, InlineNotice, PageContainer, Skeleton, toast } from '@/design/components'
 import { RotateCcw } from '@/design/icons'
+import { REDUCED_MOTION_QUERY } from '@/design/motionTier'
 import { jobsDueOn } from '@/domain/jobOrders'
 import { formatYmd, todayYmd } from '@/lib/dates'
 import { useWindowClass } from '@/lib/layout'
@@ -129,7 +130,8 @@ export default function DashboardScreen() {
   const goPlanner = useCallback(() => void navigate('/planner'), [navigate])
   const showAttention = useCallback((): void => {
     const title = document.getElementById(ATTENTION_TITLE_ID)
-    title?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    // Android "Remove animations" gets an instant jump.
+    title?.scrollIntoView?.({ block: 'start', behavior: window.matchMedia?.(REDUCED_MOTION_QUERY).matches ? 'auto' : 'smooth' })
     title?.focus({ preventScroll: true })
   }, [])
   const addLinks = useMemo(() => [{ href: ADD_DOCUMENT_HREF, label: t('items.addFirst'), testId: 'home-add-document' }], [t])
