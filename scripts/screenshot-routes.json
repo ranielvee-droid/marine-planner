@@ -51,6 +51,27 @@
       "state": "?seed=fresh: a new user with a contract and no job orders: the empty state's one call to action, the watches below."
     },
     {
+      "path": "/planner/rest?seed=demo",
+      "name": "rest",
+      "waitFor": "[data-testid='rest-month']",
+      "seed": "demo",
+      "state": "Rest hours: the blue card with the latest time to stop work and the rest behind it, the month's days as bars with their status, the day that is not recorded offered to fill. From 800 dp today is open beside the month."
+    },
+    {
+      "path": "/planner/rest/{today-9}?seed=demo",
+      "name": "rest-breach",
+      "waitFor": "[data-testid='rest-rules']",
+      "seed": "demo",
+      "state": "The demo's long arrival day, 9 days ago: work 04-12 and 13-20, the four checks with the broken ones named, the remark."
+    },
+    {
+      "path": "/planner/rest/{today-15}?seed=demo",
+      "name": "rest-empty-day",
+      "waitFor": "[data-testid='rest-grid']",
+      "seed": "demo",
+      "state": "A day that is not recorded: dashed grid, My watches as the one primary, no checks."
+    },
+    {
       "path": "/navigation?seed=demo",
       "name": "navigation",
       "waitFor": "[data-testid='nav-group-reference']",

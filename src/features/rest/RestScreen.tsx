@@ -178,6 +178,7 @@ export default function RestScreen({ autosaveDelay }: RestScreenProps = {}) {
       now={now}
       today={today}
       plan={plan}
+      skipped={selected?.kind === 'skipped'}
       onGo={(day, nextClock) => go(day, nextClock, true)}
       onConfirmed={confirmed}
       autosaveDelay={autosaveDelay}

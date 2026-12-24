@@ -70,6 +70,11 @@ export function splitList(value) {
   return String(value).split(',').map((v) => v.trim()).filter(Boolean)
 }
 
+/** `{today-9}` in a route path: the date that many days before today (UTC), as the demo data counts. */
+export function withDates(path, now = Date.now()) {
+  return path.replace(/\{today(?:-(\d+))?\}/g, (_, back) => new Date(now - Number(back ?? 0) * 86_400_000).toISOString().slice(0, 10))
+}
+
 /** Normalise a routes file into [{ path, name, waitFor }]; strings are allowed as shorthand. */
 export function normaliseRoutes(json) {
   const list = Array.isArray(json) ? json : json?.routes
@@ -198,7 +203,7 @@ async function main() {
     }
     const shoot = async ({ page, pageErrors }, route, vp) => {
       const errorsBefore = pageErrors.length
-      await page.goto(base + route.path, { waitUntil: 'networkidle' })
+      await page.goto(base + withDates(route.path), { waitUntil: 'networkidle' })
       if (route.waitFor) {
         try {
           await page.waitForSelector(route.waitFor, { timeout: 15_000 })

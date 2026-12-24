@@ -23,7 +23,7 @@
   "broken": {
     "day": "less than 10 h of rest in 24 h",
     "week": "less than 77 h of rest in 7 days",
-    "split": "less than 10 h of rest in 24 h, taken in two rests with one of 6 h",
+    "split": "too little rest in 24 h (two rests must make 10 h, one of them 6 h or more)",
     "interval": "more than 14 h without a rest"
   },
   "rules": {
@@ -48,7 +48,7 @@
     "noWorkNow": "No more work",
     "now": "Now",
     "tomorrow": "tomorrow",
-    "why": "If you work on from now without a rest. After that you would have {{what}}.",
+    "why": "If you work on without a rest, past this time you would have {{what}}.",
     "whyNow": "You need this rest. Any work now would leave {{what}}.",
     "weekUnknown": "The last 7 days are not all recorded, so the 77 h limit is not checked.",
     "restNow": "Rest now",
@@ -72,7 +72,6 @@
     "earlier_one": "Show {{count}} day before you signed on",
     "earlier_other": "Show {{count}} days before you signed on",
     "rest": "{{hours}} rest",
-    "plannedRest": "{{hours}} rest planned",
     "planned": "Your watches",
     "export": "Export month",
     "note": "This is your own check. The official record is the one kept on board."
@@ -81,8 +80,8 @@
     "title_one": "{{count}} day is not recorded",
     "title_other": "{{count}} days are not recorded",
     "action": "Fill from my watches",
-    "done_one": "{{count}} day filled from your watches. Correct it if it was different.",
-    "done_other": "{{count}} days filled from your watches. Correct the days that were different.",
+    "done_one": "{{count}} day filled. Correct it if it was different.",
+    "done_other": "{{count}} days filled. Correct any that were different.",
     "noWatches": "Set your watches on the Ship tab to fill days with one tap.",
     "setWatches": "Set your watches"
   },
@@ -168,7 +167,6 @@
     "flag": "Flag",
     "name": "Seafarer",
     "rank": "Rank",
-    "month": "Month",
     "watchkeeper": "Watchkeeper",
     "yes": "Yes",
     "no": "No",
@@ -181,7 +179,6 @@
     "skipped": "Date line: no such date",
     "unconfirmed": "Not confirmed",
     "daysMissing": "Not fully checked: a day near it is not recorded",
-    "clock": "Ship’s time {{offset}}",
     "long": "Day of {{hours}}",
     "after24": "work after 24:00 until {{time}}",
     "below": "Below the limit: {{rules}}",

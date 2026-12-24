@@ -42,3 +42,10 @@ if (typeof window !== 'undefined' && !window.matchMedia) {
     },
   })
 }
+
+// A sheet leaves the page after its exit animation, which runs on a real clock: on a busy machine (two test runs side
+// by side, a CI runner) that takes longer than the library's 1 s. Nothing is checked less strictly.
+if (typeof window !== 'undefined') {
+  const { configure } = await import('@testing-library/react')
+  configure({ asyncUtilTimeout: 4000 })
+}

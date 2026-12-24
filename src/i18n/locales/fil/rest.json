@@ -1,0 +1,34 @@
+{
+  "title": "Oras ng pahinga",
+  "hero": {
+    "stopBy": "Pinakahuling oras para tumigil sa trabaho",
+    "now": "Ngayon",
+    "tomorrow": "bukas",
+    "restNow": "Magpahinga na"
+  },
+  "month": {
+    "previous": "Nakaraang buwan",
+    "next": "Susunod na buwan",
+    "today": "Ngayon"
+  },
+  "day": {
+    "previous": "Nakaraang araw",
+    "next": "Susunod na araw",
+    "work": "Trabaho at pahinga",
+    "details": "Mga detalye",
+    "undo": "I-undo"
+  },
+  "legend": {
+    "work": "Trabaho",
+    "rest": "Pahinga"
+  },
+  "screen": {
+    "retry": "Subukan muli"
+  },
+  "export": {
+    "share": "Ibahagi"
+  },
+  "line": {
+    "now": "Magpahinga na"
+  }
+}

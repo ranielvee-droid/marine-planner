@@ -1,6 +1,6 @@
 # Seafarer Assistant — Privacy note
 
-_Draft for the app's About screen and a future Play Store listing. Last updated: Phase 2._
+_Draft for the app's About screen and a future Play Store listing. Last updated: 24 Dec 2026._
 
 **In one sentence:** everything you enter stays on your device, and the app never sends anything anywhere.
 
@@ -11,7 +11,8 @@ Everything is kept on your phone or tablet. Nothing is stored on a server, and t
 - **In the app's database** (in the app's private storage): your profile (name, rank, date and place of birth, nationality, sex, height, weight, blood type, address, mobile number, e-mail, crew ID, clothing and shoe sizes), next of kin, manning agency and principal, bank and allotment details, the certificate and document register (numbers, dates, issuing authorities, notes and renewal history), sea service, contracts and home-leave plans, ships, the watch schedule and your settings.
 - **As files in the app's private storage**: certificate scans (front, back, PDF) and your profile photo. Scans and photos are compressed before they are stored. Their stored file names are generic (`front.jpg`, `pdf.pdf`, `photo.jpg`), never the name of the file you picked. Other apps cannot read the app's private storage.
 - **Bank account numbers are stored in full.** They are masked on screen (only the last four digits show until you tap to reveal), but the database and backups hold the whole number. Encryption of the app database is being prepared and will be switched on after it has been verified on real devices.
-- **Exports** that you create (your CV, the certificate register as PDF and CSV) are files in the shared Documents folder (see "Exports" below).
+- **Your hours of work and rest**, with the remarks you add to a day, and your job orders are kept in the same database.
+- **Exports** that you create (your CV, the certificate register and the monthly rest hours record) are files in the shared Documents folder (see "Exports" below).
 
 ## What the app sends
 
@@ -19,7 +20,7 @@ Nothing. The Android app has **no internet permission**: the system does not let
 
 Errors are written to a local log that you can read, copy and clear in **Settings › Error log**; it is never transmitted. Before an error is written, document, account, passport and phone numbers and other personal fields are masked (only the last four characters are kept).
 
-Expiry reminders are local notifications created on the device. Their text names only the document type ("Passport expires in 3 months"), never a number or a name.
+Expiry reminders are local notifications created on the device. Their text names only the document type ("Passport expires in 3 months"), never a number or a name. The warning before a breach of the rest rules is made the same way and gives the time only.
 
 ## Camera and files
 

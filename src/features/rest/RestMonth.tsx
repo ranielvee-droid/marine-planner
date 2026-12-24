@@ -131,7 +131,7 @@ function DayRow({ row, today, plan, selected, chevron, onOpen }: { row: RestRow;
       chevron={chevron && row.kind !== 'skipped'}
       onSelect={() => onOpen(row)}
       title={
-        <span className="flex min-h-6 items-center justify-between gap-2">
+        <span className="flex min-h-6 flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <span className="whitespace-nowrap">
             {dayName(row.day, i18n.language)}
             {row.day === today ? <span className="font-body text-text-muted">{`, ${t('month.today').toLocaleLowerCase(i18n.language)}`}</span> : null}

@@ -22,7 +22,7 @@ Clarified with the owner on the same day:
   - Amplitude.
   - Gyro error, with a log.
 - **Kept unchanged:** Home, Settings, Backup, lock, onboarding, soft surface, craft rules, tablet motion.
-- **Out of scope until the owner asks again:** the rest of the original plan (COLREGs, library, voyage file, rest hours and so on).
+- **Out of scope until the owner asks again:** the rest of the original plan (COLREGs, library, voyage file, rest hours and so on). Rest hours came back on 24 Dec 2026: see `docs/rest-hours.md`.
 
 ## Binding rules for the navigation tools (owner's plan, sections 6.5 and 8)
 

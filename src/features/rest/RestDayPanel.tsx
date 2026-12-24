@@ -32,6 +32,8 @@ export interface RestDayPanelProps {
   now: number
   today: Ymd
   plan: TimelineInput['plan']
+  /** The ship crossed the date line and this date did not happen. */
+  skipped?: boolean
   onGo: (day: Ymd, clock?: number | null) => void
   /** After "Confirm": the next day that still waits for it, if any. */
   onConfirmed: (day: RestDay) => void
@@ -39,7 +41,7 @@ export interface RestDayPanelProps {
 }
 
 /** One ship's day: mark the work, see the four checks, add a remark. Every change is saved at once. */
-export function RestDayPanel({ api, data, day, clock, newOffset, now, today, plan, onGo, onConfirmed, autosaveDelay }: RestDayPanelProps) {
+export function RestDayPanel({ api, data, day, clock, newOffset, now, today, plan, skipped = false, onGo, onConfirmed, autosaveDelay }: RestDayPanelProps) {
   const { t, i18n } = useTranslation('rest')
   const language = i18n.language
   const hours = useHours()
@@ -66,7 +68,7 @@ export function RestDayPanel({ api, data, day, clock, newOffset, now, today, pla
   const on = !over && start <= now
   const recorded = work !== null
   const toConfirm = record !== null && record.work !== null && record.confirmedAt === null && over && draft === null
-  const row: RestRow = { key: day, day, clock, kind: recorded ? 'recorded' : day > today ? 'ahead' : 'missing', checked, toConfirm }
+  const row: RestRow = { key: day, day, clock, kind: recorded ? 'recorded' : skipped ? 'skipped' : day > today ? 'ahead' : 'missing', checked, toConfirm }
   const watches = watchWork(data.schedule)
   const before = data.days.findLast((d) => d.work !== null && d.day === addDaysYmd(day, -1))?.work ?? null
 
@@ -137,7 +139,7 @@ export function RestDayPanel({ api, data, day, clock, newOffset, now, today, pla
   ].filter((q) => q !== null)
 
   return (
-    <PageContainer variant="dashboard" className="@container flex max-w-5xl flex-col gap-4 medium:gap-5" data-testid="rest-day" data-day={day} data-recorded={recorded}>
+    <PageContainer variant="dashboard" className="@container flex flex-col gap-4 medium:gap-5" data-testid="rest-day" data-day={day} data-recorded={recorded}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 data-detail-heading tabIndex={-1} className="text-title font-strong text-balance text-text outline-none" data-testid="rest-day-title">
@@ -168,6 +170,7 @@ export function RestDayPanel({ api, data, day, clock, newOffset, now, today, pla
           {t('confirm.dayBody')}
         </InlineNotice>
       ) : null}
+      {skipped && !recorded ? <InlineNotice kind="info">{t('day.skipped')}</InlineNotice> : null}
       {record && record.work === null && draft === null ? <InlineNotice kind="error">{t('day.unreadable')}</InlineNotice> : null}
 
       <div className="grid grid-cols-1 items-start gap-4 medium:gap-5 @min-[760px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">

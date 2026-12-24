@@ -46,7 +46,7 @@ test('contact sheet is self-contained and escapes text', () => {
 // ---------------------------------------------------------------------------
 // Adversarial cases
 // ---------------------------------------------------------------------------
-import { validateOptions, assertSafeName, selectRuns, splitList } from './screenshots.mjs'
+import { withDates, validateOptions, assertSafeName, selectRuns, splitList } from './screenshots.mjs'
 
 test('parseArgs accepts --flag=value and keeps "=" inside values', () => {
   assert.deepEqual(parseArgs(['--set=phase-2', '--routes=a=b.json']), { set: 'phase-2', routes: 'a=b.json' })
@@ -115,4 +115,11 @@ test('contact sheet escapes hostile route paths and has no remote URLs or script
   assert.ok(!html.includes('<script>'))
   assert.ok(html.includes('&lt;script&gt;'))
   assert.match(html, /0 screenshot\(s\)/)
+})
+
+test('withDates writes dates counted back from today, and leaves other paths alone', () => {
+  const now = Date.UTC(2026, 0, 3, 12)
+  assert.equal(withDates('/planner/rest/{today-9}?seed=demo', now), '/planner/rest/2025-12-25?seed=demo')
+  assert.equal(withDates('/planner/rest/{today}', now), '/planner/rest/2026-01-03')
+  assert.equal(withDates('/me', now), '/me')
 })

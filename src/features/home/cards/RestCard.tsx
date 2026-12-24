@@ -20,13 +20,10 @@ export const RestCard = memo(function RestCard({ className }: { className?: stri
   if (load === 'loading') return <Skeleton height={176} className="rounded-card" />
   const open = (): void => void navigate(REST_BASE)
   const header = (
-    <CardHeader>
-      <div className="flex min-h-8 items-center justify-between gap-3">
-        <CardTitle id="home-rest-title" as="h2">
-          {t('title')}
-        </CardTitle>
-        {view ? <NowStatus state={view.state} /> : null}
-      </div>
+    <CardHeader trailing={view ? <NowStatus state={view.state} /> : undefined}>
+      <CardTitle id="home-rest-title" as="h2">
+        {t('title')}
+      </CardTitle>
     </CardHeader>
   )
   if (load === 'error') {
@@ -66,20 +63,22 @@ export const RestCard = memo(function RestCard({ className }: { className?: stri
   const immediate = !breached && stop.at <= now
   const tomorrow = !breached && !immediate && shipClock(stop.at, offsetMinutes).day !== shipClock(now, offsetMinutes).day
   return (
-    <Card as="section" interactive onClick={open} aria-labelledby="home-rest-title" data-testid="home-rest" data-state={view.state} className={cn('flex flex-col gap-3', className)}>
-      {header}
-      {breached ? (
-        <p className="text-body text-text">
-          <span className="font-strong">{t('hero.restNow')}. </span>
-          {t('hero.brokenNow', { what: broken(stop.rule) })}
+    <Card as="section" interactive onClick={open} aria-labelledby="home-rest-title" data-testid="home-rest" data-state={view.state} className={className}>
+      <div className="flex flex-col gap-3">
+        {header}
+        {breached ? (
+          <p className="text-body text-text">
+            <span className="font-strong">{t('hero.restNow')}. </span>
+            {t('hero.brokenNow', { what: broken(stop.rule) })}
+          </p>
+        ) : (
+          <Readout size="l" value={immediate ? t('hero.now') : clockText(stop.at, offsetMinutes)} qualifier={tomorrow ? t('hero.tomorrow') : undefined} label={t(immediate ? 'hero.noWorkNow' : 'hero.stopBy')} />
+        )}
+        <p className="text-label text-text-muted">
+          <Figures text={t('home.rest', { day: hours(status.last24.rest), week: hours(status.last7.rest) })} />
         </p>
-      ) : (
-        <Readout size="l" value={immediate ? t('hero.now') : clockText(stop.at, offsetMinutes)} qualifier={tomorrow ? t('hero.tomorrow') : undefined} label={t(immediate ? 'hero.noWorkNow' : 'hero.stopBy')} />
-      )}
-      <p className="text-label text-text-muted">
-        <Figures text={t('home.rest', { day: hours(status.last24.rest), week: hours(status.last7.rest) })} />
-      </p>
-      {status.ahead && !breached ? <p className="text-body text-text">{t('home.ahead', { when: momentLabel(status.ahead.at, offsetMinutes, i18n.language), what: broken(status.ahead.rule) })}</p> : null}
+        {status.ahead && !breached ? <p className="text-body text-text">{t('home.ahead', { when: momentLabel(status.ahead.at, offsetMinutes, i18n.language), what: broken(status.ahead.rule) })}</p> : null}
+      </div>
     </Card>
   )
 })
