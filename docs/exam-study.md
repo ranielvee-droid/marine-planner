@@ -78,4 +78,5 @@ can still be changed.
 ## Left out
 
 - A reminder to study.
-- The other parts of plan section 6.8 (COLREGs in motion, the library of summaries): they wait until the owner asks.
+- The COLREGs in pictures and motion have their own page: `docs/colregs.md`. The rest of plan section 6.8 (buoyage,
+  flags, Morse, weather, search and rescue) waits until the owner asks.

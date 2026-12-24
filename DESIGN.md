@@ -153,6 +153,7 @@ All from `@/design/components`; every state is in the gallery at `/dev/kit` (dem
 | `InlineNotice`, `DisclaimerBanner` | Flat, one frame, icon and text. The disclaimer sits on every navigation tool |
 | `EmptyState` | A large icon tile, a title, one sentence, one button |
 | `FormGroup` | A white card per group of fields, with its heading inside |
+| `Slider` | A value set by feel: 48 dp to touch, a white 28 dp thumb with a blue ring, the value in words beside its name, marks on the track. Native range input, so arrow keys, Home and End work |
 
 ## 8. Layout and navigation
 
@@ -172,6 +173,7 @@ Sizes are dp (CSS px in the WebView). Classes: compact < 600, medium 600 to 839,
 
 - 120 ms for state, 180 for feedback, 240 for panels; exits at two thirds. Enter with `--ease-out`, phones leave with `--ease-in`, things that travel use `--ease-in-out`. No springs, no bounce.
 - Screens open complete. Nothing animates on load, on scroll or at rest. Key presses and tab switches are instant.
+- **Teaching pictures (COLREGs) are content, not decoration**, and have their own rules, on phones as well. What the officer starts (a meeting, a signal, a walk round a ship, the answer of a quiz picture) may run for seconds: it shows its time or has an end, can be paused or sought where it is longer than two seconds, stops when the app is hidden, and never loops. A picture in a rule card draws its lines once (`.pic-draw`, 520 ms, `.pic-in`, 240 ms). Under reduced motion a run goes step by step, once a second, and pictures stand complete.
 - Reduced motion (Android "Remove animations") turns movement off and keeps a 120 ms fade on sheets and snackbars; scrolling to a section jumps.
 - System Back closes a sheet first, then goes up one screen, and leaves the app from a main screen. Nothing listens on the edge-swipe zones.
 
@@ -236,6 +238,7 @@ Every number the app works out uses `Readout`: the value in the display cut at 5
 | 24 Dec 2026 | Rest hours: the day is a grid of four hours a row, as watches run, half an hour a cell, never under 48 × 48 (three hours a row where the grid is narrower than 386). Work is solid blue with white hours, planned work pale blue with blue hours, rest empty, and a day not recorded is dashed. The month shows each day as one bar in the same terms (`src/features/rest`) |
 | 24 Dec 2026 | Exam study: charts use one blue in two steps (`chart-strong` #1D5BF0, `chart-soft` #7FA8FF) and `progress-track` for what is not there yet, never the status colours; checked for colour blindness, and because the pale step is under 3:1 on white every figure also stands in words, with a full table for screen readers. Green and red mark only a checked answer, with icon and word. The buttons of a session keep one place (phones: the bottom edge; tablets: under the question, the explanation opens below them). No streaks, points or badges. |
 | 24 Dec 2026 | Mock exam: from 800 dp the clock and all question numbers stand beside the question; on phones the clock stays at the top and the numbers open in a sheet (a small phone held sideways has both beside the buttons). A number is filled when answered and carries a bookmark when marked, so no state rests on colour alone. The clock stays neutral until the last five minutes, then amber with words. Nothing shows right or wrong before the exam is handed in. The result chart draws the pass mark of each exam across its bar. |
+| 24 Dec 2026 | COLREGs: every picture is drawn in code from the same ship models, arcs and rules the texts and the quiz use, so picture and answer cannot part. Pictures have their own tokens (`night-*`, `light-*`, `ship-*`, `chart-*`, `radar-*`), used for scenes only, never for controls or text. The own ship is always blue, the other dark. The colours of navigation lights are the lights themselves, never a status, and every light is also named in words. Anything that can be dragged (ship, eye, contact) has a slider or arrow keys that do the same. After a quiz answer the picture explains it: the outline appears, the meeting is played, the arcs or the sector show (`src/features/colregs`) |
 | 24 Dec 2026 | Exam study is the sixth place in the tablet sidebar. The phone's bottom bar keeps its five; there it opens from Home. |
 | 24 Dec 2026 | One light look, in blue, after the owner's picture. Dark, Night red, Auto, the theme control and the Appearance setting removed. Vibration has its own setting |
 | 24 Dec 2026 | Navigation takes the raised centre button: it is the tool used on the bridge, and it sits third of five |

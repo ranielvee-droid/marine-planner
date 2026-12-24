@@ -129,6 +129,55 @@
       "state": "?seed=fresh: nothing answered yet; the chart says when it starts."
     },
     {
+      "path": "/study/colregs?seed=demo",
+      "name": "colregs",
+      "waitFor": "[data-testid='colregs-hero']",
+      "seed": "demo",
+      "state": "The COLREGs: the picture quiz in the blue panel, four things to try with a drawn picture each, the Rules by Part and the quiz by topic."
+    },
+    {
+      "path": "/study/colregs/quiz?seed=demo",
+      "name": "colregs-quiz",
+      "waitFor": "[data-testid='quiz']",
+      "seed": "demo",
+      "state": "The picture quiz at its first question (the order is random)."
+    },
+    {
+      "path": "/study/colregs/encounter?seed=demo",
+      "name": "colregs-encounter",
+      "waitFor": "[data-testid='encounter-verdict']",
+      "seed": "demo",
+      "state": "The simulator at the start of a crossing: chart, who gives way and why, and the sliders."
+    },
+    {
+      "path": "/study/colregs/lights/trawl?seed=demo",
+      "name": "colregs-lights",
+      "waitFor": "[data-testid='lights-viewer']",
+      "seed": "demo",
+      "state": "A trawler at night with her lights, the arcs from above and the list of what is seen."
+    },
+    {
+      "path": "/study/colregs/fog?seed=demo",
+      "name": "colregs-fog",
+      "waitFor": "[data-testid='fog-verdict']",
+      "seed": "demo",
+      "state": "Rule 19 on the radar: the sector of the contact and the turn to avoid."
+    },
+    {
+      "path": "/study/colregs/sounds?seed=demo",
+      "name": "colregs-sounds",
+      "waitFor": "[data-testid='sounds']",
+      "seed": "demo",
+      "state": "Sound signals by group, with the ship that gives the chosen one."
+    },
+    {
+      "path": "/study/colregs/rules/19?seed=demo",
+      "name": "colregs-rule",
+      "waitFor": "[data-testid='rule-card']",
+      "seed": "demo",
+      "state": "A rule card: text, picture, key points and the tool to try it. Tablets show the list beside it."
+    },
+    {
       "path": "/navigation?seed=demo",
       "name": "navigation",
       "waitFor": "[data-testid='nav-group-reference']",

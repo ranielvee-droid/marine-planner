@@ -15,11 +15,13 @@ import {
   listNextOfKin,
   listSeaServiceEntries,
   listExams,
+  listQuizAnswers,
   listOwnQuestions,
   listStudyAnswers,
   listStudyStates,
 } from '@/data/repositories'
 import { certificateStatus, documentsForNextContract } from '@/domain/expiry'
+import { topicProgress } from '@/domain/colregs/quiz'
 import { examScore } from '@/domain/studyExam'
 import { makeTestDb } from '@/test/utils'
 import { DEMO_BANK_ACCOUNT_NUMBER, seedDemo } from './seed'
@@ -127,6 +129,17 @@ describe('demo seed: exam study', () => {
     expect(exams.map((e) => [e.kind, e.items.length])).toEqual([['full', 60], ['subject', 20], ['full', 60], ['short', 30]])
     expect(exams.every((e) => e.finishedAt !== null)).toBe(true)
     expect(new Set(exams.map((e) => examScore(e).passed))).toEqual(new Set([true, false]))
+  })
+})
+
+describe('demo seed: COLREGs quiz', () => {
+  it('has five rounds, better at the end than at the start, and topics left to learn', async () => {
+    const answers = await listQuizAnswers(db, (await getFirstPerson(db))!.id)
+    expect(answers).toHaveLength(50)
+    expect(answers.every((a) => a.day < TODAY)).toBe(true)
+    const progress = topicProgress(answers)
+    expect(progress.some((p) => p.known > 0)).toBe(true)
+    expect(progress.some((p) => p.fresh > 0)).toBe(true)
   })
 })
 

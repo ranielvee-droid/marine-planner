@@ -217,7 +217,8 @@
       "units": "Distance unit",
       "disabledHint": "Set by the ship profile.",
       "shipTypePlaceholder": "Choose a ship type",
-      "view": "Calendar view"
+      "view": "Calendar view",
+      "bearing": "Bearing"
     },
     "options": {
       "ranks": {

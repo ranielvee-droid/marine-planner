@@ -1,0 +1,34 @@
+{
+  "title": "COLREGs",
+  "tryIt": "Subukan",
+  "player": {
+    "play": "I-play",
+    "pause": "I-pause",
+    "again": "Ulitin",
+    "start": "Bumalik sa simula",
+    "time": "Oras"
+  },
+  "quiz": {
+    "check": "Tingnan ang sagot",
+    "unknown": "Hindi ko alam",
+    "next": "Susunod na tanong",
+    "finish": "Tingnan ang resulta",
+    "again": "Isa pang round",
+    "leave": "Tapusin"
+  },
+  "hub": {
+    "start": "Simulan ang quiz",
+    "next": "Magsimula ng round",
+    "try": "Subukan",
+    "legend": {
+      "known": "Alam na",
+      "learning": "Pinag-aaralan",
+      "fresh": "Hindi pa natanong"
+    }
+  },
+  "rules": {
+    "search": "Maghanap sa mga Rule",
+    "keys": "Mahahalagang punto",
+    "picture": "Larawan"
+  }
+}

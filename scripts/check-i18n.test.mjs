@@ -3,6 +3,10 @@ import { test } from 'node:test'
 
 import { check, extractKeys, flatKeys, hasKey } from './check-i18n.mjs'
 
+test('extractKeys takes the namespace of a helper that is handed its t', () => {
+  assert.deepEqual(extractKeys("type T = TFunction<'colregs'>\nconst miles = (t: T) => t('unit.miles')"), [['colregs', 'unit.miles']])
+})
+
 test('extractKeys resolves the nearest useTranslation namespace and explicit prefixes', () => {
   const src = `
     // t('comment.ignored')

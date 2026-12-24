@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Checkbox, PillGroup, RadioCardGroup, Segmented, SelectField, Toggle } from '@/design/components'
+import { Checkbox, PillGroup, RadioCardGroup, Segmented, SelectField, Slider, Toggle } from '@/design/components'
 import { Calendar, CalendarDays, LayoutGrid } from '@/design/icons'
 
 import { GallerySection, Specimen } from '../Specimen'
@@ -26,6 +26,7 @@ export function ChoicesSection() {
   const [pillType, setPillType] = useState<ShipType>('tanker')
   const [pillTypes, setPillTypes] = useState<ShipType[]>(['bulk', 'gas'])
   const [cardWatch, setCardWatch] = useState<Watch>('w0408')
+  const [bearing, setBearing] = useState(45)
   const [segType, setSegType] = useState<ShipType>('container')
 
   const rankOptions = (['master', 'chiefOfficer', 'secondOfficer', 'thirdOfficer', 'cadet'] as const).map((value) => ({
@@ -110,6 +111,10 @@ export function ChoicesSection() {
           value={cardWatch}
           onChange={setCardWatch}
         />
+      </Specimen>
+      <Specimen label={`Slider: ${t('kit.states.default')} / ${t('kit.states.disabled')}`} stretch>
+        <Slider label={t('kit.fields.bearing')} min={-180} max={180} origin={0} ticks={[-90, 0, 90]} value={bearing} valueText={`${bearing}°`} onChange={setBearing} />
+        <Slider label={t('kit.fields.bearing')} min={-180} max={180} value={bearing} valueText={`${bearing}°`} disabled onChange={setBearing} />
       </Specimen>
     </GallerySection>
   )

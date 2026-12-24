@@ -8,7 +8,7 @@
  *   node scripts/check-i18n.mjs        exit 1 and a list when anything is missing
  *
  * Namespace: an explicit "ns:key" wins; otherwise the nearest useTranslation('ns') /
- * useTranslation(['ns', …]) / getFixedT(null, 'ns') above the call; otherwise 'common'.
+ * useTranslation(['ns', …]) / getFixedT(null, 'ns') / TFunction<'ns'> above the call; otherwise 'common'.
  * Keys built at runtime (template literals with ${…}, variables) are not checked.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -63,13 +63,13 @@ export function stripComments(source) {
 
 /**
  * Extract [namespace, key] pairs from one source file. The namespace of an unprefixed key is the
- * nearest useTranslation('ns') / getFixedT(…, 'ns') above it (a file can hold several components).
+ * nearest useTranslation('ns') / getFixedT(…, 'ns') / TFunction<'ns'> above it (a file can hold several components).
  */
 export function extractKeys(input) {
   const source = stripComments(input)
   const scopes = []
-  for (const m of source.matchAll(/useTranslation\(\s*(?:\[\s*)?['"]([\w-]+)['"]|getFixedT\([^,]*,\s*['"]([\w-]+)['"]/g)) {
-    scopes.push([m.index ?? 0, m[1] ?? m[2]])
+  for (const m of source.matchAll(/useTranslation\(\s*(?:\[\s*)?['"]([\w-]+)['"]|getFixedT\([^,]*,\s*['"]([\w-]+)['"]|TFunction<\s*['"]([\w-]+)['"]/g)) {
+    scopes.push([m.index ?? 0, m[1] ?? m[2] ?? m[3]])
   }
   const nsAt = (index) => {
     let ns = scopes[0]?.[1] ?? 'common'
