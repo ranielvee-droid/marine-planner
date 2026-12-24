@@ -18,7 +18,7 @@ export const CHART_EXAMS = 10
 export function ExamChart({ exams }: { exams: readonly StudyExam[] }) {
   const { t, i18n } = useTranslation('study')
   const name = useExamName()
-  const lines = exams.slice(0, CHART_EXAMS).reverse().map((exam) => ({ exam, percent: examScore(exam).percent }))
+  const lines = exams.slice(0, CHART_EXAMS).reverse().map((exam) => ({ exam, ...examScore(exam) }))
   const { picked, plotProps } = usePlotPick(lines.length)
   const line = picked === null ? null : (lines[picked] ?? null)
   const date = (exam: StudyExam): string => formatYmd(exam.day, i18n.language)
@@ -56,10 +56,11 @@ export function ExamChart({ exams }: { exams: readonly StudyExam[] }) {
         <div className="min-w-0 flex-1">
           <div role="group" aria-label={t('exam.chartLabel', { count: lines.length })} {...plotProps} className="relative flex h-36 cursor-pointer touch-pan-y border-t border-b border-t-divider border-b-edge" data-testid="exam-chart-plot">
             <span aria-hidden className="absolute inset-x-0 top-1/2 border-t border-divider" />
-            {lines.map(({ exam, percent }, i) => (
+            {lines.map(({ exam, percent, passed }, i) => (
               <div key={exam.id} className={cn('relative flex h-full min-w-0 flex-1 items-end justify-center px-1', picked === i && 'bg-state-pressed')}>
-                <div className="w-full max-w-8 rounded-t-[4px] bg-chart-strong" style={{ height: `${percent}%`, minHeight: 3 }} />
-                <span aria-hidden className="absolute inset-x-0.5 h-0.5 -translate-y-1/2 bg-text outline-2 outline-surface" style={{ top: `${100 - exam.passMark}%` }} />
+                {/* The line lies just under its mark, and a pass always shows above it, even at the mark itself. */}
+                <div className="w-full max-w-8 rounded-t-[4px] bg-chart-strong" style={{ height: `${percent}%`, minHeight: passed ? `calc(${exam.passMark}% + 3px)` : 3 }} />
+                <span aria-hidden className="absolute inset-x-0.5 box-content h-0.5 border-b-2 border-surface bg-text" style={{ top: `${100 - exam.passMark}%` }} />
               </div>
             ))}
           </div>

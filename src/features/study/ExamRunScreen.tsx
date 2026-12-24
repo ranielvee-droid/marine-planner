@@ -168,7 +168,7 @@ function Run({ api, data, exam }: { api: StudyApi; data: StudyData; exam: StudyE
       <Card as="section" aria-labelledby="exam-prompt" className="flex flex-col gap-4">
         <div className="flex min-h-12 items-center justify-between gap-3">
           <p className="flex flex-wrap gap-x-3 text-label text-text-muted">
-            {single ? null : <span className="font-strong text-text">{t('exam.position', { n: at + 1, total: paper.length })}</span>}
+            {single ? null : <span className="font-strong whitespace-nowrap text-text">{t('exam.position', { n: at + 1, total: paper.length })}</span>}
             <span>{t(`category.${question.category}`)}</span>
           </p>
           <Button variant={item.marked ? 'tonal' : 'ghost'} leadingIcon={item.marked ? BookmarkCheck : Bookmark} aria-pressed={item.marked} onClick={() => change({ marked: !item.marked })} className="-my-1 -mr-2 shrink-0" data-testid="exam-mark">
