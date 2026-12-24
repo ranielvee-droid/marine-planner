@@ -1,0 +1,385 @@
+{
+  "title": "COLREGs",
+  "openRule": "Read Rule {{rule}}",
+  "tryIt": "Try it",
+  "colour": {
+    "red": "red",
+    "white": "white",
+    "green": "green",
+    "yellow": "yellow"
+  },
+  "shape": {
+    "ball": "ball",
+    "diamond": "diamond",
+    "cylinder": "cylinder",
+    "cone-up": "cone, point up",
+    "cone-down": "cone, point down"
+  },
+  "seenFrom": {
+    "ahead": "right ahead of her",
+    "starboardBow": "on her starboard bow",
+    "starboardBeam": "on her starboard beam",
+    "starboardQuarter": "on her starboard quarter",
+    "astern": "right astern of her",
+    "portQuarter": "on her port quarter",
+    "portBeam": "on her port beam",
+    "portBow": "on her port bow"
+  },
+  "scene": {
+    "lights": "You are {{from}}. From the top you see: {{list}}.",
+    "shapes": "You are {{from}}. She shows, from the top: {{list}}.",
+    "noShapes": "You are {{from}}. She shows no shape by day."
+  },
+  "light": {
+    "masthead": "Masthead light, white",
+    "aftMasthead": "After masthead light, white",
+    "mastheads": "{{count}} masthead lights in one line, white",
+    "port": "Port sidelight, red",
+    "starboard": "Starboard sidelight, green",
+    "stern": "Sternlight, white",
+    "towing": "Towing light, yellow",
+    "allround": "All-round light, {{colour}}",
+    "column": "All-round lights from the top: {{colours}}",
+    "anchor": "Anchor light, white",
+    "aftAnchor": "After anchor light, white",
+    "gear": "All-round light towards the gear, white",
+    "deck": "Deck lights"
+  },
+  "lights": {
+    "title": "Lights and shapes",
+    "intro": "Choose a vessel, then walk round her. The lights come and go as they would from another ship.",
+    "rule": "Rule {{rule}}",
+    "variant": "Which one",
+    "stage": "The ship",
+    "walk": "Walk once round her",
+    "stop": "Stop here",
+    "where": "Where you are",
+    "time": "Time of day",
+    "atNight": "Night",
+    "byDay": "Day",
+    "outline": "Show her outline",
+    "planTitle": "Her lights from above",
+    "planHint": "Pull the eye round her, or drag the ship.",
+    "shows": "What she shows",
+    "arc": "Shines over {{degrees}}°",
+    "visible": "You see it",
+    "notVisible": "Out of sight",
+    "dayShapes": "By day:",
+    "shapeList": "{{list}}.",
+    "noShapes": "no shape.",
+    "disclaimer": "Drawn for learning. Masts are higher and lights further apart than on a ship, and the lights look larger than they are."
+  },
+  "vessel": {
+    "power": {
+      "name": "Power-driven vessel under way",
+      "note": "White in front, red and green at the sides, white behind. A second masthead light, higher and further aft, is required from 50 m. In the dark the two of them show which way she heads.",
+      "as": {
+        "long": "50 m or more",
+        "under50": "Under 50 m",
+        "under12": "Under 12 m"
+      }
+    },
+    "sail": {
+      "name": "Sailing vessel under way",
+      "note": "Sidelights and a sternlight, and no masthead light. She may add red over green at the masthead. Under 20 m, one lantern at the masthead may hold all three colours, but never together with red over green.",
+      "as": {
+        "side": "Usual lights",
+        "redGreen": "With red over green",
+        "tricolour": "One lantern, under 20 m"
+      }
+    },
+    "motorsail": {
+      "name": "Under sail with the engine running",
+      "note": "With the engine driving her she counts as a power-driven vessel, sails up or not. At night she shows those lights. By day a cone with its point down says so. Under 12 m the cone is not required.",
+      "as": {
+        "one": "Sail and engine"
+      }
+    },
+    "trawl": {
+      "name": "Trawling",
+      "note": "Green over white: she drags a net or other gear through the water. Sidelights and sternlight only while she makes way. A masthead light behind the green one is required from 50 m, and allowed below that.",
+      "as": {
+        "making": "Making way",
+        "stopped": "Stopped",
+        "long": "With masthead light"
+      }
+    },
+    "fish": {
+      "name": "Fishing, not trawling",
+      "note": "Red over white: nets, lines or pots that hold her. If the gear reaches out more than 150 m, a white light, or by day a cone with its point up, shows the side it lies on.",
+      "as": {
+        "making": "Making way",
+        "stopped": "Stopped",
+        "gear": "Gear out over 150 m"
+      }
+    },
+    "nuc": {
+      "name": "Not under command",
+      "note": "Two red lights or two balls: something unusual, such as an engine or steering failure, stops her from manoeuvring as the Rules want. She shows no masthead light. With sidelights and sternlight as well, she makes way.",
+      "as": {
+        "making": "Making way",
+        "stopped": "Stopped"
+      }
+    },
+    "ram": {
+      "name": "Restricted in her ability to manoeuvre",
+      "note": "Red, white, red, or ball, diamond, ball: her work keeps her from getting out of the way, such as laying cable, working on a buoy, surveying or replenishing at sea.",
+      "as": {
+        "making": "Making way",
+        "stopped": "Stopped",
+        "anchored": "At anchor"
+      }
+    },
+    "dredge": {
+      "name": "Dredging, one side blocked",
+      "note": "On top of red, white, red: two red lights or two balls on the side with the obstruction, two green lights or two diamonds on the side where you may pass.",
+      "as": {
+        "stopped": "Stopped",
+        "making": "Making way"
+      }
+    },
+    "mine": {
+      "name": "Clearing mines",
+      "note": "Three green lights or three balls: one near the top of the foremast and one at each end of the yard. It is dangerous to come within 1,000 m of her.",
+      "as": {
+        "making": "Making way"
+      }
+    },
+    "cbd": {
+      "name": "Constrained by her draught",
+      "note": "A power-driven vessel that can hardly leave the course she follows, because of her draught and the water around her. She may add three red lights in a line, or a cylinder.",
+      "as": {
+        "one": "Under way"
+      }
+    },
+    "tow": {
+      "name": "Towing astern",
+      "note": "Two masthead lights in a line, three if the tow is longer than 200 m, measured from her stern to the end of the tow. A yellow towing light sits above the sternlight. A tow over 200 m also shows a diamond.",
+      "as": {
+        "short": "Tow up to 200 m",
+        "long": "Tow over 200 m"
+      }
+    },
+    "push": {
+      "name": "Pushing ahead or towing alongside",
+      "note": "Two masthead lights in a line, sidelights and a sternlight, and no yellow light. If tug and barge are locked into one unit, they count as one power-driven vessel.",
+      "as": {
+        "one": "Under way"
+      }
+    },
+    "pilot": {
+      "name": "Pilot vessel on duty",
+      "note": "White over red at the masthead. Under way she adds sidelights and a sternlight, at anchor the anchor light or ball.",
+      "as": {
+        "making": "Under way",
+        "anchored": "At anchor"
+      }
+    },
+    "anchor": {
+      "name": "At anchor",
+      "note": "An all-round white light forward, and a lower one near the stern. Under 50 m, one light where it can best be seen is enough. From 100 m she must also light her decks. By day, one ball forward.",
+      "as": {
+        "from50": "50 m or more",
+        "from100": "100 m or more",
+        "under50": "Under 50 m"
+      }
+    },
+    "aground": {
+      "name": "Aground",
+      "note": "The anchor lights and two red lights in a line. By day, three balls in a line. Under 12 m neither is required.",
+      "as": {
+        "from50": "50 m or more",
+        "under50": "Under 50 m"
+      }
+    }
+  },
+  "unit": {
+    "miles": "{{value}} NM",
+    "mile": "1 NM",
+    "minutes": "{{count}} min",
+    "knots": "{{value}} kn"
+  },
+  "player": {
+    "play": "Play",
+    "pause": "Pause",
+    "again": "Again",
+    "start": "Back to the start",
+    "time": "Time"
+  },
+  "encounter": {
+    "title": "Meeting another ship",
+    "meetings": "Kind of meeting",
+    "preset": {
+      "headOn": "Head-on",
+      "crossingStarboard": "She crosses from starboard",
+      "crossingPort": "She crosses from port",
+      "overtaking": "You overtake",
+      "overtaken": "You are overtaken"
+    },
+    "chart": "Chart of the two ships, north up",
+    "you": "You",
+    "her": "Other ship",
+    "move": "Move the other ship. Arrow keys change her bearing and range.",
+    "turnHer": "Turn the other ship. Arrow keys change her course.",
+    "ready": "Press Play to see it, or drag the other ship and the knob ahead of her first.",
+    "readyClear": "The two of you will pass clear. Drag the other ship, or turn her with the knob, to make it harder.",
+    "risk": "Risk of collision",
+    "noRisk": "No risk of collision",
+    "collide": "Put her on a collision course",
+    "tooSlow": "From there she is too slow to reach you.",
+    "verdict": {
+      "headOn": {
+        "title": "Both of you turn to starboard",
+        "body": "You meet nearly bow to bow. Each ship turns to starboard, and you pass port side to port side. If you are not sure that it is a head-on meeting, treat it as one."
+      },
+      "crossingGive": {
+        "title": "You give way",
+        "body": "She is on your starboard side. Keep out of her way: act early, make it a large turn, and do not pass ahead of her if you can avoid it."
+      },
+      "crossingStand": {
+        "title": "You hold on, she gives way",
+        "body": "You are on her starboard side, so she keeps out of your way. Keep your course and speed, and watch closely whether she acts."
+      },
+      "overtaking": {
+        "title": "You overtake: keep clear of her",
+        "body": "You come up from more than 22.5° abaft her beam. You may pass on either side, but you stay out of her way until you are well past and clear."
+      },
+      "overtaken": {
+        "title": "You hold on, she overtakes",
+        "body": "She comes up from more than 22.5° abaft your beam, so she keeps clear of you. Keep your course and speed, and keep an eye astern."
+      },
+      "none": {
+        "title": "Nobody has to give way",
+        "body": "The two of you pass clear if both hold on. Go on watching her bearing: a turn by either ship can change it."
+      }
+    },
+    "facts": {
+      "bearing": "Off your bow",
+      "range": "Range",
+      "cpa": "Closest point",
+      "tcpa": "Time to closest point",
+      "starboard": "to starboard",
+      "port": "to port",
+      "in": "{{minutes}} min",
+      "opening": "Getting farther"
+    },
+    "happens": "Who acts",
+    "policy": {
+      "rules": "As the Rules say",
+      "oneFails": "One ship does nothing",
+      "nobody": "Nobody acts"
+    },
+    "sound": "Sound the whistle signals",
+    "event": {
+      "steady": "Her bearing stays the same and she comes closer: risk of collision.",
+      "clear": "No risk of collision. Both hold their course and speed.",
+      "collision": "Collision.",
+      "passed": "Closest point: {{range}} apart.",
+      "turn": {
+        "own": {
+          "starboard": "You turn {{degrees}}° to starboard. One short blast.",
+          "port": "You turn {{degrees}}° to port. Two short blasts.",
+          "starboardFog": "You turn {{degrees}}° to starboard.",
+          "portFog": "You turn {{degrees}}° to port."
+        },
+        "other": {
+          "starboard": "She turns {{degrees}}° to starboard. One short blast.",
+          "port": "She turns {{degrees}}° to port. Two short blasts.",
+          "starboardFog": "She turns {{degrees}}° to starboard.",
+          "portFog": "She turns {{degrees}}° to port."
+        }
+      },
+      "holdOn": {
+        "own": "You keep your course and speed.",
+        "other": "She keeps her course and speed."
+      },
+      "doubt": {
+        "own": "She does nothing. You sound at least five short, rapid blasts.",
+        "other": "You do nothing. She sounds at least five short, rapid blasts."
+      },
+      "late": {
+        "own": {
+          "starboard": "Still nothing. You act yourself: {{degrees}}° to starboard.",
+          "port": "Still nothing. You act yourself: {{degrees}}° to port."
+        },
+        "other": {
+          "starboard": "Still nothing. She acts herself: {{degrees}}° to starboard.",
+          "port": "Still nothing. She acts herself: {{degrees}}° to port."
+        }
+      },
+      "resume": {
+        "own": "Clear of her: you come back to your course.",
+        "other": "Clear of you: she comes back to her course."
+      }
+    },
+    "bridge": "From your bridge at night",
+    "firstBearing": "First bearing",
+    "bearingSteady": "She bears {{bearing}}, the same as at the start.",
+    "bearingChanges": "She bears {{bearing}}. The bearing has changed.",
+    "bearingEnd": "The bearing never changed.",
+    "change": "Change the meeting",
+    "changeHint": "The same as dragging her on the chart.",
+    "slider": {
+      "bearing": "Where she is, off your bow",
+      "range": "Range",
+      "course": "Her course",
+      "speed": "Her speed",
+      "ownSpeed": "Your speed"
+    },
+    "disclaimer": "A teaching model: flat sea, no wind or stream, ships drawn far too large. The Rules give no distances. Here a closest point under 1 NM counts as a risk, and head-on means within 6° of the bow. On watch, your captain's orders and the circumstances decide."
+  },
+  "fog": {
+    "title": "Radar contact in fog",
+    "places": "Where the contact is",
+    "place": {
+      "portBow": "Port bow",
+      "starboardBow": "Starboard bow",
+      "starboardAft": "Starboard quarter",
+      "astern": "Astern",
+      "portAft": "Port quarter"
+    },
+    "scope": "Radar, north up, you in the middle",
+    "handle": "Pull the contact round you",
+    "forward": "Forward of the beam",
+    "abaft": "Abeam or abaft the beam",
+    "avoid": {
+      "forward": "Not to port",
+      "starboardAft": "Not towards her",
+      "portAft": "Not towards her",
+      "astern": ""
+    },
+    "ready": "You hear nobody and see nobody, but the plot shows a steady bearing. Pull the contact round you, then press Play.",
+    "verdict": {
+      "forward": {
+        "title": "Do not turn to port",
+        "body": "The contact is forward of your beam. Avoid turning to port, unless you are overtaking her. An early, large turn to starboard opens the range."
+      },
+      "starboardAft": {
+        "title": "Turn away, to port",
+        "body": "The contact is abeam or abaft your beam, on your starboard side. Avoid turning towards her."
+      },
+      "portAft": {
+        "title": "Turn away, to starboard",
+        "body": "The contact is abeam or abaft your beam, on your port side. Avoid turning towards her."
+      },
+      "astern": {
+        "title": "Turn away, to either side",
+        "body": "The contact is right astern. Neither side turns you towards her. Turn early and far enough for her to see it on her radar."
+      }
+    },
+    "bearing": "Off your bow",
+    "policy": {
+      "rules": "Both act",
+      "oneFails": "Only you act",
+      "nobody": "Nobody acts"
+    },
+    "pointsTitle": "In fog, remember",
+    "points": {
+      "speed": "Go at a safe speed for the visibility, and give yourself time to work out each contact.",
+      "engines": "A power-driven vessel keeps her engines ready to manoeuvre at once.",
+      "both": "Nobody holds on: there is no stand-on vessel. Every ship that finds a close-quarters situation or a risk of collision acts in good time.",
+      "signal": "A fog signal that seems to come from forward of your beam, or a ship you cannot keep clear of ahead: slow down to the least speed that still steers, or stop, and go on with great care until the danger is over."
+    },
+    "disclaimer": "A teaching model with a contact that never changes speed. The scope reaches 6 NM, with a ring every 2 NM. A turn is not always the best answer: slowing down or stopping may be."
+  }
+}

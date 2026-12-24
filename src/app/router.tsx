@@ -3,6 +3,7 @@ import { createBrowserRouter, createHashRouter, Outlet, type RouteObject } from 
 import { routes as certificatesRoutes } from '@/features/certificates/routes'
 import { routes as exportsRoutes } from '@/features/exports/routes'
 import { routes as backupRoutes } from '@/features/backup/routes'
+import { routes as colregsRoutes } from '@/features/colregs/routes'
 import { routes as devRoutes } from '@/features/dev/routes'
 import { routes as homeRoutes } from '@/features/home/routes'
 import { routes as lockRoutes } from '@/features/lock/routes'
@@ -30,7 +31,7 @@ import type { RouteHandle } from './shell/routeHandle'
  *   │       ├─ /            home          ├─ /ship/*      ship
  *   │       ├─ /planner     planner       ├─ /me/*        me, certificates, exports (behind MeGate)
  *   │       ├─ /navigation  navigation    ├─ /settings/*  settings
- *   │       ├─ /study/*     exam study    ├─ /backup/*    backup
+ *   │       ├─ /study/*     exam study, COLREGs  ├─ /backup/*  backup
  *   │       └─ *            not found
  *   ├─ /onboarding/*  full page
  *   └─ /dev/kit       component gallery, full page
@@ -55,6 +56,7 @@ export function buildRoutes(): RouteObject[] {
                 ...navigationRoutes,
                 ...shipRoutes,
                 ...studyRoutes,
+                ...colregsRoutes,
                 {
                   element: (
                     <MeGate>

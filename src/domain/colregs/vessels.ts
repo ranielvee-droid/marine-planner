@@ -58,7 +58,7 @@ export interface Hull {
 export const HULLS: Record<HullId, Hull> = {
   cargo: { length: 100, beam: 17, deck: 8, fore: { f: 36, s: 0, u: 24 }, aft: { f: -31, s: 0, u: 35 }, side: { f: -28, s: 8.4, u: 17 }, stern: { f: -49, s: 0, u: 11 } },
   coaster: { length: 48, beam: 10, deck: 5.5, fore: { f: 13, s: 0, u: 20 }, aft: null, side: { f: -13, s: 4.8, u: 13 }, stern: { f: -23.5, s: 0, u: 8 } },
-  workship: { length: 84, beam: 17, deck: 7, fore: { f: 26, s: 0, u: 33 }, aft: { f: 4, s: 0, u: 43 }, side: { f: 22, s: 8.4, u: 15 }, stern: { f: -41, s: 0, u: 9 } },
+  workship: { length: 84, beam: 17, deck: 7, fore: { f: 26, s: 0, u: 36.5 }, aft: { f: 4, s: 0, u: 45 }, side: { f: 22, s: 8.4, u: 15 }, stern: { f: -41, s: 0, u: 9 } },
   hunter: { length: 60, beam: 11, deck: 6, fore: { f: 8, s: 0, u: 25 }, aft: null, side: { f: 10, s: 5.4, u: 12 }, stern: { f: -29.5, s: 0, u: 8 } },
   trawler: { length: 48, beam: 11, deck: 6, fore: { f: 7, s: 0, u: 25 }, aft: { f: -8, s: 0, u: 30 }, side: { f: 9, s: 5.2, u: 12 }, stern: { f: -23.5, s: 0, u: 8 } },
   tug: { length: 40, beam: 12, deck: 5, fore: { f: 3, s: 0, u: 25 }, aft: null, side: { f: 7, s: 5.8, u: 11 }, stern: { f: -19, s: 0, u: 7 } },
@@ -106,14 +106,14 @@ const column = (colours: readonly LightColour[], top: ShipPoint, step: number): 
 const hoist = (shapes: readonly DayShape[], top: ShipPoint, step: number): ShipShape[] => shapes.map((shape, i) => ({ shape, ...top, u: top.u - i * step }))
 
 const CARGO_FORE_BALL: ShipPoint = { f: 36, s: 0, u: 19 }
-const cargoAnchor = [light('anchor', 'white', 'allround', { f: 45, s: 0, u: 20 }), light('aftAnchor', 'white', 'allround', { f: -47, s: 0, u: 14 })]
+const cargoAnchor = [light('anchor', 'white', 'allround', { f: 45, s: 0, u: 21 }), light('aftAnchor', 'white', 'allround', { f: -47, s: 0, u: 11 })]
 const cargoDeck = [-12, 2, 16, 30].map((f) => light('deck', 'yellow', 'allround', { f, s: 0, u: 9.6 }))
 /** Two cones with their points together. */
 const FISHING_SHAPES: readonly DayShape[] = ['cone-down', 'cone-up']
 
 /** Upper all-round light of a column that hangs clear of the masthead lights. */
 const CARGO_SIGNAL: ShipPoint = { f: -23, s: 0, u: 32 }
-const WORK_SIGNAL: ShipPoint = { f: 14, s: 0, u: 33 }
+const WORK_SIGNAL: ShipPoint = { f: 14, s: 0, u: 31.4 }
 
 const VESSEL_LIST: readonly Vessel[] = [
   {
@@ -192,7 +192,7 @@ const VESSEL_LIST: readonly Vessel[] = [
         id: 'anchored',
         hull: 'workship',
         way: false,
-        lights: [...column(['red', 'white', 'red'], WORK_SIGNAL, 4.4), light('anchor', 'white', 'allround', { f: 38, s: 0, u: 17 }), light('aftAnchor', 'white', 'allround', { f: -39, s: 0, u: 12 })],
+        lights: [...column(['red', 'white', 'red'], WORK_SIGNAL, 4.4), light('anchor', 'white', 'allround', { f: 38, s: 0, u: 17 }), light('aftAnchor', 'white', 'allround', { f: -39, s: 0, u: 9 })],
         shapes: [...hoist(['ball', 'diamond', 'ball'], WORK_SIGNAL, 4.6), { shape: 'ball', f: 38, s: 0, u: 16 }],
       },
     ],

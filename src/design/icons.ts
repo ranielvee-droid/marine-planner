@@ -129,6 +129,17 @@ export {
   ClipboardCheck,
   Bookmark,
   BookmarkCheck,
+  // COLREGs: players, the viewer and the tools
+  Play,
+  Pause,
+  SkipBack,
+  Volume2,
+  Moon,
+  Radar,
+  Lightbulb,
+  Rotate3d,
+  Route,
+  Megaphone,
 } from 'lucide-react'
 
 export type { LucideIcon, LucideProps } from 'lucide-react'

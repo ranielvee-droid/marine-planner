@@ -100,6 +100,31 @@
   --color-light-white: #FFFFFF;
   --color-light-green: #2FE08A;
   --color-light-yellow: #FFC93C;
+  /* Drawn scenes (COLREGs): sky, sea, ships, charts and the radar scope. Pictures only, never controls or text. */
+  --color-sky-high: #A9CDFB;
+  --color-sky-low: #EAF4FF;
+  --color-sea-far: #6FA5EC;
+  --color-sea-near: #2F6BCB;
+  --color-foam: #FFFFFF;
+  --color-night-low: #1B3A78; /* the glow over the horizon */
+  --color-night-sea: #040B20;
+  --color-night-ink: #C9DAFA; /* words and marks on the night sky and the radar scope */
+  --color-ship-hull: #1F3F86;
+  --color-ship-boot: #0F2458;
+  --color-ship-deck: #7C93BC;
+  --color-ship-house: #FFFFFF;
+  --color-ship-gear: #DCE5F5;
+  --color-ship-funnel: #1D5BF0;
+  --color-ship-glass: #0F2458;
+  --color-ship-shade: #0A1A40; /* mixed into the faces turned from the light */
+  --color-ship-shape: #0B1226; /* balls, cones, diamonds and cylinders are black */
+  --color-ship-other: #3A3F55; /* the other ship on a chart */
+  --color-chart-sea: #DDEAFD;
+  --color-chart-shoal: #BFD8FA;
+  --color-chart-line: #A9C3EC;
+  --color-chart-land: #F2E3BC;
+  --color-radar-ring: #2E57A6;
+  --color-radar-echo: #8FE0FF;
 
   /* Type: one family in two optical sizes (Red Hat Display for titles and large figures, Red Hat Text for
      everything else), both with tabular figures. Atkinson stays as the fallback for the few signs Red Hat
