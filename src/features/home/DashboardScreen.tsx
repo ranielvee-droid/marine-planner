@@ -17,8 +17,8 @@ import { useWindowClass } from '@/lib/layout'
 
 import { ATTENTION_TITLE_ID, AttentionCard } from './cards/AttentionCard'
 import { BackupCard } from './cards/BackupCard'
-import { ComingSoonCard } from './cards/ComingSoonCard'
 import { ContractCard } from './cards/ContractCard'
+import { RestCard } from './cards/RestCard'
 import { StatTiles } from './cards/StatTiles'
 import { TodayCard } from './cards/TodayCard'
 import { minuteOfDay } from './dashboard'
@@ -190,8 +190,8 @@ export default function DashboardScreen() {
           <div className={column}>
             {tiles}
             {attention}
+            <RestCard />
             {backup}
-            <ComingSoonCard />
           </div>
         </div>
       ) : (
@@ -200,8 +200,8 @@ export default function DashboardScreen() {
           {tiles}
           {todayCard}
           {attention}
+          <RestCard />
           {backup}
-          <ComingSoonCard />
         </div>
       )}
     </PageContainer>

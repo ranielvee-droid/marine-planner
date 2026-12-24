@@ -134,7 +134,8 @@ export function ExportCard<K extends ExportKind>({ kind, options, run, native, o
   )
 }
 
-function ExportResultView({ file, native, onShare, language }: { file: ExportFile; native: boolean; onShare: (file: ExportFile) => void; language: string }) {
+/** Where the file went, its name, pages and size, and Share (Android) or Download again. */
+export function ExportResultView<F extends Omit<ExportFile, 'kind'> & { kind: string }>({ file, native, onShare, language }: { file: F; native: boolean; onShare: (file: F) => void; language: string }) {
   const { t } = useTranslation('exports')
   const size = formatFileSize(file.bytes.byteLength, language)
   const meta = [file.pageCount !== null ? t('result.pages', { count: file.pageCount }) : null, t('result.size', size)]

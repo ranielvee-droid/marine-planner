@@ -109,6 +109,8 @@ export {
   Maximize2,
   // Polish: neutral tags (Current Anchor, Next ArrowRight, Coming CircleDashed)
   ArrowRight,
+  // Rest hours
+  BedDouble,
   // Navigation tools
   Crosshair,
   ScrollText,

@@ -10,7 +10,7 @@ import { newId, nowIso } from '@/domain/ids'
 import { tryParseJson } from '@/domain/json'
 import { MAX_OFFSET_MINUTES } from '@/domain/jobOrders'
 import { DAY_MIN, dayStart, normaliseWork } from '@/domain/restHours'
-import { type RestDayInput, restDayInputSchema, restWorkSchema } from '@/domain/schemas'
+import { type RestDayInput, restDayInputSchema, restDayPatchSchema, restWorkSchema } from '@/domain/schemas'
 import type { RestDay, RestDayRow, Ymd } from '@/domain/types'
 import { type Executor, asIntOrNull, asTextOrNull, insertRow, validateWith, withTransaction } from './_shared'
 
@@ -128,6 +128,26 @@ export async function saveRestDay(db: Executor, input: RestDayInput, now: () => 
   })
 }
 
+/**
+ * Changes the remark or the ship's time of a day, and nothing else: the work stays as it is (also when it cannot
+ * be read), and a planned day is not confirmed by it.
+ */
+export async function patchRestDay(db: Executor, id: string, patch: { comment?: string | null; offsetMinutes?: number }, now: () => string = nowIso): Promise<RestDay> {
+  const data = validateWith(restDayPatchSchema, patch, 'rest day')
+  return withTransaction(db, async (tx) => {
+    const current = await requireRestDay(tx, id)
+    const stamp = now()
+    const offsetMinutes = data.offsetMinutes ?? current.offsetMinutes
+    const comment = data.comment === undefined ? current.comment : data.comment
+    if (offsetMinutes !== current.offsetMinutes && (await findByDay(tx, current.personId, current.day, offsetMinutes))) {
+      throw new ValidationError('Invalid rest day', ['offsetMinutes: this date is already recorded at that ship’s time'])
+    }
+    const confirmedAt = restDayEnded(current.day, offsetMinutes, stamp) ? current.confirmedAt : null
+    await tx.run('UPDATE rest_day SET offset_min = ?, comment = ?, confirmed_at = ?, updated_at = ? WHERE id = ?', [offsetMinutes, comment, confirmedAt, stamp, id])
+    return { ...current, offsetMinutes, comment, confirmedAt, updatedAt: stamp }
+  })
+}
+
 /** Records several days at once (fill from the watches). Dates that have a record already are left alone. */
 export async function fillRestDays(db: Executor, inputs: readonly RestDayInput[], now: () => string = nowIso): Promise<RestDay[]> {
   return withTransaction(db, async (tx) => {
@@ -171,6 +191,7 @@ export const restDaysRepo = {
   get: getRestDay,
   require: requireRestDay,
   save: saveRestDay,
+  patch: patchRestDay,
   fill: fillRestDays,
   confirm: confirmRestDay,
   delete: deleteRestDay,

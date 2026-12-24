@@ -14,6 +14,7 @@ import { buildAgenda, dayMarks, jobOrderHealth, localParts, shipDateAt } from '@
 import type { JobOrder } from '@/domain/types'
 import { EXTENDED_FAB_QUERY, useMediaQuery } from '@/features/certificates/layoutHooks'
 import { SIDEBAR_FULL, useMinHeight, useMinWidth } from '@/lib/layout'
+import { RestLink } from '@/features/rest/RestLink'
 import { sortBlocks } from '@/features/home/dashboard'
 import { useMinuteClock } from '@/features/home/useClock'
 
@@ -311,6 +312,7 @@ export default function PlannerScreen({ autosaveDelay }: PlannerScreenProps = {}
     <MainColumn phone={phone} onAdd={addJob} showFab={phone && !jobId && !isNew && jobs.length > 0}>
       {controls}
       {calendar}
+      <RestLink />
       {agendaView}
     </MainColumn>
   )
@@ -319,6 +321,7 @@ export default function PlannerScreen({ autosaveDelay }: PlannerScreenProps = {}
     <PageContainer variant="dashboard" className="flex flex-col gap-5" data-testid="planner-calendar-panel">
       {controls}
       {calendar}
+      <RestLink />
     </PageContainer>
   )
   const agendaPanel = (

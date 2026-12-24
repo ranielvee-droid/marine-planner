@@ -543,6 +543,8 @@ export interface CheckedDay<T extends RestRecord = RestRecord> {
   /** Rest and work in this day; rest leaves out breaks under 1 h. */
   rest: number
   work: number
+  /** The rests that count, in minutes from the start of the day. */
+  rests: WorkBlock[]
   checks: RestChecks | null
   state: RestDayState
 }
@@ -556,9 +558,10 @@ export function checkDays<T extends RestRecord>(days: readonly T[], now: number,
   const timeline = prepareTimeline({ days, from: first.start - WEEK_MIN - DAY_MIN, to: Math.max(last.end, now) + 2 * DAY_MIN, now, plan })
   return placed.map(({ source, start, end }) => {
     const length = end - start
-    if (source.work === null) return { source, start, end, length, rest: 0, work: 0, checks: null, state: 'none' as const }
+    if (source.work === null) return { source, start, end, length, rest: 0, work: 0, rests: [], checks: null, state: 'none' as const }
     const checks = checkSpan(timeline, start, end)
     const { rest } = restBetween(timeline, start, end)
-    return { source, start, end, length, rest, work: length - rest, checks, state: stateOfChecks(checks, now) }
+    const rests = timeline.strict.rests.filter((r) => r.end > start && r.start < end).map((r) => ({ startMin: Math.max(r.start, start) - start, endMin: Math.min(r.end, end) - start }))
+    return { source, start, end, length, rest, work: length - rest, rests, checks, state: stateOfChecks(checks, now) }
   })
 }

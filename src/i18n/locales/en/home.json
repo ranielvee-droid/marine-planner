@@ -89,11 +89,6 @@
     "reminderLater": "Remind me later",
     "reminderSaveFailed": "The reminder could not be updated. It will show again."
   },
-  "later": {
-    "title": "Coming in an app update",
-    "restTitle": "Rest hours",
-    "restBody": "Daily rest and work hours, checked against the STCW and MLC minimums. Your watch schedule is already kept for it."
-  },
   "strip": {
     "label": "Ship's clock and watch"
   },

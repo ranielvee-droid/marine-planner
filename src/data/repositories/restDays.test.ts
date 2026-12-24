@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { SqlJsDatabase } from '@/data/db/sqljs'
 import { makeTestDb, seedAssignment, seedPerson } from '@/test/utils'
 
-import { confirmRestDay, deleteRestDay, fillRestDays, getRestDay, listRestDays, restoreRestDays, saveRestDay } from './restDays'
+import { confirmRestDay, deleteRestDay, fillRestDays, getRestDay, listRestDays, patchRestDay, restoreRestDays, saveRestDay } from './restDays'
 
 let db: SqlJsDatabase
 let personId: string
@@ -71,6 +71,24 @@ describe('rest_day', () => {
       await db.run('UPDATE rest_day SET work_json = ? WHERE id = ?', [bad, day.id])
       expect((await getRestDay(db, day.id))?.work, bad).toBeNull()
     }
+  })
+
+  it('a remark or a clock change never confirms a plan and never touches the work', async () => {
+    const early = () => '2026-12-09T12:00:00.000Z'
+    const planned = await saveRestDay(db, { personId, day: '2026-12-09', offsetMinutes: 0, work: watch }, early)
+    const later = await patchRestDay(db, planned.id, { comment: 'Cargo watch', offsetMinutes: 60 }, NOON)
+    expect(later).toMatchObject({ comment: 'Cargo watch', offsetMinutes: 60, confirmedAt: null, work: watch })
+    expect(await getRestDay(db, planned.id)).toEqual(later)
+    // Work that cannot be read stays unreadable: it does not come back as a day of rest.
+    await db.run("UPDATE rest_day SET work_json = 'x' WHERE id = ?", [planned.id])
+    await patchRestDay(db, planned.id, { comment: null }, NOON)
+    expect(await getRestDay(db, planned.id)).toMatchObject({ work: null, comment: null })
+    // Moved to a clock at which the day is not over yet, a confirmed day waits again.
+    const done = await saveRestDay(db, { personId, day: '2026-12-10', offsetMinutes: 720, work: watch }, NOON)
+    expect(done.confirmedAt).toBe(NOON())
+    expect((await patchRestDay(db, done.id, { offsetMinutes: 660 }, NOON)).confirmedAt).toBeNull()
+    await saveRestDay(db, { personId, day: '2026-12-10', offsetMinutes: 0, work: [] }, NOON)
+    await expect(patchRestDay(db, done.id, { offsetMinutes: 0 }, NOON)).rejects.toThrow('already recorded')
   })
 
   it('refuses impossible input', async () => {

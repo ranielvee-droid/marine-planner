@@ -360,6 +360,36 @@ export class PdfBuilder {
     this.y -= this.lineHeight(size)
   }
 
+  /** The y of the cursor, for layouts drawn by hand (forms, grids); move it with `spacer`. */
+  get cursor(): number {
+    return this.y
+  }
+
+  /** One line of text with its baseline at `y`, cut with "…" to `width`. Does not move the cursor. */
+  textAt(text: string, x: number, y: number, options: { size?: number; bold?: boolean; tone?: Tone; align?: 'left' | 'center' | 'right'; width?: number } = {}): void {
+    const size = options.size ?? this.fontSize
+    const font = this.font(options.bold)
+    let line = this.clean(text, options.bold)
+    const { width } = options
+    if (width !== undefined && font.widthOfTextAtSize(line, size) > width) {
+      while (line.length > 1 && font.widthOfTextAtSize(`${line}…`, size) > width) line = line.slice(0, -1).trimEnd()
+      line = `${line}…`
+    }
+    const drawn = font.widthOfTextAtSize(line, size)
+    const shift = options.align === 'right' ? (width ?? 0) - drawn : options.align === 'center' ? ((width ?? 0) - drawn) / 2 : 0
+    this.current.drawText(line, { x: x + shift, y, size, font, color: options.tone === 'muted' ? MUTED : BLACK })
+  }
+
+  /** A thin rule (`strong`: a black one). Does not move the cursor. */
+  lineAt(x1: number, y1: number, x2: number, y2: number, options: { strong?: boolean; thickness?: number } = {}): void {
+    this.current.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: options.thickness ?? 0.4, color: options.strong ? BLACK : RULE })
+  }
+
+  /** A filled box: solid ink, or the pale shade of table headers. Does not move the cursor. */
+  boxAt(x: number, y: number, width: number, height: number, fill: 'ink' | 'shade' = 'ink'): void {
+    this.current.drawRectangle({ x, y, width, height, color: fill === 'ink' ? BLACK : HEADER_FILL })
+  }
+
   /** Embeds a JPEG or PNG (detected from the bytes). */
   async embedImage(bytes: Uint8Array): Promise<PDFImage> {
     const isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47

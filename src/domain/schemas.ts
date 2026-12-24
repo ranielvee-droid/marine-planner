@@ -500,6 +500,7 @@ export const restDayInputSchema = z.object({
   comment: optionalText(500),
 })
 export type RestDayInput = z.infer<typeof restDayInputSchema>
+export const restDayPatchSchema = restDayInputSchema.pick({ comment: true }).extend({ offsetMinutes: z.number().int().min(-840).max(840).optional() })
 
 // ---------------------------------------------------------------------------
 // rows as stored (backup data.json)
