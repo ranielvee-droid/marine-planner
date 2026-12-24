@@ -35,10 +35,10 @@ export const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(functio
   const toggled = useChangedSinceMount(selected)
   const glyphMotion = rich && toggled ? (selected ? 'motion-check-draw' : 'motion-swap') : null
   return (
-    <button ref={ref} type={type} data-press="sink" className={cn('group/pill flex min-h-12 cursor-pointer items-center', className)} {...rest}>
+    <button ref={ref} type={type} data-press="sink" className={cn('group/pill flex min-h-12 min-w-12 cursor-pointer items-center', className)} {...rest}>
       <span
         className={cn(
-          'inline-flex min-h-10 items-center gap-1.5 rounded-pill border px-4 text-label font-strong transition-colors duration-(--duration-1) ease-out',
+          'inline-flex min-h-10 min-w-12 items-center justify-center gap-1.5 rounded-pill border px-4 text-label font-strong transition-colors duration-(--duration-1) ease-out',
           selected
             ? // Pale blue, not the gradient: that belongs to the primary action and the segmented thumb.
               'border-accent bg-accent-muted text-accent-text group-active/pill:bg-accent-muted-pressed'

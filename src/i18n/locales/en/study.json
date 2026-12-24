@@ -129,7 +129,7 @@
     "allTitle": "No questions here",
     "allBody": "All questions of this subject are taken out. Look under Taken out to bring them back.",
     "weakTitle": "Nothing often wrong",
-    "weakBody": "A question appears here when at least one of three answers was wrong.",
+    "weakBody": "A question appears here after three answers, when at least one in three was wrong.",
     "ownTitle": "No questions of your own yet",
     "ownBody": "Add what your instructor asks, or what you keep forgetting. It comes up with the others.",
     "hiddenTitle": "No questions taken out",

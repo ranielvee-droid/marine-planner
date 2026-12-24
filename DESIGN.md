@@ -234,6 +234,8 @@ Every number the app works out uses `Readout`: the value in the display cut at 5
 | Date | Decision |
 |---|---|
 | 24 Dec 2026 | Rest hours: the day is a grid of four hours a row, as watches run, half an hour a cell, never under 48 × 48 (three hours a row where the grid is narrower than 386). Work is solid blue with white hours, planned work pale blue with blue hours, rest empty, and a day not recorded is dashed. The month shows each day as one bar in the same terms (`src/features/rest`) |
+| 24 Dec 2026 | Exam study: charts use one blue in two steps (`chart-strong` #1D5BF0, `chart-soft` #7FA8FF) and `progress-track` for what is not there yet, never the status colours; checked for colour blindness, and because the pale step is under 3:1 on white every figure also stands in words, with a full table for screen readers. Green and red mark only a checked answer, with icon and word. The buttons of a session keep one place (phones: the bottom edge; tablets: under the question, the explanation opens below them). No streaks, points or badges. |
+| 24 Dec 2026 | Exam study is the sixth place in the tablet sidebar. The phone's bottom bar keeps its five; there it opens from Home. |
 | 24 Dec 2026 | One light look, in blue, after the owner's picture. Dark, Night red, Auto, the theme control and the Appearance setting removed. Vibration has its own setting |
 | 24 Dec 2026 | Navigation takes the raised centre button: it is the tool used on the bridge, and it sits third of five |
 | 24 Dec 2026 | Red Hat Display and Text replace the condensed and monospaced faces; Atkinson stays in PDFs |

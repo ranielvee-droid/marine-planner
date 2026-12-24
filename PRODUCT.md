@@ -17,7 +17,7 @@ delegated: React 19 + TypeScript + Vite, Tailwind CSS 4 for tokens and utilities
 - **Primary:** a newly promoted Third Officer (3rd Mate) on merchant ships. On board for months at a time with no internet. Uses the app on a Samsung Galaxy Tab S11 Ultra (landscape and portrait, S Pen) and a Galaxy S25 Ultra (mostly portrait, one-handed). Situations: on the bridge during watch (day glare on the bridge wing, a dark bridge at night), in the cabin off-watch, in port with brief connectivity, and at home between contracts.
 - **Secondary (later):** other seafarers of any rank who install the APK. Start from a clean app with onboarding. English first; Filipino planned.
 
-The job: keep the 3rd Mate's responsibilities under control without a laptop: personal certificates and documents, the duty calendar with job orders, hours of rest (added 24 Dec 2026, `docs/rest-hours.md`), and navigation cross-checks (LOP, azimuth, amplitude, gyro error). The ship's LSA/FFA register was removed on 14 Dec 2026 by owner decision (`docs/scope-change-2026-12-14.md`); exam study waits until the owner asks again.
+The job: keep the 3rd Mate's responsibilities under control without a laptop: personal certificates and documents, the duty calendar with job orders, hours of rest (added 24 Dec 2026, `docs/rest-hours.md`), and navigation cross-checks (LOP, azimuth, amplitude, gyro error). The ship's LSA/FFA register was removed on 14 Dec 2026 by owner decision (`docs/scope-change-2026-12-14.md`); exam study for Second Officer came back on 24 Dec 2026 (`docs/exam-study.md`).
 
 ## Product Purpose
 

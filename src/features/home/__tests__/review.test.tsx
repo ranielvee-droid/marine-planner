@@ -27,7 +27,8 @@ describe('Dashboard load failure', () => {
     await renderWithProviders(<DashboardScreen />, { db })
     expect(await screen.findByTestId('home-today-error')).toBeInTheDocument()
     expect(screen.getByTestId('home-contract-error')).toBeInTheDocument()
-    expect(document.querySelector('[data-testid="dashboard"] [aria-hidden="true"].skeleton-pulse')).toBeNull()
+    // No card may stay a placeholder; the exam study card reads its questions on its own, a moment later.
+    await waitFor(() => expect(document.querySelector('[data-testid="dashboard"] [aria-hidden="true"].skeleton-pulse')).toBeNull())
     await db.run('ALTER TABLE ship_assignment_hidden RENAME TO ship_assignment')
     const contract = await seedAssignment(db, { personId: person.id })
     await upsertWatchSchedule(db, { assignmentId: contract.id, pattern: '4-8' })

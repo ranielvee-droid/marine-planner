@@ -72,6 +72,49 @@
       "state": "A day that is not recorded: dashed grid, My watches as the one primary, no checks."
     },
     {
+      "path": "/study?seed=demo",
+      "name": "study",
+      "waitFor": "[data-testid='study-chart']",
+      "seed": "demo",
+      "state": "Exam study: today's questions in the blue panel, six subjects with known, learning and not asked yet, answers of the last 14 days, the bank's three ways in, and when a question returns. Two columns from 840 dp."
+    },
+    {
+      "path": "/study/session?seed=demo",
+      "name": "study-session",
+      "waitFor": "[data-testid='study-actions']",
+      "seed": "demo",
+      "state": "A session at its first question (the order is random). Tablets: the buttons under the question; phones: at the bottom edge."
+    },
+    {
+      "path": "/study/questions/col-035?seed=demo",
+      "name": "study-question",
+      "waitFor": "[data-testid='study-detail']",
+      "seed": "demo",
+      "state": "A question of the bank with drawn lights. Tablets: the list beside it."
+    },
+    {
+      "path": "/study/questions?seed=demo&category=colregs",
+      "name": "study-questions",
+      "waitFor": "[data-testid='study-count']",
+      "seed": "demo",
+      "state": "The question bank filtered to COLREGs."
+    },
+    {
+      "path": "/study/questions/new?seed=demo",
+      "name": "study-new-question",
+      "waitFor": "[data-testid='study-form']",
+      "seed": "demo",
+      "state": "The form for an own question."
+    },
+    {
+      "path": "/study?seed=fresh",
+      "name": "study-first",
+      "waitFor": "[data-testid='study-hero']",
+      "seed": "fresh",
+      "isolated": true,
+      "state": "?seed=fresh: nothing answered yet; the chart says when it starts."
+    },
+    {
       "path": "/navigation?seed=demo",
       "name": "navigation",
       "waitFor": "[data-testid='nav-group-reference']",
