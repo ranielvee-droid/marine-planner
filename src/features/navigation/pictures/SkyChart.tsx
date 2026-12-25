@@ -18,16 +18,29 @@ export function SkyChart({ sky, best, picked, onPick, names, words }: { sky: rea
   // Names for the three, the picked one and the brightest, where they do not run into each other.
   const taken: { x: number; y: number; w: number }[] = []
   const labels = [...sky]
-    .sort((a, b) => Number(b.body === picked) - Number(a.body === picked) || Number(chosen.has(b.body)) - Number(chosen.has(a.body)) || (a.mag ?? -5) - (b.mag ?? -5))
+    .sort((a, b) => Number(b.body === picked) - Number(a.body === picked) || Number(chosen.has(b.body)) - Number(chosen.has(a.body)) || Number(b.body === 'sun') - Number(a.body === 'sun') || (a.mag ?? -5) - (b.mag ?? -5))
     .flatMap((b) => {
-      const must = b.body === picked || chosen.has(b.body)
+      const must = b.body === picked || chosen.has(b.body) || b.body === 'sun' || b.body === 'moon'
       if (!must && (b.mag ?? -5) > 1.7) return []
       const [px, py] = place(b)
       const text = names(b)
       const w = text.length * 6.8
-      const left = px > 0 ? px + w + 10 < 172 : px - w - 10 < -172
-      const at = { x: left ? px + 9 : px - 9 - w, y: py + 4, w }
-      if (!must && taken.some((o) => Math.abs(o.y - at.y) < 14 && at.x < o.x + o.w + 4 && o.x < at.x + w + 4)) return []
+      // Of the four places round the star, the one that covers the fewest stars and names and stays on the card.
+      const cost = (o: { x: number; y: number }): number => {
+        const box = [o.x - 2, o.x + w + 2, o.y - 12, o.y + 4] as const
+        const off = [box[0], box[1]].some((bx) => Math.max(Math.hypot(bx, box[2]), Math.hypot(bx, box[3])) > EDGE + 22)
+        const names = taken.filter((n) => n.x < box[1] && n.x + n.w > box[0] && Math.abs(n.y - o.y) < 14).length
+        const stars = sky.filter((other) => {
+          const [ox, oy] = place(other)
+          return other.body !== b.body && ox > box[0] - 3 && ox < box[1] + 3 && oy > box[2] - 3 && oy < box[3] + 3
+        }).length
+        return (off ? 100 : 0) + names * 10 + stars
+      }
+      const gap = must ? 14 : 9
+      const spots = [{ x: px + gap, y: py + 4 }, { x: px - gap - w, y: py + 4 }, { x: px - w / 2, y: py - gap - 1 }, { x: px - w / 2, y: py + gap + 11 }]
+      const spot = spots.map((o) => ({ ...o, cost: cost(o) })).reduce((m, o) => (o.cost < m.cost ? o : m))
+      if (!must && spot.cost > 0) return []
+      const at = { x: spot.x, y: spot.y, w }
       taken.push(at)
       return [{ body: b.body, text, x: at.x, y: at.y, must }]
     })

@@ -18,7 +18,7 @@ import { ResultPanel } from '../components/result'
 import { type ResultState } from '../working'
 import { ToolLayout, ToolSkeleton } from '../components/ToolLayout'
 import { useDebounced, useNavSettings, useSaveToLog } from '../hooks'
-import { demoPosition, initialObservation, initialPosition, initialTime, lonOrNull, resolvePosition, tidyAngle, type ObservationState, type PositionState, type TimeState } from '../inputs'
+import { demoPosition, initialObservation, initialPosition, initialTime, lonOrNull, resolvePosition, tidyAngle, type ObservationState, type PositionState, type TimeState, utcUsed } from '../inputs'
 import { DEMO, isDemo } from '../model'
 import { formatZoneDescription } from '../parse'
 
@@ -85,7 +85,7 @@ export function SightTool({ astro }: { astro: Astro }) {
             state={time}
             onChange={(patch) => setTime((prev) => ({ ...prev, ...patch }))}
             lon={lonOrNull(pos)}
-            utcText={ready ? astro.formatUtc(ready.time.utc) : null}
+            utcText={utcUsed(astro, time, lonOrNull(pos))}
             onModeChange={(timeMode) => remember({ timeMode })}
             title={t('sight.timeTitle')}
           />

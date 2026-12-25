@@ -16,7 +16,7 @@ import { ResultPanel } from '../components/result'
 import { ToolLayout } from '../components/ToolLayout'
 import { WithAstro } from '../components/WithAstro'
 import { useDebounced, useNavSettings } from '../hooks'
-import { demoPosition, initialPosition, initialTime, lonOrNull, nowIn, resolvePosition, type PositionState, type TimeState } from '../inputs'
+import { demoPosition, initialPosition, initialTime, lonOrNull, nowIn, resolvePosition, type PositionState, type TimeState, utcUsed } from '../inputs'
 import { DEMO, isDemo } from '../model'
 import { formatClock, formatZoneDescription } from '../parse'
 import { Picture } from '../pictures/Picture'
@@ -59,7 +59,7 @@ function StarTool({ astro }: { astro: Astro }) {
   const list = ready ? ready.sky.filter((b) => (show === 'all' ? true : b.altitude >= low && b.altitude <= high && b.body !== 'sun')) : []
   const chosen = new Set(ready?.best.map((b) => b.body))
   const one = ready?.sky.find((b) => b.body === picked)
-  const light = ready ? (ready.sunAltitude > -6 ? 'bright' : ready.sunAltitude < -12 ? 'dark' : null) : null
+  const light = ready ? (ready.sunAltitude > -0.8 ? 'day' : ready.sunAltitude > -6 ? 'bright' : ready.sunAltitude < -12 ? 'dark' : null) : null
   const alt = (b: SkyBody): string => `${b.altitude.toFixed(0)}°`
   const az = (b: SkyBody): string => `${String(Math.round(b.azimuth) % 360).padStart(3, '0')}°`
 
@@ -79,7 +79,7 @@ function StarTool({ astro }: { astro: Astro }) {
               if (p.ok) remember({ lastDr: p.value })
             }}
           />
-          <TimeFields state={time} onChange={(p) => setTime((prev) => ({ ...prev, ...p }))} lon={lonOrNull(pos)} utcText={ready ? astro.formatUtc(ready.time.utc) : null} onModeChange={(timeMode) => remember({ timeMode })} title={t('stars.timeTitle')} />
+          <TimeFields state={time} onChange={(p) => setTime((prev) => ({ ...prev, ...p }))} lon={lonOrNull(pos)} utcText={utcUsed(astro, time, lonOrNull(pos))} onModeChange={(timeMode) => remember({ timeMode })} title={t('stars.timeTitle')} />
           <FormGroup title={t('stars.twilightTitle')} description={t('stars.twilightHint')}>
             <div className="flex flex-wrap gap-3">
               <Button variant="tonal" leadingIcon={Sunrise} disabled={!place.ok || !time.date} onClick={() => twilight('dawn')} data-testid="nav-stars-dawn">

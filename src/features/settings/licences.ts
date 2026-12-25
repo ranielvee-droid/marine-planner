@@ -36,6 +36,6 @@ export const LICENCES: readonly LicenceEntry[] = [
   { name: 'pako', licence: 'MIT AND Zlib' },
   { name: 'tslib', licence: '0BSD' },
   { name: 'Atkinson Hyperlegible Next and Mono (fonts)', licence: 'OFL-1.1' },
-  { name: 'Coastlines for the great-circle picture: world-atlas (ISC), made from Natural Earth data (public domain)', licence: 'ISC' },
+  { name: 'Coastlines for the great-circle picture: world-atlas, made from Natural Earth data', licence: 'ISC, data in the public domain' },
   { name: 'Red Hat Display and Red Hat Text (fonts)', licence: 'OFL-1.1' },
 ]

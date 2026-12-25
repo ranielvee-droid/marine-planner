@@ -127,6 +127,9 @@ export interface ResultPanelProps {
  * working moves beside the result, open (ToolLayout); on stacked layouts a one-line strip keeps the result in
  * view while the officer works the form.
  */
+/** The core's reasons are written as clauses; on screen they are sentences. */
+const sentence = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1).replace(/[.\s]+$/, '')}.`
+
 export function ResultPanel({ state, value, unit, qualifier, label, meta, status, facts, warnings, steps, children, picture, figure, stripFigure, onSave, resultKey, testId, data }: ResultPanelProps) {
   const { t } = useTranslation('navigation')
   const incompleteText = useIncompleteText()
@@ -158,6 +161,16 @@ export function ResultPanel({ state, value, unit, qualifier, label, meta, status
           slots.strip,
         )
       : null
+  const warned =
+    ready && warnings && warnings.length ? (
+        <div className="flex flex-col gap-2" data-testid={`${testId}-warnings`}>
+          {warnings.map((w) => (
+            <InlineNotice key={w} kind="caution" compact>
+              {w}
+            </InlineNotice>
+          ))}
+        </div>
+      ) : null
   return (
     <Card ref={cardRef} as="section" tabIndex={-1} aria-label={typeof label === 'string' ? label : undefined} data-testid={testId} data-state={state.status} {...dataAttrs} className="flex scroll-mt-6 flex-col gap-4 outline-none">
       {ready && figure ? (
@@ -182,21 +195,15 @@ export function ResultPanel({ state, value, unit, qualifier, label, meta, status
       {state.status === 'loading' ? <p className="text-body text-text-muted">{t('result.loading')}</p> : null}
       {state.status === 'error' ? (
         <InlineNotice kind="caution" title={t('result.cannotTitle')} data-testid={`${testId}-error`}>
-          {state.message}
+          {sentence(state.message)}
         </InlineNotice>
       ) : null}
+      {/* A warning stands above a picture, never under it, where a tablet would hide it below the fold. */}
+      {picture ? warned : null}
       {ready ? picture : null}
       {ready && facts && facts.length ? <KeyValue rows={facts} layout="inline" width="full" data-testid={`${testId}-facts`} /> : null}
       {ready ? children : null}
-      {ready && warnings && warnings.length ? (
-        <div className="flex flex-col gap-2" data-testid={`${testId}-warnings`}>
-          {warnings.map((w) => (
-            <InlineNotice key={w} kind="caution" compact>
-              {w}
-            </InlineNotice>
-          ))}
-        </div>
-      ) : null}
+      {picture ? null : warned}
       {working}
       {onSave ? (
         <div className="flex flex-wrap items-center gap-3 border-t border-divider pt-4">

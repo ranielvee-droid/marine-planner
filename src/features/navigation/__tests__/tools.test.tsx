@@ -59,6 +59,15 @@ describe('the planning tools, from the typed example to the figure on screen', (
     fireEvent.click(screen.getByTestId('nav-stars-dawn'))
     await waitFor(() => expect(screen.getByTestId('nav-clock')).not.toHaveValue('20:20:00'))
   })
+  it('stars: says so when the Sun is up, above the chart', async () => {
+    await open(StarScreen, 'stars?demo=1')
+    const el = await ready('stars')
+    const clock = screen.getByTestId('nav-clock')
+    fireEvent.change(clock, { target: { value: '14:00:00' } })
+    fireEvent.blur(clock)
+    await waitFor(() => expect(el).toHaveTextContent('The Sun is up'))
+    expect(screen.getByText(/The Sun is up/).compareDocumentPosition(screen.getByTestId('sky-chart')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
   it('CPA: under the limit before, over it after the trial', async () => {
     await open(CpaTool, 'cpa?demo=1')
     const el = await ready('cpa')

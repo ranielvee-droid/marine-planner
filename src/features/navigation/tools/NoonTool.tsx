@@ -15,7 +15,7 @@ import { ResultPanel } from '../components/result'
 import { ToolLayout } from '../components/ToolLayout'
 import { WithAstro } from '../components/WithAstro'
 import { useDebounced, useNavSettings, useSaveToLog } from '../hooks'
-import { demoPosition, initialObservation, initialPosition, initialTime, lonOrNull, resolvePosition, tidyAngle, type ObservationState, type PositionState, type TimeState } from '../inputs'
+import { demoPosition, initialObservation, initialPosition, initialTime, lonOrNull, resolvePosition, tidyAngle, type ObservationState, type PositionState, type TimeState, utcUsed } from '../inputs'
 import { DEMO, isDemo } from '../model'
 import { formatZoneDescription, parseBearing } from '../parse'
 import { MeridianSection, NoonCurve } from '../pictures/NoonPictures'
@@ -68,7 +68,7 @@ function NoonTool({ astro }: { astro: Astro }) {
       testId="nav-noon"
       form={
         <>
-          <TimeFields state={time} onChange={(p) => setTime((prev) => ({ ...prev, ...p }))} lon={lonOrNull(pos)} utcText={ready ? astro.formatUtc(ready.time.utc) : null} onModeChange={(timeMode) => remember({ timeMode })} title={t('noon.timeTitle')} />
+          <TimeFields state={time} onChange={(p) => setTime((prev) => ({ ...prev, ...p }))} lon={lonOrNull(pos)} utcText={utcUsed(astro, time, lonOrNull(pos))} onModeChange={(timeMode) => remember({ timeMode })} title={t('noon.timeTitle')} />
           <PositionFields
             astro={astro}
             state={pos}

@@ -176,6 +176,12 @@ export function initialPosition(nav: NavSettings, formatDM: (deg: number) => str
   return { lat: formatDM(Math.abs(dr.lat)), latHem: dr.lat < 0 ? 'S' : 'N', lon: formatDM(Math.abs(dr.lon)), lonHem: dr.lon < 0 ? 'W' : 'E' }
 }
 
+/** The UTC the time fields give, as soon as they are complete: the rest of the form may still be empty or refused. */
+export function utcUsed(astro: Astro, state: TimeState, lon: number | null): string | null {
+  const time = resolveTime(state, astro, lon)
+  return time.ok ? astro.formatUtc(time.value.utc) : null
+}
+
 export function resolveLat(state: PositionState): Resolved<number> {
   const p = parseAngle(state.lat, 'lat')
   return p.ok ? { ok: true, value: signedCoordinate(p.value, state.latHem) } : { ok: false, missing: ['lat'] }
