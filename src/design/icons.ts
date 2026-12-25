@@ -140,6 +140,12 @@ export {
   Rotate3d,
   Route,
   Megaphone,
+  // Navigation tools: noon, Polaris, sky, squat
+  SunMedium,
+  SunMoon,
+  Orbit,
+  Sparkles,
+  ArrowDownToLine,
 } from 'lucide-react'
 
 export type { LucideIcon, LucideProps } from 'lucide-react'

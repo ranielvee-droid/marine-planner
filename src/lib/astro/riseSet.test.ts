@@ -96,7 +96,8 @@ describe('noon sight', () => {
   it.each(cases)('$utc: the Sun is on the moving meridian, and the expected sextant altitude gives the DR latitude back', (c) => {
     const base = { utc: new Date(c.utc), dr: c.dr, course: c.course, speed: c.speed, limb: 'lower' as const, heightOfEyeM: 18, indexErrorMin: 1.5 }
     const f = noonSight(base)
-    expect(norm180(bodyPosition('sun', f.utc).gha + f.drAtNoon.lon)).toBeCloseTo(0, 4)
+    // Noon is given to the whole second: within half a second of the meridian, 0.0021° of hour angle.
+    expect(Math.abs(norm180(bodyPosition('sun', f.utc).gha + f.drAtNoon.lon))).toBeLessThan(0.0022)
     const r = noonSight({ ...base, hs: f.expectedHs })
     expect(r.lat).toBeCloseTo(f.drAtNoon.lat, 5)
     expect(r.latDifferenceMin).toBeCloseTo(0, 3)

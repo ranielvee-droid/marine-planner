@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { DisclaimerBanner, PageContainer, Skeleton } from '@/design/components'
 import { cn } from '@/design/cn'
 import { BREAKPOINTS, useMinWidth } from '@/lib/layout'
+import { SHORT_WINDOW_QUERY, useMediaQuery } from '@/features/certificates/layoutHooks'
 
 import { ToolSlotsContext, type ToolSlots } from './toolSlots'
 
@@ -14,9 +15,13 @@ import { ToolSlotsContext, type ToolSlots } from './toolSlots'
  *   once it is wide enough (tablet landscape) it splits in two, the result card sticky on the left (it
  *   stays in view while the form scrolls) and the plot with the open working on the right. A tool without
  *   a plot gives that column to the working, so no strip of the page is left empty.
+ * With `pictures` (a tool whose result holds a playing picture) a phone held sideways keeps the stack: the picture
+ * and its controls need the whole width there.
  */
-export function ToolLayout({ form, result, aside, testId }: { form: ReactNode; result: ReactNode; aside?: ReactNode; testId: string }) {
-  const expanded = useMinWidth(BREAKPOINTS.expanded)
+export function ToolLayout({ form, result, aside, pictures = false, testId }: { form: ReactNode; result: ReactNode; aside?: ReactNode; pictures?: boolean; testId: string }) {
+  const low = useMediaQuery(SHORT_WINDOW_QUERY)
+  const stacked = pictures && low
+  const expanded = useMinWidth(BREAKPOINTS.expanded) && !stacked
   const large = useMinWidth(BREAKPOINTS.large)
   const [workingEl, setWorkingEl] = useState<HTMLDivElement | null>(null)
   const [stripEl, setStripEl] = useState<HTMLDivElement | null>(null)
@@ -26,14 +31,14 @@ export function ToolLayout({ form, result, aside, testId }: { form: ReactNode; r
     <ToolSlotsContext.Provider value={slots}>
       <PageContainer variant="dashboard" data-testid={testId}>
         <DisclaimerBanner data-testid="nav-disclaimer" className="max-w-3xl" />
-        <div className="mt-6 grid grid-cols-1 items-start gap-4 medium:gap-5 expanded:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] expanded:gap-6">
+        <div className={cn('mt-6 grid grid-cols-1 items-start gap-4 medium:gap-5 expanded:gap-6', expanded && 'expanded:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]')}>
           <div className="flex min-w-0 flex-col gap-4 medium:gap-5" data-testid={`${testId}-form`}>
             {form}
           </div>
           <div className="@container min-w-0 self-stretch">
-            <div className={cn('grid h-full grid-cols-1 items-start gap-4 medium:gap-5', side && '@3xl:grid-cols-2')}>
+            <div className={cn('grid h-full grid-cols-1 items-start gap-4 medium:gap-5', side && !stacked && '@3xl:grid-cols-2')}>
               {/* The sticky track: as tall as the row, so the result can stay in view while the form scrolls. */}
-              <div className={cn('min-w-0 self-stretch', !side && 'max-w-3xl')}>
+              <div className={cn('min-w-0 self-stretch', !side && !pictures && 'max-w-3xl')}>
                 <div className="@3xl:[@media(min-height:700px)]:sticky @3xl:[@media(min-height:700px)]:top-6" data-testid={`${testId}-result-column`}>
                   {result}
                 </div>

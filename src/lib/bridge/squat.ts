@@ -3,8 +3,8 @@
  * open water Cb·V² ÷ 100, confined channel 2·Cb·V² ÷ 100. They give the greatest squat, by the bow for a full ship
  * (Cb over 0.7) and by the stern for a fine one (Cb under 0.7), on an even keel when stopped.
  */
-import { AstroInputError as InputError } from '@/lib/astro/angles'
-import { step, type Step } from '@/lib/astro/steps'
+import { AstroInputError as InputError } from '../astro/angles'
+import { step, type Step } from '../astro/steps'
 
 export type Water = 'open' | 'confined'
 

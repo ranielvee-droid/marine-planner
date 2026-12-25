@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { Step } from '@/lib/astro'
 
+import type { CalcResult } from './calc'
 import type { InputKey } from './inputs'
 
 /** A core step tagged with the working section it belongs to. */
@@ -38,7 +39,7 @@ export function presentText(text: string, role: 'label' | 'value' = 'value'): st
     .replace(QUALIFIER_CAPS, (word: string) => (role === 'label' ? (QUALIFIERS[word] ?? word).toLowerCase() : (QUALIFIERS[word] ?? word)))
 }
 
-export const WORKING_GROUPS = ['time', 'corrections', 'almanac', 'triangle', 'intercept', 'azimuth', 'amplitude', 'gyro', 'compass', 'run', 'lines', 'fix', 'other'] as const
+export const WORKING_GROUPS = ['time', 'corrections', 'almanac', 'triangle', 'intercept', 'azimuth', 'amplitude', 'gyro', 'compass', 'run', 'lines', 'fix', 'sunrise', 'sunset', 'noon', 'latitude', 'plots', 'trial', 'clearance', 'tide', 'track', 'other'] as const
 export type WorkingGroup = (typeof WORKING_GROUPS)[number]
 
 export function tagSteps(steps: readonly Step[], group: WorkingGroup | ((step: Step) => WorkingGroup)): WorkingStep[] {
@@ -74,3 +75,8 @@ export function useIncompleteText(): (missing: readonly InputKey[]) => string {
   }
 }
 
+
+/** The panel's state from a calculation. */
+export function resultState(calc: CalcResult<unknown>): ResultState {
+  return calc.status === 'ready' ? { status: 'ready' } : calc.status === 'error' ? { status: 'error', message: calc.message } : { status: 'incomplete', missing: calc.missing }
+}

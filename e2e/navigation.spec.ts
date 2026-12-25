@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 import { formatBearing, gyroErrorByAmplitude, reduceSight } from '../src/lib/astro'
+import { solveCpa } from '../src/lib/bridge/cpa'
 
 /**
  * The Navigation tab against the production build: enter a Sun sight by hand and check the intercept and
@@ -138,5 +139,50 @@ test('open the almanac: GHA and Dec of the bodies, SHA and Dec of the stars', as
   await expect(page.getByTestId('nav-almanac-check-date')).toHaveCount(5)
   await expect(page.getByTestId('nav-almanac-check-print')).toBeVisible()
   await expect(page.getByTestId('nav-almanac')).not.toContainText('docs/navigation')
+  expectClean(w)
+})
+
+test('CPA typed by hand: the figure is the core’s, no limit is made up, and the trial and the plot follow', async ({ page }) => {
+  const w = await watch(page)
+  await page.goto('/navigation?seed=demo')
+  await page.getByText('CPA from two plots').click()
+  await expect(page).toHaveURL(/\/navigation\/cpa$/)
+  const result = page.getByTestId('nav-cpa-result')
+  await expect(result).toHaveAttribute('data-state', 'incomplete')
+  await expect(page.getByTestId('nav-min-cpa')).toHaveValue('')
+  await enter(page, 'nav-course', '045')
+  await enter(page, 'nav-speed', '14')
+  await enter(page, 'nav-range1', '10')
+  await enter(page, 'nav-bearing1', '090')
+  await enter(page, 'nav-range2', '8')
+  await enter(page, 'nav-bearing2', '088')
+  await enter(page, 'nav-interval', '6')
+  await expect(result).toHaveAttribute('data-state', 'ready')
+  const core = solveCpa({ own: { course: 45, speed: 14 }, first: { range: 10, bearing: 90 }, second: { range: 8, bearing: 88 }, interval: 6 })
+  expect(Math.abs(Number(await result.getAttribute('data-cpa')) - core.now.range)).toBeLessThan(0.001)
+  await expect(result).not.toContainText('your limit')
+  // The contact moves when the plot is played.
+  const plot = page.getByTestId('nav-cpa-picture')
+  await plot.scrollIntoViewIfNeeded()
+  const before = await plot.locator('svg').first().innerHTML()
+  await plot.getByRole('button', { name: 'Play' }).click()
+  await expect.poll(async () => (await plot.locator('svg').first().innerHTML()) !== before).toBe(true)
+  await plot.getByRole('radio', { name: 'True' }).click()
+  await expect(plot.getByRole('radio', { name: 'True' })).toBeChecked()
+  expectClean(w)
+})
+
+test('every new tool opens on its worked example, shows its working, and stays inside the screen', async ({ page }) => {
+  const w = await watch(page)
+  for (const [path, id] of [['sun-moon', 'sun-moon'], ['noon', 'noon'], ['polaris', 'polaris'], ['stars', 'stars'], ['cpa', 'cpa'], ['squat', 'squat'], ['tide', 'tide'], ['great-circle', 'passage']] as const) {
+    await page.goto(`/navigation/${path}?seed=demo&demo=1`)
+    await expect(page.getByTestId(`nav-${id}-result`)).toHaveAttribute('data-state', 'ready')
+    await expect(page.getByTestId('nav-disclaimer')).toBeVisible()
+    // Wide tablets show the working open beside the result; elsewhere it opens on request.
+    const show = page.getByRole('button', { name: 'Show working' })
+    if (await show.isVisible()) await show.click()
+    await expect(page.locator('[data-testid$="-working"]:visible').first()).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0)
+  }
   expectClean(w)
 })

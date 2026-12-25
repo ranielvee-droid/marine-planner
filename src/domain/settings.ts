@@ -106,6 +106,11 @@ export const navigationSettingSchema = z.object({
   pressureHPa: z.number().min(800).max(1100),
   lastDr: z.object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }).nullable(),
   timeMode: z.enum(['utc', 'zone', 'lmt']),
+  /** Limits and ship figures of the planning tools. Blank until the officer enters them: the app never makes up a limit. */
+  minCpaNm: z.number().min(0).max(20).nullable().default(null),
+  minUkcM: z.number().min(0).max(30).nullable().default(null),
+  blockCoefficient: z.number().min(0.3).max(1).nullable().default(null),
+  draughtM: z.number().positive().max(40).nullable().default(null),
 })
 
 /**
@@ -169,6 +174,10 @@ export const SETTINGS: Readonly<Settings> = {
     pressureHPa: 1010,
     lastDr: null,
     timeMode: 'utc',
+    minCpaNm: null,
+    minUkcM: null,
+    blockCoefficient: null,
+    draughtM: null,
   },
   study: { newPerDay: 10, examPass: 70 },
 }

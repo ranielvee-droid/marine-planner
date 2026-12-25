@@ -6,6 +6,7 @@
 > own systems. When they disagree, the official method wins and the difference is investigated.
 
 Code: `src/lib/astro/` (pure TypeScript, no UI, no network). Validation: `docs/navigation/almanac-check.md`.
+The Sun and Moon, noon, Polaris, star, CPA, squat, tide and great-circle tools: `docs/navigation/tools.md`.
 
 ## 1. What the module does
 

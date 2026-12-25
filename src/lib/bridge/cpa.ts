@@ -3,8 +3,8 @@
  * relative to the own ship in nautical miles (x east, y north), bearings true, speeds in knots, times in minutes from
  * the second plot. A trial manoeuvre is taken as instant: a real ship needs time to turn or slow down.
  */
-import { AstroInputError as InputError, formatBearing, norm180, norm360 } from '@/lib/astro/angles'
-import { step, type Step } from '@/lib/astro/steps'
+import { AstroInputError as InputError, formatBearing, norm180, norm360 } from '../astro/angles'
+import { step, type Step } from '../astro/steps'
 
 export interface Plot {
   range: number
@@ -52,6 +52,8 @@ export interface CpaInput {
 }
 
 export interface CpaResult {
+  /** Where the contact is at the second plot. */
+  at: Vec
   target: Motion
   relative: Motion
   now: Cpa
@@ -102,5 +104,11 @@ export function solveCpa({ own, first, second, interval, trial }: CpaInput): Cpa
     steps.push(step('trialRel', 'After the manoeuvre: relative course and speed', `${formatBearing(trialResult.relative.course)}, ${trialResult.relative.speed.toFixed(1)} kn`))
     steps.push(step('trialCpa', 'After the manoeuvre: CPA', `${trialResult.range.toFixed(2)} nm`, trialResult.range, 'nm'))
   }
-  return { target, relative, now, aspect, trial: trialResult, steps, warnings }
+  return { at: p2, target, relative, now, aspect, trial: trialResult, steps, warnings }
+}
+
+/** How long to play it: past the last closest point by a third, between 12 minutes and 3 hours. */
+export function playEnd(r: CpaResult): number {
+  const last = Math.max(r.now.minutes ?? 0, r.trial?.minutes ?? 0)
+  return Math.round(Math.min(180, Math.max(12, last * 1.33)))
 }

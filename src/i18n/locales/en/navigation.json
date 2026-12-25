@@ -8,7 +8,15 @@
     "bodyAzimuth": "Gyro error by star or planet",
     "almanac": "Almanac",
     "log": "Navigation log",
-    "settings": "Navigation settings"
+    "settings": "Navigation settings",
+    "sunMoon": "Sun and Moon times",
+    "noon": "Noon sight",
+    "polaris": "Latitude by Polaris",
+    "stars": "Star finder",
+    "cpa": "CPA and trial manoeuvre",
+    "squat": "Squat and UKC",
+    "tide": "Height of tide",
+    "passage": "Great circle"
   },
   "hub": {
     "recent": {
@@ -18,7 +26,7 @@
     "groups": {
       "lines": {
         "title": "Position lines",
-        "description": "Reduce a sight to a line of position, then cross two or more lines for a fix."
+        "description": "Reduce a sight to a line of position, cross lines for a fix, or take your latitude from the Sun or Polaris."
       },
       "compass": {
         "title": "Compass checks",
@@ -27,6 +35,14 @@
       "reference": {
         "title": "Almanac and log",
         "description": "Look up the almanac, review saved results and set your defaults."
+      },
+      "sky": {
+        "title": "Sky",
+        "description": "Plan the light and the stars before you go out on the wing."
+      },
+      "passage": {
+        "title": "Traffic and passage",
+        "description": "Work out passing distances, water under the keel, tides and ocean tracks."
       }
     },
     "tools": {
@@ -61,6 +77,38 @@
       "settings": {
         "title": "Navigation settings",
         "description": "Height of eye, index error and the other defaults the tools start from."
+      },
+      "sunMoon": {
+        "title": "Sun and Moon times",
+        "description": "Sunrise, sunset, twilight, moonrise and moonset for any place and day, with the Moon’s phase."
+      },
+      "noon": {
+        "title": "Noon sight",
+        "description": "The time of noon for a moving ship, the altitude to expect, and your latitude."
+      },
+      "polaris": {
+        "title": "Polaris",
+        "description": "Latitude from one altitude of Polaris, and a gyro check from its bearing."
+      },
+      "stars": {
+        "title": "Star finder",
+        "description": "Which stars and planets to shoot at twilight, with altitude, bearing and a sky chart."
+      },
+      "cpa": {
+        "title": "CPA from two plots",
+        "description": "CPA, TCPA, and the contact’s course and speed. Try a new course or speed before you turn."
+      },
+      "squat": {
+        "title": "Squat and under-keel clearance",
+        "description": "How much the ship sinks at speed, and the water left under the keel."
+      },
+      "tide": {
+        "title": "Height of tide",
+        "description": "The height at any time between high and low water, or when a height is reached."
+      },
+      "passage": {
+        "title": "Great circle",
+        "description": "Distance, courses, vertex and waypoints, beside the rhumb line."
       }
     }
   },
@@ -163,7 +211,8 @@
     "bearingFormat": "Enter the bearing in degrees, for example 080.6.",
     "bearingRange": "A bearing runs from 000 to 360 degrees.",
     "variationFormat": "Enter the variation with E or W, for example 4.5 W.",
-    "speedRange": "Enter a speed between 0 and 60 knots."
+    "speedRange": "Enter a speed between 0 and 60 knots.",
+    "numberRange": "Enter a figure from {{min}} to {{max}}."
   },
   "missing": {
     "body": "the body",
@@ -183,7 +232,32 @@
     "variation": "the variation",
     "sights": "at least two sights",
     "course": "the course",
-    "speed": "the speed"
+    "speed": "the speed",
+    "range1": "the first range",
+    "bearing1": "the first bearing",
+    "range2": "the second range",
+    "bearing2": "the second bearing",
+    "interval": "the minutes between the plots",
+    "trialAfter": "the minutes to the manoeuvre",
+    "minCpa": "your least CPA",
+    "depth": "the charted depth",
+    "tide": "the height of tide",
+    "draught": "the draught",
+    "cb": "the block coefficient",
+    "allowance": "the allowance",
+    "minUkc": "the least clearance",
+    "firstTime": "the time of the first tide",
+    "firstHeight": "the height of the first tide",
+    "secondTime": "the time of the second tide",
+    "secondHeight": "the height of the second tide",
+    "wanted": "the time or the height you want",
+    "wantedTime": "the time you want",
+    "wantedHeight": "the height you want",
+    "fromLat": "the latitude of departure",
+    "fromLon": "the longitude of departure",
+    "toLat": "the latitude of destination",
+    "toLon": "the longitude of destination",
+    "leg": "the length of the legs"
   },
   "result": {
     "incomplete": "Enter {{fields}} to see the result.",
@@ -209,7 +283,16 @@
       "run": "Lines run to the fix time",
       "lines": "Sights",
       "fix": "Fix",
-      "other": "Other steps"
+      "other": "Other steps",
+      "sunrise": "Sunrise",
+      "sunset": "Sunset",
+      "noon": "Time of noon",
+      "latitude": "Latitude",
+      "plots": "From the two plots",
+      "trial": "After the manoeuvre",
+      "clearance": "Under-keel clearance",
+      "tide": "Tide",
+      "track": "Great circle and rhumb line"
     }
   },
   "save": {
@@ -373,14 +456,18 @@
       "fix": "Fixes",
       "sunAzimuth": "Sun azimuth",
       "amplitude": "Amplitude",
-      "bodyAzimuth": "Star or planet"
+      "bodyAzimuth": "Star or planet",
+      "noon": "Noon sights",
+      "polaris": "Polaris"
     },
     "kinds": {
       "sight": "Sight",
       "fix": "Fix",
       "sunAzimuth": "Gyro error by Sun azimuth",
       "amplitude": "Gyro error by amplitude",
-      "bodyAzimuth": "Gyro error by star or planet"
+      "bodyAzimuth": "Gyro error by star or planet",
+      "noon": "Noon sight",
+      "polaris": "Polaris"
     },
     "titles": {
       "sight": "{{body}} sight",
@@ -390,7 +477,9 @@
       "runningFix_other": "Running fix from {{count}} sights",
       "sunAzimuth": "Gyro error by Sun azimuth",
       "amplitude": "Gyro error by amplitude",
-      "bodyAzimuth": "Gyro error by {{body}}"
+      "bodyAzimuth": "Gyro error by {{body}}",
+      "noon": "Latitude by noon sight",
+      "polaris": "Latitude by Polaris"
     },
     "facts": {
       "time": "Time (UTC)",
@@ -453,5 +542,287 @@
     "lopCaption": "Plot: the DR, the azimuth line {{zn}}, the intercept {{intercept}} and the position line at right angles to it.",
     "fixCaption_one": "Plot: {{count}} position line, the fix with its 1-sigma error ellipse, and the DR.",
     "fixCaption_other": "Plot: {{count}} position lines, the fix with its 1-sigma error ellipse, and the DR."
+  },
+  "sunMoon": {
+    "dayTitle": "Day",
+    "previous": "Previous day",
+    "next": "Next day",
+    "clockLabel": "Times shown in",
+    "clock": {
+      "utc": "Times in UTC",
+      "zone": "Times in zone time, ZD {{zd}}",
+      "lmt": "Times in local mean time"
+    },
+    "result": "Sunrise and sunset",
+    "none": "None",
+    "events": {
+      "nauticalDawn": "Nautical twilight begins",
+      "civilDawn": "Civil twilight begins",
+      "sunrise": "Sunrise",
+      "noon": "Sun on the meridian",
+      "sunset": "Sunset",
+      "civilDusk": "Civil twilight ends",
+      "nauticalDusk": "Nautical twilight ends",
+      "moonrise": "Moonrise",
+      "moonTransit": "Moon on the meridian",
+      "moonset": "Moonset"
+    },
+    "daylight": "Daylight",
+    "up": "The Sun does not set",
+    "down": "The Sun does not rise",
+    "eye": "Allow for a height of eye of {{metres}} m",
+    "eyeHint": "From higher up you see the Sun earlier in the morning and later in the evening.",
+    "note": "At sea level for a fixed position, as an almanac prints them. The air can shift rising and setting by a minute or more.",
+    "noteEye": "From your height of eye, for a fixed position. The air can shift rising and setting by a minute or more.",
+    "dayPicture": "The day",
+    "dayLabel": "The altitude of the Sun and the Moon through 24 hours",
+    "dayCaption": "Yellow line: the Sun. Dashed white line: the Moon. The white level line is the horizon; the darker bands are twilight and night.",
+    "moment": "{{time}}, Sun {{sun}}°, Moon {{moon}}°",
+    "phases": {
+      "new": "New Moon",
+      "waxingCrescent": "Waxing crescent",
+      "firstQuarter": "First quarter",
+      "waxingGibbous": "Waxing gibbous",
+      "full": "Full Moon",
+      "waningGibbous": "Waning gibbous",
+      "lastQuarter": "Last quarter",
+      "waningCrescent": "Waning crescent"
+    },
+    "nextPhase": {
+      "new": "New Moon",
+      "firstQuarter": "First quarter",
+      "full": "Full Moon",
+      "lastQuarter": "Last quarter"
+    },
+    "phaseText": "{{lit}} % lit, {{age}} days old. {{next}} on {{time}}."
+  },
+  "noon": {
+    "timeTitle": "Time of the DR",
+    "runTitle": "Course and speed to noon",
+    "runHint": "Leave the speed empty for a stopped ship.",
+    "course": "Course made good",
+    "speed": "Speed made good",
+    "sextantTitle": "Sextant at noon",
+    "hs": "Highest altitude Hs",
+    "hsHint": "Leave it empty to see the time of noon and the altitude to expect.",
+    "bearing": "Sun at noon bears",
+    "bearings": {
+      "auto": "From DR",
+      "N": "North",
+      "S": "South"
+    },
+    "latitude": "Latitude at noon",
+    "lan": "Local apparent noon",
+    "meta": "At {{time}}",
+    "metaForecast": "Be ready ten minutes before.",
+    "drAtNoon": "DR at noon",
+    "dec": "Declination",
+    "expected": "Altitude to expect (Hs)",
+    "difference": "From the DR latitude",
+    "sectionTitle": "The meridian at noon",
+    "sectionLabel": "The Sun on the meridian at an altitude of {{alt}}",
+    "sectionCaption": "z runs from the zenith to the Sun, d from the equator to the Sun, L from the zenith to the equator. L is d and z added when the equator lies beyond the Sun, or their difference.",
+    "zenith": "Zenith",
+    "sun": "Sun",
+    "equator": "Equator",
+    "curveTitle": "The Sun near noon",
+    "curveCaption": "The Sun climbs, hangs and dips. Take the highest reading. On a fast north or south course the highest altitude can come a little before or after the meridian.",
+    "moment": "{{minutes}} min, {{drop}}′ under the top"
+  },
+  "polaris": {
+    "gyroTitle": "Gyro check (optional)",
+    "gyroHint": "Take a bearing of Polaris at the same time.",
+    "latitude": "Latitude",
+    "correction": "Correction to Ho",
+    "pictureTitle": "Polaris round the pole",
+    "pictureLabel": "Polaris on its circle, {{difference}}",
+    "pictureCaption": "Looking north. The height of the pole is your latitude. Polaris circles it once a day, so its altitude needs a correction of up to its distance from the pole.",
+    "pole": "Pole",
+    "west": "West",
+    "east": "East",
+    "horizon": "North horizon",
+    "above": "{{minutes}}′ above the pole",
+    "below": "{{minutes}}′ below the pole",
+    "moment": "+{{hours}} h, {{difference}}"
+  },
+  "stars": {
+    "timeTitle": "Time of the sky",
+    "twilightTitle": "Star time",
+    "twilightHint": "Between civil and nautical twilight you can see both the stars and the horizon. These set the middle of that time on the date above.",
+    "dawn": "Morning stars",
+    "dusk": "Evening stars",
+    "noTwilight": "There is no such twilight on this date at this latitude. Enter a time yourself.",
+    "result": "Three for a fix",
+    "bright": "The Sun is less than 6° under the horizon: only the brightest bodies will show.",
+    "dark": "The Sun is more than 12° under the horizon: the horizon may be too dark for sights.",
+    "note": "Chosen for bearings well spread and altitudes from 15° to 70°. The bearing is on top, the altitude under it. Check for cloud and choose others from the list.",
+    "show": "Bodies shown",
+    "sights": "Good for sights",
+    "all": "All above the horizon",
+    "count_one": "{{count}} body",
+    "count_other": "{{count}} bodies",
+    "name": "Body",
+    "altitude": "Altitude",
+    "bearing": "Bearing",
+    "magnitude": "Mag.",
+    "chartTitle": "Sky chart",
+    "chartLabel": "Sky chart with {{count}} bodies above the horizon",
+    "chartCaption": "The zenith is in the middle and the horizon on the rim, with true bearings as on a compass card. The lighter ring is 15° to 70°. Planets are blue.",
+    "pickHint": "Tap a star to name it.",
+    "picked": "{{body}}: altitude {{altitude}}, bearing {{bearing}}",
+    "shift": "Move the time",
+    "shiftValue": "{{minutes}} min, {{time}} UTC"
+  },
+  "cpa": {
+    "ownTitle": "Own ship",
+    "course": "Course",
+    "speed": "Speed",
+    "plotsTitle": "Radar plots",
+    "plotsHint": "True bearings and ranges of one contact.",
+    "range1": "First range",
+    "bearing1": "First bearing",
+    "range2": "Second range",
+    "bearing2": "Second bearing",
+    "interval": "Minutes between",
+    "limit": "Your least CPA",
+    "limitHint": "From the master’s standing orders. Leave it empty for no check.",
+    "trialTitle": "Trial manoeuvre",
+    "try": "Try a new course or speed",
+    "tryHint": "The contact is taken to keep her course and speed.",
+    "newCourse": "New course",
+    "newSpeed": "New speed",
+    "after": "Minutes from the second plot",
+    "cpa": "CPA",
+    "tcpa": "Time to CPA",
+    "meta": "{{time}} from the second plot",
+    "cpaBearing": "Bearing at CPA",
+    "target": "Contact",
+    "aspect": "Aspect",
+    "red": "red",
+    "green": "green",
+    "stopped": "Stopped",
+    "steady": "range stays the same",
+    "passed": "passed {{minutes}} min ago",
+    "opening": "Opening",
+    "under": "Under your limit",
+    "clear": "Over your limit",
+    "trialResult": "CPA after the manoeuvre",
+    "note": "A plotting aid, not a lookout. The turn is taken as instant; a ship needs time to answer. The COLREGs decide who gives way.",
+    "plotTitle": "The plot",
+    "plotLabel": "Radar plot, CPA {{cpa}}",
+    "view": "Motion",
+    "relative": "Relative",
+    "true": "True",
+    "relativeCaption": "Your ship stays in the middle, north up. The contact runs down the blue line from plots 1 and 2. Yellow is after your manoeuvre; the dotted ring is your least CPA.",
+    "trueCaption": "Both ships over the sea, north up. The yellow line joins them: when its direction stays the same, there is risk of collision.",
+    "newCpa": "New CPA"
+  },
+  "squat": {
+    "waterTitle": "Water",
+    "depth": "Charted depth",
+    "tide": "Height of tide",
+    "tideHint": "Empty counts as 0.",
+    "water": "Kind of water",
+    "open": "Open water",
+    "confined": "Confined channel",
+    "shipTitle": "Ship",
+    "draught": "Deepest draught",
+    "draughtHint": "Stopped, in this water’s density.",
+    "cb": "Block coefficient",
+    "cbHint": "From the stability book, for this draught.",
+    "speed": "Speed through the water",
+    "allowance": "Heel and swell",
+    "allowanceHint": "Taken off the clearance. Empty counts as 0.",
+    "minimum": "Least clearance",
+    "minimumHint": "From your company or the port.",
+    "ukc": "Clearance under way",
+    "aground": "No water",
+    "agroundText": "The keel touches the bottom in this calculation. Slow down, wait for the tide or choose deeper water.",
+    "below": "Below your least",
+    "ok": "Enough",
+    "waterDepth": "Depth of water",
+    "staticUkc": "Clearance stopped",
+    "squat": "Squat",
+    "end": "Sinks most",
+    "ends": {
+      "bow": "By the bow (Cb over 0.70)",
+      "stern": "By the stern (Cb under 0.70)",
+      "even": "Evenly (Cb 0.70)"
+    },
+    "maxSpeed": "Fastest speed for your least",
+    "noSpeed": "None: too little even stopped",
+    "anySpeed": "Over 30 kn",
+    "tableTitle": "At other speeds",
+    "speedShort": "Speed",
+    "squatShort": "Squat",
+    "ukcShort": "Clearance",
+    "note": "Barrass’s simple formulas: Cb × V² ÷ 100 in open water, twice that in a confined channel. An estimate; use your ship’s own squat table when you have one.",
+    "pictureTitle": "Under the keel",
+    "pictureLabel": "The ship over the seabed with {{ukc}} under the keel",
+    "pictureCaption": "Move the speed and watch her sink. The depths are to scale, the length of the ship is not.",
+    "clearance": "{{ukc}} left",
+    "minimumMark": "Least {{metres}}",
+    "bow": "Bow"
+  },
+  "tide": {
+    "first": "First tide",
+    "firstHint": "High or low water from your tide tables.",
+    "second": "Next tide",
+    "time": "Time",
+    "height": "Height",
+    "wanted": "What you want",
+    "wantedHint": "Enter a time, a height, or both.",
+    "atTime": "Height at this time",
+    "atHeight": "Time of this height",
+    "heightAt": "Height at {{time}}",
+    "timeOf": "Time of {{height}}",
+    "result": "Height of tide",
+    "rising": "Rising tide",
+    "falling": "Falling tide",
+    "cosine": "Cosine curve",
+    "twelfths": "Rule of twelfths",
+    "range": "Range",
+    "duration": "Time between",
+    "never": "The tide does not reach the height you want between these two tides.",
+    "note": "Both methods take a smooth, even tide. Where the tide has a stand or a double high water, use the port’s own curve. Wind and pressure can change the height.",
+    "pictureTitle": "The tide curve",
+    "pictureLabel": "The tide from {{from}} to {{to}}",
+    "pictureCaption": "Blue dot: the time you want. White dot: the height you want. The figures along the bottom are the twelfths of the range that come in or go out in each sixth of the time.",
+    "moment": "{{time}}, {{height}}"
+  },
+  "passage": {
+    "from": "Departure",
+    "to": "Destination",
+    "legsTitle": "Waypoints",
+    "leg": "Miles between waypoints",
+    "speed": "Speed (optional)",
+    "gcDistance": "Great-circle distance",
+    "meta": "{{saving}} shorter than the rhumb line",
+    "initial": "First course",
+    "final": "Last course",
+    "vertex": "Vertex, on the track",
+    "vertexOff": "Vertex, off the track",
+    "rhumb": "Rhumb line",
+    "sailed": "By the waypoints",
+    "time": "At {{speed}} kn",
+    "note": "Worked on a sphere, as in the textbook sailings. An ECDIS uses the flattened Earth and can differ by up to about half a per cent. The track ignores land, ice and weather.",
+    "pictureTitle": "The two tracks",
+    "pictureLabel": "The great circle of {{distance}} and the rhumb line",
+    "globeCaption": "Blue: great circle. Dashed: rhumb line. On the globe the great circle is the straight one. The land is a sketch, not a chart.",
+    "chartCaption": "Blue: great circle. Dashed: rhumb line. On a Mercator chart the rhumb line is the straight one. The land is a sketch, not a chart.",
+    "view": "Map",
+    "globe": "Globe",
+    "chart": "Mercator",
+    "fromShort": "Departure",
+    "toShort": "Destination",
+    "vertexShort": "Vertex",
+    "waypoints": "Waypoints",
+    "waypointsCaption": "Course and distance are rhumb lines to the next waypoint.",
+    "waypointCount_one": "{{count}} waypoint",
+    "waypointCount_other": "{{count}} waypoints",
+    "position": "Position",
+    "course": "Course",
+    "distance": "Distance",
+    "run": "Distance run"
   }
 }

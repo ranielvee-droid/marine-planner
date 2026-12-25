@@ -587,7 +587,7 @@ export interface JobOrderRow {
 // ---------------------------------------------------------------------------
 
 /** What a log entry holds: a sight (LOP), a fix, or a gyro error by Sun azimuth, amplitude or another body. */
-export const NAV_LOG_KINDS = ['sight', 'fix', 'sunAzimuth', 'amplitude', 'bodyAzimuth'] as const
+export const NAV_LOG_KINDS = ['sight', 'fix', 'sunAzimuth', 'amplitude', 'bodyAzimuth', 'noon', 'polaris'] as const
 export type NavLogKind = (typeof NAV_LOG_KINDS)[number]
 
 /** One working step as the navigation core returns it (`src/lib/astro/steps.ts`). */

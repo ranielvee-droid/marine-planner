@@ -33,7 +33,7 @@ function errorMessage(err: unknown): string {
 }
 
 /** Runs a core call; the core's refusal (AstroInputError) becomes the panel's reason. */
-function attempt<T>(fn: () => T): CalcResult<T> {
+export function attempt<T>(fn: () => T): CalcResult<T> {
   try {
     return { status: 'ready', ...fn() }
   } catch (err) {
@@ -41,7 +41,7 @@ function attempt<T>(fn: () => T): CalcResult<T> {
   }
 }
 
-function incomplete<T>(r: Resolved<unknown>): CalcResult<T> {
+export function incomplete<T>(r: Resolved<unknown>): CalcResult<T> {
   return { status: 'incomplete', missing: r.ok ? [] : r.missing }
 }
 

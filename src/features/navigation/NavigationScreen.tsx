@@ -6,7 +6,7 @@ import { useDb } from '@/app/providers'
 import { reportError } from '@/data/platform/errorReporting'
 import { listNavLog } from '@/data/repositories/navLog'
 import { Button, DisclaimerBanner, ListGroup, ListItem, PageContainer, SectionHeader, type TileTone } from '@/design/components'
-import { BookOpen, Crosshair, ScrollText, SlidersHorizontal, Star, Sun, Sunrise, Telescope, type LucideIcon } from '@/design/icons'
+import { ArrowDownToLine, BookOpen, Crosshair, Orbit, Radar, Route, ScrollText, SlidersHorizontal, Sparkles, Star, Sun, SunMedium, SunMoon, Sunrise, Telescope, Waves, type LucideIcon } from '@/design/icons'
 import type { NavLogEntry } from '@/domain/types'
 
 import { useAstro } from './astro'
@@ -17,12 +17,14 @@ import { NAV_SETTINGS_PATH, TOOL_PATHS, logEntryPath, type ToolId } from './mode
 
 type HubItem = { id: ToolId | 'settings'; path: string; icon: LucideIcon; tone: TileTone }
 
-const GROUPS: readonly { id: 'lines' | 'compass' | 'reference'; items: readonly HubItem[] }[] = [
+const GROUPS: readonly { id: 'sky' | 'lines' | 'compass' | 'passage' | 'reference'; items: readonly HubItem[] }[] = [
   {
     id: 'lines',
     items: [
       { id: 'sight', path: TOOL_PATHS.sight, icon: Telescope, tone: 'azure' },
       { id: 'fix', path: TOOL_PATHS.fix, icon: Crosshair, tone: 'indigo' },
+      { id: 'noon', path: TOOL_PATHS.noon, icon: SunMedium, tone: 'teal' },
+      { id: 'polaris', path: TOOL_PATHS.polaris, icon: Orbit, tone: 'navy' },
     ],
   },
   {
@@ -31,6 +33,22 @@ const GROUPS: readonly { id: 'lines' | 'compass' | 'reference'; items: readonly 
       { id: 'sunAzimuth', path: TOOL_PATHS.sunAzimuth, icon: Sun, tone: 'azure' },
       { id: 'amplitude', path: TOOL_PATHS.amplitude, icon: Sunrise, tone: 'indigo' },
       { id: 'bodyAzimuth', path: TOOL_PATHS.bodyAzimuth, icon: Star, tone: 'teal' },
+    ],
+  },
+  {
+    id: 'sky',
+    items: [
+      { id: 'sunMoon', path: TOOL_PATHS.sunMoon, icon: SunMoon, tone: 'azure' },
+      { id: 'stars', path: TOOL_PATHS.stars, icon: Sparkles, tone: 'indigo' },
+    ],
+  },
+  {
+    id: 'passage',
+    items: [
+      { id: 'cpa', path: TOOL_PATHS.cpa, icon: Radar, tone: 'azure' },
+      { id: 'squat', path: TOOL_PATHS.squat, icon: ArrowDownToLine, tone: 'indigo' },
+      { id: 'tide', path: TOOL_PATHS.tide, icon: Waves, tone: 'teal' },
+      { id: 'passage', path: TOOL_PATHS.passage, icon: Route, tone: 'navy' },
     ],
   },
   {
@@ -44,8 +62,8 @@ const GROUPS: readonly { id: 'lines' | 'compass' | 'reference'; items: readonly 
 ]
 
 /**
- * The Navigation tab: the fixed cross-check notice, then the tools in three groups (position lines, compass
- * checks, almanac and log), each a menu of white rows with a blue icon tile. Phone: the groups stack; from
+ * The Navigation tab: the fixed cross-check notice, then the tools in five groups (position lines, compass
+ * checks, sky, passage and traffic, almanac and log), each a menu of white rows with a blue icon tile. Phone: the groups stack; from
  * 840 dp they sit in the page grid. Recent results take one cell of the same grid, each result under its
  * title (as in the log).
  */

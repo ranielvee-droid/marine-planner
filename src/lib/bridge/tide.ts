@@ -2,8 +2,8 @@
  * The height of tide between a high and a low water, by the cosine curve and by the rule of twelfths. Times are minutes
  * on one clock; the second tide is the next one after the first.
  */
-import { AstroInputError as InputError } from '@/lib/astro/angles'
-import { step, type Step } from '@/lib/astro/steps'
+import { AstroInputError as InputError } from '../astro/angles'
+import { step, type Step } from '../astro/steps'
 
 export interface TidePoint {
   minutes: number

@@ -104,6 +104,8 @@ export interface ResultPanelProps {
   facts?: readonly KeyValueRow[]
   warnings?: readonly string[]
   steps?: readonly WorkingStep[]
+  /** The tool's main picture, straight under the figure: what the numbers mean, before the numbers. */
+  picture?: ReactNode
   /** Extra content under the facts (a residuals table, a note). */
   children?: ReactNode
   /** Replaces the Readout once the result is ready (a fix shows a position: two lines in one well). */
@@ -125,7 +127,7 @@ export interface ResultPanelProps {
  * working moves beside the result, open (ToolLayout); on stacked layouts a one-line strip keeps the result in
  * view while the officer works the form.
  */
-export function ResultPanel({ state, value, unit, qualifier, label, meta, status, facts, warnings, steps, children, figure, stripFigure, onSave, resultKey, testId, data }: ResultPanelProps) {
+export function ResultPanel({ state, value, unit, qualifier, label, meta, status, facts, warnings, steps, children, picture, figure, stripFigure, onSave, resultKey, testId, data }: ResultPanelProps) {
   const { t } = useTranslation('navigation')
   const incompleteText = useIncompleteText()
   const slots = useToolSlots()
@@ -183,6 +185,7 @@ export function ResultPanel({ state, value, unit, qualifier, label, meta, status
           {state.message}
         </InlineNotice>
       ) : null}
+      {ready ? picture : null}
       {ready && facts && facts.length ? <KeyValue rows={facts} layout="inline" width="full" data-testid={`${testId}-facts`} /> : null}
       {ready ? children : null}
       {ready && warnings && warnings.length ? (

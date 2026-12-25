@@ -35,6 +35,10 @@ export function entryTitle(entry: NavLogEntry, t: TFunction, bodyName: BodyNameF
       return t('navigation:log.titles.amplitude')
     case 'bodyAzimuth':
       return t('navigation:log.titles.bodyAzimuth', { body: bodyName(entry.body) })
+    case 'noon':
+      return t('navigation:log.titles.noon')
+    case 'polaris':
+      return t('navigation:log.titles.polaris')
   }
 }
 
@@ -63,6 +67,10 @@ export function entryResult(entry: NavLogEntry, astro: Astro, t: TFunction): str
     const lon = num(entry, 'lon')
     return lat === null || lon === null ? '' : `${astro.formatLat(lat)}  ${astro.formatLon(lon)}`
   }
+  if (entry.kind === 'noon' || entry.kind === 'polaris') {
+    const lat = num(entry, 'lat')
+    return lat === null ? '' : astro.formatLat(lat)
+  }
   return gyroText(entry, t) ?? ''
 }
 
@@ -85,7 +93,7 @@ export function entryFacts(entry: NavLogEntry, astro: Astro, t: TFunction, bodyN
     return v === null ? null : astro.formatBearing(v, decimals)
   }
   add('time', t('navigation:log.facts.time'), astro.formatUtc(new Date(entry.observedAt)))
-  add('position', entry.kind === 'fix' ? t('navigation:log.facts.fix') : entry.kind === 'sight' ? t('navigation:log.facts.dr') : t('navigation:log.facts.position'), entryPosition(entry, astro))
+  add('position', entry.kind === 'fix' ? t('navigation:log.facts.fix') : entry.kind === 'sight' || entry.kind === 'noon' || entry.kind === 'polaris' ? t('navigation:log.facts.dr') : t('navigation:log.facts.position'), entryPosition(entry, astro))
   if (entry.body) add('body', t('navigation:log.facts.body'), bodyName(entry.body))
   switch (entry.kind) {
     case 'sight': {
@@ -106,6 +114,16 @@ export function entryFacts(entry: NavLogEntry, astro: Astro, t: TFunction, bodyN
       const b = num(entry, 'semiMinorNm')
       if (a !== null && b !== null) add('ellipse', text(entry, 'ellipseBasis') === 'assumed' ? t('navigation:fix.ellipseAssumed') : t('navigation:fix.ellipse'), `${a.toFixed(2)} × ${b.toFixed(2)} nm`)
       add('axis', t('navigation:fix.ellipseAxis'), brg('ellipseOrientationDeg', 0))
+      break
+    }
+    case 'noon':
+    case 'polaris': {
+      add('latitude', t('navigation:position.lat'), entryResult(entry, astro, t))
+      add('ho', t('navigation:sight.ho'), deg('ho'))
+      const d = num(entry, 'latDifferenceMin')
+      if (d !== null) add('difference', t('navigation:noon.difference'), `${Math.abs(d).toFixed(1)}′ ${d < 0 ? 'S' : 'N'}`)
+      add('true', t('navigation:gyro.trueBearing'), brg('trueBearing'))
+      if (num(entry, 'gyroErrorDeg') !== null) add('gyroError', t('navigation:gyro.error'), gyroText(entry, t))
       break
     }
     default: {

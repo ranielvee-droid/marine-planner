@@ -5,7 +5,7 @@ import type { NavLogKind } from '@/domain/types'
 
 export const NAV_BASE = '/navigation'
 
-export type ToolId = 'sight' | 'fix' | 'sunAzimuth' | 'amplitude' | 'bodyAzimuth' | 'almanac' | 'log'
+export type ToolId = 'sight' | 'fix' | 'sunAzimuth' | 'amplitude' | 'bodyAzimuth' | 'almanac' | 'log' | 'sunMoon' | 'noon' | 'polaris' | 'stars' | 'cpa' | 'squat' | 'tide' | 'passage'
 
 export const TOOL_PATHS: Record<ToolId, string> = {
   sight: '/navigation/sight',
@@ -15,6 +15,14 @@ export const TOOL_PATHS: Record<ToolId, string> = {
   bodyAzimuth: '/navigation/body-azimuth',
   almanac: '/navigation/almanac',
   log: '/navigation/log',
+  sunMoon: '/navigation/sun-moon',
+  noon: '/navigation/noon',
+  polaris: '/navigation/polaris',
+  stars: '/navigation/stars',
+  cpa: '/navigation/cpa',
+  squat: '/navigation/squat',
+  tide: '/navigation/tide',
+  passage: '/navigation/great-circle',
 }
 
 export const NAV_SETTINGS_PATH = '/navigation/settings'
@@ -30,6 +38,8 @@ export const KIND_TOOL: Record<NavLogKind, ToolId> = {
   sunAzimuth: 'sunAzimuth',
   amplitude: 'amplitude',
   bodyAzimuth: 'bodyAzimuth',
+  noon: 'noon',
+  polaris: 'polaris',
 }
 
 /** True when the URL asks for the fictional worked example (`?demo=1`). */
@@ -99,6 +109,33 @@ export const DEMO = {
     lon: { text: '030 00.0', hemisphere: 'W' },
     gyro: '072.0',
   },
+  sunMoon: { date: '2026-09-08', lat: { text: '14 30.0', hemisphere: 'N' }, lon: { text: '120 30.0', hemisphere: 'E' }, zd: '-8' },
+  noon: {
+    date: '2026-06-21',
+    clock: '10:00:00',
+    lat: { text: '40 00.0', hemisphere: 'N' },
+    lon: { text: '020 00.0', hemisphere: 'W' },
+    course: '250',
+    speed: '15',
+    hs: '73 26.4',
+    heightOfEyeM: '18',
+    indexErrorMin: '1.5',
+  },
+  polaris: {
+    date: '2026-03-03',
+    clock: '20:00:00',
+    lat: { text: '25 00.0', hemisphere: 'N' },
+    lon: { text: '030 00.0', hemisphere: 'W' },
+    hs: '25 28.0',
+    heightOfEyeM: '18',
+    indexErrorMin: '0.0',
+    gyro: '000.9',
+  },
+  stars: { date: '2026-01-15', clock: '20:20:00', lat: { text: '25 09.0', hemisphere: 'N' }, lon: { text: '030 12.0', hemisphere: 'W' } },
+  cpa: { course: '000', speed: '12', range1: '8.0', bearing1: '045', range2: '6.5', bearing2: '044', interval: '6', trialCourse: 60, limit: '1' },
+  squat: { depth: '14.0', tide: '1.5', draught: '11.5', cb: '0.82', speed: '12', allowance: '0.3', minimum: '2.0' },
+  tide: { firstTime: '03:16', firstHeight: '0.4', secondTime: '09:41', secondHeight: '3.3', at: '07:00', height: '2.0' },
+  passage: { from: { lat: { text: '37 42.0', hemisphere: 'N' }, lon: { text: '123 04.0', hemisphere: 'W' } }, to: { lat: { text: '34 50.0', hemisphere: 'N' }, lon: { text: '139 53.0', hemisphere: 'E' } }, leg: '500', speed: '14' },
 } as const
 
 /**

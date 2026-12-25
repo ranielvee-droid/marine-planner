@@ -3,9 +3,9 @@
  * in the textbook sailings. On the real, slightly flattened Earth (WGS84, as an ECDIS uses) distances differ by up to
  * about 0.5 %.
  */
-import { AstroInputError as InputError, acosd, asind, assertFinite, assertLatitude, atan2d, cosd, formatBearing, formatLat, formatLon, norm180, norm360, sind } from '@/lib/astro/angles'
-import type { LatLon } from '@/lib/astro/sightReduction'
-import { step, type Step } from '@/lib/astro/steps'
+import { AstroInputError as InputError, acosd, asind, assertFinite, assertLatitude, atan2d, cosd, formatBearing, formatLat, formatLon, norm180, norm360, sind } from '../astro/angles'
+import type { LatLon } from '../astro/sightReduction'
+import { step, type Step } from '../astro/steps'
 
 /** Great-circle distance in miles and the course at the start. */
 export function greatCircle(a: LatLon, b: LatLon): { distance: number; course: number } {

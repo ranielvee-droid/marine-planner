@@ -12,12 +12,14 @@ export interface PlayerBarProps {
   step: number
   /** The moment in words ("6 min"). */
   valueText: string
+  /** What the scrubber moves through, when it is not time. */
+  label?: string
   /** Moments marked on the scrubber. */
   ticks?: readonly number[]
 }
 
 /** Play, pause, play again, back to the start, and a scrubber to any moment. */
-export function PlayerBar({ player, end, step, valueText, ticks }: PlayerBarProps) {
+export function PlayerBar({ player, end, step, valueText, label, ticks }: PlayerBarProps) {
   const { t } = useTranslation('colregs')
   const { at, playing, ended, play, pause, seek } = player
   // The end is seldom a whole number of steps: the last step of the scrubber is the end itself.
@@ -27,7 +29,7 @@ export function PlayerBar({ player, end, step, valueText, ticks }: PlayerBarProp
       <Button leadingIcon={playing ? Pause : ended ? RotateCcw : Play} onClick={playing ? pause : play} className="min-w-28 shrink-0" data-testid="player-play">
         {t(playing ? 'player.pause' : ended ? 'player.again' : 'player.play')}
       </Button>
-      <Slider label={t('player.time')} min={0} max={end} step={step} value={Math.min(end, Math.round(at / step) * step)} onChange={scrub} valueText={valueText} ticks={ticks} className="min-w-0 flex-1 low:order-first low:basis-full" data-testid="player-scrub" />
+      <Slider label={label ?? t('player.time')} min={0} max={end} step={step} value={Math.min(end, Math.round(at / step) * step)} onChange={scrub} valueText={valueText} ticks={ticks} className="min-w-0 flex-1 low:order-first low:basis-full" data-testid="player-scrub" />
       <IconButton icon={SkipBack} label={t('player.start')} disabled={at === 0} onClick={() => seek(0)} data-testid="player-start" />
     </div>
   )

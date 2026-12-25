@@ -60,7 +60,8 @@ export function noonSight(input: NoonInput): NoonResult {
     t -= (lha / 15) * 3_600_000
     if (Math.abs(lha) < 1e-6) break
   }
-  const utc = new Date(Math.round(t))
+  // To the whole second: the Sun moves 0.25′ of longitude and nothing in altitude in that time.
+  const utc = new Date(Math.round(t / 1000) * 1000)
   const dr = drAt(t)
   const sun = bodyPosition('sun', utc, opts)
   const warnings: string[] = []

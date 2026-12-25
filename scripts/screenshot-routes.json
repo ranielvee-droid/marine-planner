@@ -182,7 +182,7 @@
       "name": "navigation",
       "waitFor": "[data-testid='nav-group-reference']",
       "seed": "demo",
-      "state": "Navigation hub: the fixed cross-check sentence, then the tools in three list containers (position lines, compass checks, almanac and log), each row opening its tool. Tablet: the three groups side by side."
+      "state": "Navigation hub: the fixed cross-check sentence, then sixteen tools in five groups (position lines, compass checks, sky, traffic and passage, reference), each row opening its tool. Tablet: two columns."
     },
     {
       "path": "/navigation/sight?seed=demo&demo=1",
@@ -225,6 +225,62 @@
       "waitFor": "[data-testid='nav-almanac-stars']",
       "seed": "demo",
       "state": "Almanac at the check date 21 Jun 2026 12:00 UT (?demo=1): GHA and Dec of the Sun, Moon, planets and Aries with SD and HP, the equation of time, the 57 stars and Polaris, the five check dates as presets, and the check against the Nautical Almanac: the app's GHA (SHA) and Dec at the five dates with empty printed columns, and Print the check sheet (the 0.2′ rule)."
+    },
+    {
+      "path": "/navigation/sun-moon?seed=demo&demo=1",
+      "name": "navigation-sun-moon",
+      "waitFor": "[data-testid='nav-sun-moon-result'][data-state='ready']",
+      "seed": "demo",
+      "state": "Sun and Moon times (?demo=1, Manila Bay, 08 Sep 2026, zone time): sunrise and sunset, the day drawn as a sky with both curves, twilight times, the Moon and its phase."
+    },
+    {
+      "path": "/navigation/noon?seed=demo&demo=1",
+      "name": "navigation-noon",
+      "waitFor": "[data-testid='nav-noon-result'][data-state='ready']",
+      "seed": "demo",
+      "state": "Noon sight (?demo=1): latitude at noon, the meridian drawn with z, d and L, the time of noon for a moving ship and the curve near noon."
+    },
+    {
+      "path": "/navigation/polaris?seed=demo&demo=1",
+      "name": "navigation-polaris",
+      "waitFor": "[data-testid='nav-polaris-result'][data-state='ready']",
+      "seed": "demo",
+      "state": "Latitude by Polaris (?demo=1), with the circle round the pole and the gyro error."
+    },
+    {
+      "path": "/navigation/stars?seed=demo&demo=1",
+      "name": "navigation-stars",
+      "waitFor": "[data-testid='nav-stars-result'][data-state='ready']",
+      "seed": "demo",
+      "state": "Star finder (?demo=1): three bodies for a fix, the sky chart and the list."
+    },
+    {
+      "path": "/navigation/cpa?seed=demo&demo=1",
+      "name": "navigation-cpa",
+      "waitFor": "[data-testid='nav-cpa-result'][data-state='ready']",
+      "seed": "demo",
+      "state": "CPA from two plots with a trial manoeuvre (?demo=1): under the limit before, over it after; the plot in relative or true motion."
+    },
+    {
+      "path": "/navigation/squat?seed=demo&demo=1",
+      "name": "navigation-squat",
+      "waitFor": "[data-testid='nav-squat-result'][data-state='ready']",
+      "seed": "demo",
+      "state": "Squat and clearance (?demo=1): the ship to scale over the bottom, and a table of speeds."
+    },
+    {
+      "path": "/navigation/tide?seed=demo&demo=1",
+      "name": "navigation-tide",
+      "waitFor": "[data-testid='nav-tide-result'][data-state='ready']",
+      "seed": "demo",
+      "state": "Tide between high and low water (?demo=1): the cosine curve, the twelfths beside it."
+    },
+    {
+      "path": "/navigation/great-circle?seed=demo&demo=1",
+      "name": "navigation-great-circle",
+      "waitFor": "[data-testid='nav-passage-result'][data-state='ready']",
+      "seed": "demo",
+      "state": "Great circle (?demo=1, San Francisco to Tokyo Bay): distance and saving, both tracks on a globe or a Mercator chart, waypoints."
     },
     {
       "path": "/navigation/log?seed=demo",

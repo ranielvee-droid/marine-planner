@@ -41,21 +41,21 @@ describe('Navigation hub', () => {
     expect(screen.getByTestId('nav-disclaimer')).toHaveAttribute('role', 'note')
     const titles = ['Sight reduction (LOP)', 'Fix from sights', 'Gyro error: Sun azimuth', 'Gyro error: amplitude', 'Gyro error: star or planet', 'Almanac', 'Log']
     for (const title of titles) expect(screen.getByText(title)).toBeInTheDocument()
-    // Three groups, each one list container; every row has a description and a chevron, nothing else.
+    // Five groups, each one list container; every row has a description and a chevron, nothing else.
     const lists = screen.getAllByRole('list')
-    expect(lists).toHaveLength(3)
-    expect(lists.flatMap((l) => within(l).getAllByRole('button'))).toHaveLength(8)
+    expect(lists).toHaveLength(5)
+    expect(lists.flatMap((l) => within(l).getAllByRole('button'))).toHaveLength(16)
     fireEvent.click(screen.getByText('Gyro error: amplitude'))
     expect(router.state.location.pathname).toBe('/navigation/amplitude')
     await db.close()
   })
 
-  it('tablet: the groups sit in the page grid (three across from 1400 dp)', async () => {
+  it('tablet: the five groups sit in the page grid (three across from 1400 dp)', async () => {
     tabletWindow()
     const { db } = await renderWithProviders(<NavigationScreen />, { route: '/navigation' })
     const page = await screen.findByTestId('nav-landing')
     expect(page.className).toMatch(/min-\[1400px\]:grid-cols-3/)
-    expect(page.querySelectorAll('[data-testid^="nav-group-"]')).toHaveLength(3)
+    expect(page.querySelectorAll('[data-testid^="nav-group-"]')).toHaveLength(5)
     await db.close()
   })
 })
